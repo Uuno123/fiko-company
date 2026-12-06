@@ -55,7 +55,9 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
             aria-label="Hae Bidropista"
             placeholder="Mitä tekis mieli?"
             value={query}
-            autoFocus
+            // Näppäimistö ei hyppää esiin puhelimella (käyttäjän pyyntö 6.12.2026);
+            // tietokoneella kenttä saa edelleen fokuksen heti.
+            autoFocus={typeof window !== 'undefined' && window.matchMedia('(min-width: 781px)').matches}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && query.trim()) {

@@ -6454,3 +6454,10 @@
     background: #f2f2f0;
   }
 }
+
+/* Haun kenttä harmaana ilman mustaa reunaa (uusi hakunäkymä 6.12.2026). */
+.home-search-overlay__bar .home-search {
+  border: none !important;
+  background: #f3f3f3 !important;
+  box-shadow: none !important;
+}

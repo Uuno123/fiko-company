@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Truck } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Bike, Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { useCart } from '../lib/CartContext.jsx'
+import { formatPrice } from '../lib/format.js'
+import { areAllGroupsValid, buildSelectedOptionsPayload, getDefaultSelection, getOptionGroups } from '../lib/menuOptions.js'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { getRestaurants } from '../lib/api.js'
 import { allFillerRestaurants } from '../lib/categories.js'
@@ -9,7 +12,7 @@ import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
-// Hakuehdotukset: pelkät ravintolat (ei yksittäisiä annoksia). Sama toteutus
+// Hakuehdotukset: ravintolat ja niiden alla kuvalliset tuotteet (6.12.2026). Sama toteutus
 // sekä headerin hakunäkymässä että mobiilin koko ruudun haussa, jotta
 // hakulogiikka on vain yhdessä paikassa.
 //
@@ -47,13 +50,130 @@ export function RestaurantResultCard({ restaurant: r, onNavigate }) {
           <span className="search-suggest-restaurant-card__fee--free">Ilmainen kuljetus</span>
         ) : (
           <>
-            <Truck size={14} aria-hidden="true" />
+            <Bike size={14} aria-hidden="true" />
             <span>{DELIVERY_PRICE_RANGE}</span>
           </>
         )}
         {r.pickup_estimate_minutes && <span>· {r.pickup_estimate_minutes} min</span>}
       </span>
     </Wrapper>
+  )
+}
+
+// Tuotekortti hakutuloksissa (käyttäjän pyyntö 6.12.2026): vain kuvalliset
+// tuotteet, + lisää suoraan ostoskoriin. Jos tuotteella on pakollisia
+// valintoja, joita oletukset eivät täytä, avataan ravintolan sivu.
+function ItemResultCard({ item, onNavigate }) {
+  const cart = useCart()
+  const navigate = useNavigate()
+  const [state, setState] = useState('idle')
+
+  async function add(e) {
+    e.preventDefault()
+    e.stopPropagation()
+    if (state !== 'idle') return
+    setState('busy')
+    const { data } = await supabase
+      .from('menu_items')
+      .select('*, menu_item_option_groups(*, menu_item_options(*))')
+      .eq('id', item.id)
+      .maybeSingle()
+    const full = data ?? item
+    const groups = getOptionGroups(full)
+    const selections = Object.fromEntries(groups.map((g) => [g.id, getDefaultSelection(g)]))
+    if (groups.length && !areAllGroupsValid(groups, selections)) {
+      onNavigate?.()
+      navigate(`/ravintola/${item.restaurant_id}`)
+      return
+    }
+    const selectedOptions = groups.length ? buildSelectedOptionsPayload(groups, selections) : []
+    const delta = selectedOptions.reduce((sum, o) => sum + (o.priceDeltaCents ?? 0), 0)
+    cart.addItem({ id: item.restaurant_id, name: item.restaurant_name }, full, 1, {
+      selectedOptions,
+      unitPriceCents: full.price_cents + delta,
+    })
+    setState('added')
+    setTimeout(() => setState('idle'), 1400)
+  }
+
+  return (
+    <Link
+      to={`/ravintola/${item.restaurant_id}`}
+      className="search-suggest-item"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onNavigate}
+    >
+      <span className="search-suggest-item__media">
+        <img src={item.image_url} alt="" loading="lazy" />
+        <button
+          type="button"
+          className={`search-suggest-item__add${state === 'added' ? ' is-added' : ''}`}
+          aria-label={`Lisää ${item.name} ostoskoriin`}
+          onClick={add}
+        >
+          {state === 'added' ? <Check size={15} strokeWidth={2.6} /> : <Plus size={16} strokeWidth={2.4} />}
+        </button>
+      </span>
+      <span className="search-suggest-item__price">{formatPrice(item.price_cents)}</span>
+      <span className="search-suggest-item__name">{item.name}</span>
+      <span className="search-suggest-item__shop">{item.restaurant_name}</span>
+    </Link>
+  )
+}
+
+// Tuoterivi vierityksellä; tietokoneella nuolinapit reunoilla (käyttäjän
+// pyyntö 6.12.2026), näkyvät vain kun siihen suuntaan voi vierittää.
+function ItemRow({ items, onNavigate }) {
+  const rowRef = useRef(null)
+  const [edges, setEdges] = useState({ left: false, right: false })
+
+  function update() {
+    const el = rowRef.current
+    if (!el) return
+    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 })
+  }
+
+  useEffect(() => {
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [items.length])
+
+  function scrollBy(dir) {
+    const el = rowRef.current
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' })
+  }
+
+  return (
+    <div className="search-suggest-items-wrap">
+      {edges.left && (
+        <button
+          type="button"
+          className="search-suggest-items__arrow search-suggest-items__arrow--left"
+          aria-label="Edelliset tuotteet"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => scrollBy(-1)}
+        >
+          <ChevronLeft size={18} strokeWidth={2.4} />
+        </button>
+      )}
+      <div className="search-suggest-items" ref={rowRef} onScroll={update}>
+        {items.map((item) => (
+          <ItemResultCard key={item.id} item={item} onNavigate={onNavigate} />
+        ))}
+      </div>
+      {edges.right && (
+        <button
+          type="button"
+          className="search-suggest-items__arrow search-suggest-items__arrow--right"
+          aria-label="Seuraavat tuotteet"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => scrollBy(1)}
+        >
+          <ChevronRight size={18} strokeWidth={2.4} />
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -125,6 +245,44 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
     return [...engine, ...fromItems.filter((r) => !engineNames.has(r.name?.toLowerCase()))]
   }, [restaurantResults, itemResults, query, allRestaurants])
 
+  // Hakuun osuvien oikeiden ravintoloiden kuvalliset tuotteet: "burger" ei osu
+  // tuotenimeen "Big Arch", mutta McDonald's osuu hakuun (6.12.2026).
+  const [shopItems, setShopItems] = useState([])
+  const realShopIds = useMemo(
+    () => shownRestaurants.filter((r) => !r.isPlaceholder && r.id && !String(r.id).startsWith('demo')).slice(0, 6).map((r) => r.id),
+    [shownRestaurants],
+  )
+  const shopKey = realShopIds.join(',')
+  useEffect(() => {
+    if (!shopKey) {
+      setShopItems([])
+      return undefined
+    }
+    let cancelled = false
+    supabase
+      .from('menu_items')
+      .select('id, name, price_cents, image_url, restaurant_id, restaurants(name)')
+      .in('restaurant_id', shopKey.split(','))
+      .not('image_url', 'is', null)
+      .limit(12)
+      .then(({ data }) => {
+        if (!cancelled)
+          setShopItems((data ?? []).map((i) => ({ ...i, restaurant_name: i.restaurants?.name ?? '' })))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [shopKey])
+
+  // Vain kuvalliset tuotteet (käyttäjän pyyntö 6.12.2026), enintään 10:
+  // ensin nimellä osuvat, sitten osuvien ravintoloiden tuotteet.
+  const shownItems = useMemo(() => {
+    const seen = new Set()
+    return [...itemResults, ...shopItems]
+      .filter((i) => i.image_url && i.restaurant_id && !seen.has(i.id) && seen.add(i.id))
+      .slice(0, 10)
+  }, [itemResults, shopItems])
+
   const hasResults = shownRestaurants.length > 0
   const trimmed = query?.trim() ?? ''
 
@@ -165,6 +323,15 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
               <RestaurantResultCard key={r.id} restaurant={r} onNavigate={onNavigate} />
             ))}
           </div>
+        </div>
+      )}
+
+      {shownItems.length > 0 && (
+        <div className="search-suggest-section">
+          <div className="search-suggest-section__header">
+            <h3 className="search-suggest-section__title">Tuotteet</h3>
+          </div>
+          <ItemRow items={shownItems} onNavigate={onNavigate} />
         </div>
       )}
 

@@ -134,21 +134,19 @@ export default function MobileMenu({ onClose, onOpenApp }) {
             <div className="mobile-menu__divider" />
           </>
         ) : (
-          <div className="mobile-menu__auth">
-            {/* Liity-napissa pelkkä Bidrop-logo (käyttäjän pyyntö 12.11.2026). */}
-            <Link
-              to="/register"
-              state={{ from: location.pathname }}
-              className="mobile-menu__join"
-              aria-label="Liity Bidropiin"
-              onClick={close}
-            >
-              <DelivoLogo className="mobile-menu__join-logo" />
-            </Link>
-            <Link to="/login" state={{ from: location.pathname }} className="mobile-menu__login" onClick={close}>
-              Kirjaudu sisään
-            </Link>
-          </div>
+          <>
+            {/* Siistimpi yläosa (käyttäjän pyyntö 6.12.2026): pieni logo ilman
+                isoa logonappia, alla Kirjaudu ja Luo tili vierekkäin. */}
+            <DelivoLogo className="mobile-menu__brand" />
+            <div className="mobile-menu__auth">
+              <Link to="/login" state={{ from: location.pathname }} className="mobile-menu__login" onClick={close}>
+                Kirjaudu
+              </Link>
+              <Link to="/register" state={{ from: location.pathname }} className="mobile-menu__join" onClick={close}>
+                Luo tili
+              </Link>
+            </div>
+          </>
         )}
 
         <ul className="mobile-menu__list">

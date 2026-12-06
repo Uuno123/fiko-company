@@ -272,3 +272,165 @@
     transform: none;
   }
 }
+
+/* Tuotteet hakutuloksissa (käyttäjän pyyntö 6.12.2026): kuvalliset tuotteet
+   vaakarivinä, valkoinen pyöreä + kuvan kulmassa lisää suoraan ostoskoriin. */
+.search-suggest-items {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 112px;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.search-suggest-items::-webkit-scrollbar {
+  display: none;
+}
+
+.search-suggest-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--delivo-black);
+  text-decoration: none;
+}
+
+.search-suggest-item__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f3f3f3;
+}
+
+.search-suggest-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.search-suggest-item__add {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--delivo-black);
+  box-shadow: 0 2px 8px rgba(20, 21, 15, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.search-suggest-item__add:active {
+  transform: scale(0.92);
+}
+
+.search-suggest-item__add.is-added {
+  background: var(--delivo-black);
+  color: #fff;
+}
+
+.search-suggest-item__price {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.search-suggest-item__name {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.search-suggest-item__shop {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Tuotteet erillisinä kortteina kuten ravintolakortit (käyttäjän pyyntö
+   6.12.2026): valkoinen pohja, ohut reuna ja varjo, teksti kortin sisällä. */
+.search-suggest-items {
+  padding: 2px 2px 10px;
+}
+
+.search-suggest-item {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  box-shadow: 0 0 0 1px rgba(20, 21, 15, 0.06), 0 4px 14px -6px rgba(20, 21, 15, 0.18);
+  padding-bottom: 10px;
+}
+
+.search-suggest-item__media {
+  border-radius: 0;
+  background: #f6f6f4;
+}
+
+.search-suggest-item__price,
+.search-suggest-item__name,
+.search-suggest-item__shop {
+  padding: 0 10px;
+}
+
+.search-suggest-item__price {
+  margin-top: 8px;
+}
+
+/* Tuoterivin nuolet tietokoneella (käyttäjän pyyntö 6.12.2026). */
+.search-suggest-items-wrap {
+  position: relative;
+}
+
+.search-suggest-items__arrow {
+  display: none;
+}
+
+@media (min-width: 781px) {
+  .search-suggest-items__arrow {
+    position: absolute;
+    top: 40%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--delivo-black);
+    box-shadow: 0 2px 10px rgba(20, 21, 15, 0.2);
+    cursor: pointer;
+    transform: translateY(-50%);
+  }
+
+  .search-suggest-items__arrow:hover {
+    background: #f6f6f4;
+  }
+
+  .search-suggest-items__arrow--left {
+    left: -8px;
+  }
+
+  .search-suggest-items__arrow--right {
+    right: -8px;
+  }
+}
