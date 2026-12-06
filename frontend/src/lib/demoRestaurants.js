@@ -131,7 +131,7 @@ const DEMO_RESTAURANTS = {
     // Ravintolan nimi sijainnin kanssa (käyttäjän pyyntö 3.11.2026).
     name: "McDonald's Kuopio Tehtaankatu",
     category: 'Burgerit',
-    image_url: 'https://imageproxy.wolt.com/assets/6735be5986f45b72713e2127',
+    image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg',
     description: 'Esittelyravintola - tilaukset ovat oikeita, maksu on simuloitu.',
     // Kuvitteellinen osoite Kuopion keskustassa, jotta etäisyys, reittikartta
     // ja tilauksen seuranta toimivat.

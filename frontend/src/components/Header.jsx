@@ -248,7 +248,9 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
                   <span className="header-address-pill__label">{deliveryAddress ? 'Tuodaan heti' : 'Toimitusosoite'}</span>
                   <span className="header-address-pill__value">
                     {deliveryAddress
-                      ? formatDisplayAddress(deliveryAddress.full)?.split(',')[0] || deliveryAddress.label
+                      ? // Työpöydällä katu ja kaupunki ilman postinumeroa, esim. "Metsurintie 27 A 7, Kuopio"
+                        // (käyttäjän pyyntö 6.12.2026); postinumeron kanssa ei mahtunut hakukentän viereen.
+                        formatDisplayAddress(deliveryAddress.full)?.replace(/,?\s*\d{5}\s+/, ', ') || deliveryAddress.label
                       : 'Lisää osoite'}
                   </span>
                 </span>

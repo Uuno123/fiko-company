@@ -70,9 +70,6 @@ export default function MainHeader({ search, flatUntilScroll }) {
             >
               <Search size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" className="home-open-app" onClick={() => setAppSheetOpen(true)}>
-              Avaa sovellus
-            </button>
           </>
         }
         cart={cartProp}

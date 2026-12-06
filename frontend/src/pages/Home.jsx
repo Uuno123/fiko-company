@@ -758,11 +758,6 @@ function Home() {
             >
               <Search size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            {/* Avaa sovellus puhelimella (käyttäjän pyyntö 3.11.2026). Sovellus ei
-                ole vielä kaupoissa, joten nappi kertoo sen paneelissa. */}
-            <button type="button" className="home-open-app" onClick={() => setAppSheetOpen(true)}>
-              Avaa sovellus
-            </button>
           </>
         }
         cart={
