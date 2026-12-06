@@ -362,3 +362,88 @@
   width: auto;
   color: #fff;
 }
+
+/* Siistimpi valikko (käyttäjän pyyntö 6.12.2026): pieni logo ylhäällä ilman
+   isoa logonappia, Kirjaudu ja Luo tili matalina nappeina vierekkäin, linkit
+   ohuin erottimin ja kauppanapit tasan paneelin levyisinä keskellä. */
+.mobile-menu__brand {
+  display: block;
+  width: auto;
+  height: 20px !important;
+  align-self: flex-start;
+  margin: 4px 0 22px !important;
+  color: var(--delivo-black);
+}
+
+.mobile-menu__auth {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.mobile-menu__join,
+.mobile-menu__login {
+  height: 44px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.mobile-menu__list:not(.mobile-menu__list--account) li + li .mobile-menu__link {
+  border-top: 1px solid #f0f0f0;
+}
+
+.mobile-menu__link {
+  padding: 13px 0;
+  font-size: 0.95rem;
+}
+
+.mobile-menu__app {
+  padding-top: 22px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.mobile-menu__app-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.mobile-menu__app-icon .delivo-logo {
+  width: 34px;
+}
+
+.mobile-menu__app-row {
+  gap: 12px;
+}
+
+.mobile-menu__app-row p {
+  font-size: 0.88rem;
+}
+
+.mobile-menu__stores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.mobile-menu__store {
+  justify-content: center;
+  min-width: 0;
+  height: 42px;
+  padding: 0 8px;
+  gap: 6px;
+}
+
+.mobile-menu__store svg {
+  width: 17px;
+  height: 17px;
+}
+
+.mobile-menu__store span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.78rem;
+}
+
+.mobile-menu__store small {
+  font-size: 0.56rem;
+}

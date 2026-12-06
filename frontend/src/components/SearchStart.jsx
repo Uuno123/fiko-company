@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ChevronRight, Clock, X } from 'lucide-react'
+import { ChevronRight, Clock, X } from 'lucide-react'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEtaRange } from '../lib/delivery.js'
 import { formatStars } from '../lib/score.js'
@@ -31,6 +31,9 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
 
   return (
     <div className="search-start">
+      {/* Uusi ilme (käyttäjän pyyntö 6.12.2026, top 5 ennallaan): viimeisimmät
+          haut pieninä harmaina sanoina vierekkäin, ruokalajit tekstilistana
+          ilman laattoja ja lopussa hillitty linkki kaikkiin ravintoloihin. */}
       {recent.length > 0 && (
         <section className="search-start__section">
           <div className="search-start__head">
@@ -46,15 +49,15 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
               Tyhjennä
             </button>
           </div>
-          <ul className="search-start__recent">
+          <ul className="search-start__chips">
             {recent.map((term) => (
               <li key={term}>
                 <Link to={`/haku?q=${encodeURIComponent(term)}`} onClick={onNavigate}>
-                  <Clock size={17} strokeWidth={2} aria-hidden="true" />
-                  <span>{term}</span>
+                  <Clock size={14} strokeWidth={2.2} aria-hidden="true" />
+                  {term}
                 </Link>
                 <button type="button" aria-label={`Poista haku ${term}`} onClick={() => removeRecent(term)}>
-                  <X size={16} strokeWidth={2.2} aria-hidden="true" />
+                  <X size={13} strokeWidth={2.4} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -104,28 +107,18 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
       {categories.length > 0 && (
         <section className="search-start__section">
           <div className="search-start__head">
-            <h3>Mieliteot</h3>
+            <h3>Ruokalajit</h3>
           </div>
-          <div className="search-start__moods">
+          <ul className="search-start__cats">
             {categories.map((category) => (
-              <Link
-                key={category}
-                to={`/haku?q=${encodeURIComponent(category)}`}
-                className="search-start__mood"
-                onClick={onNavigate}
-              >
-                <span>
-                  <strong>{category}</strong>
-                  {counts.get(category) ? (
-                    <small>
-                      {counts.get(category)} {counts.get(category) === 1 ? 'ravintola' : 'ravintolaa'}
-                    </small>
-                  ) : null}
-                </span>
-                <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
-              </Link>
+              <li key={category}>
+                <Link to={`/haku?q=${encodeURIComponent(category)}`} onClick={onNavigate}>
+                  <span>{category}</span>
+                  {counts.get(category) ? <small>{counts.get(category)}</small> : null}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
@@ -135,7 +128,7 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
         onClick={onNavigate}
       >
         Selaa kaikkia ravintoloita
-        <ArrowRight size={17} strokeWidth={2.2} aria-hidden="true" />
+        <ChevronRight size={17} strokeWidth={2.2} aria-hidden="true" />
       </Link>
     </div>
   )

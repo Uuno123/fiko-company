@@ -693,7 +693,6 @@ function Home() {
                 aria-label="Hae Bidropista"
                 placeholder="Mitä tekis mieli?"
                 value={searchQuery}
-                autoFocus
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && searchQuery.trim()) {
