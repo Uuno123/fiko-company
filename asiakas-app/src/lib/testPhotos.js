@@ -12,7 +12,7 @@ const wolt = (id) => `https://imageproxy.wolt.com/assets/${id}?w=600`
 export const TEST_COLLAGE_PHOTOS = [
   [
     wolt('6810cc1ab4526c355f4c532e'), // Marina Pizzeria
-    wolt('6735be5986f45b72713e2127'), // McDonald's
+    'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg', // McDonald's (Uber Eatsin kuva, vain testiin 6.12.2026)
     wolt('697ca18d8d71993ce3310d3c'), // Hook Kuopio
     wolt('673214b4d626ac704e40c07d'), // Kruunu Kebab
     wolt('6900e59a1c0a709b4414269a'), // Kuopion Pizzatori
