@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { LogOut, Mail, MapPin, Phone, Trash2, User } from 'lucide-react'
 import SettingsLayout from '../components/SettingsLayout.jsx'
-import FavoritesSection from '../components/FavoritesSection.jsx'
 import { SettingsRow } from '../components/SettingsRow.jsx'
 import ProfileEditSheet from '../components/ProfileEditSheet.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
@@ -12,7 +11,7 @@ import '../pages/AuthForm.css'
 import './Settings.css'
 
 // Omat tiedot ryhmiteltynä listana (käyttäjän valinta 27.10.2026): henkilötiedot,
-// toimitusosoite, lempipaikat ja tili. Nimen, puhelimen ja osoitteen rivi avaa
+// toimitusosoite ja tili (lempipaikat poistettu 8.12.2026). Nimen, puhelimen ja osoitteen rivi avaa
 // muokkausikkunan keskelle näyttöä (ProfileEditSheet, käyttäjän pyyntö).
 function SettingsProfile() {
   const { customer, signOut } = useAuth()
@@ -90,7 +89,6 @@ function SettingsProfile() {
         </div>
       </section>
 
-      <FavoritesSection customerId={customer?.id} />
 
       <section className="settings-section">
         <div className="settings-section__head">

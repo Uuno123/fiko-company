@@ -784,7 +784,11 @@ function Home() {
       <HomeSidebar />
       <main className="home-content">
         <div className="home-main">
-          {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOpenApp={() => setAppSheetOpen(true)} />}
+          {menuOpen && <MobileMenu
+              onClose={() => setMenuOpen(false)}
+              onOpenApp={() => setAppSheetOpen(true)}
+              onOpenSearch={() => (window.matchMedia('(min-width: 781px)').matches ? setDesktopSearchOpen(true) : setSearchOpen(true))}
+            />}
 
           {appSheetOpen && (
             <BottomSheet compact onClose={() => setAppSheetOpen(false)} labelledBy="app-sheet-title">

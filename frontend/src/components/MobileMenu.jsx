@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Bell, CreditCard, LifeBuoy, ReceiptText, Tag, UserRound } from 'lucide-react'
+import { Bell, CreditCard, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import './MobileMenu.css'
@@ -38,7 +38,7 @@ const STORES = [
 // mallikuvan mukaan (9.11.2026): ylhäällä isot Liity- ja Kirjaudu sisään
 // -napit, alla pelkät tekstilinkit ilman ikoneita ja alareunassa
 // sovellusnosto. Kirjautuneelle tervehdys ja tilin linkit.
-export default function MobileMenu({ onClose, onOpenApp }) {
+export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   const { isAuthenticated, customer, signOut } = useAuth()
   const location = useLocation()
   const [leaving, setLeaving] = useState(false)
@@ -63,7 +63,10 @@ export default function MobileMenu({ onClose, onOpenApp }) {
 
   const firstName = customer?.name?.split(' ')[0]
   // Kirjautuneen ikonilista (käyttäjän mallikuva 9.11.2026).
+  // Haku ensimmäisenä kirjautuneen valikossa (käyttäjän pyyntö 8.12.2026):
+  // avaa sivun oman hakunäkymän.
   const accountLinks = [
+    ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku', icon: Search }] : []),
     { to: '/omat-tilaukset', label: 'Tilaukset', icon: ReceiptText },
     { to: '/asetukset/maksutavat', label: 'Maksutavat', icon: CreditCard },
     { to: `/haku?q=${encodeURIComponent('Tarjoukset')}`, label: 'Tarjoukset', icon: Tag },
@@ -99,7 +102,7 @@ export default function MobileMenu({ onClose, onOpenApp }) {
               </span>
             </Link>
             <ul className="mobile-menu__list mobile-menu__list--account">
-              {accountLinks.map(({ to, href, label, icon: Icon }) => {
+              {accountLinks.map(({ to, href, action, label, icon: Icon }) => {
                 const content = (
                   <>
                     <Icon size={20} strokeWidth={2} aria-hidden="true" />
@@ -108,7 +111,18 @@ export default function MobileMenu({ onClose, onOpenApp }) {
                 )
                 return (
                   <li key={label}>
-                    {href ? (
+                    {action ? (
+                      <button
+                        type="button"
+                        className="mobile-menu__row mobile-menu__row--button"
+                        onClick={() => {
+                          close()
+                          action()
+                        }}
+                      >
+                        {content}
+                      </button>
+                    ) : href ? (
                       <a href={href} className="mobile-menu__row" onClick={close}>
                         {content}
                       </a>
@@ -131,7 +145,6 @@ export default function MobileMenu({ onClose, onOpenApp }) {
             >
               Kirjaudu ulos
             </button>
-            <div className="mobile-menu__divider" />
           </>
         ) : (
           <>
@@ -149,21 +162,25 @@ export default function MobileMenu({ onClose, onOpenApp }) {
           </>
         )}
 
-        <ul className="mobile-menu__list">
-          {links.map(({ to, href, label }) => (
-            <li key={label}>
-              {href ? (
-                <a href={href} className="mobile-menu__link" onClick={close}>
-                  {label}
-                </a>
-              ) : (
-                <Link to={to} className="mobile-menu__link" onClick={close}>
-                  {label}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
+        {/* Kirjautuneelle ei tekstilinkkejä (käyttäjän pyyntö 8.12.2026):
+            tilin ikonilista riittää. */}
+        {!isAuthenticated && (
+          <ul className="mobile-menu__list">
+            {links.map(({ to, href, label }) => (
+              <li key={label}>
+                {href ? (
+                  <a href={href} className="mobile-menu__link" onClick={close}>
+                    {label}
+                  </a>
+                ) : (
+                  <Link to={to} className="mobile-menu__link" onClick={close}>
+                    {label}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
 
         {/* Sovellusnosto alareunassa: oma kuvake, lyhyt teksti ja nappi, joka
             avaa saman sovellusikkunan kuin "Avaa sovellus". */}

@@ -77,7 +77,7 @@ export default function MainHeader({ search, flatUntilScroll }) {
 
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
 
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOpenApp={() => setAppSheetOpen(true)} />}
+      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOpenApp={() => setAppSheetOpen(true)} onOpenSearch={() => setSearchOpen(true)} />}
 
       {appSheetOpen && (
         <BottomSheet compact onClose={() => setAppSheetOpen(false)} labelledBy="app-sheet-title">

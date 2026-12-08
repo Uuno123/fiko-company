@@ -26,15 +26,23 @@ export function captureAmount(order, intent) {
   const food = Number(intent.metadata?.foodCents)
   const foodCents = Number.isInteger(food) && food > 0 ? food : order.subtotal_cents + order.service_fee_cents - order.discount_cents
   const deliveryCents = order.delivery_method === 'delivery' ? (order.delivery_price_cents ?? 0) : 0
-  return Math.min(foodCents + deliveryCents, intent.amount_capturable)
+  return Math.min(foodCents + deliveryCents + premiumFee(order, intent), intent.amount_capturable)
+}
+
+// Premium-kuljetuksen lisämaksu palvelimen laskemana (PaymentIntentin metadata).
+export function premiumFee(order, intent) {
+  if (order.delivery_method !== 'delivery') return 0
+  const fee = Number(intent?.metadata?.premiumFeeCents)
+  return Number.isInteger(fee) && fee > 0 ? fee : 0
 }
 
 // Jako: ravintolalle koko ruokasumma (delivon alennuskoodit ovat delivon
 // kustannus, kumppaniehdot), kuljettajalle koko sovittu kuljetushinta
 // (kirjattu tilaukselle sopimuksessa), delivolle loput (palvelumaksu - alennukset).
-export function splitCapture(order, capturedCents) {
+// premiumCents: Premium-kuljetuksen lisämaksu menee kokonaan kuljettajalle.
+export function splitCapture(order, capturedCents, premiumCents = 0) {
   const restaurantCents = order.subtotal_cents
-  const courierCents = order.delivery_method === 'delivery' ? (order.courier_fee_cents ?? 0) : 0
+  const courierCents = order.delivery_method === 'delivery' ? (order.courier_fee_cents ?? 0) + premiumCents : 0
   return {
     restaurant_cents: restaurantCents,
     courier_cents: courierCents,
@@ -91,7 +99,7 @@ export async function settleOrder(order, { stripe, store }) {
     order_id: order.id,
     payment_intent_id: intent.id,
     captured_cents: capturedCents,
-    ...splitCapture(order, capturedCents),
+    ...splitCapture(order, capturedCents, premiumFee(order, intent)),
   })
   await store.setPaymentStatus(order, 'captured')
   return 'captured'

@@ -447,3 +447,43 @@
 .mobile-menu__store small {
   font-size: 0.56rem;
 }
+
+/* Tietokoneella valikossa ei sovellusosiota (käyttäjän pyyntö 8.12.2026). */
+@media (min-width: 781px) {
+  .mobile-menu__app {
+    display: none;
+  }
+}
+
+/* Kirjaudu ulos erotettuna tililinkeistä ohuella viivalla (käyttäjän pyyntö
+   8.12.2026): koko leveyden rivi samassa linjassa linkkien kanssa, ei irrallinen. */
+.mobile-menu__list--account {
+  margin-bottom: 0;
+}
+
+.mobile-menu__signout {
+  align-self: stretch;
+  margin-top: 8px;
+  padding: 14px 0;
+  border-top: 1px solid #f0f0f0;
+  text-align: left;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.mobile-menu__signout:hover {
+  color: var(--delivo-black);
+}
+
+/* Haku-rivi on nappi, mutta näyttää samalta kuin muut tilin rivit (8.12.2026). */
+.mobile-menu__row--button {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}

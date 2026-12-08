@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bike, Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
 import { useCart } from '../lib/CartContext.jsx'
 import { formatPrice } from '../lib/format.js'
+import { formatStars } from '../lib/score.js'
 import { areAllGroupsValid, buildSelectedOptionsPayload, getDefaultSelection, getOptionGroups } from '../lib/menuOptions.js'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { getRestaurants } from '../lib/api.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import { searchRestaurants } from '../lib/searchEngine.js'
-import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
+import { offerBadge } from '../lib/offers.js'
+import { DELIVERY_PRICE_FROM } from '../lib/delivery.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
@@ -19,18 +21,26 @@ import './SearchSuggest.css'
 // Haku sietää pieniä kirjoitusvirheitä ("pizzta" -> "pizza") trigram-
 // samankaltaisuuden avulla (search_restaurants/search_menu_items, ks.
 // migraatio 0027) - pelkkä ilike vaatisi tarkan osajonon.
-export function RestaurantResultCard({ restaurant: r, onNavigate }) {
+// placeholderHref: täyteravintolan kortti linkkinä (esim. hakuun), muuten ei-linkki.
+export function RestaurantResultCard({ restaurant: r, onNavigate, placeholderHref }) {
+  // Sama tarjousmerkki kuin etusivun korteissa (käyttäjän pyyntö 8.12.2026).
+  const badge = r.isPlaceholder && !placeholderHref ? null : offerBadge(r)
   // Täyteravintolalla ei ole omaa sivua - kortti näkyy mutta ei ole linkki,
   // kuten etusivullakin (RestaurantCard disabled).
-  const Wrapper = r.isPlaceholder ? 'div' : Link
-  const wrapperProps = r.isPlaceholder
+  const disabled = r.isPlaceholder && !placeholderHref
+  const Wrapper = disabled ? 'div' : Link
+  const wrapperProps = disabled
     ? { 'aria-disabled': true }
-    : { to: `/ravintola/${r.id}`, onMouseDown: (e) => e.preventDefault(), onClick: onNavigate }
+    : {
+        to: r.isPlaceholder ? placeholderHref : `/ravintola/${r.id}`,
+        onMouseDown: (e) => e.preventDefault(),
+        onClick: onNavigate,
+      }
 
   return (
     <Wrapper
       {...wrapperProps}
-      className={`search-suggest-restaurant-card${r.isPlaceholder ? ' search-suggest-restaurant-card--disabled' : ''}`}
+      className={`search-suggest-restaurant-card${disabled ? ' search-suggest-restaurant-card--disabled' : ''}`}
     >
       <div className="search-suggest-restaurant-card__media">
         {/* Isossa kortissa ravintolan oma kuva eikä ketjun logo (käyttäjän pyyntö 2.11.2026). */}
@@ -39,31 +49,40 @@ export function RestaurantResultCard({ restaurant: r, onNavigate }) {
         ) : (
           <RestaurantAvatarPlaceholder name={r.name} />
         )}
+        {badge && <span className="search-suggest-restaurant-card__badge">{badge.text}</span>}
       </div>
       <div className="search-suggest-restaurant-card__body">
         <span className="search-suggest-restaurant-card__name">{r.name}</span>
-        {r.category && <span className="search-suggest-restaurant-card__category">{r.category}</span>}
+        <span className="search-suggest-restaurant-card__category">{r.category || 'Ravintola'}</span>
       </div>
-      <span className="search-suggest-restaurant-card__meta">
-        {/* Ilmainen kuljetus tekstinä ilman ikonia ja hintaa (2.11.2026). */}
-        {r.free_delivery ? (
-          <span className="search-suggest-restaurant-card__fee--free">Ilmainen kuljetus</span>
-        ) : (
-          <>
-            <Bike size={14} aria-hidden="true" />
-            <span>{DELIVERY_PRICE_RANGE}</span>
-          </>
-        )}
-        {r.pickup_estimate_minutes && <span>· {r.pickup_estimate_minutes} min</span>}
-      </span>
+      <DeliveryMeta shop={r} className="search-suggest-restaurant-card__meta" />
     </Wrapper>
+  )
+}
+
+// Kuljetusrivi: pyörä, hinta (ilmainen oranssina) ja aika; tuotteilla myös arvio.
+function DeliveryMeta({ shop, className, withRating = false }) {
+  if (!shop) return null
+  return (
+    <span className={className}>
+      {/* Kuljetus pienenä badgena ilman ikonia (käyttäjän valinta 8.12.2026). */}
+      <span className={`search-suggest-fee${shop.free_delivery ? ' is-free' : ''}`}>
+        {shop.free_delivery ? 'Ilmainen kuljetus' : DELIVERY_PRICE_FROM}
+      </span>
+      {shop.pickup_estimate_minutes ? <span>· {shop.pickup_estimate_minutes} min</span> : null}
+      {withRating && shop.rating != null ? (
+        <span className="search-suggest-meta__rating">
+          · <Star size={12} strokeWidth={2.2} aria-hidden="true" /> {formatStars(shop.rating)}
+        </span>
+      ) : null}
+    </span>
   )
 }
 
 // Tuotekortti hakutuloksissa (käyttäjän pyyntö 6.12.2026): vain kuvalliset
 // tuotteet, + lisää suoraan ostoskoriin. Jos tuotteella on pakollisia
 // valintoja, joita oletukset eivät täytä, avataan ravintolan sivu.
-function ItemResultCard({ item, onNavigate }) {
+function ItemResultCard({ item, shop, onNavigate }) {
   const cart = useCart()
   const navigate = useNavigate()
   const [state, setState] = useState('idle')
@@ -114,16 +133,20 @@ function ItemResultCard({ item, onNavigate }) {
           {state === 'added' ? <Check size={15} strokeWidth={2.6} /> : <Plus size={16} strokeWidth={2.4} />}
         </button>
       </span>
-      <span className="search-suggest-item__price">{formatPrice(item.price_cents)}</span>
-      <span className="search-suggest-item__name">{item.name}</span>
-      <span className="search-suggest-item__shop">{item.restaurant_name}</span>
+      {/* Tiedot kuvan oikealla puolella (mallikuva 8.12.2026). */}
+      <span className="search-suggest-item__info">
+        <span className="search-suggest-item__price">{formatPrice(item.price_cents)}</span>
+        <span className="search-suggest-item__name">{item.name}</span>
+        <span className="search-suggest-item__shop">{item.restaurant_name}</span>
+        <DeliveryMeta shop={shop} className="search-suggest-item__meta" withRating />
+      </span>
     </Link>
   )
 }
 
 // Tuoterivi vierityksellä; tietokoneella nuolinapit reunoilla (käyttäjän
 // pyyntö 6.12.2026), näkyvät vain kun siihen suuntaan voi vierittää.
-function ItemRow({ items, onNavigate }) {
+function HRow({ children, count }) {
   const rowRef = useRef(null)
   const [edges, setEdges] = useState({ left: false, right: false })
 
@@ -137,7 +160,7 @@ function ItemRow({ items, onNavigate }) {
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [items.length])
+  }, [count])
 
   function scrollBy(dir) {
     const el = rowRef.current
@@ -150,23 +173,21 @@ function ItemRow({ items, onNavigate }) {
         <button
           type="button"
           className="search-suggest-items__arrow search-suggest-items__arrow--left"
-          aria-label="Edelliset tuotteet"
+          aria-label="Edelliset"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => scrollBy(-1)}
         >
           <ChevronLeft size={18} strokeWidth={2.4} />
         </button>
       )}
-      <div className="search-suggest-items" ref={rowRef} onScroll={update}>
-        {items.map((item) => (
-          <ItemResultCard key={item.id} item={item} onNavigate={onNavigate} />
-        ))}
+      <div className="search-suggest-hrow" ref={rowRef} onScroll={update}>
+        {children}
       </div>
       {edges.right && (
         <button
           type="button"
           className="search-suggest-items__arrow search-suggest-items__arrow--right"
-          aria-label="Seuraavat tuotteet"
+          aria-label="Seuraavat"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => scrollBy(1)}
         >
@@ -283,6 +304,21 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
       .slice(0, 10)
   }, [itemResults, shopItems])
 
+  // Tuotteen ravintolan kuljetustiedot (hakutulos tai kaikkien ravintoloiden lista).
+  const shopById = useMemo(() => {
+    const map = new Map()
+    for (const r of [...allRestaurants, ...shownRestaurants]) if (r.id) map.set(r.id, r)
+    for (const i of itemResults) {
+      if (i.restaurant_id && !map.has(i.restaurant_id))
+        map.set(i.restaurant_id, {
+          free_delivery: i.restaurant_free_delivery,
+          pickup_estimate_minutes: i.restaurant_pickup_estimate_minutes,
+          rating: i.restaurant_rating,
+        })
+    }
+    return map
+  }, [allRestaurants, shownRestaurants, itemResults])
+
   const hasResults = shownRestaurants.length > 0
   const trimmed = query?.trim() ?? ''
 
@@ -318,20 +354,27 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
               Katso kaikki
             </Link>
           </div>
-          <div className="search-suggest-restaurants search-suggest-restaurants--grid">
+          <HRow count={shownRestaurants.length}>
             {shownRestaurants.map((r) => (
               <RestaurantResultCard key={r.id} restaurant={r} onNavigate={onNavigate} />
             ))}
-          </div>
+          </HRow>
         </div>
       )}
 
       {shownItems.length > 0 && (
         <div className="search-suggest-section">
           <div className="search-suggest-section__header">
-            <h3 className="search-suggest-section__title">Tuotteet</h3>
+            <h3 className="search-suggest-section__title">Hakutulokset</h3>
+            <Link to={seeAllHref} className="search-suggest-section__all" onClick={onNavigate}>
+              Katso kaikki
+            </Link>
           </div>
-          <ItemRow items={shownItems} onNavigate={onNavigate} />
+          <div className="search-suggest-itemlist">
+            {shownItems.map((item) => (
+              <ItemResultCard key={item.id} item={item} shop={shopById.get(item.restaurant_id)} onNavigate={onNavigate} />
+            ))}
+          </div>
         </div>
       )}
 

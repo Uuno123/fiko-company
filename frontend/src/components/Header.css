@@ -2098,3 +2098,10 @@
     max-width: 240px !important;
   }
 }
+
+/* Ostoskori hieman kauemmas tilin ikonista (käyttäjän pyyntö 8.12.2026). */
+@media (min-width: 641px) {
+  .site-header .site-header__right .cart-menu {
+    margin-right: 6px;
+  }
+}

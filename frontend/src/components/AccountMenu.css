@@ -395,3 +395,32 @@
 .auth-login-btn__text {
   display: none;
 }
+
+/* Työpöydällä henkilöikoni harmaalla pyöreällä taustalla ilman mustaa
+   nimikirjainpalloa ja nuolta (käyttäjän pyyntö 8.12.2026). Ostoskori ennallaan. */
+@media (min-width: 641px) {
+  .account-menu__trigger .account-menu__avatar,
+  .account-menu__trigger .account-menu__trigger-chevron {
+    display: none !important;
+  }
+
+  .account-menu__trigger {
+    padding: 0 !important;
+    background: none !important;
+  }
+
+  .account-menu__icon-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--round-button-bg, #f1f1ef);
+    color: var(--delivo-black);
+  }
+
+  .account-menu__icon-avatar svg {
+    width: 19px;
+    height: 19px;
+  }
+}
