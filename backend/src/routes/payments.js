@@ -7,6 +7,9 @@ import { dealPriceCents } from '../lib/dailyDeals.js'
 const router = Router()
 
 const SERVICE_FEE_CENTS = 49
+// Premium-kuljetus (8.12.2026): kiinteä lisämaksu, joka menee kuljettajalle.
+// Sama arvo kuin frontendin lib/delivery.js PREMIUM_FEE_CENTS.
+const PREMIUM_FEE_CENTS = 199
 const MIN_CHARGE_CENTS = 50 // Stripe EUR-minimi
 // Kuljetushinnasta sovitaan kuljettajan kanssa tilauksen jälkeen (migraatio 0058),
 // joten kortilta varataan suurin mahdollinen hinta. Veloitus tehdään vasta kun
@@ -59,7 +62,7 @@ router.post('/create-intent', async (req, res) => {
     return res.status(503).json({ error: 'Tilausten käsittely vaatii Supabase-yhteyden.' })
   }
 
-  const { restaurantId, deliveryMethod, promoCode, lines } = req.body ?? {}
+  const { restaurantId, deliveryMethod, promoCode, lines, premium } = req.body ?? {}
 
   if (!restaurantId || !Array.isArray(lines) || lines.length === 0) {
     return res.status(400).json({ error: 'Virheellinen tilaus.' })
@@ -134,7 +137,8 @@ router.post('/create-intent', async (req, res) => {
 
   // Ruoka + palvelumaksu - alennus. Kuljetus tulee tähän vasta sovittuna.
   const foodCents = Math.max(MIN_CHARGE_CENTS, subtotalCents + serviceFeeCents - discountCents)
-  const authorizedCents = foodCents + maxDeliveryCents
+  const premiumFeeCents = deliveryMethod === 'delivery' && premium === true ? PREMIUM_FEE_CENTS : 0
+  const authorizedCents = foodCents + maxDeliveryCents + premiumFeeCents
 
   try {
     const intent = await stripe.paymentIntents.create({
@@ -153,6 +157,7 @@ router.post('/create-intent', async (req, res) => {
         // Palvelimen laskema ruokaosuus: veloitus ei luota asiakkaan tallentamiin summiin.
         foodCents: String(foodCents),
         maxDeliveryCents: String(maxDeliveryCents),
+        premiumFeeCents: String(premiumFeeCents),
       },
     })
 
@@ -165,6 +170,7 @@ router.post('/create-intent', async (req, res) => {
       discountCents,
       totalCents: foodCents,
       maxDeliveryCents,
+      premiumFeeCents,
       authorizedCents,
       promoCode: appliedPromoCode,
     })

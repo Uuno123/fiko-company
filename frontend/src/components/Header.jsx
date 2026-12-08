@@ -6,6 +6,7 @@ import AccountMenu from './AccountMenu.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import SearchSuggest from './SearchSuggest.jsx'
+import SearchDialog from './SearchDialog.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { formatDisplayAddress } from '../lib/format.js'
@@ -23,6 +24,7 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
   const deliveryAddress = useDeliveryAddress()
   const [isSearchFocused, setIsSearchFocused] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuSearchOpen, setMenuSearchOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [cartBumped, setCartBumped] = useState(false)
@@ -306,14 +308,19 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
             </div>
 
             {showSuggestions && (
-              <SearchSuggest
-                query={search.value}
-                variant="dropdown"
-                onNavigate={() => {
-                  searchInputRef.current?.blur()
-                  setIsSearchFocused(false)
-                }}
-              />
+              // Tuloksia klikkaaminen ei sulje hakua (käyttäjän pyyntö 8.12.2026):
+              // mousedown ei vie fokusta hakukentästä, joten näkymä pysyy auki.
+              // Linkit ja napit toimivat silti normaalisti.
+              <div className="search-suggest-hold" onMouseDown={(e) => e.preventDefault()}>
+                <SearchSuggest
+                  query={search.value}
+                  variant="dropdown"
+                  onNavigate={() => {
+                    searchInputRef.current?.blur()
+                    setIsSearchFocused(false)
+                  }}
+                />
+              </div>
             )}
           </div>
         )}
@@ -497,7 +504,8 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
           {!hideAccount && <AccountMenu currentPath={location.pathname} variant={accountMenuVariant} />}
         </div>
       </div>
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOpenSearch={() => setMenuSearchOpen(true)} />}
+      {menuSearchOpen && <SearchDialog onClose={() => setMenuSearchOpen(false)} />}
     </header>
   )
 }

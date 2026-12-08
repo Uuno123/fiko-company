@@ -1,25 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
+  Bike,
   Building2,
   Check,
   ChevronRight,
   Clock,
   DoorClosed,
+  Footprints,
   MapPin,
   MessageCircle,
   Minus,
   Phone,
   Plus,
   Store,
+  Tag,
   Trash2,
   User,
   UtensilsCrossed,
   X,
+  Zap,
 } from 'lucide-react'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import AccountMenu from '../components/AccountMenu.jsx'
 import DelivoLogo from '../components/DelivoLogo.jsx'
+import MainHeader from '../components/MainHeader.jsx'
+import { RestaurantResultCard } from '../components/SearchSuggest.jsx'
+import { allFillerRestaurants } from '../lib/categories.js'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
 import AddressPickerModal from '../components/AddressPickerModal.jsx'
 import DeliveryAddressForm from '../components/DeliveryAddressForm.jsx'
@@ -29,12 +36,12 @@ import DeliveryRouteMap from '../components/DeliveryRouteMap.jsx'
 import '../components/OrderTrackingModal.css'
 import { geocodeAddress, haversineKm } from '../lib/geocode.js'
 import { getDeliveryAddress } from '../lib/deliveryAddress.js'
-import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
+import { DELIVERY_PRICE_RANGE, PREMIUM_FEE_CENTS } from '../lib/delivery.js'
 import { restaurantThumb } from '../lib/brandLogos.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
-import { getRestaurantById, createPaymentIntent } from '../lib/api.js'
+import { getRestaurantById, getRestaurants, createPaymentIntent } from '../lib/api.js'
 import { stripePromise } from '../lib/stripeClient.js'
 import {
   formatDisplayAddress,
@@ -386,6 +393,39 @@ function StripeCardSection({ clientSecret, cardName, setCardName, customerEmail,
   )
 }
 
+// Tyhjän korin alle suosituimmat ravintolat korteiksi (käyttäjän pyyntö
+// 8.12.2026: "tee hieno"): samat kortit kuin hakutuloksissa, joten tyhjästä
+// korista pääsee suoraan valitsemaan.
+function EmptyCartPicks() {
+  const [shops, setShops] = useState([])
+  useEffect(() => {
+    let cancelled = false
+    getRestaurants()
+      .then((data) => {
+        if (cancelled) return
+        // Oikeat ravintolat ensin, perään kuvalliset esittelyravintolat.
+        const pool = [...(data ?? []), ...allFillerRestaurants()].filter((r) => r.is_open !== false && r.image_url)
+        const unique = pool.filter((r, i, all) => all.findIndex((o) => o.name === r.name) === i)
+        setShops([...unique].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 4))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+  if (!shops.length) return null
+  return (
+    <section className="cart-empty__picks" aria-label="Suosittua juuri nyt">
+      <h2>Suosittua juuri nyt</h2>
+      <div className="search-suggest-hrow cart-empty__picks-row">
+        {shops.map((r) => (
+          <RestaurantResultCard key={r.id ?? r.name} restaurant={r} placeholderHref={`/haku?q=${encodeURIComponent(r.name)}`} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Cart() {
   const cart = useCart()
   const { session, customer, isAuthenticated, status: authStatus } = useAuth()
@@ -446,6 +486,9 @@ function Cart() {
   const [payAnim, setPayAnim] = useState(null)
   const paymentElementRef = useRef(null)
   const [quickPayMethod, setQuickPayMethod] = useState('visa')
+  const [payListOpen, setPayListOpen] = useState(false)
+  // Premium-kuljetus: lisämaksu, tilaus etusijalla kuljettajille (8.12.2026).
+  const [premium, setPremium] = useState(false)
   const fetchedRestaurantIds = useRef(new Set())
 
   // Kassa näyttää aina yhden ravintolan tilauksen - oletuksena korin
@@ -531,7 +574,8 @@ function Cart() {
   const promoApplies = Boolean(promo) && (!promo.pickupOnly || delivery.method === 'pickup')
   const discountCents = promoApplies ? Math.min(promo.discountCents, activeSubtotal) : 0
   // Kotiinkuljetuksessa kuljetus lisätään vasta sovittuna.
-  const totalNow = activeSubtotal + serviceFee - discountCents
+  const premiumNow = delivery.method === 'delivery' && premium ? PREMIUM_FEE_CENTS : 0
+  const totalNow = activeSubtotal + serviceFee - discountCents + premiumNow
 
   function resumeCheckout(restaurantId) {
     if (restaurants[restaurantId]?.is_open === false) return
@@ -662,6 +706,7 @@ function Cart() {
         deliveryMethod: delivery.method,
         promoCode: promoApplies ? promo.code : null,
         lines,
+        premium: premiumNow > 0,
       })
       setPaymentIntent(intent)
       setStep('payment')
@@ -758,6 +803,8 @@ function Cart() {
         discount_cents: totals.discountCents,
         promo_code: totals.promoCode,
         total_cents: totals.totalCents,
+        // Premium omiin sarakkeisiinsa (migraatio 0069) vain, kun se on valittu.
+        ...(premiumNow > 0 ? { delivery_premium: true, premium_fee_cents: premiumNow } : {}),
         estimated_ready_at: estimatedReadyAt.toISOString(),
         // Kortin varaus, jonka backend veloittaa ravintolan hyväksyessä.
         ...(paymentIntentId ? { payment_intent_id: paymentIntentId } : {}),
@@ -816,7 +863,7 @@ function Cart() {
           serviceFeeCents: serviceFee,
           discountCents,
           promoCode: promoApplies ? promo.code : null,
-          totalCents: totalNow,
+          totalCents: totalNow - premiumNow,
         },
       })
       // Käsittely näkyy vähintään hetken, sitten onnistuminen ennen vahvistusta.
@@ -828,7 +875,7 @@ function Cart() {
         buildTrackingOrder({
           orderRow,
           readyAt: estimatedReadyAt,
-          totalCents: totalNow,
+          totalCents: totalNow - premiumNow,
           group: activeGroup,
         }),
       )
@@ -954,9 +1001,16 @@ function Cart() {
 
   return (
     <div className="page page--cart">
+      {/* Uusi ostoskori (käyttäjän valinta 8.12.2026): tietokoneella sivuston
+          normaali yläpalkki, logo vasemmalla - ei keskitettyä logoa. */}
+      {step !== 'success' && (
+        <div className="cart-mainheader">
+          <MainHeader />
+        </div>
+      )}
       {/* Vahvistusnäkymässä on oma "Takaisin etusivulle" -nappi. */}
       {step !== 'success' && (
-        <div className="cart-topbar">
+        <div className="cart-topbar cart-topbar--main">
           {/* Pyöreä takaisin-nuoli kuten ravintola- ja kategoriasivuilla (käyttäjä
               halusi vaihtaa "× Poistu ostoskorista" -napin). Palaa edelliselle
               sivulle; jos kassalle tultiin suoraan linkistä, etusivulle. */}
@@ -991,6 +1045,7 @@ function Cart() {
             <Link to="/" className="cart-empty__cta">
               Selaa ravintoloita
             </Link>
+            <EmptyCartPicks />
           </div>
         )}
 
@@ -1070,7 +1125,11 @@ function Cart() {
 
               {/* Järjestys käyttäjän pyynnöstä (30.10.2026): ensin toimitus vai nouto,
                   sitten tuotteet, sen jälkeen toimitus- ja yhteystiedot. */}
-              <section className="checkout-section" aria-label="Toimitus vai nouto">
+              <section className="checkout-section checkout-method" aria-label="Toimitus vai nouto">
+                {/* Oma otsikko kuten muilla osioilla (käyttäjä: yläosa oli "random", 8.12.2026). */}
+                <div className="checkout-section__head">
+                  <h2>Toimitustapa</h2>
+                </div>
                 <div className="delivery-method">
                   <span
                     className="delivery-method__thumb"
@@ -1082,48 +1141,97 @@ function Cart() {
                     className={`delivery-method__option${delivery.method === 'delivery' ? ' delivery-method__option--active' : ''}`}
                     onClick={() => setDelivery((d) => ({ ...d, method: 'delivery' }))}
                   >
-                    Kotiinkuljetus
+                    <Bike className="delivery-method__icon" size={22} strokeWidth={1.9} aria-hidden="true" />
+                    <span className="delivery-method__text">
+                      Kotiinkuljetus
+                      <small>Kuljettajat tarjoavat hinnan</small>
+                    </span>
                   </button>
                   <button
                     type="button"
                     className={`delivery-method__option${delivery.method === 'pickup' ? ' delivery-method__option--active' : ''}`}
                     onClick={() => setDelivery((d) => ({ ...d, method: 'pickup' }))}
                   >
-                    Nouto
+                    <Footprints className="delivery-method__icon" size={22} strokeWidth={1.9} aria-hidden="true" />
+                    <span className="delivery-method__text">
+                      Nouto
+                      <small>Hae itse ravintolasta</small>
+                    </span>
                   </button>
                 </div>
+                {/* Toimitusvaihtoehdot (käyttäjän pyyntö 8.12.2026): Premium on
+                    nopeampi - lisämaksu kuljettajalle ja tilaus etusijalla. */}
+                {delivery.method === 'delivery' && (
+                  <div className="checkout-speed" role="radiogroup" aria-label="Toimitusvaihtoehto">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={premium}
+                      className={`checkout-speed__option${premium ? ' is-active' : ''}`}
+                      onClick={() => setPremium(true)}
+                    >
+                      <span className="checkout-speed__text">
+                        <span className="checkout-speed__title">
+                          Premium
+                          <Zap size={15} strokeWidth={2.4} aria-hidden="true" />
+                        </span>
+                        <small>Suoraan sinulle</small>
+                      </span>
+                      <span className="checkout-speed__price">+{formatPrice(PREMIUM_FEE_CENTS)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={!premium}
+                      className={`checkout-speed__option${!premium ? ' is-active' : ''}`}
+                      onClick={() => setPremium(false)}
+                    >
+                      <span className="checkout-speed__text">
+                        Normaali
+                        <small>
+                          {(activeRestaurant?.pickup_estimate_minutes ?? 15) + 10}–{(activeRestaurant?.pickup_estimate_minutes ?? 15) + 20} min
+                        </small>
+                      </span>
+                    </button>
+                  </div>
+                )}
               </section>
 
               <section className="checkout-section">
                 <div className="checkout-section__head">
-                  <h2>Tilaus</h2>
-                  <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-link">
-                    <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
-                    Lisää tuotteita
+                  <h2>Tilauksen tuotteet</h2>
+                  <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-add">
+                    <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                    Lisää
                   </Link>
                 </div>
 
-                <ul className="cart-items">
-                  {activeGroup.lines.map((line) => (
-                    <li className="cart-item" key={line.item.id + (line.optionsKey ?? '')}>
-                      <div className="cart-item__media">
-                        {line.item.image_url ? (
-                          <img src={line.item.image_url} alt="" />
-                        ) : (
-                          <UtensilsCrossed size={20} strokeWidth={1.6} aria-hidden="true" />
-                        )}
-                      </div>
-
-                      <div className="cart-item__info">
-                        <span className="cart-item__name">{line.item.name}</span>
-                        {line.selectedOptions?.length > 0 && (
-                          <span className="cart-item__options">
-                            {line.selectedOptions.map((o) => o.name).join(', ')}
-                          </span>
-                        )}
-                        <div className="quantity-stepper quantity-stepper--sm">
-                          {/* Määrällä 1 miinus poistaa tuotteen (setQuantity 0 poistaa
-                              rivin), joten se näytetään roskakorina. */}
+                {/* Tuoterivit (käyttäjän mallikuva 8.12.2026): kuva, nimi, valinnat
+                    omilla riveillään ja hinta; oikealla määrä, josta aukeaa vaihtaja. */}
+                <ul className="checkout-items">
+                  {activeGroup.lines.map((line) => {
+                    const key = line.item.id + (line.optionsKey ?? '')
+                    return (
+                      <li className="checkout-item" key={key}>
+                        <div className="checkout-item__media">
+                          {line.item.image_url ? (
+                            <img src={line.item.image_url} alt="" />
+                          ) : (
+                            <UtensilsCrossed size={20} strokeWidth={1.6} aria-hidden="true" />
+                          )}
+                        </div>
+                        <div className="checkout-item__info">
+                          <span className="checkout-item__name">{line.item.name}</span>
+                          {line.selectedOptions?.map((o) => (
+                            <span className="checkout-item__option" key={o.optionId ?? o.name}>
+                              {o.groupName ? `${o.groupName}: ` : ''}
+                              {o.name}
+                            </span>
+                          ))}
+                          <span className="checkout-item__price">{formatPrice(lineUnitPriceCents(line) * line.quantity)}</span>
+                        </div>
+                        {/* Oma määränvalitsin aina näkyvissä (käyttäjä: ei numeroruutua, 8.12.2026). */}
+                        <div className="quantity-stepper quantity-stepper--sm checkout-item__stepper">
                           <button
                             type="button"
                             aria-label={
@@ -1152,11 +1260,9 @@ function Cart() {
                             <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
                           </button>
                         </div>
-                      </div>
-
-                      <span className="cart-item__price">{formatPrice(lineUnitPriceCents(line) * line.quantity)}</span>
-                    </li>
-                  ))}
+                      </li>
+                    )
+                  })}
                 </ul>
               </section>
 
@@ -1321,156 +1427,231 @@ function Cart() {
                 ) : (
                   // Noutopaikka selkeämmin (käyttäjän pyyntö 10.11.2026): ravintolan
                   // logo, nimi ja osoite sekä valmistumisen kellonaika (reittiohjeet pois 10.11.2026).
-                  <div className="checkout-group pickup-card">
-                    <div className="pickup-card__place">
-                      <span className="pickup-card__logo" aria-hidden="true">
-                        {restaurantLogo ? (
-                          <img
-                            src={restaurantLogo.src}
-                            alt=""
-                            className={restaurantLogo.logo ? 'brand-thumb-logo' : undefined}
-                            style={restaurantLogo.style}
-                          />
-                        ) : (
-                          <Store size={20} strokeWidth={1.8} />
-                        )}
-                      </span>
-                      <span className="pickup-card__text">
-                        <strong>{activeGroup.restaurantName}</strong>
-                        {activeRestaurant?.address && <span>{formatDisplayAddress(activeRestaurant.address)}</span>}
+                  // Nouto samoina riveinä kuin toimitustiedot (käyttäjä: "liian random", 8.12.2026):
+                  // ikoni vasemmalla, pieni otsikko ja arvo.
+                  <div className="checkout-group">
+                    <div className="checkout-group__row">
+                      <Store className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="checkout-group__field">
+                        <span>Noutopaikka</span>
+                        <span className="pickup-row__value">
+                          {activeGroup.restaurantName}
+                          {activeRestaurant?.address ? ` · ${formatDisplayAddress(activeRestaurant.address)}` : ''}
+                        </span>
                       </span>
                     </div>
-                    <div className="pickup-card__meta">
-                      <span>
-                        <Clock size={16} strokeWidth={2} aria-hidden="true" />
-                        Valmis noin klo{' '}
-                        {new Date(Date.now() + activePickupMinutes * 60_000).toLocaleTimeString('fi-FI', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                        <em> · n. {activePickupMinutes} min</em>
+                    <div className="checkout-group__row">
+                      <Clock className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="checkout-group__field">
+                        <span>Valmis noudettavaksi</span>
+                        <span className="pickup-row__value">
+                          noin klo{' '}
+                          {new Date(Date.now() + activePickupMinutes * 60_000).toLocaleTimeString('fi-FI', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}{' '}
+                          (n. {activePickupMinutes} min)
+                        </span>
                       </span>
                     </div>
                   </div>
                 )}
               </section>
 
-              <section className="checkout-section">
-                <div className="checkout-section__head">
-                  <h2>Yhteystiedot</h2>
-                </div>
-                <div className="checkout-group">
-                  <label className="checkout-group__row" htmlFor="delivery-name">
-                    <User className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="checkout-group__field">
-                      <span>Nimi</span>
-                      <input
-                        id="delivery-name"
-                        type="text"
-                        autoComplete="name"
-                        placeholder="Etunimi Sukunimi"
-                        value={delivery.name}
-                        onChange={updateDelivery('name')}
-                      />
-                    </span>
-                  </label>
-
-                  <label className="checkout-group__row" htmlFor="delivery-phone">
-                    <Phone className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
-                    <span className="checkout-group__field">
-                      <span>Puhelin</span>
-                      <span className="checkout-group__phone">
-                        {/* Suomen lippu numeron edessä (käyttäjän pyyntö 30.10.2026). */}
-                        <svg className="checkout-group__flag" viewBox="0 0 18 11" aria-hidden="true">
-                          <rect width="18" height="11" fill="#fff" />
-                          <rect x="5" width="3" height="11" fill="#002f6c" />
-                          <rect y="4" width="18" height="3" fill="#002f6c" />
-                        </svg>
-                        <span className="checkout-group__prefix">+358</span>
+              {/* Yhteystiedot piiloon (käyttäjän pyyntö 8.12.2026): nimi ja puhelin tulevat
+                  tililtä. Osio näkyy vain, jos jompikumpi puuttuu tai on virheellinen. */}
+              {(!delivery.name?.trim() || !delivery.phone?.trim() || detailsErrors.name || detailsErrors.phone) && (
+                <section className="checkout-section">
+                  <div className="checkout-section__head">
+                    <h2>Yhteystiedot</h2>
+                  </div>
+                  <div className="checkout-group">
+                    <label className="checkout-group__row" htmlFor="delivery-name">
+                      <User className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="checkout-group__field">
+                        <span>Nimi</span>
                         <input
-                          id="delivery-phone"
-                          type="tel"
-                          autoComplete="tel"
-                          placeholder="40 123 4567"
-                          value={delivery.phone}
-                          onChange={updateDelivery('phone')}
+                          id="delivery-name"
+                          type="text"
+                          autoComplete="name"
+                          placeholder="Etunimi Sukunimi"
+                          value={delivery.name}
+                          onChange={updateDelivery('name')}
                         />
                       </span>
-                    </span>
-                  </label>
+                    </label>
+  
+                    <label className="checkout-group__row" htmlFor="delivery-phone">
+                      <Phone className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
+                      <span className="checkout-group__field">
+                        <span>Puhelin</span>
+                        <span className="checkout-group__phone">
+                          {/* Suomen lippu numeron edessä (käyttäjän pyyntö 30.10.2026). */}
+                          <svg className="checkout-group__flag" viewBox="0 0 18 11" aria-hidden="true">
+                            <rect width="18" height="11" fill="#fff" />
+                            <rect x="5" width="3" height="11" fill="#002f6c" />
+                            <rect y="4" width="18" height="3" fill="#002f6c" />
+                          </svg>
+                          <span className="checkout-group__prefix">+358</span>
+                          <input
+                            id="delivery-phone"
+                            type="tel"
+                            autoComplete="tel"
+                            placeholder="40 123 4567"
+                            value={delivery.phone}
+                            onChange={updateDelivery('phone')}
+                          />
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                  {detailsErrors.name && <span className="payment-field__error">{detailsErrors.name}</span>}
+                  {detailsErrors.phone && <span className="payment-field__error">{detailsErrors.phone}</span>}
+                </section>
+              )}
+
+              {/* Maksu (käyttäjän mallikuva 8.12.2026): maksutapa riveinä,
+                  valitun alla veloitettava summa, ja koodikenttä suoraan näkyvissä. */}
+              <section className="checkout-section checkout-paysection">
+                <div className="checkout-section__head">
+                  <h2>Maksu</h2>
                 </div>
-                {detailsErrors.name && <span className="payment-field__error">{detailsErrors.name}</span>}
-                {detailsErrors.phone && <span className="payment-field__error">{detailsErrors.phone}</span>}
+                <div className="checkout-box">
+                {(() => {
+                  const current = QUICK_PAY_METHODS.find((m) => m.key === quickPayMethod) ?? QUICK_PAY_METHODS[0]
+                  return (
+                    <button
+                      type="button"
+                      className="checkout-payrow"
+                      aria-expanded={payListOpen}
+                      onClick={() => setPayListOpen((v) => !v)}
+                    >
+                      <span className="checkout-pay__icon">{current.icon}</span>
+                      <span className="checkout-payrow__text">
+                        {current.label}
+                        <small>Veloitetaan {formatPrice(totalNow)}</small>
+                      </span>
+                      <ChevronRight className={`checkout-payrow__chev${payListOpen ? ' is-open' : ''}`} size={18} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  )
+                })()}
+                {payListOpen && (
+                  <div className="checkout-pay" role="radiogroup" aria-label="Maksutapa">
+                    {QUICK_PAY_METHODS.map((method) => {
+                      const selected = method.key === quickPayMethod
+                      return (
+                        <button
+                          type="button"
+                          key={method.key}
+                          role="radio"
+                          aria-checked={selected}
+                          className={`checkout-pay__option${selected ? ' checkout-pay__option--active' : ''}`}
+                          onClick={() => {
+                            setQuickPayMethod(method.key)
+                            setPayListOpen(false)
+                          }}
+                        >
+                          <span className="checkout-pay__icon">{method.icon}</span>
+                          <span className="checkout-pay__name">{method.label}</span>
+                          <span className="checkout-pay__radio" aria-hidden="true">
+                            {selected && <Check size={13} strokeWidth={3} />}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+                <div className="checkout-code">
+                  <Tag size={18} strokeWidth={1.9} aria-hidden="true" />
+                  {promo ? (
+                    <>
+                      <span className="checkout-code__applied">
+                        <strong>{promo.code}</strong> · {promoApplies ? promo.label : 'voimassa vain noudossa'}
+                      </span>
+                      <button type="button" className="checkout-code__btn" onClick={removePromo}>
+                        Poista
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        placeholder="Syötä alennus- tai lahjakorttikoodi"
+                        aria-label="Alennuskoodi"
+                        value={promoInput}
+                        onChange={(e) => setPromoInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            applyPromo(e)
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="checkout-code__btn"
+                        disabled={!promoInput.trim()}
+                        onClick={applyPromo}
+                      >
+                        Käytä
+                      </button>
+                    </>
+                  )}
+                </div>
+                </div>
+                {promoError && <span className="promo-code__error">{promoError}</span>}
               </section>
+
             </div>
 
             <aside className="checkout-summary">
+              {/* Yhteenveto käyttäjän mallikuvan pohjalta (8.12.2026): iso otsikko,
+                  maksujen selite, tuotteiden alkuperäinen hinta yliviivattuna
+                  alennuksessa, käytetyt tarjoukset omana kohtanaan ja iso
+                  kokonaissumma. */}
               <h2>Yhteenveto</h2>
-
               <div className="checkout-summary__rows">
                 <div className="order-summary__row">
-                  <span>Tuotteet ({groupCount(activeGroup)} kpl)</span>
-                  <span>{formatPrice(activeSubtotal)}</span>
+                  <span>Tuotteet yhteensä</span>
+                  <span>
+                    {promoApplies && <s className="order-summary__was">{formatPrice(activeSubtotal)}</s>}
+                    {formatPrice(promoApplies ? activeSubtotal - discountCents : activeSubtotal)}
+                  </span>
                 </div>
-                {/* Alennus kohdistuu vain tuotteisiin (ks. applyPromo/backendin
-                    payments.js), joten se näytetään heti tuotteiden alla. */}
-                {promoApplies && (
-                  <div className="order-summary__row order-summary__row--discount">
-                    <span>Alennus ({promo.code})</span>
-                    <span>−{formatPrice(discountCents)}</span>
-                  </div>
-                )}
                 <div className="order-summary__row">
                   <span>Kuljetus{isDeliveryOrder ? deliveryDistanceLabel : ''}</span>
                   <span>{isDeliveryOrder ? DELIVERY_PRICE_RANGE : 'Ei toimitusta'}</span>
                 </div>
+                {premiumNow > 0 && (
+                  <div className="order-summary__row">
+                    <span>Premium-kuljetus</span>
+                    <span>{formatPrice(premiumNow)}</span>
+                  </div>
+                )}
                 <div className="order-summary__row">
                   <span>Palvelumaksu</span>
                   <span>{formatPrice(serviceFee)}</span>
                 </div>
-                <div className="order-summary__row order-summary__row--total">
-                  <span>Yhteensä</span>
-                  <span>{formatPrice(totalNow)}</span>
-                </div>
-                {isDeliveryOrder && (
-                  <p className="checkout-summary__note">Kuljetuksen hinta sovitaan kuljettajan kanssa tilauksen jälkeen.</p>
-                )}
               </div>
 
-              <PromoCode
-                promo={promo}
-                promoApplies={promoApplies}
-                promoInput={promoInput}
-                setPromoInput={setPromoInput}
-                promoError={promoError}
-                onApply={applyPromo}
-                onRemove={removePromo}
-              />
+              {promoApplies && (
+                <div className="checkout-summary__offers">
+                  <div className="order-summary__row">
+                    <span>Käytetyt tarjoukset</span>
+                    <span>−{formatPrice(discountCents)}</span>
+                  </div>
+                  <small>
+                    {promo.code} · {promo.label}
+                  </small>
+                </div>
+              )}
 
-              {/* TILAPÄINEN, käyttäjän pyynnöstä simuloitu maksu - ei oikeaa
-                  Stripe-veloitusta, mutta tilaus on oikea, katso
-                  placeOrderWithSimulatedPayment. */}
-              <div className="checkout-pay" role="radiogroup" aria-label="Maksutapa">
-                <span className="checkout-pay__label">Maksutapa</span>
-                {QUICK_PAY_METHODS.map((method) => {
-                  const selected = method.key === quickPayMethod
-                  return (
-                    <button
-                      type="button"
-                      key={method.key}
-                      role="radio"
-                      aria-checked={selected}
-                      className={`checkout-pay__option${selected ? ' checkout-pay__option--active' : ''}`}
-                      onClick={() => setQuickPayMethod(method.key)}
-                    >
-                      <span className="checkout-pay__icon">{method.icon}</span>
-                      {method.label}
-                      <span className="checkout-pay__radio" aria-hidden="true">
-                        {selected && <Check size={13} strokeWidth={3} />}
-                      </span>
-                    </button>
-                  )
-                })}
+              <div className="checkout-summary__total">
+                <div>
+                  <span>Kokonaissumma</span>
+                  <small>sis. ALV{isDeliveryOrder ? ' · kuljetus sovitaan erikseen' : ''}</small>
+                </div>
+                <strong>{formatPrice(totalNow)}</strong>
               </div>
 
               {payError && <p className="checkout-notice">{payError}</p>}

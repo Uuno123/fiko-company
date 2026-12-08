@@ -5,8 +5,9 @@
   z-index: 1300;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 72px 24px 24px;
+  /* Näytön keskelle (käyttäjän pyyntö 8.12.2026), ei ylälaitaan. */
+  align-items: center;
+  padding: 24px;
 }
 
 .search-dialog__backdrop {
@@ -22,8 +23,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(680px, 100%);
-  max-height: calc(100dvh - 120px);
+  /* Koko ikkuna hieman isommaksi (käyttäjän pyyntö 8.12.2026): 680 -> 760 px. */
+  width: min(760px, 100%);
+  max-height: calc(100dvh - 90px);
   overflow: hidden;
   border-radius: 20px;
   background: #fff;

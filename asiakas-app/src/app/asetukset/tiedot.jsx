@@ -13,14 +13,13 @@ import {
   splitName,
 } from '../../../../frontend/src/lib/format'
 import { savedAddressSummary } from '../../../../frontend/src/lib/customerAddress'
-import FavoritesSection from '../../components/FavoritesSection'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 
 // Omat tiedot kuten verkkosivulla (SettingsProfile.jsx): henkilötiedot,
 // toimitusosoite ja tili ryhmiteltyinä listoina. Nimen ja puhelimen rivi avaa
 // alhaalta nousevan muokkausikkunan; tallennus customers-riville.
-// Osoitteen muokkaus: app/asetukset/osoite.jsx. Lempipaikat: FavoritesSection.
+// Osoitteen muokkaus: app/asetukset/osoite.jsx. Lempipaikat poistettu 8.12.2026.
 export default function ProfileDetailsScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -77,7 +76,6 @@ export default function ProfileDetailsScreen() {
           )}
         </SettingsSection>
 
-        <FavoritesSection customerId={customer?.id} onOpen={(id) => router.push(`/ravintola/${id}`)} />
 
         <SettingsSection title="Tili">
           <SettingsRow

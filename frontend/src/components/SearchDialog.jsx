@@ -67,11 +67,8 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
               }
             }}
           />
-          {query && (
-            <button type="button" className="search-dialog__clear" aria-label="Tyhjennä haku" onClick={() => setQuery('')}>
-              <X size={16} strokeWidth={2.2} aria-hidden="true" />
-            </button>
-          )}
+          {/* Vain yksi ruksi (käyttäjän pyyntö 8.12.2026): tyhjennysnappi pois,
+              sulkunappi jää. */}
           <button type="button" className="search-dialog__close" aria-label="Sulje haku" onClick={onClose}>
             <X size={20} strokeWidth={2} aria-hidden="true" />
           </button>

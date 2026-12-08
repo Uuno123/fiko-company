@@ -5,6 +5,10 @@ import { DELIVERY_BID } from './deliveryTime.js'
 // näytetään haarukka yhdestä paikasta.
 const euros = (cents) => (cents / 100).toFixed(2).replace('.', ',')
 export const DELIVERY_PRICE_RANGE = `${euros(DELIVERY_BID.minCents)}–${euros(DELIVERY_BID.maxCents)} €`
+// Lyhyt muoto hakutuloksiin: "alk. 1,99 €" (käyttäjän pyyntö 8.12.2026).
+// Premium-kuljetus (8.12.2026): kiinteä lisämaksu kuljettajalle, sama kuin backendissä.
+export const PREMIUM_FEE_CENTS = 199
+export const DELIVERY_PRICE_FROM = `alk. ${euros(DELIVERY_BID.minCents)} €`
 // Asiakkaan palvelumaksu tilausta kohden - sama kuin Cart.jsx ja backendin payments.js.
 export const SERVICE_FEE_CENTS = 49
 

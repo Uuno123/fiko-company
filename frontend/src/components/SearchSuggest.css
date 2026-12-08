@@ -434,3 +434,395 @@
     right: -8px;
   }
 }
+
+/* Tarjousmerkki kuvan vasemmassa yläkulmassa kuten etusivun korteissa
+   (käyttäjän pyyntö 8.12.2026). */
+.search-suggest-restaurant-card__media > .search-suggest-restaurant-card__badge {
+  position: absolute;
+  inset: auto;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--offer-red, #e3262f);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search-dialog .search-suggest-restaurant-card__media > .search-suggest-restaurant-card__badge {
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  font-size: 0.6rem;
+}
+
+/* Ilman kuljetusriviä kortin alareunaan pieni väli (8.12.2026). */
+.search-suggest-restaurant-card__body {
+  padding-bottom: 12px;
+}
+
+.search-dialog .search-suggest-restaurant-card__body {
+  padding-bottom: 10px !important;
+}
+
+/* Toimitusaika ja kuljetusbadge samalla rivillä (käyttäjän pyyntö 8.12.2026). */
+.search-suggest-restaurant-card__line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.search-suggest-restaurant-card__fee-badge {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1f1ef;
+  color: var(--delivo-black);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.search-suggest-restaurant-card__fee-badge.is-free {
+  background: var(--delivo-orange-soft);
+  color: var(--delivo-orange-dark);
+}
+
+.search-dialog .search-suggest-restaurant-card__line {
+  font-size: 0.72rem;
+}
+
+.search-dialog .search-suggest-restaurant-card__fee-badge {
+  padding: 1px 6px;
+  font-size: 0.62rem;
+}
+
+/* Tietokoneen hakutulokset leveämmällä alueella (käyttäjän pyyntö 8.12.2026):
+   sisältö enintään 1320 px ja kortit tavallisen kokoisina - viisi rinnakkain
+   leveällä näytöllä, neljä kapeammalla. */
+@media (min-width: 901px) {
+  .site-header .search-suggest-panel--dropdown > *,
+  .search-suggest-panel--dropdown > * {
+    max-width: 960px !important;
+  }
+
+  .search-suggest-panel--dropdown .search-suggest-restaurants--grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .search-suggest-panel--dropdown .search-suggest-restaurants--grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* ── Hakutulokset mallikuvan mukaan (käyttäjän pyyntö 8.12.2026) ──
+   Ravintolat yhtenä vierivänä korttirivinä, tuotteet kahden sarakkeen
+   listana kuva vasemmalla. Ohittaa aiemmat ruudukko- ja tuotekorttisäännöt. */
+.search-suggest-hrow {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+}
+
+.search-suggest-hrow::-webkit-scrollbar {
+  display: none;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card {
+  flex: 0 0 212px;
+  width: 212px !important;
+  border-radius: 14px;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__media {
+  aspect-ratio: 16 / 9.6;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__body {
+  gap: 2px;
+  padding: 11px 14px 9px !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__name {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__category {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.search-suggest-restaurant-card__meta,
+.search-suggest-item__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__meta {
+  padding: 9px 14px 11px;
+  border-top: 1px dashed var(--border, #e6e6e3);
+}
+
+.search-suggest-restaurant-card__meta .is-free,
+.search-suggest-item__meta .is-free {
+  color: var(--delivo-orange-dark, #d93f10);
+  font-weight: 650;
+}
+
+.search-suggest-meta__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Tuotteet: kaksi saraketta, kuva vasemmalla ja tiedot oikealla. */
+.search-suggest-itemlist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.search-suggest-itemlist .search-suggest-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.search-suggest-itemlist .search-suggest-item__media {
+  flex: 0 0 168px;
+  width: 168px;
+  aspect-ratio: 16 / 10.5;
+  border-radius: 12px;
+  background: #f4f4f2;
+  box-shadow: 0 2px 8px -4px rgba(20, 21, 15, 0.2);
+}
+
+.search-suggest-itemlist .search-suggest-item__media img {
+  object-fit: contain;
+}
+
+.search-suggest-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.search-suggest-itemlist .search-suggest-item__price,
+.search-suggest-itemlist .search-suggest-item__name,
+.search-suggest-itemlist .search-suggest-item__shop {
+  margin: 0;
+  padding: 0;
+}
+
+.search-suggest-itemlist .search-suggest-item__price {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--delivo-black);
+}
+
+.search-suggest-itemlist .search-suggest-item__name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  -webkit-line-clamp: 1;
+}
+
+.search-suggest-itemlist .search-suggest-item__shop {
+  font-size: 0.82rem;
+}
+
+@media (max-width: 700px) {
+  .search-suggest-itemlist {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .search-suggest-itemlist .search-suggest-item__media {
+    flex-basis: 128px;
+    width: 128px;
+  }
+
+  .search-suggest-hrow .search-suggest-restaurant-card {
+    flex-basis: 190px;
+    width: 190px !important;
+  }
+}
+
+/* Kapeampi alue (käyttäjän pyyntö 8.12.2026: ei niin leveä) ja kuljetushinta
+   harmaana; vain ilmainen kuljetus oranssina. */
+.search-suggest-restaurant-card__meta span:not(.is-free),
+.search-suggest-item__meta span:not(.is-free) {
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* Kuljetusbadge kortin alarivillä (käyttäjän valinta 8.12.2026). */
+.search-suggest-restaurant-card__meta .search-suggest-fee,
+.search-suggest-item__meta .search-suggest-fee {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1f1ef;
+  color: var(--delivo-black) !important;
+  font-size: 0.7rem;
+  font-weight: 600 !important;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.search-suggest-restaurant-card__meta .search-suggest-fee.is-free,
+.search-suggest-item__meta .search-suggest-fee.is-free {
+  background: var(--delivo-orange-soft, #ffece5);
+  color: var(--delivo-orange-dark, #d93f10) !important;
+}
+
+/* ── Modernimpi viimeistely (käyttäjä antoi vapaat kädet 8.12.2026) ──
+   Kortit ilman katkoviivaa ja ikonia: kuva, nimi, ruokalaji ja badgerivi
+   samassa tiiviissä osassa. Pehmeä varjo, hiiren alla kevyt nosto ja kuvan
+   hidas zoomaus. */
+.search-suggest-hrow {
+  gap: 16px;
+  padding: 4px 4px 14px;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card {
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(20, 21, 15, 0.05), 0 6px 18px -12px rgba(20, 21, 15, 0.35);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px rgba(20, 21, 15, 0.06), 0 14px 28px -14px rgba(20, 21, 15, 0.4);
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__media img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card:hover .search-suggest-restaurant-card__media img {
+  transform: scale(1.05);
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__body {
+  padding: 12px 14px 4px !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__name {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__meta {
+  gap: 6px;
+  padding: 6px 14px 14px;
+  border-top: none;
+}
+
+.search-suggest-restaurant-card__meta .search-suggest-fee,
+.search-suggest-item__meta .search-suggest-fee {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+}
+
+/* Tuotteet: kuva pehmeällä pohjalla, rivi korostuu kevyesti hiiren alla. */
+.search-suggest-itemlist .search-suggest-item {
+  padding: 8px;
+  margin: -8px;
+  border-radius: 18px;
+  transition: background 0.2s ease;
+}
+
+.search-suggest-itemlist .search-suggest-item:hover {
+  background: #f7f7f5;
+}
+
+.search-suggest-itemlist .search-suggest-item__media {
+  border-radius: 14px;
+  background: #f3f3f1;
+  box-shadow: none;
+}
+
+.search-suggest-itemlist .search-suggest-item__meta {
+  margin-top: 4px;
+}
+
+.search-suggest-items__arrow {
+  width: 38px !important;
+  height: 38px !important;
+  box-shadow: 0 4px 14px rgba(20, 21, 15, 0.18) !important;
+}
+
+/* Korjaukset (käyttäjän palaute 8.12.2026): kuljetus pelkkänä harmaana
+   tekstinä ilman badgea (ilmainen oranssina tekstinä), ja tuotekuvat
+   valkoisella pohjalla, jotta valkotaustainen kuva ja harmaa laatikko eivät
+   näy kahtena sävynä. */
+.search-suggest-restaurant-card__meta .search-suggest-fee,
+.search-suggest-item__meta .search-suggest-fee {
+  padding: 0;
+  border-radius: 0;
+  background: none !important;
+  color: var(--text-muted) !important;
+  font-size: inherit;
+  font-weight: 500 !important;
+}
+
+.search-suggest-restaurant-card__meta .search-suggest-fee.is-free,
+.search-suggest-item__meta .search-suggest-fee.is-free {
+  color: var(--delivo-orange-dark, #d93f10) !important;
+  font-weight: 600 !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__meta,
+.search-suggest-itemlist .search-suggest-item__meta {
+  gap: 4px;
+  font-size: 0.8rem;
+}
+
+.search-suggest-itemlist .search-suggest-item__media {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(20, 21, 15, 0.07);
+}
+
+.search-suggest-itemlist .search-suggest-item__media img {
+  object-fit: cover;
+}

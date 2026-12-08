@@ -244,11 +244,6 @@ export default function OrderDetail() {
             />
           </section>
 
-          {order.restaurant_id && (
-            <Link to={`/ravintola/${order.restaurant_id}`} className="order-detail__cta">
-              Siirry ravintolaan
-            </Link>
-          )}
         </div>
       )}
     </SettingsLayout>
