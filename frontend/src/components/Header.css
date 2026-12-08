@@ -1469,13 +1469,13 @@
   display: none;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 780px) {
   .cart-menu--empty:not(.is-always) {
     display: none;
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header:not(.site-header--dark):not(.site-header--overlay) .site-header__inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr);
     gap: 14px;
@@ -1613,7 +1613,7 @@
 
 /* Työpöydän ostoskori ilman oranssia taustaa (käyttäjän pyyntö 7.11.2026):
    vaaleanharmaa pilleri, tumma ikoni ja määrä. */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header:not(.site-header--dark):not(.site-header--overlay) .cart-menu__trigger,
   .site-header:not(.site-header--dark):not(.site-header--overlay) .cart-menu__trigger:hover,
   .page--home .site-header:not(.site-header--dark):not(.site-header--overlay) .cart-menu__trigger,
@@ -1635,7 +1635,7 @@
 
 /* Hienompi työpöydän osoite (käyttäjän pyyntö 7.11.2026): oranssi neula
    vaalean oranssissa pyöreässä merkissä, pieni harmaa otsikko ja lihava osoite. */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill {
     gap: 10px;
     height: 44px;
@@ -1692,7 +1692,7 @@
 }
 
 /* Osoite ilman neulaikonia (käyttäjän pyyntö 7.11.2026): pelkkä kaksirivinen teksti. */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill__icon {
     display: none;
   }
@@ -1771,7 +1771,7 @@
 }
 
 /* Isompi osoite työpöydän headerissa (käyttäjän pyyntö 9.11.2026). */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill__label {
     font-size: 0.8rem !important;
   }
@@ -1787,7 +1787,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill__value {
     max-width: 260px !important;
   }
@@ -1820,7 +1820,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill__label {
     font-size: 0.72rem !important;
   }
@@ -1838,7 +1838,7 @@
 /* Toimitusosoite harmaana pillerinä yhdellä rivillä (käyttäjän valinta
    9.11.2026): sama korkeus ja väri kuin hakukentässä ja ostoskorissa, ilman
    ikonia ja ilman yläotsikkoa. */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill {
     display: inline-flex !important;
     align-items: center;
@@ -1874,7 +1874,7 @@
 }
 
 /* Logo, Toimitus/Nouto ja osoite yhdellä rivillä (10.11.2026). */
-@media (min-width: 1100px) {
+@media (min-width: 781px) {
   .site-header .site-header__left {
     flex-wrap: nowrap !important;
     min-width: 0;
@@ -1917,7 +1917,7 @@
 
 /* Osoite ilman harmaata taustaa, uusi muoto (käyttäjän pyyntö 10.11.2026):
    ohut pystyviiva logon jälkeen, pieni oranssi yläteksti ja lihava osoite. */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill {
     position: relative;
     height: 40px !important;
@@ -1977,14 +1977,14 @@
 }
 
 /* Yläteksti harmaana, ei oranssia (käyttäjän pyyntö 10.11.2026). */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .header-address-pill__label {
     color: var(--text-muted) !important;
   }
 }
 
 /* Ostoskori ilman harmaata taustaa työpöydällä (käyttäjän pyyntö 10.11.2026). */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header .cart-menu,
   .site-header .cart-menu--empty,
   .site-header .cart-menu:hover,
@@ -1996,7 +1996,7 @@
 }
 
 /* Tuotemäärä mustana pallona kiinni kori-ikonissa (käyttäjän pyyntö 10.11.2026). */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header .cart-menu__trigger {
     position: relative;
     width: 44px !important;
@@ -2034,7 +2034,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header .cart-menu .cart-menu__count {
     top: 5px !important;
     right: 3px !important;
@@ -2093,7 +2093,7 @@
 
 /* Työpöydän osoite "Metsurintie 27 A 7, Kuopio" mahtuu kokonaan ennen
    hakukenttää (käyttäjän pyyntö 6.12.2026). */
-@media (min-width: 900px) {
+@media (min-width: 781px) {
   .site-header .header-address-pill {
     max-width: 240px !important;
   }

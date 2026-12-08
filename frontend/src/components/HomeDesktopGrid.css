@@ -4,7 +4,7 @@
   display: none;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 781px) {
   .hgrid {
     display: block;
   }
@@ -76,7 +76,7 @@
   gap: 36px 18px;
 }
 
-@media (min-width: 1100px) and (max-width: 1299px) {
+@media (min-width: 781px) and (max-width: 1299px) {
   .hgrid__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -277,7 +277,7 @@
   scroll-snap-align: start;
 }
 
-@media (min-width: 1100px) and (max-width: 1299px) {
+@media (min-width: 781px) and (max-width: 1299px) {
   .hgrid-row__scroll {
     grid-auto-columns: calc((100% - 2 * 18px) / 3);
   }
@@ -654,4 +654,40 @@
   .hgrid-row__scroll {
     grid-auto-columns: calc((100% - 4 * 16px) / 5);
   }
+}
+
+/* Pienemmät kortit ja napit (käyttäjän pyyntö 8.12.2026): yksi kortti lisää
+   riville, pienemmät nuolinapit ja matalampi promokortti. Rivien välinen
+   harmaa viiva säilyy väljällä välillä. */
+@media (min-width: 781px) and (max-width: 1299px) {
+  .hgrid-row__scroll {
+    grid-auto-columns: calc((100% - 2.5 * 16px) / 3.5) !important;
+    gap: 16px !important;
+  }
+}
+
+.hgrid-row__nav {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.hgrid-row__nav svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hgrid-hero__promo {
+  min-height: 170px !important;
+}
+
+/* Riviotsikot hieman isommiksi (käyttäjän pyyntö 8.12.2026). */
+.hgrid-row__head h2 {
+  font-size: 1.6rem;
+}
+
+/* Enemmän väliä bannerien ja ensimmäisen rivin otsikon väliin (8.12.2026). */
+.hgrid-hero + .hgrid-row,
+.hgrid-hero ~ .hgrid-row:first-of-type,
+.hgrid-row:first-of-type {
+  margin-top: 48px !important;
 }
