@@ -733,3 +733,29 @@
 .page .restaurant-card .restaurant-card__offer.restaurant-card__offer svg {
   color: #fff !important;
 }
+
+/* Tietorivi kahdeksi riviksi kaikilla näytöillä (käyttäjän pyyntö 9.12.2026):
+   1. toimitusmaksu, 2. arvio (määrä) · aika. */
+.restaurant-card .restaurant-card__meta {
+  flex-wrap: wrap !important;
+  row-gap: 2px;
+  overflow: visible !important;
+}
+
+.restaurant-card .restaurant-card__meta-item:last-child {
+  order: -1;
+  flex-basis: 100%;
+}
+
+.restaurant-card .restaurant-card__meta-item:last-child .restaurant-card__sep {
+  display: none;
+}
+
+/* Pienempi väli nimen ja tietorivien välissä (käyttäjän pyyntö 9.12.2026). */
+.restaurant-card .restaurant-card__heading {
+  margin-bottom: 0 !important;
+}
+
+.restaurant-card .restaurant-card__meta {
+  margin-top: 1px !important;
+}

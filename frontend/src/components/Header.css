@@ -2105,3 +2105,16 @@
     margin-right: 6px;
   }
 }
+
+/* Haku ei koskaan kiinni osoitteessa (käyttäjän pyyntö 9.12.2026): vähintään
+   32 px väli osoitteen ja hakukentän välissä kaikilla leveyksillä. */
+@media (min-width: 781px) {
+  .site-header .site-header__center {
+    margin-left: 32px !important;
+    min-width: 0;
+  }
+
+  .site-header .site-header__left {
+    flex-shrink: 0;
+  }
+}

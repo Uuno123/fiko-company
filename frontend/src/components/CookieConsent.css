@@ -325,3 +325,92 @@
     gap: 8px;
   }
 }
+
+/* ── Tylsä ja asiallinen evästepalkki (käyttäjän pyyntö 9.12.2026) ──
+   Perinteinen palkki sivun alareunassa koko leveydeltä: sivuston oma fontti,
+   pienet suorakulmaiset napit, ei pyöristyksiä, ei animaatiota eikä
+   himmennystä. */
+.cookie-consent-backdrop {
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+
+.cookie-consent {
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  gap: 10px !important;
+  padding: 16px max(20px, calc(50% - 560px)) 18px !important;
+  border: none !important;
+  border-top: 1px solid #cfcfcf !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  color: #222 !important;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06) !important;
+  animation: none !important;
+}
+
+.cookie-consent * {
+  letter-spacing: 0 !important;
+}
+
+.cookie-consent__head h2 {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.cookie-consent__text {
+  margin: 0 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  color: #444 !important;
+}
+
+.cookie-consent__actions {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px !important;
+}
+
+.cookie-consent__btn {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 34px !important;
+  padding: 0 16px !important;
+  border-radius: 3px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.cookie-consent__btn--primary {
+  border: 1px solid #222 !important;
+  background: #222 !important;
+  color: #fff !important;
+}
+
+.cookie-consent__btn--secondary {
+  border: 1px solid #9a9a9a !important;
+  background: #fff !important;
+  color: #222 !important;
+}
+
+.cookie-consent__link {
+  align-self: flex-start !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+  color: #444 !important;
+  text-decoration: underline !important;
+}
+
+.cookie-consent__back {
+  border-radius: 3px !important;
+  background: #eee !important;
+}
+
+.cookie-consent__switch {
+  border-radius: 3px !important;
+}

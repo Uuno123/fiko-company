@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Clock, X } from 'lucide-react'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
-import { formatEtaRange } from '../lib/delivery.js'
+import { formatEta } from '../lib/delivery.js'
+import { reviewCountFor } from '../lib/demoReviews.js'
 import { formatStars } from '../lib/score.js'
 import { loadRecentSearches, saveRecentSearches } from '../lib/recentSearches.js'
 import './SearchStart.css'
@@ -18,9 +19,13 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 5)
 
-  const counts = new Map()
-  for (const r of restaurants) {
-    if (r.category) counts.set(r.category, (counts.get(r.category) ?? 0) + 1)
+  // Ensimmäinen kuvallinen ravintola kustakin ruokalajista ("Kebab & Pizza" osuu myös Kebab- ja Pizza-ravintoloihin).
+  function categoryImage(category) {
+    const words = category.toLowerCase().split(/\s*&\s*/)
+    const hit = restaurants.find(
+      (r) => r.image_url && r.category && words.some((w) => r.category.toLowerCase().includes(w)),
+    )
+    return hit?.image_url ?? null
   }
 
   function removeRecent(term) {
@@ -88,9 +93,10 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
                     <strong>{r.name}</strong>
                     <span>
                       {[
+                        // Sama muoto kuin ravintolakorteissa (9.12.2026).
                         r.category,
-                        formatEtaRange(r.pickup_estimate_minutes),
-                        r.rating != null ? `${formatStars(r.rating)} / 5` : null,
+                        r.rating != null ? `${formatStars(r.rating)} ★ (${reviewCountFor(r)})` : null,
+                        formatEta(r.pickup_estimate_minutes),
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -109,12 +115,20 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
           <div className="search-start__head">
             <h3>Ruokalajit</h3>
           </div>
-          <ul className="search-start__cats">
-            {categories.map((category) => (
+          <ul className="search-start__cats search-start__cats--tiles">
+            {/* Ei päällekkäisiä ruokalajeja: "Kebab" pois, kun "Kebab & Pizza" on listalla (9.12.2026). */}
+            {categories
+              .filter((c) => !categories.some((o) => o !== c && o.toLowerCase().startsWith(`${c.toLowerCase()} `)))
+              // Vain ruokalajit, joille löytyy ravintolan kuva.
+              .filter((c) => categoryImage(c))
+              .map((category) => (
               <li key={category}>
                 <Link to={`/haku?q=${encodeURIComponent(category)}`} onClick={onNavigate}>
-                  <span>{category}</span>
-                  {counts.get(category) ? <small>{counts.get(category)}</small> : null}
+                  {/* Laatikko: nimi vasemmalla, ravintolan kuva oikealla (9.12.2026). */}
+                  <span className="search-start__cat-name">{category}</span>
+                  <span className="search-start__cat-img" aria-hidden="true">
+                    <img src={categoryImage(category)} alt="" loading="lazy" />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -122,14 +136,6 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
         </section>
       )}
 
-      <Link
-        to={`/haku?q=${encodeURIComponent('Kaikki ravintolat')}`}
-        className="search-start__all"
-        onClick={onNavigate}
-      >
-        Selaa kaikkia ravintoloita
-        <ChevronRight size={17} strokeWidth={2.2} aria-hidden="true" />
-      </Link>
     </div>
   )
 }

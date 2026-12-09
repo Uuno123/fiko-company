@@ -25,3 +25,20 @@ export function formatReviewAge(daysAgo) {
   const weeks = Math.floor(daysAgo / 7)
   return weeks === 1 ? 'Viikko sitten' : `${weeks} vk sitten`
 }
+
+// Arvostelujen määrä ravintolalle: oikea määrä tietokannasta, esittelyravintolalle
+// keksitty mutta pysyvä luku (sama kuin ravintolasivulla, siirretty 9.12.2026).
+export function pseudoReviewCount(id) {
+  const key = String(id ?? '')
+  let hash = 0
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0
+  }
+  return 40 + (hash % 460)
+}
+
+export function reviewCountFor(restaurant) {
+  if (!restaurant) return 0
+  if (restaurant.review_count > 0) return restaurant.review_count
+  return pseudoReviewCount(restaurant.id ?? restaurant.name)
+}

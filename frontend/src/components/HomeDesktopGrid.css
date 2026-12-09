@@ -691,3 +691,20 @@
 .hgrid-row:first-of-type {
   margin-top: 48px !important;
 }
+
+/* Super isoilla näytöillä isommat bannerit (käyttäjän pyyntö 9.12.2026):
+   kolme rinnakkain neljän sijaan ja korkeampi kortti. Muut leveydet ennallaan. */
+@media (min-width: 2000px) {
+  .page--home .hgrid-hero__promo .promo-carousel__slide {
+    flex-basis: 33.3333% !important;
+  }
+
+  .page--home .hgrid-hero__promo .promo-carousel__card {
+    height: 270px !important;
+  }
+
+  .page--home .hgrid-hero__promo .promo-carousel__title {
+    font-size: 30px;
+    line-height: 34px;
+  }
+}
