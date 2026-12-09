@@ -6873,3 +6873,52 @@
     display: none !important;
   }
 }
+
+
+/* Puhelin: kortit aavistuksen kapeammiksi (käyttäjän pyyntö 9.12.2026): 65vw -> 62vw. */
+@media (max-width: 780px) {
+  .page--home .category-row:not(.category-row--deals) .category-row__scroll .restaurant-card {
+    flex: 0 0 62vw !important;
+    width: 62vw !important;
+    max-width: 244px !important;
+  }
+}
+
+/* Kuvan korkeus sama kuin ennen kavennusta: korkeus 65vw-levyisen kortin mukaan. */
+@media (max-width: 780px) {
+  .page--home .category-row:not(.category-row--deals) .restaurant-card__media {
+    aspect-ratio: auto !important;
+    height: min(calc(65vw / 1.95), 131px) !important;
+  }
+}
+
+/* Puhelin: ravintolakortin nimi samalla fontilla kuin ravintolan omalla
+   sivulla (Bricolage Grotesque), pienempänä (käyttäjän pyyntö 9.12.2026). */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__heading h3 {
+    font-family: 'Bricolage Grotesque', var(--font-display) !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+  }
+}
+
+/* Puhelin: korttien alatiedot hyvin ohuiksi ja siroiksi (käyttäjän pyyntö
+   9.12.2026): Inter 300, pienempi ja vaaleampi. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__meta,
+  .page--home .category-row .restaurant-card__meta * {
+    font-weight: 300 !important;
+    letter-spacing: 0.005em !important;
+  }
+
+  .page--home .category-row .restaurant-card__meta {
+    font-size: 0.76rem !important;
+    color: #7c7f78 !important;
+  }
+
+  .page--home .category-row .restaurant-card__meta .restaurant-card__stat,
+  .page--home .category-row .restaurant-card__meta .restaurant-card__reviews {
+    color: #7c7f78 !important;
+  }
+}
