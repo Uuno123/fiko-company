@@ -28,3 +28,10 @@ export function formatEtaRange(minutes) {
   // Ajatusviiva (–) aikavälissä, ei tavuviivaa.
   return `${minutes}–${minutes + ETA_WINDOW_MINUTES} min`
 }
+
+// Yksi arvioitu toimitusaika aikavälin sijaan, esim. "20 min" (käyttäjän pyyntö
+// 9.12.2026): välin keskikohta.
+export function formatEta(minutes) {
+  if (!minutes) return null
+  return `${Math.round(minutes + ETA_WINDOW_MINUTES / 2)} min`
+}

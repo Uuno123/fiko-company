@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Bike, Heart } from 'lucide-react'
+import { Heart } from 'lucide-react'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { ScoreSmiley } from './Smiley.jsx'
-import { formatEtaRange } from '../lib/delivery.js'
+import { formatEta } from '../lib/delivery.js'
 import { DELIVERY_BID } from '../lib/deliveryTime.js'
 import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { offerBadge } from '../lib/offers.js'
+import { reviewCountFor } from '../lib/demoReviews.js'
 import './RestaurantCard.css'
 
 // Tarjousmerkit ja niiden sääntö: lib/offers.js (jaettu ravintolasivun kanssa).
@@ -29,7 +30,7 @@ function RestaurantCard({
     sponsored,
   } = restaurant
 
-  const etaRange = formatEtaRange(pickupEstimateMinutes)
+  const etaRange = formatEta(pickupEstimateMinutes)
   const badge = offerBadge(restaurant)
 
   // Yksi tietorivi: arvosana · aika · kuljetus (käyttäjän pyyntö 3.11.2026).
@@ -40,8 +41,11 @@ function RestaurantCard({
     rating != null && (
       <span key="rating" className="restaurant-card__stat restaurant-card__stat--rating">
         {/* Hymiö ja arvosana 0–10 (tähtien tilalle 28.10.2026, lib/score.js). */}
-        <ScoreSmiley rating={rating} />
+        {/* Ensin numero, sitten tähti: "4,8★(489)" (käyttäjän pyyntö 9.12.2026). */}
         {formatStars(rating)}
+        <ScoreSmiley rating={rating} />
+        {/* Arvostelujen määrä suluissa (käyttäjän pyyntö 9.12.2026). */}
+        <span className="restaurant-card__reviews">({reviewCountFor(restaurant)})</span>
       </span>
     ),
     etaRange && (
@@ -51,8 +55,11 @@ function RestaurantCard({
     ),
     // Kuljetus tietorivillä: hinta, tai ilmainen kuljetus pienenä badgena
     // (käyttäjän pyyntö 3.11.2026: ei omalle riville).
+    // Toimitusmaksu-sanalla, ilmainen kuljetus muodossa 0,00 € (käyttäjän pyyntö 9.12.2026).
     freeDelivery ? (
-      <span key="fee" className="restaurant-card__free-badge">Ilmainen kuljetus</span>
+      <span key="fee" className="restaurant-card__stat restaurant-card__bid restaurant-card__bid--free">
+        Toimitusmaksu {formatPrice(0)}
+      </span>
     ) : (
       // Hintatarjous näkyviin kortissa (käyttäjän valinta 3.11.2026): logon
       // oranssi piste ja "Tarjoa" hinnan edessä - kuljettajat tarjoavat, asiakas valitsee.
@@ -63,8 +70,7 @@ function RestaurantCard({
       >
         {/* Tarjouskilpailu näkyviin (20.11.2026, vähemmän Woltin näköinen):
             kolikkoikoni ja "Kuljetus alk." halvimmasta mahdollisesta hinnasta. */}
-        <Bike className="restaurant-card__bike" size={15} strokeWidth={2} aria-hidden="true" />
-        Kuljetus alk. {formatPrice(DELIVERY_BID.minCents)}
+        Toimitusmaksu alk. {formatPrice(DELIVERY_BID.minCents)}
       </span>
     ),
   ].filter(Boolean)
@@ -122,7 +128,7 @@ function RestaurantCard({
         <div className="restaurant-card__meta">
           {stats.map((stat, i) => (
             <span key={stat.key} className="restaurant-card__meta-item">
-              {i > 0 && !(stat.key === 'fee' && freeDelivery) && (
+              {i > 0 && (
                 <span className="restaurant-card__sep" aria-hidden="true">
                   ·
                 </span>

@@ -6496,3 +6496,380 @@
     border-top: 1px solid #e8e8e6 !important;
   }
 }
+
+/* Bugikorjaus (9.12.2026): kiinteä sivupalkki (z-index 30) peitti footerin
+   valkoisena palkkina isolla näytöllä. Footer sivupalkin päälle. */
+@media (min-width: 781px) {
+  .page--home .site-footer {
+    position: relative;
+    z-index: 40 !important;
+  }
+}
+
+@media (min-width: 2000px) {
+  .page--home .site-footer {
+    margin-left: 0 !important;
+  }
+
+  .page--home .site-footer__inner {
+    box-sizing: border-box;
+    max-width: 1880px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+}
+
+/* Puhelin: bannerit ensimmäisen ravintolarivin jälkeen matalampina, ja sivu
+   alkaa suoraan ravintolariviltä (käyttäjän pyyntö 9.12.2026). */
+@media (max-width: 780px) {
+  .page--home .category-rows > .promo-carousel {
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .page--home .category-rows > .category-row:first-child .category-row__scroll {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .page--home .category-rows > .promo-carousel .promo-carousel__card {
+    height: 150px !important;
+  }
+
+  .page--home .category-rows > .category-row:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+}
+
+/* Puhelin: ohuet harmaat jakajat ravintolarivien väliin (käyttäjän pyyntö
+   9.12.2026). Ensimmäisen rivin ja bannerin jälkeisen rivin yllä ei viivaa. */
+@media (max-width: 780px) {
+  .page--home .category-rows > .category-row:not(:first-child) {
+    margin-top: 18px !important;
+    padding-top: 28px !important;
+    border-top: 1px solid #ececea !important;
+  }
+
+  .page--home .category-rows > .promo-carousel + .category-row {
+    margin-top: 26px !important;
+  }
+}
+
+/* Toimitus / Nouto -valitsin puhelimen etusivun alussa (9.12.2026):
+   hillitty harmaa segmenttivalitsin, valittu valkoisena. */
+.home-mode {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .page--home .home-mode {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin: -8px 0 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f2f2f0;
+  }
+
+  .page--home .home-mode__option {
+    height: 36px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .page--home .home-mode__option.is-active {
+    background: #fff;
+    color: var(--delivo-black);
+    box-shadow: 0 1px 3px rgba(20, 21, 15, 0.12);
+  }
+}
+
+/* Puhelin: riviotsikot hieman isommiksi (käyttäjän pyyntö 9.12.2026). */
+@media (max-width: 780px) {
+  .page--home .category-row__title {
+    font-size: 1.22rem !important;
+  }
+}
+
+/* Puhelin: riviotsikon nuolipallo hillitymmäksi mutta selkeäksi
+   (käyttäjän pyyntö 9.12.2026): vaaleampi pohja, ohuempi nuoli. */
+@media (max-width: 780px) {
+  .page--home .category-row__see-all {
+    background: #f4f4f2 !important;
+    color: #3a3b36 !important;
+  }
+
+  .page--home .category-row__see-all svg {
+    stroke-width: 2 !important;
+  }
+}
+
+/* Puhelin: korttien tekstit väljemmin ja selkeämmin (käyttäjän pyyntö
+   9.12.2026): isompi nimi, tietorivi pienempänä harmaana ja tasaiset välit. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__body {
+    gap: 4px !important;
+    padding-top: 10px !important;
+  }
+
+  .page--home .category-row .restaurant-card__heading h3 {
+    font-size: 0.92rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+  }
+
+  .page--home .category-row .restaurant-card__meta {
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+    color: var(--text-muted) !important;
+  }
+
+  .page--home .category-row .restaurant-card__offer {
+    margin-top: 6px !important;
+  }
+}
+
+.restaurant-card__reviews {
+  margin-left: 3px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Puhelin: tietorivi kahdeksi riviksi mallikuvan tapaan (9.12.2026):
+   1. kuljetus, 2. arvio (arvostelujen määrä) · aika. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__meta {
+    flex-wrap: wrap !important;
+    row-gap: 3px;
+    overflow: visible !important;
+  }
+
+  .page--home .category-row .restaurant-card__meta-item:last-child {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .page--home .category-row .restaurant-card__meta-item:last-child .restaurant-card__sep {
+    display: none;
+  }
+
+  .page--home .category-row .restaurant-card__meta-item:last-child .restaurant-card__free-badge {
+    margin-left: 0 !important;
+  }
+}
+
+/* Puhelin: tarjousmerkki kuvan päälle vasempaan yläkulmaan (käyttäjän pyyntö
+   9.12.2026). Kortti alkaa kuvalla, joten kortin kulma = kuvan kulma. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card {
+    position: relative;
+  }
+
+  .page--home .category-row .restaurant-card__offer {
+    position: absolute !important;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    max-width: calc(100% - 20px);
+    margin: 0 !important;
+  }
+}
+
+/* Puhelin: korttikuva hieman korkeammaksi (käyttäjän pyyntö 9.12.2026): 2,15:1 -> 1,95:1. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__media {
+    aspect-ratio: 1.95 / 1 !important;
+    height: auto !important;
+  }
+}
+
+/* Puhelin: kaikki tiiviimmäksi (käyttäjän pyyntö 9.12.2026): pienemmät välit
+   nimen ja tietorivien välissä, rivin alla ja jakoviivan ympärillä. */
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__body {
+    gap: 1px !important;
+    padding-top: 8px !important;
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .page--home .category-row .restaurant-card__heading {
+    margin: 0 !important;
+  }
+
+  .page--home .category-row .restaurant-card__meta {
+    margin-top: 2px !important;
+    row-gap: 1px !important;
+  }
+
+  .page--home .category-row .category-row__scroll {
+    padding-bottom: 2px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .page--home .category-row .category-row__header {
+    margin-bottom: 10px !important;
+  }
+
+  .page--home .category-rows > .category-row:not(:first-child) {
+    margin-top: 6px !important;
+    padding-top: 18px !important;
+  }
+
+  .page--home .category-rows > .category-row {
+    padding-bottom: 14px !important;
+  }
+}
+
+/* Arvostelujen määrä melkein kiinni arvosanassa: "4,8(489)" (9.12.2026). */
+.restaurant-card__stat--rating .restaurant-card__reviews {
+  margin-left: -4px;
+}
+
+/* Numero ja tähti tiiviisti: "4,8★(489)" (9.12.2026). */
+.restaurant-card__stat--rating {
+  gap: 2px !important;
+}
+
+.restaurant-card__stat--rating .restaurant-card__reviews {
+  margin-left: 0 !important;
+}
+
+/* Puhelin: riviotsikot hieman isommiksi (käyttäjän pyyntö 9.12.2026): 1,22 -> 1,32 rem. */
+@media (max-width: 780px) {
+  .page--home .category-row__title {
+    font-size: 1.32rem !important;
+  }
+}
+
+
+/* Puhelin: Nostot-rivi (bannerit) kuten muut rivit (käyttäjän pyyntö 9.12.2026):
+   otsikko, jakoviiva yläpuolella, seuraava banneri näkyy reunassa. */
+.home-picks {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .page--home .category-rows > .home-picks {
+    display: block;
+    margin-top: 6px;
+    padding-top: 18px;
+    padding-bottom: 14px;
+    border-top: 1px solid #ececea;
+  }
+
+  .page--home .home-picks .promo-carousel {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .page--home .home-picks .promo-carousel__slide {
+    flex-basis: 100% !important;
+    padding-right: 0;
+  }
+
+  .page--home .home-picks .promo-carousel__card {
+    height: 200px !important;
+    border-radius: 12px !important;
+  }
+
+  .page--home .category-rows > .home-picks + .category-row {
+    margin-top: 6px !important;
+    padding-top: 18px !important;
+    border-top: 1px solid #ececea !important;
+  }
+}
+
+@media (max-width: 780px) {
+  .page--home .home-picks .promo-carousel__track {
+    margin: 0 !important;
+    padding: 0 !important;
+    scroll-padding-left: 0 !important;
+  }
+
+  .page--home .home-picks .promo-carousel__slide {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .page--home .category-rows > .home-picks {
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+  }
+}
+
+/* Puhelin: jakoviiva tavallisen rivin ja tarjouspaneelin väliin (9.12.2026).
+   Paneelissa itsessään ei viivaa (se on pyöristetty laatikko), vaan viiva on
+   edellisen rivin alla samalla välillä kuin muualla. */
+@media (max-width: 780px) {
+  .page--home .category-rows > .category-row--deals {
+    border-top: none !important;
+    padding-top: 24px !important;
+    margin-top: 22px !important;
+  }
+
+  .page--home .category-rows > .category-row:has(+ .category-row--deals),
+  .page--home .category-rows > .category-row:has(+ .category-row--deals) {
+    padding-bottom: 22px !important;
+    border-bottom: 1px solid #ececea;
+  }
+
+  .page--home .category-rows > .category-row--deals + .category-row {
+    margin-top: 22px !important;
+  }
+}
+
+@media (max-width: 780px) {
+  .page--home .category-rows > .category-row.category-row--deals:not(:first-child) {
+    margin-top: 22px !important;
+    padding-top: 24px !important;
+    border-top: none !important;
+  }
+}
+
+/* Puhelin: Kovimmat tarjoukset samanlaiseksi kuin Ilmaiset kuljetukset
+   (käyttäjän pyyntö 9.12.2026): reunasta reunaan ulottuva liukuväritausta ilman
+   pyöristettyä laatikkoa, nuolinappi otsikon vieressä, ei alareunan nappia. */
+@media (max-width: 780px) {
+  .page--home .category-rows > .category-row--hot {
+    position: relative;
+    isolation: isolate;
+    padding: 24px 0 14px !important;
+    border-radius: 0 !important;
+    background: none !important;
+    overflow: visible !important;
+  }
+
+  .page--home .category-rows > .category-row--hot::before {
+    content: '' !important;
+    display: block !important;
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: -16px !important;
+    right: -16px !important;
+    z-index: -1 !important;
+    background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%) !important;
+    border-radius: 0 !important;
+  }
+
+  .page--home .category-row--hot .category-row__see-all {
+    display: flex !important;
+  }
+
+  .page--home .category-row--hot .deals-row__cta {
+    display: none !important;
+  }
+}

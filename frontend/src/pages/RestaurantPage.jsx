@@ -20,7 +20,7 @@ import { DELIVERY_PRICE_RANGE, formatEtaRange } from '../lib/delivery.js'
 import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
-import { getDemoReviews } from '../lib/demoReviews.js'
+import { getDemoReviews, pseudoReviewCount } from '../lib/demoReviews.js'
 import { getTodayHours, formatHoursRange } from '../lib/openingHours.js'
 import {
   getOptionGroups,
@@ -82,13 +82,6 @@ const SECTION_OFFSET_PX = 136
 // tämä on visuaalinen placeholder käyttäjän hyväksymänä ("lisää visuaalinen placeholder"),
 // korvataan oikealla arvostelutiedolla kun arvostelut joskus rakennetaan. Deterministinen
 // ravintolan id:stä, jotta luku ei vaihdu joka renderöinnillä eikä ole sama joka ravintolalla.
-function pseudoReviewCount(id) {
-  let hash = 0
-  for (let i = 0; i < id.length; i++) {
-    hash = (hash * 31 + id.charCodeAt(i)) >>> 0
-  }
-  return 40 + (hash % 460)
-}
 
 
 // Sama raja kuin RestaurantPage.css:n Wolt-tyylisellä mobiiliasettelulla (780px).

@@ -1071,10 +1071,6 @@ function Home() {
                           4.11.2026). Alkuperäinen malli: käyttäjän mallikuva
                           4.11.2026, korvasi Suositut brändit -rivin; sisältö poistettu, pelkät värikortit): vaalea
                           pohja, otsikko, ehto, koodin kopiointi ja kuva oikealla. */}
-                      {groupIndex === 0 && activeCategory === ALL && (
-                        <PromoCarousel items={PROMO_ITEMS} ariaLabel="Tarjoukset" />
-                      )}
-
                       <section className="category-row" id={`cat-${categorySlug(category)}`}>
                         <div className="category-row__header">
                           <h2 className="category-row__title">{title ?? ROW_TITLES[category] ?? category}</h2>
@@ -1128,6 +1124,14 @@ function Home() {
                           ))}
                         </div>
                       </section>
+
+                      {/* Bannerit toisen ravintolarivin jälkeen (käyttäjän pyyntö 9.12.2026):
+                          ei sivun alussa kuten Woltilla, mutta kuvat mukana. */}
+                      {groupIndex === 1 && activeCategory === ALL && (
+                        <section className="home-picks">
+                          <PromoCarousel items={PROMO_ITEMS} ariaLabel="Nostot" />
+                        </section>
+                      )}
 
                       {/* Kebab & Pizzaa seuraavan rivin jälkeen Kovimmat tarjoukset. */}
                       {groupIndex === dealsAfterIndex && (
