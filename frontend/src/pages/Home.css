@@ -6922,3 +6922,26 @@
     color: #7c7f78 !important;
   }
 }
+
+/* Korttien alatiedot näkyvämmiksi mutta yhä ohuiksi (käyttäjän pyyntö 9.12.2026):
+   tummempi harmaa ja hieman isompi, paksuus 300 säilyy. */
+.page--home .category-row .restaurant-card__meta,
+.page--home .category-row .restaurant-card__meta .restaurant-card__stat,
+.page--home .category-row .restaurant-card__meta .restaurant-card__reviews,
+.page--home .hgrid-row__scroll .restaurant-card__meta,
+.page--home .hgrid-row__scroll .restaurant-card__meta .restaurant-card__stat,
+.page--home .hgrid-row__scroll .restaurant-card__meta .restaurant-card__reviews {
+  color: #4a4d47 !important;
+}
+
+@media (max-width: 780px) {
+  .page--home .category-row .restaurant-card__meta {
+    font-size: 0.8rem !important;
+  }
+}
+
+@media (min-width: 781px) {
+  .page--home .hgrid-row__scroll .restaurant-card__meta {
+    font-size: 0.86rem !important;
+  }
+}

@@ -708,3 +708,30 @@
     line-height: 34px;
   }
 }
+
+/* Tietokone: korttien fontit samoin kuin puhelimella (käyttäjän pyyntö
+   9.12.2026): nimi ravintolasivun fontilla, alatiedot ohuina ja siroina. */
+@media (min-width: 781px) {
+  .page--home .hgrid-row__scroll .restaurant-card__heading h3 {
+    font-family: 'Bricolage Grotesque', var(--font-display) !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  .page--home .hgrid-row__scroll .restaurant-card__meta,
+  .page--home .hgrid-row__scroll .restaurant-card__meta * {
+    font-weight: 300 !important;
+    letter-spacing: 0.005em !important;
+  }
+
+  .page--home .hgrid-row__scroll .restaurant-card__meta {
+    font-size: 0.82rem !important;
+    color: #7c7f78 !important;
+  }
+
+  .page--home .hgrid-row__scroll .restaurant-card__meta .restaurant-card__stat,
+  .page--home .hgrid-row__scroll .restaurant-card__meta .restaurant-card__reviews {
+    color: #7c7f78 !important;
+  }
+}
