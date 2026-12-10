@@ -2135,3 +2135,16 @@
     justify-content: flex-start;
   }
 }
+
+/* Hakukentälle leveysraja desktopilla (käyttäjä 10.12.2026: "ei noin suurta"):
+   enintään 560 px ja keskellä vapaata tilaa. */
+@media (min-width: 781px) {
+  .page .site-header .site-header__center {
+    justify-content: center !important;
+  }
+
+  .page .site-header .site-header__center .search-field-bar {
+    width: 100%;
+    max-width: 560px !important;
+  }
+}
