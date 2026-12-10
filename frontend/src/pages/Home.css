@@ -2885,7 +2885,7 @@
   min-height: 156px;
   overflow: hidden;
   border-radius: 14px;
-  background: #fff1e9;
+  background: #ffe9ea;
 }
 
 .promo-card__text {
@@ -2923,7 +2923,7 @@
   padding: 8px 16px;
   border: none;
   border-radius: 999px;
-  background: #ec5420;
+  background: #e3262f;
   color: #fff;
   font: inherit;
   font-size: 0.82rem;
@@ -2932,7 +2932,7 @@
 }
 
 .promo-card__btn:active {
-  background: #d4441a;
+  background: #d41a23;
 }
 
 .promo-card__media {
@@ -2986,11 +2986,11 @@
 }
 
 .promo-card--peach {
-  background: #ffeadf;
+  background: #ffdfe1;
 }
 
 .promo-card--peach .promo-card__btn {
-  background: #e4521f;
+  background: #e41f29;
 }
 
 .promo-card--lilac {
@@ -3378,7 +3378,7 @@
    vaalea tausta, otsikko + ehto vasemmalla, kuva oikealla. Kortit ilman nappia
    keskittävät tekstin pystysuunnassa. */
 .promo-card--peach {
-  background: #fbeee6;
+  background: #fbe6e7;
 }
 
 .promo-card--lilac {
@@ -3426,7 +3426,7 @@
 }
 
 .promo-card--orange {
-  background: #f4501e;
+  background: #e3262f;
 }
 
 .promo-card--yellow {
@@ -4246,8 +4246,8 @@
   --brand-cream: #fbf7f2;
   --brand-cream-deep: #f3ece3;
   --brand-ink: #2a1b12;
-  --brand-orange: #e8501c;
-  --brand-orange-soft: #fce9df;
+  --brand-orange: #d9222b;
+  --brand-orange-soft: #fcdfe0;
   --delivo-bg: var(--brand-cream);
   background: var(--brand-cream);
 }
@@ -5452,8 +5452,8 @@
 .restaurant-card .restaurant-card__offer--soft,
 .restaurant-card .restaurant-card__offer--new,
 .restaurant-card .restaurant-card__offer--pickup {
-  background: #ffeadb;
-  color: #c2410c;
+  background: #ffdbdd;
+  color: #c20c15;
 }
 
 /* Pienempi tarjouspilleri (käyttäjän pyyntö 9.11.2026). */
@@ -5536,8 +5536,8 @@
    (new, pickup) vihreänä. */
 .restaurant-card .restaurant-card__offer--hot,
 .restaurant-card .restaurant-card__offer--soft {
-  background: #ffeadb;
-  color: #c2410c;
+  background: #ffdbdd;
+  color: #c20c15;
 }
 
 .restaurant-card .restaurant-card__offer--new,
@@ -5607,13 +5607,13 @@
 .restaurant-card .restaurant-card__offer--pickup,
 .page--home .category-row--hot .restaurant-card .restaurant-card__offer--new,
 .page--home .category-row--hot .restaurant-card .restaurant-card__offer--pickup {
-  background: #ffeadb;
-  color: #c2410c;
+  background: #ffdbdd;
+  color: #c20c15;
 }
 
 /* Oranssi pilleri valkoisella tekstillä, sama väri kuin Avaa sovellus -napissa
    (käyttäjän pyyntö 9.11.2026; tumma
-   punertava #d9480f hylätty). */
+   punertava #d90f19 hylätty). */
 .restaurant-card .restaurant-card__offer,
 .restaurant-card .restaurant-card__offer--hot,
 .restaurant-card .restaurant-card__offer--soft,
@@ -5657,7 +5657,7 @@
     overflow: hidden;
     padding: 24px 24px 20px;
     border-radius: 24px;
-    background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+    background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
   }
 
   .page--home .category-row--warm::before {
@@ -6861,7 +6861,7 @@
     left: -16px !important;
     right: -16px !important;
     z-index: -1 !important;
-    background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%) !important;
+    background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%) !important;
     border-radius: 0 !important;
   }
 

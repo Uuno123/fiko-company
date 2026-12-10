@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCart } from '../lib/CartContext.jsx'
 import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
@@ -10,7 +10,8 @@ import { getRestaurants } from '../lib/api.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import { searchRestaurants } from '../lib/searchEngine.js'
 import { offerBadge } from '../lib/offers.js'
-import { DELIVERY_PRICE_FROM } from '../lib/delivery.js'
+import { DELIVERY_PRICE_FROM, formatEta } from '../lib/delivery.js'
+import { reviewCountFor } from '../lib/demoReviews.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
@@ -55,7 +56,7 @@ export function RestaurantResultCard({ restaurant: r, onNavigate, placeholderHre
         <span className="search-suggest-restaurant-card__name">{r.name}</span>
         <span className="search-suggest-restaurant-card__category">{r.category || 'Ravintola'}</span>
       </div>
-      <DeliveryMeta shop={r} className="search-suggest-restaurant-card__meta" />
+      <DeliveryMeta shop={r} className="search-suggest-restaurant-card__meta" withRating />
     </Wrapper>
   )
 }
@@ -63,16 +64,24 @@ export function RestaurantResultCard({ restaurant: r, onNavigate, placeholderHre
 // Kuljetusrivi: pyörä, hinta (ilmainen oranssina) ja aika; tuotteilla myös arvio.
 function DeliveryMeta({ shop, className, withRating = false }) {
   if (!shop) return null
+  // Kaksi riviä kuten etusivun korteissa (10.12.2026): 1. toimitusmaksu kokonaan
+  // näkyvissä, 2. arvio (määrä) · aika.
+  const hasRating = withRating && shop.rating != null
+  const eta = formatEta(shop.pickup_estimate_minutes)
   return (
-    <span className={className}>
-      {/* Kuljetus pienenä badgena ilman ikonia (käyttäjän valinta 8.12.2026). */}
-      <span className={`search-suggest-fee${shop.free_delivery ? ' is-free' : ''}`}>
-        {shop.free_delivery ? 'Ilmainen kuljetus' : DELIVERY_PRICE_FROM}
+    <span className={`${className} search-suggest-meta--stack`}>
+      <span className="search-suggest-fee">
+        {shop.free_delivery ? 'Toimitusmaksu 0,00 €' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
       </span>
-      {shop.pickup_estimate_minutes ? <span>· {shop.pickup_estimate_minutes} min</span> : null}
-      {withRating && shop.rating != null ? (
-        <span className="search-suggest-meta__rating">
-          · <Star size={12} strokeWidth={2.2} aria-hidden="true" /> {formatStars(shop.rating)}
+      {hasRating || eta ? (
+        <span className="search-suggest-meta__second">
+          {hasRating && (
+            <>
+              {formatStars(shop.rating)} <span className="search-suggest-meta__star">★</span> ({reviewCountFor(shop)})
+            </>
+          )}
+          {hasRating && eta ? ' · ' : ''}
+          {eta}
         </span>
       ) : null}
     </span>

@@ -303,7 +303,7 @@
 }
 
 .sort-sheet__option.is-selected {
-  background: #fff4ef;
+  background: #ffeff0;
   font-weight: 700;
   color: var(--delivo-orange-dark);
 }
@@ -467,11 +467,7 @@
 
 /* Header/topbar-vaihto tiedoston lopussa - katso kommentti .search-topbarin
    määrittelyn kohdalla siitä miksi tämä ei voi olla siellä. */
-@media (max-width: 560px) {
-  .page--search .site-header {
-    display: none;
-  }
-}
+/* Puhelimellakin etusivun header (10.12.2026); hakukenttä sen alla. */
 
 @media (min-width: 561px) {
   .search-topbar {
@@ -538,4 +534,105 @@
   .search-results__restaurant-grid {
     gap: 28px 20px;
   }
+}
+
+/* Puhelin: etusivun header ylhäällä, sen alla pelkkä hakukenttä ilman
+   takaisin-nuolta (käyttäjän pyyntö 10.12.2026). */
+@media (max-width: 560px) {
+  .page--search .search-topbar {
+    position: static;
+    padding-top: 12px !important;
+  }
+
+  .page--search .search-topbar__back {
+    display: none !important;
+  }
+
+  .page--search .search-topbar__field {
+    flex: 1;
+  }
+}
+
+/* Puhelimella etusivun osoiterivi headerin alla (10.12.2026). */
+@media (max-width: 560px) {
+  .page--search .site-header {
+    position: sticky !important;
+    top: 0;
+    z-index: 60;
+    background: #fff;
+  }
+
+  /* Osoiterivi headerin alla: piiloon alas vieritettäessä, esiin ylös
+     vieritettäessä (10.12.2026). top tulee MainHeaderista (headerin korkeus). */
+  .page--search .main-header__mobile-top {
+    position: sticky !important;
+    z-index: 55;
+    margin: 0 !important;
+    padding: 6px 20px 0 !important;
+    background: #fff;
+    box-shadow: none !important;
+    transition: transform 0.22s ease;
+  }
+
+  .page--search .main-header__mobile-top.is-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+}
+
+/* Tarjousmerkki kuvan päälle vasempaan yläkulmaan kuten etusivulla
+   (käyttäjän pyyntö 10.12.2026). Kortti alkaa kuvalla. */
+.search-results__restaurant-grid .restaurant-card {
+  position: relative;
+}
+
+.search-results__restaurant-grid .restaurant-card .restaurant-card__offer {
+  position: absolute !important;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  max-width: calc(100% - 20px);
+  margin: 0 !important;
+}
+
+/* Headerit selvästi sisällön yläpuolella (käyttäjän pyyntö 10.12.2026):
+   korkea z-index ja varjo alimman näkyvän headerin alla. */
+@media (max-width: 560px) {
+  .page--search .site-header {
+    z-index: 200 !important;
+  }
+
+  .page--search .main-header__mobile-top {
+    z-index: 190 !important;
+    border-bottom: 1px solid #ececea;
+  }
+
+  /* Varjo vain vieritettäessä (käyttäjän pyyntö 10.12.2026). */
+  .page--search .main-header__mobile-top.is-scrolled {
+    box-shadow: 0 6px 18px -6px rgba(20, 21, 15, 0.22) !important;
+  }
+
+  .page--search .main-header__mobile-top .home-mobile-top {
+    border-bottom: none !important;
+  }
+
+  .page--search:has(.main-header__mobile-top:not(.is-hidden)) .site-header {
+    box-shadow: none !important;
+  }
+
+  .page--search:has(.main-header__mobile-top.is-hidden) .site-header {
+    box-shadow: 0 6px 18px -6px rgba(20, 21, 15, 0.22) !important;
+  }
+}
+
+/* Rivisivun otsikossa etusivun oranssi brändipiste (käyttäjän pyyntö 10.12.2026). */
+.search-results--row .search-results__heading::after {
+  content: '';
+  display: inline-block;
+  width: 0.2em;
+  height: 0.2em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  vertical-align: baseline;
 }

@@ -44,7 +44,7 @@ export function ScoreSmiley({ rating, size = 16, className }) {
     >
       <path
         d="M12 2.6l2.85 5.95 6.55.85-4.8 4.55 1.2 6.5L12 17.3l-5.8 3.15 1.2-6.5L2.6 9.4l6.55-.85L12 2.6z"
-        fill={score == null ? '#c9c9c5' : 'var(--delivo-orange, #f4501e)'}
+        fill={score == null ? '#c9c9c5' : 'var(--delivo-orange, #e3262f)'}
       />
     </svg>
   )

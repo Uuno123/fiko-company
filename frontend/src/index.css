@@ -13,9 +13,9 @@
 
   /* delivo-brändi: oranssi on ensisijainen korostusväri, musta säilyy
      ensisijaisten nappien värinä. */
-  --delivo-orange: #f4501e;
-  --delivo-orange-dark: #d93f10;
-  --delivo-orange-soft: #ffece5;
+  --delivo-orange: #e3262f;
+  --delivo-orange-dark: #c41d26;
+  --delivo-orange-soft: #fdeced;
 
   /* Takaisin-nuolten ja muiden pyöreiden nappien pallo valkoisella pohjalla.
      Selvästi harmaa (käyttäjän pyyntö 23.10.2026): aiempi #f1f2f4 ja
@@ -202,4 +202,35 @@ button {
   .auth-sheet-logo .delivo-logo {
     height: 26px;
   }
+}
+
+/* Kaikki tarjousmerkit punaisiksi kaikilla sivuilla (käyttäjän pyyntö
+   10.12.2026, aiemmin osa oransseja). Sama punainen kuin korttien pillereissä. */
+:root {
+  --offer-red: #e3262f;
+}
+
+html body .offer-badge--orange,
+html body .offer-badge--black,
+html body .hgrid-card__badge,
+html body .restaurant-mhead__offer,
+html body .deal-price__tag,
+html body .restaurant-card__offer,
+html body .restaurant-card__offer--hot,
+html body .restaurant-card__offer--soft,
+html body .restaurant-card__offer--new,
+html body .page--home .category-row--hot .restaurant-card .restaurant-card__offer {
+  background: var(--offer-red) !important;
+  color: #fff !important;
+}
+
+/* Ravintolasivun tarjoushinnat ja ajastimet punaisiksi (käyttäjän pyyntö 10.12.2026). */
+html body .deal-price__now {
+  color: var(--offer-red) !important;
+}
+
+html body .deal-price__timer,
+html body .deals-timer {
+  background: #fdeced !important;
+  color: #c41d26 !important;
 }

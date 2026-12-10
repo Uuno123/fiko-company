@@ -342,7 +342,7 @@
   min-height: 200px;
   overflow: hidden;
   border-radius: 18px;
-  background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+  background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
 }
 
 .hgrid-hero__promo-text {
@@ -560,7 +560,7 @@
   padding: 24px 24px 22px !important;
   border: none !important;
   border-radius: 24px;
-  background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+  background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
 }
 
 .hgrid-row + .hgrid-row--deal,

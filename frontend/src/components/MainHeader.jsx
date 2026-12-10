@@ -4,6 +4,7 @@ import Header from './Header.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import BottomSheet from './BottomSheet.jsx'
 import SearchDialog from './SearchDialog.jsx'
+import HomeMobileTop from './HomeMobileTop.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatPrice } from '../lib/format.js'
@@ -17,7 +18,8 @@ import { formatPrice } from '../lib/format.js'
 const COMPACT_QUERY = '(max-width: 780px)'
 
 // search: sivun oma hakukenttä (hakutulokset, kategoria), muuten paikallinen.
-export default function MainHeader({ search, flatUntilScroll }) {
+// alwaysHome: myös puhelimella etusivun header (hakusivu, käyttäjän pyyntö 10.12.2026).
+export default function MainHeader({ search, flatUntilScroll, alwaysHome = false }) {
   const cart = useCart()
   const { isAuthenticated } = useAuth()
   const [query, setQuery] = useState('')
@@ -44,7 +46,41 @@ export default function MainHeader({ search, flatUntilScroll }) {
         }
       : null
 
-  if (compact) {
+  // Puhelimella header pysyy ylhäällä; osoiterivi piiloutuu alas vieritettäessä
+  // ja palaa ylös vieritettäessä (käyttäjän pyyntö 10.12.2026).
+  const [topHidden, setTopHidden] = useState(false)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
+  const showMobileTop = compact && alwaysHome
+  useEffect(() => {
+    if (!showMobileTop) return undefined
+    const header = document.querySelector('.main-header .site-header')
+    const measure = () => setHeaderHeight(header ? header.offsetHeight : 0)
+    measure()
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 4)
+      if (Math.abs(y - lastY) < 6) return
+      setTopHidden(y > lastY && y > 80)
+      lastY = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', measure)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', measure)
+    }
+  }, [showMobileTop])
+
+  // Puhelimen osoiterivin haku: sivun oma hakukenttä, jos on, muuten hakuikkuna.
+  const focusPageSearch = () => {
+    const field = document.querySelector('.search-topbar input')
+    if (field) field.focus()
+    else setSearchOpen(true)
+  }
+
+  if (compact && !alwaysHome) {
     return search ? (
       <Header showAddress flatUntilScroll={flatUntilScroll} search={search} cart={cartProp} />
     ) : (
@@ -74,6 +110,15 @@ export default function MainHeader({ search, flatUntilScroll }) {
         }
         cart={cartProp}
       />
+
+      {showMobileTop && (
+        <div
+          className={`home-sticky-top main-header__mobile-top${topHidden ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}`}
+          style={{ top: headerHeight }}
+        >
+          <HomeMobileTop onSearch={focusPageSearch} />
+        </div>
+      )}
 
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
 

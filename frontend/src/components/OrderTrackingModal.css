@@ -800,7 +800,7 @@
 .bid-panel__waiting {
   overflow: hidden;
   border-radius: 20px;
-  background: #fff3eb;
+  background: #ffebec;
 }
 
 .bid-panel__waiting .courier-scene {
@@ -1364,7 +1364,7 @@
     0 -6px 14px rgba(20, 21, 15, 0.06) inset,
     0 2px 4px rgba(20, 21, 15, 0.08),
     0 14px 28px -10px rgba(20, 21, 15, 0.35),
-    0 30px 50px -24px rgba(244, 80, 30, 0.35);
+    0 30px 50px -24px rgba(227, 38, 47, 0.35);
 }
 
 /* Kellotaulu sisään painuneena */
@@ -1384,7 +1384,7 @@
   position: relative;
   z-index: 1;
   padding: 12px;
-  filter: drop-shadow(0 3px 6px rgba(244, 80, 30, 0.45));
+  filter: drop-shadow(0 3px 6px rgba(227, 38, 47, 0.45));
 }
 
 .tracking__ring-row .order-countdown-ring__track {
@@ -1470,7 +1470,7 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: rgba(244, 80, 30, 0.16);
+  background: rgba(227, 38, 47, 0.16);
   transform: translate(-50%, -50%) scale(1);
   animation: bid-radar-ring 2.7s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
 }

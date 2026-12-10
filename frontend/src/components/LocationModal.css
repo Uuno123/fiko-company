@@ -685,7 +685,7 @@ button.location-modal__option:hover {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--delivo-orange-soft, #ffeadb);
+  background: var(--delivo-orange-soft, #ffdbdd);
   color: var(--delivo-orange);
   cursor: pointer;
 }
@@ -696,8 +696,8 @@ button.location-modal__option:hover {
   padding: 0 16px;
   border: none;
   border-radius: 10px;
-  background: var(--delivo-orange-soft, #ffeadb);
-  color: #c2410c;
+  background: var(--delivo-orange-soft, #ffdbdd);
+  color: #c20c15;
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;

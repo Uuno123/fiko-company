@@ -15,9 +15,9 @@
   border-radius: 999px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 55%),
-    linear-gradient(120deg, #ff9b5c 0%, var(--delivo-orange) 48%, #e2380c 100%);
+    linear-gradient(120deg, #f2646b 0%, var(--delivo-orange) 48%, #b8161f 100%);
   color: #fff;
-  box-shadow: 0 12px 24px -10px rgba(226, 56, 12, 0.6);
+  box-shadow: 0 12px 24px -10px rgba(196, 29, 38, 0.6);
   /* Pitkä painallus + raahaus (ActiveOrderBubble.jsx): selain ei saa aloittaa
      sivun vieritystä, tekstinvalintaa eikä pitkän painalluksen valikkoa. */
   touch-action: none;
@@ -39,7 +39,7 @@
 /* Nostettu raahattavaksi: hieman suurempi ja syvempi varjo. */
 .active-order-bubble.is-dragging {
   transform: scale(1.04);
-  box-shadow: 0 18px 34px -12px rgba(226, 56, 12, 0.7);
+  box-shadow: 0 18px 34px -12px rgba(196, 29, 38, 0.7);
   cursor: grabbing;
 }
 
@@ -178,10 +178,10 @@
 
 @keyframes active-order-bubble-attention {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 80, 30, 0.45);
+    box-shadow: 0 0 0 0 rgba(227, 38, 47, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 12px rgba(244, 80, 30, 0);
+    box-shadow: 0 0 0 12px rgba(227, 38, 47, 0);
   }
 }
 

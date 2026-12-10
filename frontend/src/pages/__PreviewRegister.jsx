@@ -63,7 +63,7 @@ function stepButtonStyle(active) {
     padding: '6px 12px',
     border: 'none',
     borderRadius: 999,
-    background: active ? '#f4501e' : 'rgba(255, 255, 255, 0.12)',
+    background: active ? '#e3262f' : 'rgba(255, 255, 255, 0.12)',
     color: '#fff',
     fontWeight: 700,
     cursor: 'pointer',

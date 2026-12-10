@@ -156,7 +156,7 @@
 .review-form__submit:hover {
   background: var(--delivo-orange-dark);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -8px rgba(244, 80, 30, 0.6);
+  box-shadow: 0 8px 18px -8px rgba(227, 38, 47, 0.6);
 }
 
 .review-form__cancel {

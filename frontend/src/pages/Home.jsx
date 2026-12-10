@@ -52,6 +52,11 @@ import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { BRAND_LOGOS } from '../lib/brandLogos.js'
 import './Home.css'
 
+// Rivin "Näytä kaikki" avaa listasivun rivin otsikolla, ei hakua (käyttäjän
+// pyyntö 10.12.2026): hakusivu tunnistaa rivi-parametrin ja piilottaa hakukentän.
+const rowPageHref = (filter, title) =>
+  `/haku?q=${encodeURIComponent(filter)}&rivi=${encodeURIComponent(title)}`
+
 // Mobiilin kategoriariveille ei näytetä kahvilaosiota lainkaan (käyttäjän päätös).
 const HIDDEN_MOBILE_CATEGORIES = ['Kahvila']
 
@@ -981,19 +986,19 @@ function Home() {
                   title: title ?? category,
                   seeAllTo:
                     seeAll || category === NEARBY_ROW
-                      ? `/haku?q=${encodeURIComponent(seeAll ?? 'Lähelläsi')}`
+                      ? rowPageHref(seeAll ?? 'Lähelläsi', title ?? ROW_TITLES[category] ?? category)
                       : `/kategoria/${categorySlug(category)}`,
                   items,
                 },
                 ...(groupIndex === dealsAfterIndex && activeCategory === ALL && dealsItems.length > 0
-                  ? [{ key: 'deals-row', title: 'Kovimmat tarjoukset', seeAllTo: '/haku?q=Tarjoukset', items: dealsItems, deal: true }]
+                  ? [{ key: 'deals-row', title: 'Kovimmat tarjoukset', seeAllTo: rowPageHref('Tarjoukset', 'Kovimmat tarjoukset'), items: dealsItems, deal: true }]
                   : []),
                 ...(groupIndex === freeDeliveryAfterIndex && freeDeliveryItems.length > 0
                   ? [
                       {
                         key: 'free-delivery-row',
                         title: 'Ilmaiset kuljetukset',
-                        seeAllTo: `/haku?q=${encodeURIComponent('Ilmainen kuljetus')}`,
+                        seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
                         items: freeDeliveryItems,
                         deal: true,
                       },
@@ -1080,7 +1085,7 @@ function Home() {
                               className="category-row__see-all"
                               to={
                                 seeAll || category === NEARBY_ROW
-                                  ? `/haku?q=${encodeURIComponent(seeAll ?? 'Lähelläsi')}`
+                                  ? rowPageHref(seeAll ?? 'Lähelläsi', title ?? ROW_TITLES[category] ?? category)
                                   : `/kategoria/${categorySlug(category)}`
                               }
                               aria-label={`Kaikki: ${title ?? category}`}
@@ -1136,7 +1141,7 @@ function Home() {
                       {/* Kebab & Pizzaa seuraavan rivin jälkeen Kovimmat tarjoukset. */}
                       {groupIndex === dealsAfterIndex && (
                         <DealsRow
-                          seeAllTo="/haku?q=Tarjoukset"
+                          seeAllTo={rowPageHref('Tarjoukset', 'Kovimmat tarjoukset')}
                           items={dealsItems}
                           favoriteIds={favoriteIds}
                           onToggleFavorite={toggleFavorite}
@@ -1148,7 +1153,7 @@ function Home() {
                         <DealsRow
                           title="Ilmaiset kuljetukset"
                           rowId="free-delivery-row"
-                          seeAllTo={`/haku?q=${encodeURIComponent('Ilmainen kuljetus')}`}
+                          seeAllTo={rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset')}
                           items={freeDeliveryItems}
                           favoriteIds={favoriteIds}
                           onToggleFavorite={toggleFavorite}

@@ -35,10 +35,13 @@ function SearchResults() {
   const query = searchParams.get('q') ?? ''
   // Etusivun pikavalinta ("Alle 30 min" ym.): kaikki ehdon täyttävät ravintolat.
   const quickFilter = quickFilterForQuery(query)
+  // Etusivun rivin "Näytä kaikki" (?rivi=otsikko): listasivu rivin otsikolla,
+  // ei hakua - hakukenttä tyhjänä ja piilossa (käyttäjän pyyntö 10.12.2026).
+  const rowTitle = searchParams.get('rivi')
   // Etusivun suodatinsivun valinnat (BrowseSheet, 7.11.2026) URL-parametreista.
   const browse = useMemo(() => browseFromParams(searchParams), [searchParams])
   const browseActive = hasBrowseFilters(browse)
-  const [inputValue, setInputValue] = useState(query)
+  const [inputValue, setInputValue] = useState(rowTitle ? '' : query)
   const [restaurants, setRestaurants] = useState([])
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('idle')
@@ -66,11 +69,11 @@ function SearchResults() {
   const [rankingDetails, setRankingDetails] = useState(() => new Map())
 
   useEffect(() => {
-    setInputValue(query)
-  }, [query])
+    setInputValue(rowTitle ? '' : query)
+  }, [query, rowTitle])
 
   useEffect(() => {
-    if (!inputValue.trim() || inputValue.trim() === query.trim()) return undefined
+    if (!inputValue.trim() || (!rowTitle && inputValue.trim() === query.trim())) return undefined
     const timer = setTimeout(() => {
       setSearchParams({ q: inputValue.trim() }, { replace: true })
     }, 400)
@@ -191,6 +194,7 @@ function SearchResults() {
           aina, CSS näyttää oikean leveyden mukaan (sama tapa kuin Home.jsx:n
           home-mobile-top / restaurant-grid--desktop). */}
       <MainHeader
+        alwaysHome
         flatUntilScroll
         search={{
           value: inputValue,
@@ -199,6 +203,7 @@ function SearchResults() {
         }}
       />
 
+      {!rowTitle && (
       <div className={`search-topbar${topbarCompact ? ' search-topbar--compact' : ''}`}>
         <button type="button" className="search-topbar__back" aria-label="Takaisin" onClick={() => navigate('/')}>
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -227,15 +232,16 @@ function SearchResults() {
           )}
         </div>
       </div>
+      )}
 
-      <main className="search-results">
+      <main className={`search-results${rowTitle ? ' search-results--row' : ''}`}>
         <div className="search-results__heading-row">
           {/* Kiinteä otsikko kuten Woltissa - haettu sana näkyy jo hakukentässä
               (työpöydällä headerissa, mobiilissa yläpalkissa). Mobiilissa oikealla
               suodatinpainike, joka avaa lajittelun (käyttäjän kuva 28.10.2026);
               oranssi piste kertoo, että muu kuin oletuslajittelu on valittu. */}
           <div className="search-results__title-row">
-            <h1 className="search-results__heading">{quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset'}</h1>
+            <h1 className="search-results__heading">{rowTitle || (quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset')}</h1>
             {status === 'ready' && allRestaurants.length > 1 && (
               <button
                 type="button"
@@ -249,7 +255,7 @@ function SearchResults() {
               </button>
             )}
           </div>
-          {query && quickFilter?.id !== 'all' && <p className="search-results__heading-sub">haulle &quot;{query}&quot;</p>}
+          {query && !rowTitle && quickFilter?.id !== 'all' && <p className="search-results__heading-sub">haulle &quot;{query}&quot;</p>}
         </div>
 
         {/* Sama suodatinsivu kuin etusivun hakupalkin napista (käyttäjän pyyntö
@@ -280,7 +286,7 @@ function SearchResults() {
         {status === 'ready' && allRestaurants.length > 0 && (
           <section className="search-results__section">
             <div className="search-results__section-header">
-              <h2>Ravintolat ja kaupat</h2>
+              {!rowTitle && <h2>Ravintolat ja kaupat</h2>}
 
               {/* Lajittelu vaikuttaa oikeasti järjestykseen - "Paras arvio" ja
                   "Nopein toimitus" lukevat samoja kenttiä joita kortti jo näyttää,

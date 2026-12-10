@@ -49,8 +49,8 @@
 }
 
 .bid-panel__timer--low {
-  background: #fdece6;
-  color: #c2381a;
+  background: #fde6e7;
+  color: #c21a22;
 }
 
 .bid-panel__empty {
@@ -227,7 +227,7 @@
 
 .bid-card__accept:hover:not(:disabled),
 .bid-panel__offer-btn:hover:not(:disabled) {
-  background: #d9411a;
+  background: #d91a24;
 }
 
 .bid-card__accept:active:not(:disabled),
@@ -371,9 +371,9 @@
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fdece6;
+  background: #fde6e7;
   font-size: 0.85rem;
-  color: #c2381a;
+  color: #c21a22;
 }
 
 .bid-panel__note {
@@ -402,18 +402,18 @@
 .bid-panel__cancel-yes {
   height: 34px;
   padding: 0 14px;
-  border: 1px solid #c2381a;
+  border: 1px solid #c21a22;
   border-radius: var(--radius-pill);
   background: transparent;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #c2381a;
+  color: #c21a22;
   cursor: pointer;
 }
 
 .bid-panel__cancel-yes:hover:not(:disabled) {
-  background: #c2381a;
+  background: #c21a22;
   color: #fff;
 }
 
@@ -779,7 +779,7 @@
 }
 
 .bid-panel .bid-card--cheapest {
-  border-color: rgba(244, 80, 30, 0.35) !important;
+  border-color: rgba(227, 38, 47, 0.35) !important;
 }
 
 .bid-panel .bid-card .courier-avatar {

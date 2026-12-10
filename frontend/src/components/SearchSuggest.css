@@ -595,7 +595,7 @@
 
 .search-suggest-restaurant-card__meta .is-free,
 .search-suggest-item__meta .is-free {
-  color: var(--delivo-orange-dark, #d93f10);
+  color: var(--delivo-orange-dark, #c41d26);
   font-weight: 650;
 }
 
@@ -709,8 +709,8 @@
 
 .search-suggest-restaurant-card__meta .search-suggest-fee.is-free,
 .search-suggest-item__meta .search-suggest-fee.is-free {
-  background: var(--delivo-orange-soft, #ffece5);
-  color: var(--delivo-orange-dark, #d93f10) !important;
+  background: var(--delivo-orange-soft, #fdeced);
+  color: var(--delivo-orange-dark, #c41d26) !important;
 }
 
 /* ── Modernimpi viimeistely (käyttäjä antoi vapaat kädet 8.12.2026) ──
@@ -808,7 +808,7 @@
 
 .search-suggest-restaurant-card__meta .search-suggest-fee.is-free,
 .search-suggest-item__meta .search-suggest-fee.is-free {
-  color: var(--delivo-orange-dark, #d93f10) !important;
+  color: var(--delivo-orange-dark, #c41d26) !important;
   font-weight: 600 !important;
 }
 
@@ -825,4 +825,76 @@
 
 .search-suggest-itemlist .search-suggest-item__media img {
   object-fit: cover;
+}
+
+/* Ei oranssia hakutuloksissa (käyttäjän pyyntö 10.12.2026): toimitusmaksu ja
+   Katso kaikki -linkit mustina/harmaina. */
+.search-suggest-fee,
+.search-suggest-fee.is-free {
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+}
+
+.search-suggest-section__all {
+  color: var(--delivo-black) !important;
+}
+
+/* Tietorivi kahdeksi riviksi, hinta aina kokonaan näkyvissä (10.12.2026). */
+.search-suggest-meta--stack {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 1px !important;
+  white-space: normal !important;
+}
+
+.search-suggest-meta--stack .search-suggest-fee {
+  overflow: visible !important;
+  white-space: nowrap;
+}
+
+.search-suggest-meta__second {
+  color: var(--text-muted);
+}
+
+/* Katso kaikki harmaana (käyttäjän pyyntö 10.12.2026). */
+.search-suggest-section__all {
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* Hakukortit samoilla fonttiasetuksilla kuin etusivun kortit (10.12.2026):
+   nimi Bricolage Grotesque, ruokalaji ja tiedot Inter 300 tummanharmaana,
+   ei ylimääräistä väliä ruokalajin ja toimitusmaksun välissä. */
+.search-suggest-restaurant-card__name {
+  font-family: 'Bricolage Grotesque', var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__body {
+  padding-bottom: 0 !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__meta {
+  padding-top: 1px !important;
+}
+
+.search-suggest-hrow .search-suggest-restaurant-card__category,
+.search-suggest-meta--stack,
+.search-suggest-meta--stack * {
+  font-weight: 300 !important;
+  color: #4a4d47 !important;
+  letter-spacing: 0.005em !important;
+}
+
+.search-suggest-meta--stack {
+  font-size: 0.8rem !important;
+}
+
+.search-suggest-meta__star {
+  color: var(--delivo-orange) !important;
+}
+
+.search-suggest-meta--stack .search-suggest-meta__star {
+  color: var(--delivo-orange) !important;
 }
