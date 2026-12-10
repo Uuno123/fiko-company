@@ -128,3 +128,83 @@
     transform: none;
   }
 }
+
+/* Tilisivu brändin mukaiseksi (käyttäjän pyyntö 10.12.2026): nimikirjainpallo,
+   tervehdys punaisella pisteellä, väljemmät rivit ja nuolet. */
+.account--hub .hub-profile {
+  display: flex !important;
+  align-items: center;
+  gap: 16px;
+  padding: 28px 0 26px !important;
+  text-decoration: none;
+  color: inherit;
+}
+
+.account--hub .hub-profile__who {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hub-profile__name {
+  font-family: 'Bricolage Grotesque', var(--font-display) !important;
+  font-size: 1.6rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+
+.hub-profile__name::after,
+.account-side__name::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  vertical-align: baseline;
+}
+
+.hub-profile__line {
+  overflow: hidden;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hub-group {
+  padding: 8px 0 !important;
+}
+
+.hub-row {
+  display: flex !important;
+  align-items: center;
+  gap: 16px !important;
+  padding: 16px 0 !important;
+}
+
+.hub-row__label {
+  font-size: 0.98rem !important;
+  font-weight: 500 !important;
+}
+
+.hub-row__hint {
+  font-size: 0.82rem !important;
+}
+
+.hub-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-row__chevron {
+  flex-shrink: 0;
+  color: #b5b5b1;
+}
+
+.hub-signout {
+  margin-top: 18px !important;
+  font-weight: 500 !important;
+}

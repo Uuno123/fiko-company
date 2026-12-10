@@ -1,8 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Bell, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react'
+import { Bell, ChevronRight, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react'
 import SettingsLayout from '../components/SettingsLayout.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
+import { initialsFor } from '../lib/initials.js'
 import './Settings.css'
 import './AccountHub.css'
 
@@ -32,6 +33,7 @@ function HubRow({ to, href, label, hint, Icon }) {
         <span className="hub-row__label">{label}</span>
         {hint && <span className="hub-row__hint">{hint}</span>}
       </span>
+      <ChevronRight className="hub-row__chevron" size={18} strokeWidth={1.8} aria-hidden="true" />
     </>
   )
   return to ? (
@@ -59,7 +61,10 @@ function AccountHub() {
   return (
     <SettingsLayout title="Tili" variant="hub">
       <Link to="/asetukset/tiedot" className="hub-profile">
-        <span className="hub-profile__who">          <span className="hub-profile__name">{firstName ? `Hei, ${firstName}!` : 'Hei!'}</span>
+        {/* Nimikirjainpallo ja tervehdys brändin tapaan (10.12.2026). */}
+        <span className="brand-avatar brand-avatar--lg" aria-hidden="true">{initialsFor(customer)}</span>
+        <span className="hub-profile__who">
+          <span className="hub-profile__name">{firstName ? `Hei, ${firstName}` : 'Hei'}</span>
           {customer?.email && <span className="hub-profile__line">{customer.email}</span>}
           {address && <span className="hub-profile__line">{address}</span>}
         </span>

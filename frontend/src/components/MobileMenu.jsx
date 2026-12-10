@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Bell, CreditCard, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
+import { Bell, CreditCard, LifeBuoy, ReceiptText, Search, Tag } from 'lucide-react'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { listPageHref } from '../lib/listPage.js'
@@ -63,6 +63,12 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   }, [])
 
   const firstName = customer?.name?.split(' ')[0]
+  // Nimikirjaimet punaiseen palloon (käyttäjän pyyntö 10.12.2026).
+  const nameParts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
+  const initials =
+    nameParts.length >= 2
+      ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+      : (nameParts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
   // Kirjautuneen ikonilista (käyttäjän mallikuva 9.11.2026).
   // Haku ensimmäisenä kirjautuneen valikossa (käyttäjän pyyntö 8.12.2026):
   // avaa sivun oman hakunäkymän.
@@ -95,7 +101,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
             {/* Profiili: pyöreä käyttäjäikoni, nimi ja Hallinnoi tiliä -linkki. */}
             <Link to="/asetukset" className="mobile-menu__profile" onClick={close}>
               <span className="mobile-menu__avatar" aria-hidden="true">
-                <UserRound size={22} strokeWidth={1.9} />
+                {initials}
               </span>
               <span className="mobile-menu__profile-text">
                 <strong>{firstName || 'Oma tili'}</strong>

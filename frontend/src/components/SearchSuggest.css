@@ -898,3 +898,14 @@
 .search-suggest-meta--stack .search-suggest-meta__star {
   color: var(--delivo-orange) !important;
 }
+
+/* Hakuehdotusten korteissa tähti ja ilmainen toimitus "0,00 €" brändin
+   punaisella (käyttäjä 10.12.2026). Vahva valitsin, koska yllä oleva
+   meta span:not(.is-free) pakottaa kaiken harmaaksi. */
+.search-suggest-section .search-suggest-meta--stack span.search-suggest-meta__star,
+.search-suggest-section .search-suggest-meta--stack span.price-free {
+  color: #e3262f !important;
+}
+.search-suggest-section .search-suggest-meta--stack span.price-free {
+  font-weight: 600 !important;
+}

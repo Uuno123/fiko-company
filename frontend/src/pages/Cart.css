@@ -3994,3 +3994,829 @@ label.checkout-group__row:focus-within {
   background: none;
   color: var(--text-muted);
 }
+
+/* ===== Puhelimen kassa väljemmäksi ja rauhallisemmaksi (käyttäjän palaute
+   10.12.2026: "ahdas ja AI-mallinen") =====
+   Leveämmät reunat, osiot erotetaan tyhjällä tilalla viivojen sijaan,
+   korkeammat rivit ja vähemmän koristeita. */
+@media (max-width: 899px) {
+  .page--cart .cart-page {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .page--cart .checkout__head {
+    padding: 18px 0 8px !important;
+    border-bottom: none !important;
+  }
+
+  .page--cart .checkout-section,
+  .page--cart .checkout-summary {
+    padding-top: 44px !important;
+    padding-bottom: 0 !important;
+    border-top: none !important;
+  }
+
+  .page--cart .checkout-method {
+    padding-top: 28px !important;
+  }
+
+  .page--cart .checkout-section__head {
+    margin-bottom: 10px !important;
+  }
+
+  .page--cart .checkout-section__head h2,
+  .page--cart .checkout-summary > h2 {
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em;
+  }
+
+  /* Takaisin-rivi kevyemmäksi: ei ylätekstiä. */
+  .page--cart .checkout-backrow__text small {
+    display: none;
+  }
+
+  .page--cart .checkout-backrow__arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .page--cart .checkout-backrow__text strong {
+    font-size: 1.05rem;
+  }
+
+  /* Rivit korkeammiksi ja viivat vaaleammiksi. */
+  .page--cart .checkout-speed__option {
+    padding: 18px 0 !important;
+    border-bottom-color: #f2f2f0 !important;
+  }
+
+  .page--cart .checkout-group > * {
+    padding: 18px 0 !important;
+    border-bottom-color: #f2f2f0 !important;
+  }
+
+  .page--cart .paylist__row {
+    min-height: 0;
+    padding: 18px 0;
+  }
+
+  .page--cart .paylist__row + .paylist__row {
+    border-top-color: #f2f2f0;
+  }
+
+  /* Premium ilman salamaa. */
+  .page--cart .checkout-speed__title svg {
+    display: none;
+  }
+
+  /* Tuotteet: kuva siistiksi neliöksi, väljemmät välit. */
+  .page--cart .checkout-items {
+    gap: 22px !important;
+    padding: 8px 0 0 !important;
+  }
+
+  .page--cart .checkout-item {
+    gap: 16px !important;
+    align-items: flex-start !important;
+  }
+
+  .page--cart .checkout-item__media {
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    height: 64px !important;
+    border-radius: 12px !important;
+    background: #f5f5f3 !important;
+    overflow: hidden;
+    display: grid !important;
+    place-items: center;
+  }
+
+  .page--cart .checkout-item__media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+
+  .page--cart .checkout-item__name {
+    font-size: 0.98rem !important;
+    font-weight: 600 !important;
+  }
+
+  .page--cart .checkout-item__option {
+    font-size: 0.84rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .page--cart .checkout-item__price {
+    margin-top: 6px !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+  }
+
+  /* Yhteenveto väljemmäksi. */
+  .page--cart .checkout-summary__rows {
+    gap: 12px !important;
+    margin-top: 6px;
+  }
+
+  .page--cart .checkout-summary__total {
+    margin-top: 22px !important;
+    padding-top: 22px !important;
+    border-top-color: #ececea !important;
+  }
+
+  .page--cart .cart-page--fixed-cta {
+    padding-bottom: 130px !important;
+  }
+}
+
+/* ======================================================================
+   Bidrop-kassa (käyttäjän pyyntö 10.12.2026): ammattimainen ja
+   minimalistinen, sama rakenne puhelimella ja työpöydällä. Brändi näkyy
+   punaisena pisteenä otsikoissa, punaisina valintoina ja punaisena
+   maksunappina; muu on mustaa, valkoista ja ohuita viivoja.
+   ====================================================================== */
+
+/* --- Otsikot ja yläosa --- */
+.page--cart .checkout-section__head h2,
+.page--cart .checkout-summary > h2 {
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-size: 1.2rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+
+.page--cart .checkout-section__head h2::after,
+.page--cart .checkout-summary > h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.24em;
+  height: 0.24em;
+  margin-left: 0.1em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  vertical-align: baseline;
+}
+
+.page--cart .checkout__head > h1,
+.page--cart .checkout__head > .checkout-from {
+  display: none !important;
+}
+
+.page--cart .checkout__head {
+  padding: 18px 0 4px !important;
+  border: none !important;
+}
+
+.page--cart .checkout-backrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--delivo-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.page--cart .checkout-backrow__arrow {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f2f2f0;
+  transition: background-color 0.15s ease;
+}
+
+.page--cart .checkout-backrow:hover .checkout-backrow__arrow {
+  background: #e8e8e5;
+}
+
+.page--cart .checkout-backrow__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.page--cart .checkout-backrow__text small {
+  display: none;
+}
+
+.page--cart .checkout-backrow__text strong {
+  overflow: hidden;
+  font-size: 1.02rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.page--cart .checkout-backrow__logo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  overflow: hidden;
+  border: 1px solid #ecebe8;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.page--cart .checkout-backrow__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --- Osiot: tyhjä tila viivojen sijaan --- */
+.page--cart .checkout-section {
+  padding-top: 44px !important;
+  padding-bottom: 0 !important;
+  border-top: none !important;
+}
+
+.page--cart .checkout-method {
+  padding-top: 30px !important;
+}
+
+.page--cart .checkout-section__head {
+  margin-bottom: 8px !important;
+}
+
+/* --- Toimitus / Nouto: koko leveys, valittu punaisella viivalla --- */
+.page--cart .checkout .delivery-method {
+  display: flex !important;
+  height: auto !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  border-bottom: 1px solid #ececea;
+  grid-template-columns: none !important;
+}
+
+.page--cart .checkout .delivery-method__thumb,
+.page--cart .checkout .delivery-method__icon {
+  display: none !important;
+}
+
+.page--cart .checkout .delivery-method__option {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  justify-content: center !important;
+  padding: 6px 0 13px !important;
+  margin-bottom: -1px;
+  border: none !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: var(--text-muted) !important;
+  font-size: 0.96rem !important;
+  font-weight: 500 !important;
+}
+
+.page--cart .checkout .delivery-method__option--active {
+  border-bottom-color: var(--delivo-orange) !important;
+  color: var(--delivo-black) !important;
+  font-weight: 600 !important;
+}
+
+/* --- Valintarivit (toimitusnopeus ja maksutapa) --- */
+.page--cart .checkout-speed {
+  flex-direction: column-reverse;
+  gap: 0 !important;
+  margin-top: 4px;
+  border: none !important;
+}
+
+.page--cart .checkout-speed__option {
+  min-height: 0 !important;
+  padding: 18px 0 !important;
+  gap: 14px !important;
+  border: none !important;
+  border-bottom: 1px solid #f0f0ee !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.page--cart .checkout-speed__option:first-child {
+  border-bottom: none !important;
+}
+
+.page--cart .checkout-speed__option::before {
+  display: none !important;
+}
+
+.page--cart .checkout-speed__title svg {
+  display: none;
+}
+
+.page--cart .checkout-speed__text {
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+}
+
+.page--cart .checkout-speed__text small {
+  font-size: 0.84rem !important;
+  font-weight: 400 !important;
+}
+
+.page--cart .checkout-speed__price {
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  color: var(--text-muted) !important;
+}
+
+/* Yhteinen valintapallo: harmaa rengas, valittuna punainen. */
+.page--cart .checkout-speed__option::after,
+.page--cart .paylist__radio {
+  content: '' !important;
+  display: block !important;
+  order: 3;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1.5px solid #c2c2be !important;
+  border-radius: 50%;
+  background: #fff;
+  transition: border 0.15s ease;
+}
+
+.page--cart .checkout-speed__option.is-active::after,
+.page--cart .paylist__row.is-selected .paylist__radio {
+  border: 6px solid var(--delivo-orange) !important;
+}
+
+.page--cart .paylist {
+  margin-top: 4px;
+  border: none;
+  border-radius: 0;
+}
+
+.page--cart .paylist__row {
+  min-height: 0;
+  padding: 18px 0;
+  background: none !important;
+}
+
+.page--cart .paylist__row + .paylist__row {
+  border-top-color: #f0f0ee;
+}
+
+/* Maksutavalla pallo oikealle kuten toimitusnopeudessa. */
+.page--cart .paylist__radio {
+  order: 3;
+}
+
+.page--cart .paylist__logos {
+  order: 2;
+}
+
+/* --- Tuotteet --- */
+.page--cart .checkout-items {
+  gap: 22px !important;
+  padding: 10px 0 0 !important;
+}
+
+.page--cart .checkout-item {
+  gap: 16px !important;
+  align-items: flex-start !important;
+}
+
+.page--cart .checkout-item__media {
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  height: 64px !important;
+  overflow: hidden;
+  border-radius: 12px !important;
+  background: #f5f5f3 !important;
+}
+
+.page--cart .checkout-item__media img {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 6px;
+  object-fit: contain !important;
+}
+
+.page--cart .checkout-item__name {
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
+}
+
+.page--cart .checkout-item__option {
+  font-size: 0.84rem !important;
+  line-height: 1.4 !important;
+}
+
+.page--cart .checkout-item__price {
+  margin-top: 6px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+}
+
+/* --- Toimitustiedot riveinä ilman kehystä --- */
+.page--cart .checkout-group,
+.page--cart .checkout-paysection .checkout-box {
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.page--cart .checkout-group > * {
+  padding: 18px 0 !important;
+  border-bottom: 1px solid #f0f0ee;
+}
+
+.page--cart .checkout-group > *:last-child {
+  border-bottom: none;
+}
+
+/* Kytkin brändin punaisella, kun päällä. */
+.page--cart .toggle-switch--on {
+  background: var(--delivo-orange) !important;
+}
+
+/* --- Yhteenveto --- */
+.page--cart .checkout-summary {
+  border-top: none !important;
+}
+
+.page--cart .checkout-summary__rows {
+  gap: 12px !important;
+  margin-top: 8px;
+}
+
+.page--cart .checkout-summary .order-summary__row {
+  font-size: 0.92rem;
+}
+
+.page--cart .checkout-summary__total {
+  margin-top: 22px !important;
+  padding-top: 22px !important;
+  border-top: 1px solid #ececea !important;
+}
+
+.page--cart .checkout-summary__total strong {
+  font-family: 'Bricolage Grotesque', var(--font-display);
+}
+
+/* --- Maksunappi: kortilla brändin punainen; Google/Apple Pay mustina --- */
+.page--cart .payment-submit--visa {
+  background: var(--delivo-orange) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.page--cart .payment-submit--visa:hover:not(:disabled) {
+  background: var(--delivo-orange-dark) !important;
+}
+
+.page--cart .payment-submit--visa .payment-submit__sum {
+  border-left-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* --- Puhelin --- */
+@media (max-width: 899px) {
+  .page--cart .cart-page {
+    padding-left: 24px !important;
+    padding-right: 24px !important;
+  }
+
+  .page--cart .checkout-summary {
+    padding-top: 44px !important;
+  }
+}
+
+/* --- Työpöytä: kaksi saraketta, yhteenveto vaaleana paneelina --- */
+@media (min-width: 900px) {
+  .page--cart .checkout {
+    column-gap: 72px !important;
+  }
+
+  .page--cart .checkout__head {
+    padding-top: 4px !important;
+  }
+
+  .page--cart .checkout-summary {
+    padding: 32px 32px 28px !important;
+    border: none !important;
+    border-radius: 18px !important;
+    background: #f7f7f5 !important;
+    box-shadow: none !important;
+  }
+
+  .page--cart .checkout-summary .payment-submit {
+    height: 54px;
+    border-radius: 999px;
+  }
+}
+
+/* Takaisin-rivi: nuoli, logo ja nimi vasemmalla (10.12.2026). */
+.page--cart .checkout-backrow {
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.page--cart .checkout-backrow__logo {
+  margin-left: 2px;
+}
+
+.page--cart .checkout-backrow:hover .checkout-backrow__text strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Kassan vaiheet yläosassa (käyttäjän pyyntö 10.12.2026, kokeilu). */
+.page--cart .checkout-steps {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page--cart .checkout-steps__back {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f2f2f0;
+  color: var(--delivo-black);
+  transition: background-color 0.15s ease;
+}
+
+.page--cart .checkout-steps__back:hover {
+  background: #e8e8e5;
+}
+
+.page--cart .checkout-steps__list {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page--cart .checkout-steps__list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Ohut yhdysviiva vaiheiden välissä. */
+.page--cart .checkout-steps__list li + li::before {
+  content: '';
+  width: 22px;
+  height: 1px;
+  margin: 0 10px 0 4px;
+  background: #d6d6d2;
+}
+
+.page--cart .checkout-steps__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #c9c9c5;
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.page--cart .checkout-steps__list li.is-done {
+  color: var(--delivo-black);
+}
+
+.page--cart .checkout-steps__list li.is-done .checkout-steps__dot {
+  border: none;
+  background: var(--delivo-black);
+  color: #fff;
+}
+
+.page--cart .checkout-steps__list li.is-current {
+  color: var(--delivo-black);
+  font-weight: 600;
+}
+
+.page--cart .checkout-steps__list li.is-current .checkout-steps__dot {
+  border: none;
+  background: var(--delivo-orange);
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .page--cart .checkout-steps__list li {
+    font-size: 0.92rem;
+  }
+
+  .page--cart .checkout-steps__list li + li::before {
+    width: 40px;
+  }
+}
+
+.page--cart .checkout-steps__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.page--cart .checkout-steps__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Vaiheet koko leveydelle ja keskelle: yhdysviivat venyvät (10.12.2026). */
+.page--cart .checkout-steps {
+  justify-content: center;
+}
+
+.page--cart .checkout-steps__list {
+  width: 100%;
+}
+
+.page--cart .checkout-steps__list li + li {
+  flex: 1 1 0;
+}
+
+.page--cart .checkout-steps__list li + li::before {
+  flex: 1 1 auto;
+  width: auto !important;
+  min-width: 16px;
+  margin: 0 12px;
+}
+
+/* Vaiheet kapeammiksi, keskelle (käyttäjän pyyntö 10.12.2026). */
+.page--cart .checkout-steps__list {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+@media (max-width: 899px) {
+  .page--cart .checkout-steps__list {
+    max-width: 340px;
+  }
+}
+
+/* Punaista vähemmän (käyttäjän palaute 10.12.2026 "halvan näköinen"):
+   punainen vain maksunapissa ja otsikoiden pisteissä; valinnat mustina. */
+.page--cart .checkout .delivery-method__option--active {
+  border-bottom-color: var(--delivo-black) !important;
+}
+
+.page--cart .checkout-speed__option.is-active::after,
+.page--cart .paylist__row.is-selected .paylist__radio {
+  border-color: var(--delivo-black) !important;
+}
+
+.page--cart .toggle-switch--on {
+  background: var(--delivo-black) !important;
+}
+
+.page--cart .checkout-steps__list li.is-current .checkout-steps__dot {
+  background: var(--delivo-black);
+}
+
+.page--cart .checkout-steps__list li.is-done .checkout-steps__dot {
+  border: 1.5px solid var(--delivo-black);
+  background: #fff;
+  color: var(--delivo-black);
+}
+
+/* Noutoaika (10.12.2026): heti kun valmis / valitse kellonaika */
+.pickup-time__toggle {
+  margin-left: auto;
+  align-self: center;
+  border: 0;
+  background: #f1f1ef;
+  color: #3a3a3a;
+  font: 600 13px/1 Inter, sans-serif;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pickup-time__panel {
+  padding: 4px 0 12px 33px;
+}
+.pickup-time__seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background: #f1f1ef;
+  border-radius: 999px;
+}
+.pickup-time__seg button {
+  border: 0;
+  background: none;
+  color: #6b6b6b;
+  font: 600 14px/1 Nunito, Inter, sans-serif;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pickup-time__seg button.is-selected {
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.pickup-time__panel .wheel { margin-top: 12px; }
+/* Rullavalitsin: tunnit ja minuutit, keskimmäinen rivi valittu */
+.wheel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 8px;
+  height: 200px;
+  background: #f7f7f5;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.wheel::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 80px;
+  height: 40px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  pointer-events: none;
+}
+.wheel__col {
+  position: relative;
+  width: 72px;
+  height: 200px;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  padding: 80px 0;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent);
+}
+.wheel__col::-webkit-scrollbar { display: none; }
+.wheel__col:focus-visible { outline: none; }
+.wheel__item {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border: 0;
+  background: none;
+  scroll-snap-align: center;
+  font: 600 20px/40px Nunito, Inter, sans-serif;
+  color: #9a9a9a;
+  cursor: pointer;
+  padding: 0;
+}
+.wheel__item.is-selected { color: #111; font-weight: 800; }
+.wheel__sep {
+  position: relative;
+  font: 800 20px/1 Nunito, Inter, sans-serif;
+  color: #111;
+}
+
+/* Tuotenimi ja hinta pienemmäksi (käyttäjä 10.12.2026) */
+.page--cart .checkout-item__name {
+  font-size: 0.82rem !important;
+  line-height: 1.3 !important;
+}
+.page--cart .checkout-item__price {
+  font-size: 0.82rem !important;
+}
