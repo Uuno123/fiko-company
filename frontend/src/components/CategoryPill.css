@@ -39,7 +39,7 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(120deg, #ff9b5c 0%, var(--delivo-orange) 48%, #e2380c 100%);
+  background: linear-gradient(120deg, #f2646b 0%, var(--delivo-orange) 48%, #b8161f 100%);
   color: #fff;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
@@ -81,7 +81,7 @@
 }
 
 .cat-pill--offers:active {
-  background: linear-gradient(120deg, #f58a48 0%, var(--delivo-orange-dark) 100%);
+  background: linear-gradient(120deg, #ee4a52 0%, var(--delivo-orange-dark) 100%);
 }
 
 /* Hover vain hiirellä: kosketusnäytöllä se jäisi painalluksen jälkeen päälle. */
@@ -91,7 +91,7 @@
   }
 
   .cat-pill--offers:hover {
-    background: linear-gradient(120deg, #ff8f4e 0%, var(--delivo-orange-dark) 100%);
+    background: linear-gradient(120deg, #ee4a52 0%, var(--delivo-orange-dark) 100%);
   }
 }
 

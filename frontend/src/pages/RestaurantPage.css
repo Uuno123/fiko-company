@@ -1998,7 +1998,7 @@
   margin-top: 10px;
   padding: 3px 9px 3px 6px;
   border-radius: 999px;
-  background: #ec5420;
+  background: #e3262f;
   color: #fff;
   font-size: 0.74rem;
   font-weight: 700;
@@ -2057,7 +2057,7 @@
 }
 
 .deal-price__now {
-  color: #d9420f;
+  color: #c41d26;
 }
 
 .deal-price__was {
@@ -2070,7 +2070,7 @@
   align-self: center;
   padding: 1px 6px;
   border-radius: 999px;
-  background: #ec5420;
+  background: #e3262f;
   color: #fff;
   font-family: 'Inter', var(--font-body, sans-serif);
   font-size: 0.66rem;
@@ -2085,8 +2085,8 @@
   margin: 18px 0 4px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #fff1ea;
-  color: #b9390d;
+  background: #fdeced;
+  color: #c41d26;
   font-size: 0.86rem;
 }
 
@@ -2109,8 +2109,8 @@
   gap: 3px;
   padding: 1px 7px 1px 5px;
   border-radius: 999px;
-  background: #fff1ea;
-  color: #b9390d;
+  background: #fdeced;
+  color: #c41d26;
   font-family: 'Inter', var(--font-body, sans-serif);
   font-size: 0.66rem;
   font-weight: 700;
@@ -2255,4 +2255,43 @@
   .item-modal__add.item-modal__add--pulse::after {
     animation: none;
   }
+}
+
+/* Ruokalistan välilehdet ohuemmiksi ja väljemmiksi (käyttäjän pyyntö 10.12.2026). */
+.restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active),
+.restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active):hover {
+  font-weight: 400;
+}
+
+.restaurant-menu-tabs .restaurant-menu-tabs__btn--active {
+  font-weight: 500;
+}
+
+.restaurant-menu-tabs {
+  gap: 30px;
+}
+
+.restaurant-menu-tabs .restaurant-menu-tabs__btn {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+@media (max-width: 780px) {
+  .restaurant-menu-tabs {
+    gap: 28px;
+  }
+}
+
+/* Välilehdet sittenkin pyöreällä fontilla, ohuena (käyttäjän pyyntö 10.12.2026). */
+.restaurant-menu-tabs .restaurant-menu-tabs__btn,
+.restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active),
+.restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active):hover {
+  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.restaurant-menu-tabs .restaurant-menu-tabs__btn--active {
+  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-weight: 700;
 }

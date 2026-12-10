@@ -1562,7 +1562,7 @@
     padding: 0 14px;
     border: none;
     border-radius: 999px;
-    background: #e8501c;
+    background: #d9222b;
     color: #fff;
     text-decoration: none;
   }
@@ -1652,8 +1652,8 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #fde8de;
-    color: #e8501c;
+    background: #fddee0;
+    color: #d9222b;
   }
 
   .header-address-pill__icon svg {

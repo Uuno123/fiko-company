@@ -1202,7 +1202,7 @@
   gap: 14px;
   padding: 14px;
   border-radius: 14px;
-  background: #fff7f3;
+  background: #fff3f4;
 }
 
 .checkout-address-fix__hint {
@@ -2871,7 +2871,7 @@ label.checkout-group__row:focus-within {
   padding: 0;
   border: none;
   background: none;
-  color: var(--delivo-orange-dark, #d93f10);
+  color: var(--delivo-orange-dark, #c41d26);
   font: inherit;
   font-size: 0.92rem;
   font-weight: 600;

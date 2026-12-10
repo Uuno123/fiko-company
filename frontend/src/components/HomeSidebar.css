@@ -126,12 +126,12 @@
   }
 
   .home-sidebar__link.is-active {
-    background: #fce9df;
-    color: #b8380d;
+    background: #fcdfe0;
+    color: #b80d16;
   }
 
   .home-sidebar__link.is-active svg {
-    color: #e8501c;
+    color: #d9222b;
   }
 }
 

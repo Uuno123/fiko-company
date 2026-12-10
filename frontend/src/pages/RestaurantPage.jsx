@@ -563,7 +563,7 @@ function RestaurantPage() {
                 {/* Linkki saman ketjun muihin ravintoloihin tai saman kategorian
                     ravintoloihin (käyttäjän pyyntö 30.10.2026). */}
                 {brand ? (
-                  <Link className="restaurant-mhead__more" to={`/haku?q=${encodeURIComponent(brand.search ?? brand.name)}`}>
+                  <Link className="restaurant-mhead__more" to={`/haku?q=${encodeURIComponent(brand.search ?? brand.name)}&rivi=${encodeURIComponent(`${brand.name}-ravintolat`)}`}>
                     Katso muut {brand.name}-ravintolat
                     <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
                   </Link>

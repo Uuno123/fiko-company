@@ -25,7 +25,7 @@
   z-index: -1;
   border-radius: 28px;
   /* Pehmeä oranssi liukuväri kaikilla leveyksillä (29.10.2026). */
-  background: linear-gradient(160deg, #fff4ef 0%, #ffe2d5 100%);
+  background: linear-gradient(160deg, #ffeff0 0%, #ffd5d7 100%);
 }
 
 @media (max-width: 560px) {
@@ -107,7 +107,7 @@
 
   .category-row--deals::before {
     border-radius: 20px;
-    background: linear-gradient(160deg, #fff4ef 0%, #ffe2d5 100%);
+    background: linear-gradient(160deg, #ffeff0 0%, #ffd5d7 100%);
   }
 
   .page--home .category-row--deals .restaurant-card {
@@ -164,7 +164,7 @@
    oranssi kaista, valkoinen otsikko ja logo. Puhelimella kortit ovat flättejä
    suoraan kaistalla, joten niiden tekstit valkoisina. */
 .page--home .category-row--hot::before {
-  background: linear-gradient(135deg, #ff9265 0%, #fb7a47 100%);
+  background: linear-gradient(135deg, #ff656d 0%, #fb4750 100%);
 }
 
 .category-row--hot .category-row__title,
@@ -184,7 +184,7 @@
 
 @media (max-width: 560px) {
   .page--home .category-row--hot::before {
-    background: linear-gradient(135deg, #ff9265 0%, #fb7a47 100%);
+    background: linear-gradient(135deg, #ff656d 0%, #fb4750 100%);
   }
 
   .page--home .category-row--hot .restaurant-card__heading h3,
@@ -270,12 +270,12 @@
 /* Ilmaiset kuljetukset hieman räikeämpänä (käyttäjän pyyntö 3.11.2026):
    voimakkaampi persikka, tekstit tummina. */
 .page--home .category-row--warm::before {
-  background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+  background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
 }
 
 @media (max-width: 560px) {
   .page--home .category-row--warm::before {
-    background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+    background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
   }
 }
 
@@ -368,7 +368,7 @@
   overflow: hidden;
   padding: 20px 16px 16px;
   border-radius: 24px;
-  background: linear-gradient(165deg, #fff3ec 0%, #ffe2d3 100%);
+  background: linear-gradient(165deg, #ffeced 0%, #ffd3d5 100%);
 }
 
 .page--home .category-row--hot::before {
@@ -385,7 +385,7 @@
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #e2430f 0%, #f4702f 100%);
+  background: linear-gradient(90deg, #e20f1a 0%, #ea3f47 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -454,8 +454,8 @@
 
 /* Tarjous pehmeänä pillerinä kortin alaosassa. */
 .page--home .category-row--hot .restaurant-card__offer {
-  background: #ffe6da;
-  color: #c43c10;
+  background: #ffdadc;
+  color: #c41019;
 }
 
 .deals-row__cta {
@@ -466,7 +466,7 @@
   margin-top: 4px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.75);
-  color: #c43c10;
+  color: #c41019;
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
@@ -560,8 +560,8 @@
 
 .page--home .category-row--hot .restaurant-card__offer--hot,
 .page--home .category-row--hot .restaurant-card__offer--soft {
-  background: #ffeadb;
-  color: #c2410c;
+  background: #ffdbdd;
+  color: #c20c15;
 }
 
 .page--home .category-row--hot .restaurant-card__offer--new,
@@ -601,7 +601,7 @@
 /* Kovimmat tarjoukset samalla persikkaliukuvärillä kuin Ilmaiset kuljetukset
    (käyttäjän pyyntö 9.11.2026, korvaa vaaleanharmaan). */
 .page--home .category-row--hot {
-  background: linear-gradient(160deg, #ffe1d2 0%, #ffbf9f 100%);
+  background: linear-gradient(160deg, #ffd2d4 0%, #ff9fa4 100%);
 }
 
 .deals-row__cta {
