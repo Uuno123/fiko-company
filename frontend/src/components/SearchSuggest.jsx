@@ -54,7 +54,7 @@ export function RestaurantResultCard({ restaurant: r, onNavigate, placeholderHre
       </div>
       <div className="search-suggest-restaurant-card__body">
         <span className="search-suggest-restaurant-card__name">{r.name}</span>
-        <span className="search-suggest-restaurant-card__category">{r.category || 'Ravintola'}</span>
+        {/* Kategoria pois hakuehdotuksista (käyttäjä 10.12.2026). */}
       </div>
       <DeliveryMeta shop={r} className="search-suggest-restaurant-card__meta" withRating />
     </Wrapper>
@@ -71,7 +71,7 @@ function DeliveryMeta({ shop, className, withRating = false }) {
   return (
     <span className={`${className} search-suggest-meta--stack`}>
       <span className="search-suggest-fee">
-        {shop.free_delivery ? 'Toimitusmaksu 0,00 €' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
+        {shop.free_delivery ? (<>Toimitusmaksu <span className="price-free">0,00 €</span></>) : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
       </span>
       {hasRating || eta ? (
         <span className="search-suggest-meta__second">

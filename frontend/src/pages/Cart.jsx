@@ -114,6 +114,8 @@ const STRIPE_APPEARANCE = {
 // (DELIVERY_PRICE_RANGE) tilauksen jälkeen ja asiakas valitsee (migraatio 0058).
 // Vanha puhelimen kassapalkki; takaisin: true.
 const SHOW_CART_TOPBAR = false
+// Premium-kuljetus pois käytöstä (käyttäjän pyyntö 10.12.2026); takaisin: true.
+const SHOW_PREMIUM = false
 
 const SERVICE_FEE_CENTS = 49
 
@@ -236,6 +238,86 @@ const PAY_LIST = [
   { key: 'apple', label: 'Apple Pay', note: 'Vahvista Face ID:llä tai Touch ID:llä', logos: <ApplePayIcon /> },
   { key: 'google', label: 'Google Pay', note: 'Maksa Google-tilisi kortilla', logos: <GooglePayIcon /> },
 ]
+
+// Noudon kellonajat (käyttäjän pyyntö 10.12.2026): 15 minuutin välein
+// aikaisimmasta valmistumisajasta neljä tuntia eteenpäin, enintään klo 23.45.
+function pickupSlots(minMinutes) {
+  const start = new Date(Date.now() + minMinutes * 60_000)
+  start.setSeconds(0, 0)
+  start.setMinutes(Math.ceil(start.getMinutes() / 5) * 5)
+  const today = new Date().getDate()
+  const slots = []
+  for (let t = new Date(start); t.getDate() === today; t = new Date(t.getTime() + 5 * 60_000)) {
+    slots.push(`${String(t.getHours()).padStart(2, '0')}.${String(t.getMinutes()).padStart(2, '0')}`)
+  }
+  return slots
+}
+
+// Rullavalitsimen sarake (käyttäjä 10.12.2026: "scrollaat ensin tunnin ja sitten
+// minuutit"). Scroll-snap; keskimmäinen rivi on valittu.
+const WHEEL_ROW = 40
+function WheelColumn({ values, value, onChange, label }) {
+  const ref = useRef(null)
+  const timer = useRef(null)
+  const index = Math.max(0, values.indexOf(value))
+  useEffect(() => {
+    const el = ref.current
+    if (el && Math.round(el.scrollTop / WHEEL_ROW) !== index) el.scrollTop = index * WHEEL_ROW
+  }, [index, values])
+  const onScroll = () => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      const el = ref.current
+      if (!el) return
+      const i = Math.min(values.length - 1, Math.max(0, Math.round(el.scrollTop / WHEEL_ROW)))
+      if (values[i] !== value) onChange(values[i])
+    }, 90)
+  }
+  return (
+    <div className="wheel__col" ref={ref} onScroll={onScroll} role="listbox" aria-label={label} tabIndex={0}>
+      {values.map((v, i) => (
+        <button
+          type="button"
+          key={v}
+          role="option"
+          aria-selected={i === index}
+          className={`wheel__item${i === index ? ' is-selected' : ''}`}
+          onClick={() => {
+            ref.current?.scrollTo({ top: i * WHEEL_ROW, behavior: 'smooth' })
+            onChange(v)
+          }}
+        >
+          {v}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function PickupWheel({ slots, value, onChange }) {
+  const [h, m] = value.split('.')
+  const hours = [...new Set(slots.map((x) => x.split('.')[0]))]
+  const minutes = slots.filter((x) => x.startsWith(`${h}.`)).map((x) => x.split('.')[1])
+  const setHour = (nh) => {
+    const opts = slots.filter((x) => x.startsWith(`${nh}.`)).map((x) => x.split('.')[1])
+    onChange(`${nh}.${opts.includes(m) ? m : opts[0]}`)
+  }
+  return (
+    <div className="wheel" aria-label="Noutoaika">
+      <WheelColumn values={hours} value={h} onChange={setHour} label="Tunti" />
+      <span className="wheel__sep" aria-hidden="true">:</span>
+      <WheelColumn values={minutes} value={m} onChange={(nm) => onChange(`${h}.${nm}`)} label="Minuutit" />
+    </div>
+  )
+}
+
+// "18.30" -> Date tänään.
+function slotToDate(slot) {
+  const [h, m] = slot.split(/[.:]/).map(Number)
+  const d = new Date()
+  d.setHours(h, m, 0, 0)
+  return d
+}
 
 // Alennuskoodi linkin takana (käyttäjä: kassassa liikaa asioita) - kenttä
 // aukeaa vasta "Lisää alennuskoodi" -painalluksesta.
@@ -519,6 +601,9 @@ function Cart() {
   const [quickPayMethod, setQuickPayMethod] = useState('visa')
   const [payListOpen, setPayListOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  // Noutoaika: 'asap' = heti kun valmis, muuten kellonaika "18.30".
+  const [pickupTime, setPickupTime] = useState('asap')
+  const [pickupOpen, setPickupOpen] = useState(false)
   // Premium-kuljetus: lisämaksu, tilaus etusijalla kuljettajille (8.12.2026).
   const [premium, setPremium] = useState(false)
   const fetchedRestaurantIds = useRef(new Set())
@@ -600,6 +685,10 @@ function Cart() {
 
   const activeSubtotal = activeGroup ? groupTotalCents(activeGroup) : 0
   const activePickupMinutes = activeRestaurant?.pickup_estimate_minutes ?? 25
+  // Noudossa toivottu kellonaika on valmistumisaika; muuten arvio.
+  const scheduledPickup = delivery.method === 'pickup' && pickupTime !== 'asap' ? pickupTime : null
+  const readyAtNow = () =>
+    scheduledPickup ? slotToDate(scheduledPickup) : new Date(Date.now() + activePickupMinutes * 60 * 1000)
   const isDeliveryOrder = delivery.method === 'delivery'
   const serviceFee = activeGroup ? SERVICE_FEE_CENTS : 0
   // Noutokoodi (pickupOnly) ei alenna kotiinkuljetusta, vaikka se jäisi voimaan.
@@ -797,7 +886,11 @@ function Cart() {
   // estimatedArrivalAt lisää toimitustilauksille itse.
   async function saveOrderRows({ restaurantId, lines, totals, estimatedReadyAt, deliveryCoords, paymentIntentId }) {
     const isDelivery = delivery.method === 'delivery'
-    const deliveryNotes = [isDelivery && delivery.leaveAtDoor ? 'Jätä ovelle' : null, delivery.notes.trim() || null]
+    const deliveryNotes = [
+      scheduledPickup ? `Noudetaan klo ${scheduledPickup}` : null,
+      isDelivery && delivery.leaveAtDoor ? 'Jätä ovelle' : null,
+      delivery.notes.trim() || null,
+    ]
       .filter(Boolean)
       .join(' - ')
 
@@ -874,7 +967,7 @@ function Cart() {
     setPlacingOrder(true)
     setPayError('')
     const { restaurantId, lines } = activeGroup
-    const estimatedReadyAt = new Date(Date.now() + activePickupMinutes * 60 * 1000)
+    const estimatedReadyAt = readyAtNow()
     // Maksuanimaatio: ensin "Maksetaan…", onnistuessa "Maksu onnistui" (15.11.2026).
     const animStarted = Date.now()
     setPayAnim({ phase: 'processing', method: quickPayMethod, amountCents: totalNow })
@@ -933,7 +1026,7 @@ function Cart() {
   async function handlePaymentSucceeded() {
     if (!activeGroup || !customer || !paymentIntent) return
     const { restaurantId, lines } = activeGroup
-    const estimatedReadyAt = new Date(Date.now() + activePickupMinutes * 60 * 1000)
+    const estimatedReadyAt = readyAtNow()
 
     let orderRow
     try {
@@ -1116,34 +1209,31 @@ function Cart() {
 
                 {/* Puhelimella "Kassa"-otsikon tilalla takaisin-nappi ja ravintola
                     (käyttäjän pyyntö 10.12.2026). Työpöydällä piilossa (Cart.css). */}
-                <button
-                  type="button"
-                  className="checkout-backrow"
-                  onClick={() =>
-                    window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`)
-                  }
-                >
-                  <span className="checkout-backrow__arrow" aria-hidden="true">
-                    <ChevronLeft size={20} strokeWidth={2.2} />
-                  </span>
-                  <span className="checkout-backrow__text">
-                    <small>Tilauksesi ravintolasta</small>
-                    <strong>{activeGroup.restaurantName}</strong>
-                  </span>
-                  {/* Ravintolan logo oikealla (käyttäjän pyyntö 10.12.2026). */}
-                  <span className="checkout-backrow__logo" aria-hidden="true">
-                    {restaurantLogo ? (
-                      <img
-                        src={restaurantLogo.src}
-                        alt=""
-                        className={restaurantLogo.logo ? 'brand-thumb-logo' : undefined}
-                        style={restaurantLogo.style}
-                      />
-                    ) : (
-                      activeGroup.restaurantName?.trim().charAt(0).toUpperCase() || '?'
-                    )}
-                  </span>
-                </button>
+                {/* Vie aina suoraan ravintolan sivulle (käyttäjä: "ei toimi", 10.12.2026);
+                    logo nimen vieressä. */}
+                {/* Vaiheet ravintolarivin tilalla (käyttäjän pyyntö 10.12.2026, kokeilu):
+                    takaisin-nuoli ravintolaan ja kolme vaihetta, nykyinen punaisella. */}
+                <div className="checkout-steps">
+                  <ol className="checkout-steps__list">
+                    <li className="is-done">
+                      {/* Valmis vaihe vie takaisin ravintolaan (nuoli poistettu 10.12.2026). */}
+                      <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-steps__link">
+                        <span className="checkout-steps__dot" aria-hidden="true">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                        Ruoat
+                      </Link>
+                    </li>
+                    <li className="is-current" aria-current="step">
+                      <span className="checkout-steps__dot" aria-hidden="true">2</span>
+                      Kassa
+                    </li>
+                    <li>
+                      <span className="checkout-steps__dot" aria-hidden="true">3</span>
+                      Seuranta
+                    </li>
+                  </ol>
+                </div>
                 <h1>Kassa</h1>
                 {/* Ravintola vain pienenä rivinä (käyttäjä: ei saa näkyä isolla). */}
                 <p className="checkout-from">
@@ -1224,7 +1314,7 @@ function Cart() {
                 </div>
                 {/* Toimitusvaihtoehdot (käyttäjän pyyntö 8.12.2026): Premium on
                     nopeampi - lisämaksu kuljettajalle ja tilaus etusijalla. */}
-                {delivery.method === 'delivery' && (
+                {SHOW_PREMIUM && delivery.method === 'delivery' && (
                   <div className="checkout-speed" role="radiogroup" aria-label="Toimitusvaihtoehto">
                     <button
                       type="button"
@@ -1503,20 +1593,59 @@ function Cart() {
                         </span>
                       </span>
                     </div>
-                    <div className="checkout-group__row">
+                    {/* Noutoaika (käyttäjä 10.12.2026): yksi rivi kuten Noutopaikka, pieni
+                        harmaa "Muuta" avaa Heti / Ajasta -valinnan ja rullan. */}
+                    <div className="checkout-group__row pickup-time">
                       <Clock className="checkout-group__icon" size={19} strokeWidth={1.8} aria-hidden="true" />
                       <span className="checkout-group__field">
-                        <span>Valmis noudettavaksi</span>
+                        <span>Noutoaika</span>
                         <span className="pickup-row__value">
-                          noin klo{' '}
-                          {new Date(Date.now() + activePickupMinutes * 60_000).toLocaleTimeString('fi-FI', {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}{' '}
-                          (n. {activePickupMinutes} min)
+                          {pickupTime === 'asap'
+                            ? `Heti kun valmis · n. klo ${new Date(Date.now() + activePickupMinutes * 60_000).toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' })}`
+                            : `Ajastettu · klo ${pickupTime}`}
                         </span>
                       </span>
+                      {pickupSlots(activePickupMinutes).length > 0 && (
+                        <button
+                          type="button"
+                          className="pickup-time__toggle"
+                          aria-expanded={pickupOpen}
+                          onClick={() => setPickupOpen((o) => !o)}
+                        >
+                          {pickupOpen ? 'Valmis' : 'Muuta'}
+                        </button>
+                      )}
                     </div>
+                    {pickupOpen && (
+                      <div className="pickup-time__panel">
+                        <div className="pickup-time__seg" role="radiogroup" aria-label="Noutoaika">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={pickupTime === 'asap'}
+                            className={pickupTime === 'asap' ? 'is-selected' : undefined}
+                            onClick={() => setPickupTime('asap')}
+                          >
+                            Heti
+                          </button>
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={pickupTime !== 'asap'}
+                            className={pickupTime !== 'asap' ? 'is-selected' : undefined}
+                            onClick={() => {
+                              if (pickupTime === 'asap')
+                                setPickupTime(pickupSlots(activePickupMinutes + 10)[0] ?? pickupSlots(activePickupMinutes)[0] ?? 'asap')
+                            }}
+                          >
+                            Ajasta
+                          </button>
+                        </div>
+                        {pickupTime !== 'asap' && (
+                          <PickupWheel slots={pickupSlots(activePickupMinutes)} value={pickupTime} onChange={setPickupTime} />
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </section>

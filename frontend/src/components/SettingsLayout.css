@@ -223,3 +223,58 @@
 .account-side__action:focus-visible {
   outline-color: var(--delivo-black);
 }
+
+/* Asetukset brändin mukaiseksi (käyttäjän pyyntö 10.12.2026). */
+.account-side__identity {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.account-side__identity .brand-avatar {
+  margin-bottom: 12px;
+}
+
+.account-side__name {
+  font-family: 'Bricolage Grotesque', var(--font-display) !important;
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em;
+}
+
+.account-side__name::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  vertical-align: baseline;
+}
+
+.account-nav__link {
+  border-radius: 10px;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  margin-left: -12px;
+  transition: background-color 0.15s ease;
+}
+
+.account-nav__link:hover {
+  background: #f6f6f4;
+}
+
+.account-nav__link--active {
+  background: #f2f2f0 !important;
+  color: var(--delivo-black) !important;
+  font-weight: 600 !important;
+}
+
+/* Puhelimen yläpalkin otsikko brändin fontilla. */
+.settings-topbar__title {
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
