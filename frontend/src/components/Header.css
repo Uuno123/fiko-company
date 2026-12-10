@@ -2118,3 +2118,20 @@
     flex-shrink: 0;
   }
 }
+
+/* Hakukenttä ei koskaan osoitteen päälle (käyttäjän pyyntö 10.12.2026):
+   vasen sarake (logo + osoite) on aina sisältönsä levyinen ja haku venyy
+   vain jäljelle jäävään tilaan. */
+@media (min-width: 1200px) {
+  .page .site-header .site-header__inner {
+    grid-template-columns: auto minmax(0, 1fr) auto !important;
+  }
+
+  .page .site-header .site-header__left {
+    min-width: max-content;
+  }
+
+  .page .site-header .site-header__center {
+    justify-content: flex-start;
+  }
+}

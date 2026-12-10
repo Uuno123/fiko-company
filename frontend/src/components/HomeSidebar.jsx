@@ -2,6 +2,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 // Ikonit mallikuvan tapaan (6.11.2026): isommat, paksumpi viiva.
 import { CircleUserRound, House, ReceiptText, TextSearch } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { listPageHref } from '../lib/listPage.js'
 import './HomeSidebar.css'
 
 // Työpöydän navigaatiosivupalkki etusivulla (käyttäjän valinta 6.11.2026,
@@ -13,7 +14,7 @@ const MAIN_LINKS = [
   { to: '/', label: 'Koti', icon: House, end: true },
   // Ei tyhjälle hakusivulle (käyttäjän palaute 6.11.2026): kaikki ravintolat
   // suodattimineen, kuten Woltin/DoorDashin "Browse all".
-  { to: `/haku?q=${encodeURIComponent('Kaikki ravintolat')}`, label: 'Selaa kaikkia', icon: TextSearch },
+  { to: listPageHref('Kaikki ravintolat', 'Kaikki ravintolat'), label: 'Selaa kaikkia', icon: TextSearch },
 ]
 
 function SidebarLink({ to, label, icon: Icon, end }) {

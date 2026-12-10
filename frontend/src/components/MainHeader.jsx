@@ -19,7 +19,7 @@ const COMPACT_QUERY = '(max-width: 780px)'
 
 // search: sivun oma hakukenttä (hakutulokset, kategoria), muuten paikallinen.
 // alwaysHome: myös puhelimella etusivun header (hakusivu, käyttäjän pyyntö 10.12.2026).
-export default function MainHeader({ search, flatUntilScroll, alwaysHome = false }) {
+export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true }) {
   const cart = useCart()
   const { isAuthenticated } = useAuth()
   const [query, setQuery] = useState('')
@@ -51,7 +51,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   const [topHidden, setTopHidden] = useState(false)
   const [headerHeight, setHeaderHeight] = useState(0)
   const [scrolled, setScrolled] = useState(false)
-  const showMobileTop = compact && alwaysHome
+  const showMobileTop = compact && alwaysHome && mobileTop
   useEffect(() => {
     if (!showMobileTop) return undefined
     const header = document.querySelector('.main-header .site-header')
