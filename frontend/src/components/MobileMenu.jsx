@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Bell, CreditCard, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { listPageHref } from '../lib/listPage.js'
 import './MobileMenu.css'
 
 const LEAVE_MS = 240
@@ -69,19 +70,19 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
     ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku', icon: Search }] : []),
     { to: '/omat-tilaukset', label: 'Tilaukset', icon: ReceiptText },
     { to: '/asetukset/maksutavat', label: 'Maksutavat', icon: CreditCard },
-    { to: `/haku?q=${encodeURIComponent('Tarjoukset')}`, label: 'Tarjoukset', icon: Tag },
+    { to: listPageHref('Tarjoukset', 'Tarjoukset'), label: 'Tarjoukset', icon: Tag },
     { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset', icon: Bell },
     { href: 'mailto:tuki@bidrop.fi', label: 'Ohje', icon: LifeBuoy },
   ]
   const links = [
     ...(isAuthenticated
       ? []
-      : [{ to: `/haku?q=${encodeURIComponent('Kaikki ravintolat')}`, label: 'Selaa kaikkia ravintoloita' }]),
+      : [{ to: listPageHref('Kaikki ravintolat', 'Kaikki ravintolat'), label: 'Selaa kaikkia ravintoloita' }]),
     // Uudet linkit vanhojen tilalle (käyttäjän pyyntö 12.11.2026): pikahaut
     // tarjouksiin, ilmaisiin kuljetuksiin ja lähimpiin sekä asiakastuki.
-    { to: `/haku?q=${encodeURIComponent('Tarjoukset')}`, label: 'Tarjoukset' },
-    { to: `/haku?q=${encodeURIComponent('Ilmainen kuljetus')}`, label: 'Ilmainen kuljetus' },
-    { to: `/haku?q=${encodeURIComponent('Lähelläsi')}`, label: 'Lähelläsi' },
+    { to: listPageHref('Tarjoukset', 'Tarjoukset'), label: 'Tarjoukset' },
+    { to: listPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'), label: 'Ilmainen kuljetus' },
+    { to: listPageHref('Lähelläsi', 'Lähelläsi'), label: 'Lähelläsi' },
     { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki' },
   ]
 

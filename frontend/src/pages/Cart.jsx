@@ -4,6 +4,7 @@ import {
   Bike,
   Building2,
   Check,
+  ChevronLeft,
   ChevronRight,
   Clock,
   DoorClosed,
@@ -111,6 +112,9 @@ const STRIPE_APPEARANCE = {
 
 // Kotiinkuljetuksessa ei ole kiinteää maksua: kuljettajat tarjoavat hinnan
 // (DELIVERY_PRICE_RANGE) tilauksen jälkeen ja asiakas valitsee (migraatio 0058).
+// Vanha puhelimen kassapalkki; takaisin: true.
+const SHOW_CART_TOPBAR = false
+
 const SERVICE_FEE_CENTS = 49
 
 const PROMO_CODES = {
@@ -206,6 +210,33 @@ const QUICK_PAY_METHODS = [
   { key: 'visa', icon: <VisaBadge />, label: 'Maksukortti' },
 ]
 
+// Maksutapalista (10.12.2026): kortti ensin, logot oikealla.
+function MastercardMark() {
+  return (
+    <svg className="paylist__mc" viewBox="0 0 32 20" aria-hidden="true">
+      <circle cx="12" cy="10" r="8" fill="#eb001b" />
+      <circle cx="20" cy="10" r="8" fill="#f79e1b" />
+      <path d="M16 3.6a8 8 0 0 1 0 12.8 8 8 0 0 1 0-12.8Z" fill="#ff5f00" />
+    </svg>
+  )
+}
+
+const PAY_LIST = [
+  {
+    key: 'visa',
+    label: 'Maksukortti',
+    note: 'Visa, Mastercard ja muut pankkikortit',
+    logos: (
+      <>
+        <VisaBadge />
+        <MastercardMark />
+      </>
+    ),
+  },
+  { key: 'apple', label: 'Apple Pay', note: 'Vahvista Face ID:llä tai Touch ID:llä', logos: <ApplePayIcon /> },
+  { key: 'google', label: 'Google Pay', note: 'Maksa Google-tilisi kortilla', logos: <GooglePayIcon /> },
+]
+
 // Alennuskoodi linkin takana (käyttäjä: kassassa liikaa asioita) - kenttä
 // aukeaa vasta "Lisää alennuskoodi" -painalluksesta.
 function PromoCode({ promo, promoApplies, promoInput, setPromoInput, promoError, onApply, onRemove }) {
@@ -271,7 +302,7 @@ function PromoCode({ promo, promoApplies, promoInput, setPromoInput, promoError,
             aria-label="Sulje alennuskoodi"
             onClick={close}
           >
-            <X size={16} strokeWidth={2.2} aria-hidden="true" />
+            <X size={14} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -487,6 +518,7 @@ function Cart() {
   const paymentElementRef = useRef(null)
   const [quickPayMethod, setQuickPayMethod] = useState('visa')
   const [payListOpen, setPayListOpen] = useState(false)
+  const [promoOpen, setPromoOpen] = useState(false)
   // Premium-kuljetus: lisämaksu, tilaus etusijalla kuljettajille (8.12.2026).
   const [premium, setPremium] = useState(false)
   const fetchedRestaurantIds = useRef(new Set())
@@ -1005,11 +1037,12 @@ function Cart() {
           normaali yläpalkki, logo vasemmalla - ei keskitettyä logoa. */}
       {step !== 'success' && (
         <div className="cart-mainheader">
-          <MainHeader />
+          {/* Puhelimellakin normaali header ilman osoiteriviä (käyttäjän pyyntö 10.12.2026). */}
+          <MainHeader alwaysHome mobileTop={false} />
         </div>
       )}
-      {/* Vahvistusnäkymässä on oma "Takaisin etusivulle" -nappi. */}
-      {step !== 'success' && (
+      {/* Vanha puhelimen kassapalkki (takaisin, logo, tili) pois käytöstä 10.12.2026. */}
+      {SHOW_CART_TOPBAR && step !== 'success' && (
         <div className="cart-topbar cart-topbar--main">
           {/* Pyöreä takaisin-nuoli kuten ravintola- ja kategoriasivuilla (käyttäjä
               halusi vaihtaa "× Poistu ostoskorista" -napin). Palaa edelliselle
@@ -1081,6 +1114,36 @@ function Cart() {
                   </>
                 )}
 
+                {/* Puhelimella "Kassa"-otsikon tilalla takaisin-nappi ja ravintola
+                    (käyttäjän pyyntö 10.12.2026). Työpöydällä piilossa (Cart.css). */}
+                <button
+                  type="button"
+                  className="checkout-backrow"
+                  onClick={() =>
+                    window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`)
+                  }
+                >
+                  <span className="checkout-backrow__arrow" aria-hidden="true">
+                    <ChevronLeft size={20} strokeWidth={2.2} />
+                  </span>
+                  <span className="checkout-backrow__text">
+                    <small>Tilauksesi ravintolasta</small>
+                    <strong>{activeGroup.restaurantName}</strong>
+                  </span>
+                  {/* Ravintolan logo oikealla (käyttäjän pyyntö 10.12.2026). */}
+                  <span className="checkout-backrow__logo" aria-hidden="true">
+                    {restaurantLogo ? (
+                      <img
+                        src={restaurantLogo.src}
+                        alt=""
+                        className={restaurantLogo.logo ? 'brand-thumb-logo' : undefined}
+                        style={restaurantLogo.style}
+                      />
+                    ) : (
+                      activeGroup.restaurantName?.trim().charAt(0).toUpperCase() || '?'
+                    )}
+                  </span>
+                </button>
                 <h1>Kassa</h1>
                 {/* Ravintola vain pienenä rivinä (käyttäjä: ei saa näkyä isolla). */}
                 <p className="checkout-from">
@@ -1514,91 +1577,83 @@ function Cart() {
                   valitun alla veloitettava summa, ja koodikenttä suoraan näkyvissä. */}
               <section className="checkout-section checkout-paysection">
                 <div className="checkout-section__head">
-                  <h2>Maksu</h2>
+                  <h2>Maksutapa</h2>
                 </div>
-                <div className="checkout-box">
-                {(() => {
-                  const current = QUICK_PAY_METHODS.find((m) => m.key === quickPayMethod) ?? QUICK_PAY_METHODS[0]
-                  return (
-                    <button
-                      type="button"
-                      className="checkout-payrow"
-                      aria-expanded={payListOpen}
-                      onClick={() => setPayListOpen((v) => !v)}
-                    >
-                      <span className="checkout-pay__icon">{current.icon}</span>
-                      <span className="checkout-payrow__text">
-                        {current.label}
-                        <small>Veloitetaan {formatPrice(totalNow)}</small>
-                      </span>
-                      <ChevronRight className={`checkout-payrow__chev${payListOpen ? ' is-open' : ''}`} size={18} strokeWidth={2} aria-hidden="true" />
-                    </button>
-                  )
-                })()}
-                {payListOpen && (
-                  <div className="checkout-pay" role="radiogroup" aria-label="Maksutapa">
-                    {QUICK_PAY_METHODS.map((method) => {
-                      const selected = method.key === quickPayMethod
-                      return (
-                        <button
-                          type="button"
-                          key={method.key}
-                          role="radio"
-                          aria-checked={selected}
-                          className={`checkout-pay__option${selected ? ' checkout-pay__option--active' : ''}`}
-                          onClick={() => {
-                            setQuickPayMethod(method.key)
-                            setPayListOpen(false)
-                          }}
-                        >
-                          <span className="checkout-pay__icon">{method.icon}</span>
-                          <span className="checkout-pay__name">{method.label}</span>
-                          <span className="checkout-pay__radio" aria-hidden="true">
-                            {selected && <Check size={13} strokeWidth={3} />}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-                <div className="checkout-code">
-                  <Tag size={18} strokeWidth={1.9} aria-hidden="true" />
-                  {promo ? (
-                    <>
-                      <span className="checkout-code__applied">
-                        <strong>{promo.code}</strong> · {promoApplies ? promo.label : 'voimassa vain noudossa'}
-                      </span>
-                      <button type="button" className="checkout-code__btn" onClick={removePromo}>
-                        Poista
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <input
-                        type="text"
-                        placeholder="Syötä alennus- tai lahjakorttikoodi"
-                        aria-label="Alennuskoodi"
-                        value={promoInput}
-                        onChange={(e) => setPromoInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault()
-                            applyPromo(e)
-                          }
-                        }}
-                      />
+                {/* Maksutavat verkkokauppojen tapaan (käyttäjän pyyntö 10.12.2026):
+                    kaikki vaihtoehdot näkyvissä valintapalloineen ja logoineen,
+                    valitun alla lisätieto, ja alennuskoodi linkin takana. */}
+                <div className="paylist" role="radiogroup" aria-label="Maksutapa">
+                  {PAY_LIST.map((method) => {
+                    const selected = method.key === quickPayMethod
+                    return (
                       <button
                         type="button"
-                        className="checkout-code__btn"
-                        disabled={!promoInput.trim()}
-                        onClick={applyPromo}
+                        key={method.key}
+                        role="radio"
+                        aria-checked={selected}
+                        className={`paylist__row${selected ? ' is-selected' : ''}`}
+                        onClick={() => setQuickPayMethod(method.key)}
                       >
-                        Käytä
+                        <span className="paylist__radio" aria-hidden="true" />
+                        <span className="paylist__text">
+                          {method.label}
+                          {selected && <small>{method.note}</small>}
+                        </span>
+                        <span className="paylist__logos">{method.logos}</span>
                       </button>
-                    </>
-                  )}
+                    )
+                  })}
                 </div>
-                </div>
+
+                {promo ? (
+                  <div className="checkout-code checkout-code--applied">
+                    <Tag size={18} strokeWidth={1.9} aria-hidden="true" />
+                    <span className="checkout-code__applied">
+                      <strong>{promo.code}</strong> · {promoApplies ? promo.label : 'voimassa vain noudossa'}
+                    </span>
+                    <button type="button" className="checkout-code__btn" onClick={removePromo}>
+                      Poista
+                    </button>
+                  </div>
+                ) : promoOpen ? (
+                  <div className="checkout-code">
+                    <Tag size={18} strokeWidth={1.9} aria-hidden="true" />
+                    <input
+                      type="text"
+                      placeholder="Alennus- tai lahjakorttikoodi"
+                      aria-label="Alennuskoodi"
+                      autoFocus
+                      value={promoInput}
+                      onChange={(e) => setPromoInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          applyPromo(e)
+                        }
+                      }}
+                    />
+                    <button type="button" className="checkout-code__btn" disabled={!promoInput.trim()} onClick={applyPromo}>
+                      Käytä
+                    </button>
+                    {/* Sulkee kentän takaisin linkiksi (käyttäjän pyyntö 10.12.2026). */}
+                    <button
+                      type="button"
+                      className="checkout-code__close"
+                      aria-label="Sulje alennuskoodi"
+                      onClick={() => {
+                        setPromoInput('')
+                        setPromoOpen(false)
+                      }}
+                    >
+                      <X size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="paylist__promo" onClick={() => setPromoOpen(true)}>
+                    <Tag size={16} strokeWidth={1.9} aria-hidden="true" />
+                    Lisää alennus- tai lahjakorttikoodi
+                  </button>
+                )}
                 {promoError && <span className="promo-code__error">{promoError}</span>}
               </section>
 
