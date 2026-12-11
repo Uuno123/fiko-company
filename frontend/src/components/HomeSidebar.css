@@ -238,3 +238,32 @@
     height: 18px !important;
   }
 }
+
+/* Kategoriat sivupalkissa (11.12.2026): pieni otsikko ja flätit kuvakkeet. */
+.home-sidebar__heading {
+  margin: 6px 12px 4px;
+  color: #8a8a86;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-sidebar__link.home-sidebar__cat {
+  height: 40px;
+}
+
+.home-sidebar__cat img {
+  width: calc(var(--tile-scale, 1) * 24px);
+  height: calc(var(--tile-scale, 1) * 24px);
+  margin: calc((1 - var(--tile-scale, 1)) * 12px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Erotinviiva tilin ja kategorioiden väliin (11.12.2026). */
+.home-sidebar .home-sidebar__group--cats {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f0ee !important;
+}

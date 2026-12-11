@@ -242,7 +242,8 @@ function SearchResults() {
               oranssi piste kertoo, että muu kuin oletuslajittelu on valittu. */}
           <div className="search-results__title-row">
             <h1 className="search-results__heading">{rowTitle || (quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset')}</h1>
-            {status === 'ready' && allRestaurants.length > 1 && (
+            {/* Listasivuilla ei suodatinnappia (käyttäjä 11.12.2026). */}
+            {status === 'ready' && !rowTitle && allRestaurants.length > 1 && (
               <button
                 type="button"
                 className={`search-filter-btn${restaurantSort !== 'relevance' || activeFilters.length > 0 || browseActive ? ' is-active' : ''}`}

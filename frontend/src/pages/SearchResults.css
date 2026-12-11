@@ -609,7 +609,7 @@
 
   /* Varjo vain vieritettäessä (käyttäjän pyyntö 10.12.2026). */
   .page--search .main-header__mobile-top.is-scrolled {
-    box-shadow: 0 6px 18px -6px rgba(20, 21, 15, 0.22) !important;
+    box-shadow: 0 2px 8px -4px rgba(20, 21, 15, 0.12) !important;
   }
 
   .page--search .main-header__mobile-top .home-mobile-top {
@@ -621,7 +621,7 @@
   }
 
   .page--search:has(.main-header__mobile-top.is-hidden) .site-header {
-    box-shadow: 0 6px 18px -6px rgba(20, 21, 15, 0.22) !important;
+    box-shadow: 0 2px 8px -4px rgba(20, 21, 15, 0.12) !important;
   }
 }
 
@@ -635,4 +635,11 @@
   border-radius: 50%;
   background: var(--delivo-orange);
   vertical-align: baseline;
+}
+
+/* Listasivun otsikko puhelimella hieman pienempi (käyttäjä 11.12.2026). */
+@media (max-width: 780px) {
+  .search-results .search-results__heading {
+    font-size: 1.8rem !important;
+  }
 }
