@@ -91,11 +91,7 @@ export function OrderTrackingView({ order, onClose, variant = 'modal', children 
               />
             </div>
           )}
-          <p className="order-radar__facts">
-            {order.restaurants?.name && <span>{order.restaurants.name}</span>}
-            {order.order_number && <span>{order.order_number}</span>}
-            <span>{formatPrice(order.total_cents)}</span>
-          </p>
+          {/* Ravintola · tilausnumero · summa -rivi pois (käyttäjä 11.12.2026). */}
         </div>
         {children}
       </div>
