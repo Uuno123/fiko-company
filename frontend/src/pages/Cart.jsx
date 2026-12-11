@@ -2056,11 +2056,7 @@ function Cart() {
               />
             </div>
 
-            <p className="order-radar__facts">
-              <span>{order.restaurants?.name}</span>
-              <span>{order.order_number}</span>
-              <span>{formatPrice(order.total_cents)}</span>
-            </p>
+            {/* Ravintolan nimirivi ja Takaisin etusivulle pois (käyttäjä 11.12.2026). */}
 
             {remainingGroups.length > 0 && (
               <div className="order-success__more">
@@ -2078,9 +2074,6 @@ function Cart() {
               </div>
             )}
 
-            <Link to="/" className="order-radar__home">
-              Takaisin etusivulle
-            </Link>
           </div>
         )}
 

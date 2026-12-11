@@ -48,6 +48,8 @@ function formatClock(seconds) {
 // ilman kuvitusta (käyttäjän pyyntö) ja oma hinta + Tarjoa samalla rivillä.
 // logo: ravintolan logo tutkan keskelle (illustrated-tila, käyttäjän valinta
 // 12.11.2026 "Tutka keskellä").
+const SHOW_CANCEL = false
+
 export default function DeliveryBidPanel({ orderId, onCancelled, illustrated = false, logo = null }) {
   const { order, offeredBids, acceptedBid, loaded, refresh } = useDeliveryNegotiation(orderId)
   const secondsLeft = useSecondsLeft(order?.bidding_expires_at)
@@ -368,7 +370,9 @@ export default function DeliveryBidPanel({ orderId, onCancelled, illustrated = f
 
       <p className="bid-panel__note">Ravintola saa tilauksen, kun hinnasta on sovittu.</p>
 
-      {confirmCancel ? (
+      {/* Peru tilaus -mahdollisuus pois odotusnäkymästä (käyttäjä 11.12.2026).
+          Takaisin: SHOW_CANCEL = true. */}
+      {!SHOW_CANCEL ? null : confirmCancel ? (
         <div className="bid-panel__confirm" role="group" aria-label="Vahvista peruutus">
           <span>Perutaanko tilaus?</span>
           <button type="button" className="bid-panel__link" onClick={() => setConfirmCancel(false)}>
