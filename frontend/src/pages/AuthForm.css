@@ -364,3 +364,63 @@
     display: none;
   }
 }
+
+/* Salasanavaihe siistimmäksi (käyttäjä 11.12.2026): sähköposti tekstinä ilman
+   beigeä laatikkoa, pieni harmaa Vaihda-nappi, unohtunut salasana oikealle. */
+.auth-form .auth-step-email {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  margin: 0 0 6px;
+  padding: 0 0 16px;
+  border: none;
+  border-bottom: 1px solid #efefed;
+  border-radius: 0;
+  background: none;
+}
+
+.auth-step-email__label {
+  grid-column: 1;
+  color: #8a8a86;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.auth-step-email__value {
+  grid-column: 1;
+  overflow: hidden;
+  color: #111;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-form .auth-step-email__change {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #f1f1ef;
+  color: #3a3a3a;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-form .auth-forgot {
+  align-self: flex-end;
+  margin-top: -4px;
+  color: #6b6b6b;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.auth-form .auth-forgot:hover {
+  color: #111;
+  text-decoration: underline;
+}

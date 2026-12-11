@@ -16,6 +16,16 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [fetched, setFetched] = useState([])
+  // Puhelimella ei koskaan hakuikkunaa (käyttäjä 11.12.2026): siirrytään
+  // etusivun koko ruudun hakunäkymään.
+  const [isPhone] = useState(() => window.matchMedia('(max-width: 780px)').matches)
+
+  useEffect(() => {
+    if (!isPhone) return
+    onClose()
+    // Etusivun koko ruudun hakunäkymä (sama kuin etusivun hakukuvake).
+    navigate('/', { state: { openSearch: true } })
+  }, [isPhone, onClose, navigate])
 
   useEffect(() => {
     if (givenRestaurants) return undefined
@@ -43,6 +53,8 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
   const categories =
     givenCategories ??
     [...new Set(restaurants.map((r) => r.category).filter(Boolean))].slice(0, 8)
+
+  if (isPhone) return null
 
   return createPortal(
     <div className="search-dialog" role="dialog" aria-modal="true" aria-label="Haku">

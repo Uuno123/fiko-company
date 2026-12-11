@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
@@ -336,7 +336,10 @@ function Home() {
   const { popularity } = useRankingSignals()
   const [adIndex, setAdIndex] = useState(0)
   const { favoriteIds, toggleFavorite } = useFavorites()
-  const [searchOpen, setSearchOpen] = useState(false)
+  // Muilta sivuilta tultaessa (puhelimen hakukuvake, 11.12.2026) koko ruudun
+  // haku aukeaa suoraan: navigate('/', { state: { openSearch: true } }).
+  const location = useLocation()
+  const [searchOpen, setSearchOpen] = useState(() => Boolean(location.state?.openSearch))
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
   // "Avaa sovellus" -napin paneeli (käyttäjän pyyntö 3.11.2026).
   const [appSheetOpen, setAppSheetOpen] = useState(false)
