@@ -61,8 +61,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
     const onScroll = () => {
       const y = window.scrollY
       setScrolled(y > 4)
-      if (Math.abs(y - lastY) < 6) return
-      setTopHidden(y > lastY && y > 80)
+      // Osoiterivi pysyy aina näkyvissä (käyttäjä 11.12.2026: ei katoamista).
       lastY = y
     }
     window.addEventListener('scroll', onScroll, { passive: true })

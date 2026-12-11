@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { CircleUserRound, House, ReceiptText, TextSearch } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { listPageHref } from '../lib/listPage.js'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import './HomeSidebar.css'
 
 // Työpöydän navigaatiosivupalkki etusivulla (käyttäjän valinta 6.11.2026,
@@ -36,6 +37,18 @@ function SidebarLink({ to, label, icon: Icon, end }) {
   )
 }
 
+// Kategoriat sivupalkissa samoilla kuvakkeilla kuin etusivun rivi (11.12.2026).
+function CategoryLink({ href, label, icon, scale }) {
+  const location = useLocation()
+  const active = `${location.pathname}${location.search}` === href
+  return (
+    <NavLink to={href} className={`home-sidebar__link home-sidebar__cat${active ? ' is-active' : ''}`}>
+      <img src={icon} alt="" aria-hidden="true" style={{ '--tile-scale': scale ?? 1 }} />
+      <span>{label}</span>
+    </NavLink>
+  )
+}
+
 export default function HomeSidebar() {
   const { isAuthenticated } = useAuth()
   return (
@@ -57,6 +70,11 @@ export default function HomeSidebar() {
         )}
       </nav>
 
+      <nav className="home-sidebar__group home-sidebar__group--cats" aria-label="Kategoriat">
+        {FLAT_CATEGORY_TILES.map((tile) => (
+          <CategoryLink key={tile.label} {...tile} />
+        ))}
+      </nav>
     </aside>
   )
 }

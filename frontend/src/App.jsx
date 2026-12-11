@@ -13,7 +13,8 @@ import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
 import SearchResults from './pages/SearchResults.jsx'
 import RestaurantPage from './pages/RestaurantPage.jsx'
-import CategoryPage from './pages/CategoryPage.jsx'
+// Vanha CategoryPage korvattu listasivulla (11.12.2026), tiedosto jätetty talteen.
+import CategoryRedirect from './components/CategoryRedirect.jsx'
 import Cart from './pages/Cart.jsx'
 import Register from './pages/Register.jsx'
 import RegisterAddress from './pages/RegisterAddress.jsx'
@@ -103,7 +104,7 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/haku" element={<SearchResults />} />
         <Route path="/ravintola/:id" element={<RestaurantPage />} />
-        <Route path="/kategoria/:slug" element={<CategoryPage />} />
+        <Route path="/kategoria/:slug" element={<CategoryRedirect />} />
         <Route path="/ostoskori" element={<Cart />} />
         <Route path="/login" element={<AuthPage>{authContent}</AuthPage>} />
         <Route path="/register" element={<AuthPage>{authContent}</AuthPage>} />

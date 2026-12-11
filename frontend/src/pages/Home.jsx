@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
@@ -232,7 +233,9 @@ const SHOW_HOME_ADS = false
 
 // KOKEILU 3.11.2026 (käyttäjän pyyntö): kategoriakuvakkeet pois etusivulta.
 // Takaisin: SHOW_HOME_CATEGORIES = true.
-const SHOW_HOME_CATEGORIES = false
+const SHOW_HOME_CATEGORIES = true
+// Uusi flätti kuvakesarja (käyttäjän pyyntö 11.12.2026): aluksi vain pizza,
+// lisää kategorioita sitä mukaa kun kuvakkeita tulee.
 // Kategorioiden määrä etusivulla ja haun kategorialistassa.
 const HOME_CATEGORY_COUNT = 8
 
@@ -870,7 +873,7 @@ function Home() {
               </Link>
               <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
                 <CartIcon size={21} />
-                <span>{cart.count}</span>
+                {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
               </Link>
             </div>
           </div>
@@ -932,24 +935,21 @@ function Home() {
                 työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
             <nav className="home-cats" ref={catsRef} aria-label="Kategoriat">
-              {searchCategories.map((category) => {
-                const tile = CATEGORY_TILE_META[category] ?? DEFAULT_TILE_META
-                return (
-                  <Link
-                    key={category}
-                    to={`/kategoria/${categorySlug(category)}`}
-                    className="home-cat-tile"
-                    aria-label={category}
-                  >
-                    <span className={`home-cat-tile__art${tile.icon ? ' home-cat-tile__art--icon' : ''}`} aria-hidden="true">
-                      {tile.icon || tile.img ? <img src={tile.icon ?? tile.img} alt="" /> : tile.emoji}
-                    </span>
-                    <span className="home-cat-tile__label" aria-hidden="true">
-                      {CATEGORY_SHORT_LABELS[category] ?? category}
-                    </span>
-                  </Link>
-                )
-              })}
+              {FLAT_CATEGORY_TILES.map((tile) => (
+                <Link
+                  key={tile.label}
+                  to={tile.href}
+                  className="home-cat-tile"
+                  aria-label={tile.label}
+                >
+                  <span className="home-cat-tile__art home-cat-tile__art--icon" aria-hidden="true">
+                    <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
+                  </span>
+                  <span className="home-cat-tile__label" aria-hidden="true">
+                    {tile.label}
+                  </span>
+                </Link>
+              ))}
             </nav>
             {/* Työpöydällä nuoli rivin oikeassa reunassa. */}
             <button

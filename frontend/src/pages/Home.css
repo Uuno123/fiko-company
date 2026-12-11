@@ -6945,3 +6945,78 @@
     font-size: 0.86rem !important;
   }
 }
+
+/* Flätit kategoriat (11.12.2026): vähemmän tyhjää, samankokoiset kuvakkeet,
+   paksu nimi samalla rivillä kuvakkeiden alla. */
+@media (max-width: 780px) {
+  .page--home .home-cats-wrap {
+    margin: -18px 0 -2px !important;
+  }
+
+  .page--home .home-cats {
+    gap: 8px !important;
+    align-items: flex-start !important;
+  }
+
+  .page--home .home-cats .home-cat-tile {
+    width: auto !important;
+    min-width: 68px !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .page--home .home-cats .home-cat-tile__art {
+    width: 52px !important;
+    height: 52px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .page--home .home-cats .home-cat-tile__art img {
+    width: calc(var(--tile-scale, 1) * 100%) !important;
+    height: calc(var(--tile-scale, 1) * 100%) !important;
+    object-fit: contain;
+    transform: none !important;
+  }
+
+  .page--home .home-cats .home-cat-tile__label {
+    width: 100%;
+    text-align: center !important;
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+    font-family: Nunito, Inter, sans-serif !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    color: #111 !important;
+    line-height: 1.2 !important;
+  }
+}
+
+/* Ostoskorin määrä punaisena pallona kuvakkeen kulmassa, vain kun korissa
+   on jotain (käyttäjä 11.12.2026). */
+.home-mobile-cart {
+  position: relative;
+}
+
+.home-mobile-cart .home-mobile-cart__badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--delivo-orange, #e3262f);
+  color: #fff;
+  font: 800 0.68rem/14px Nunito, Inter, sans-serif !important;
+  text-align: center;
+}

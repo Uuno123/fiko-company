@@ -55,7 +55,7 @@ export default function HomeMobileTop({ onSearch }) {
         </Link>
         <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
           <CartIcon size={21} />
-          <span>{cart.count}</span>
+          {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
         </Link>
       </div>
     </div>
