@@ -75,7 +75,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   // Puhelimen osoiterivin haku: sivun oma hakukenttä, jos on, muuten hakuikkuna.
   const focusPageSearch = () => {
     const field = document.querySelector('.search-topbar input')
-    if (field) field.focus()
+    if (field && field.offsetParent) field.focus()
     else setSearchOpen(true)
   }
 

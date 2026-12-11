@@ -112,11 +112,14 @@ function Login({ onDone }) {
             <form className="auth-form" onSubmit={handleLogin}>
               {errorMessage && <p className="auth-error">{errorMessage}</p>}
 
+              {/* Siistimpi salasanavaihe (käyttäjä 11.12.2026): sähköposti ilman
+                  laatikkoa, pieni harmaa Vaihda ja unohtunut salasana oikealla. */}
               <p className="auth-step-email">
-                {email}
+                <span className="auth-step-email__label">Kirjaudutaan tilillä</span>
+                <span className="auth-step-email__value">{email}</span>
                 <button
                   type="button"
-                  className="auth-link-button"
+                  className="auth-link-button auth-step-email__change"
                   onClick={() => {
                     setErrorMessage('')
                     setStatus('idle')
@@ -142,7 +145,7 @@ function Login({ onDone }) {
 
               <button
                 type="button"
-                className="auth-link-button"
+                className="auth-link-button auth-forgot"
                 onClick={() => {
                   setErrorMessage('')
                   setStatus('idle')

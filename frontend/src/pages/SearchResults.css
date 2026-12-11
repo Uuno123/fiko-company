@@ -568,7 +568,8 @@
     position: sticky !important;
     z-index: 55;
     margin: 0 !important;
-    padding: 6px 20px 0 !important;
+    /* Sama sisennys kuin etusivulla (11.12.2026), jotta sisältö on samassa kohdassa. */
+    padding: 12px 16px 10px !important;
     background: #fff;
     box-shadow: none !important;
     transition: transform 0.22s ease;
@@ -641,5 +642,13 @@
 @media (max-width: 780px) {
   .search-results .search-results__heading {
     font-size: 1.8rem !important;
+  }
+}
+
+/* Puhelimella ei hakusivun omaa hakukenttää (käyttäjä 11.12.2026): haku
+   osoiterivin hakukuvakkeesta, joka avaa koko ruudun hakunäkymän. */
+@media (max-width: 780px) {
+  .page--search .search-topbar {
+    display: none !important;
   }
 }

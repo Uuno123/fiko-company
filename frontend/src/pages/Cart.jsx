@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { listPageHref } from '../lib/listPage.js'
 import {
   Bike,
   Building2,
@@ -26,8 +28,6 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import AccountMenu from '../components/AccountMenu.jsx'
 import DelivoLogo from '../components/DelivoLogo.jsx'
 import MainHeader from '../components/MainHeader.jsx'
-import { RestaurantResultCard } from '../components/SearchSuggest.jsx'
-import { allFillerRestaurants } from '../lib/categories.js'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
 import AddressPickerModal from '../components/AddressPickerModal.jsx'
 import DeliveryAddressForm from '../components/DeliveryAddressForm.jsx'
@@ -506,35 +506,29 @@ function StripeCardSection({ clientSecret, cardName, setCardName, customerEmail,
   )
 }
 
-// Tyhjän korin alle suosituimmat ravintolat korteiksi (käyttäjän pyyntö
-// 8.12.2026: "tee hieno"): samat kortit kuin hakutuloksissa, joten tyhjästä
-// korista pääsee suoraan valitsemaan.
-function EmptyCartPicks() {
-  const [shops, setShops] = useState([])
-  useEffect(() => {
-    let cancelled = false
-    getRestaurants()
-      .then((data) => {
-        if (cancelled) return
-        // Oikeat ravintolat ensin, perään kuvalliset esittelyravintolat.
-        const pool = [...(data ?? []), ...allFillerRestaurants()].filter((r) => r.is_open !== false && r.image_url)
-        const unique = pool.filter((r, i, all) => all.findIndex((o) => o.name === r.name) === i)
-        setShops([...unique].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 4))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-  if (!shops.length) return null
+// Tyhjä ostoskori (uusi design 11.12.2026, käyttäjän valinta "Kategoriat"):
+// lyhyt otsikko ja samat flätit kategoriakuvakkeet kuin etusivulla, joista
+// pääsee suoraan valitsemaan. Alla nappi kaikkiin ravintoloihin.
+function EmptyCart() {
   return (
-    <section className="cart-empty__picks" aria-label="Suosittua juuri nyt">
-      <h2>Suosittua juuri nyt</h2>
-      <div className="search-suggest-hrow cart-empty__picks-row">
-        {shops.map((r) => (
-          <RestaurantResultCard key={r.id ?? r.name} restaurant={r} placeholderHref={`/haku?q=${encodeURIComponent(r.name)}`} />
+    <section className="empty-cart" aria-labelledby="empty-cart-title">
+      <h1 id="empty-cart-title" className="empty-cart__title">
+        Ostoskori on tyhjä<span className="empty-cart__dot">.</span>
+      </h1>
+      <p className="empty-cart__lead">Mitä tekisi mieli tänään?</p>
+      <nav className="empty-cart__grid" aria-label="Kategoriat">
+        {FLAT_CATEGORY_TILES.map((tile) => (
+          <Link key={tile.label} to={tile.href} className="empty-cart__tile">
+            <span className="empty-cart__art" aria-hidden="true">
+              <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
+            </span>
+            <span className="empty-cart__label">{tile.label}</span>
+          </Link>
         ))}
-      </div>
+      </nav>
+      <Link to={listPageHref('Kaikki ravintolat', 'Kaikki ravintolat')} className="empty-cart__cta">
+        Selaa ravintoloita
+      </Link>
     </section>
   )
 }
@@ -1161,18 +1155,7 @@ function Cart() {
         className={`cart-page${hasMobileFixedCta ? ' cart-page--fixed-cta' : ''}`}
       >
         {step === 'review' && cart.count === 0 && (
-          <div className="cart-empty">
-            {/* 3D-kassi ja sama teksti kuin sovelluksessa (käyttäjän pyyntö 16.11.2026). */}
-            <img className="cart-empty__bag" src="/empty-cart-bag.webp" alt="" width="180" height="180" />
-            <h1>
-              Kassi huutaa tyhjyyttään<span className="cart-empty__dot">.</span>
-            </h1>
-            <p>Nälkä? Hoidetaan. Valitse lähiravintola, niin täytetään tämä yhdessä.</p>
-            <Link to="/" className="cart-empty__cta">
-              Selaa ravintoloita
-            </Link>
-            <EmptyCartPicks />
-          </div>
+          <EmptyCart />
         )}
 
         {/* Kassa "Flat lista" -mallilla (käyttäjän valinta 30.10.2026): ei laatikoita,

@@ -759,3 +759,79 @@
 .restaurant-card .restaurant-card__meta {
   margin-top: 1px !important;
 }
+
+/* Bidropin oma kortti (11.12.2026, RestaurantCard.jsx BIDROP_CARD).
+   Kaikki säännöt .restaurant-card--bidrop alla, joten vanha kortti palaa
+   sellaisenaan, kun lippu on false. */
+.restaurant-card--bidrop .restaurant-card__media {
+  position: relative;
+}
+
+.restaurant-card--bidrop .restaurant-card__eta-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  color: #111;
+  font: 700 0.74rem/1 Nunito, Inter, sans-serif;
+  white-space: nowrap;
+}
+
+.restaurant-card--bidrop .restaurant-card__heading {
+  display: flex !important;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.restaurant-card--bidrop .restaurant-card__heading h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-card--bidrop .restaurant-card__score {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  color: #111;
+  font: 700 0.82rem/1 Nunito, Inter, sans-serif;
+}
+
+.restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  display: block !important;
+  margin-top: 3px !important;
+  overflow: hidden;
+  color: #4a4d47 !important;
+  font-size: 0.8rem !important;
+  font-weight: 400 !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-card--bidrop .restaurant-card__choose {
+  color: #8a8a86;
+}
+
+.restaurant-card--bidrop .restaurant-card__free {
+  color: var(--delivo-orange, #e3262f);
+  font-weight: 600;
+}
+
+/* 0,00 € harmaana kuten muu rivi (käyttäjä 11.12.2026). */
+.restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__free {
+  color: inherit;
+  font-weight: inherit;
+}
+
+/* Etusivulla tietorivi ohuena (Inter 300) myös puhelimella, kuten aiemmin
+   valittu korttien ohut meta-teksti (käyttäjä 11.12.2026). */
+.page--home .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-weight: 300 !important;
+}

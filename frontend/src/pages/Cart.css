@@ -4820,3 +4820,116 @@ label.checkout-group__row:focus-within {
 .page--cart .checkout-item__price {
   font-size: 0.82rem !important;
 }
+
+/* Puhelimen tyhjässä ostoskorissa ei suosituksia (käyttäjä 11.12.2026). */
+@media (max-width: 899px) {
+  .cart-empty__picks {
+    display: none !important;
+  }
+}
+
+/* Tyhjä ostoskori: kategoriaruudukko (uusi design 11.12.2026). */
+.empty-cart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 56px 24px 64px;
+  text-align: center;
+}
+
+.empty-cart__title {
+  margin: 0;
+  color: #111;
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.empty-cart__dot {
+  color: var(--delivo-orange, #e3262f);
+}
+
+.empty-cart__lead {
+  margin: 8px 0 0;
+  color: #6b6b6b;
+  font-size: 1rem;
+}
+
+.empty-cart__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 12px;
+  width: 100%;
+  margin: 34px 0 36px;
+}
+
+.empty-cart__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-radius: 14px;
+  color: #111;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.empty-cart__tile:hover {
+  background: #f6f6f4;
+}
+
+.empty-cart__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+}
+
+.empty-cart__art img {
+  width: calc(var(--tile-scale, 1) * 100%);
+  height: calc(var(--tile-scale, 1) * 100%);
+  object-fit: contain;
+}
+
+.empty-cart__label {
+  font-family: Nunito, Inter, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty-cart__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.empty-cart__cta:hover {
+  background: #2a2a2a;
+}
+
+@media (min-width: 900px) {
+  .empty-cart {
+    max-width: 520px;
+    padding-top: 72px;
+  }
+
+  .empty-cart__title {
+    font-size: 2.3rem;
+  }
+}

@@ -12,6 +12,12 @@ import './RestaurantCard.css'
 
 // Tarjousmerkit ja niiden sääntö: lib/offers.js (jaettu ravintolasivun kanssa).
 
+// Bidropin oma kortti (käyttäjä 11.12.2026: ei Uber Eatsin kopiota):
+// arvio nimen vieressä ja alarivillä
+// toimitusmaksu ("Toimitusmaksu alk. 1,99 €").
+// Vanha kortti takaisin: BIDROP_CARD = false.
+const BIDROP_CARD = true
+
 function RestaurantCard({
   restaurant,
   disabled,
@@ -81,7 +87,7 @@ function RestaurantCard({
   return (
     <Wrapper
       {...wrapperProps}
-      className={`restaurant-card${isOpen ? '' : ' restaurant-card--closed'}${disabled ? ' restaurant-card--disabled' : ''}`}
+      className={`restaurant-card${BIDROP_CARD ? ' restaurant-card--bidrop' : ''}${isOpen ? '' : ' restaurant-card--closed'}${disabled ? ' restaurant-card--disabled' : ''}`}
     >
       <div className="restaurant-card__media">
         {imageUrl ? (
@@ -103,6 +109,12 @@ function RestaurantCard({
       <div className="restaurant-card__body">
         <div className="restaurant-card__heading">
           <h3>{name}</h3>
+          {BIDROP_CARD && rating != null && (
+            <span className="restaurant-card__score" aria-label={`Arvio ${formatStars(rating)}`}>
+              {formatStars(rating)}
+              <ScoreSmiley rating={rating} size={12} />
+            </span>
+          )}
           {/* Maksettu näkyvyys merkitään aina (lib/ranking.js). */}
           {sponsored && <span className="restaurant-card__sponsored">Sponsoroitu</span>}
           {/* Sydän nimen vieressä Uber Eatsin tapaan (29.10.2026, aiemmin kuvan
@@ -125,6 +137,22 @@ function RestaurantCard({
             )}
         </div>
 
+        {BIDROP_CARD ? (
+          <div className="restaurant-card__meta restaurant-card__meta--bidrop">
+            {/* Sanat Toimitusmaksu ja alk. säilyvät (käyttäjä 11.12.2026). */}
+            {freeDelivery ? (
+              <span>
+                Toimitusmaksu <span className="restaurant-card__free">{formatPrice(0)}</span>
+              </span>
+            ) : (
+              <span title="Kuljettajat tarjoavat hintaa, sinä valitset">
+                Toimitusmaksu alk. {formatPrice(DELIVERY_BID.minCents)}
+              </span>
+            )}
+            {/* Toimitusaika tietoriville kuvan päältä (käyttäjä 11.12.2026). */}
+            {etaRange && <span className="restaurant-card__eta"> · {etaRange}</span>}
+          </div>
+        ) : (
         <div className="restaurant-card__meta">
           {stats.map((stat, i) => (
             <span key={stat.key} className="restaurant-card__meta-item">
@@ -137,6 +165,7 @@ function RestaurantCard({
             </span>
           ))}
         </div>
+        )}
 
         {badge && badgeStyle !== 'sticker' && (
           <span className={`restaurant-card__offer restaurant-card__offer--${badge.variant ?? 'hot'}`}>
