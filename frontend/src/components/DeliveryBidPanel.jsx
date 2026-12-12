@@ -33,7 +33,7 @@ function useSecondsLeft(expiresAt) {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [target])
-  return Number.isFinite(target) ? Math.max(0, Math.ceil((target - now) / 500)) : null
+  return Number.isFinite(target) ? Math.max(0, Math.ceil((target - now) / 1000)) : null
 }
 
 function formatClock(seconds) {

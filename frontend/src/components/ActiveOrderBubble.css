@@ -260,3 +260,92 @@
     box-shadow: 0 0 0 12px rgba(20, 21, 15, 0);
   }
 }
+
+/* Valinta, kun käynnissä on useampi tilaus (12.12.2026): kevyet rivit,
+   ei laatikoita - logo, nimi, tila ja nuoli. */
+.order-picker {
+  padding: 4px 4px 12px;
+}
+
+.order-picker__title {
+  margin: 0 0 10px;
+  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111;
+}
+
+.order-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-picker__list li + li {
+  border-top: 1px solid #eee;
+}
+
+.order-picker__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: #111;
+}
+
+.order-picker__thumb {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f0f0f2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #555;
+}
+
+.order-picker__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-picker__thumb img.brand-thumb-logo {
+  object-fit: contain;
+  padding: 6px;
+  background: #fff;
+}
+
+.order-picker__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.order-picker__text strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-picker__text small {
+  font-size: 0.82rem;
+  color: #6b6b6b;
+}
+
+.order-picker__chevron {
+  flex: 0 0 auto;
+  color: #9a9a9a;
+}

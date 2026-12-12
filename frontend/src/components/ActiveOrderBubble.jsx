@@ -1,20 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { Bell } from 'lucide-react'
+import { Bell, ChevronRight } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { useDeliveryNegotiation } from '../lib/deliveryBids.js'
 import { customerStatusLabel, estimatedArrivalAt, isOrderInProgress } from '../lib/orderStatus.js'
 import OrderChangeNotice from './OrderChangeNotice.jsx'
 import OrderTrackingModal from './OrderTrackingModal.jsx'
+import BottomSheet from './BottomSheet.jsx'
+import { IN_PROGRESS_FILTER } from '../lib/activeOrders.js'
+import { restaurantThumb } from '../lib/brandLogos.js'
 import './ActiveOrderBubble.css'
 
-// Kesken oleva tilaus: kuljetushinnasta sovitaan, ravintolan tila tai kuljettajan
-// toimitus vielä kesken (ravintola voi merkitä tilauksen luovutetuksi ennen kuin
-// kuljettaja on perillä).
-const IN_PROGRESS_FILTER =
-  'status.in.(awaiting_courier,pending,confirmed,preparing,ready),courier_status.in.(assigned,at_restaurant,picked_up)'
 
 // ── Ilmoitukset muutoksista, joita asiakas ei itse tehnyt ────────────────────
 // Ravintola perui tilauksen tai kuljettaja luopui keikasta (migraatio 0045).
@@ -64,7 +62,11 @@ function minutesLeft(order, now) {
 function ActiveOrderBubble() {
   const { session, isAuthenticated } = useAuth()
   const location = useLocation()
-  const [dbOrder, setDbOrder] = useState(null)
+  // Kaikki käynnissä olevat tilaukset, uusin ensin. Kun niitä on useampi,
+  // kello avaa ensin valinnan, mitä tilausta seurataan (12.12.2026).
+  const [dbOrders, setDbOrders] = useState([])
+  const [selectedId, setSelectedId] = useState(null)
+  const [showPicker, setShowPicker] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [notice, setNotice] = useState(null)
   const [now, setNow] = useState(() => Date.now())
@@ -77,7 +79,7 @@ function ActiveOrderBubble() {
 
   useEffect(() => {
     if (!isAuthenticated || !session) {
-      setDbOrder(null)
+      setDbOrders([])
       return
     }
     let cancelled = false
@@ -91,10 +93,10 @@ function ActiveOrderBubble() {
         .eq('customer_id', session.user.id)
         .or(IN_PROGRESS_FILTER)
         .order('created_at', { ascending: false })
-        .limit(1)
+        .limit(10)
         .then(({ data }) => {
           if (cancelled) return
-          setDbOrder(data?.[0] ?? null)
+          setDbOrders(data ?? [])
         })
     }
 
@@ -136,7 +138,8 @@ function ActiveOrderBubble() {
     }
   }, [isAuthenticated, session])
 
-  const order = dbOrder
+  const order = dbOrders.find((row) => row.id === selectedId) ?? dbOrders[0] ?? null
+  const manyOrders = dbOrders.length > 1
   // Kuljettajien hintatarjoukset kuplan otsikkoon (migraatio 0058).
   const awaitingCourier = order?.status === 'awaiting_courier'
   const { offeredBids } = useDeliveryNegotiation(awaitingCourier ? order.id : null)
@@ -147,10 +150,25 @@ function ActiveOrderBubble() {
   // tapahtumalla, kun tilaus on käynnissä (käyttäjän pyyntö 9.11.2026).
   useEffect(() => {
     if (!hasOrder) return undefined
-    const open = () => setShowModal(true)
+    const open = () => (manyOrders ? setShowPicker(true) : setShowModal(true))
     window.addEventListener(OPEN_TRACKING_EVENT, open)
     return () => window.removeEventListener(OPEN_TRACKING_EVENT, open)
-  }, [hasOrder])
+  }, [hasOrder, manyOrders])
+
+  function openTracking() {
+    if (manyOrders) setShowPicker(true)
+    else setShowModal(true)
+  }
+
+  function pickOrder(id) {
+    setSelectedId(id)
+    setShowPicker(false)
+    setShowModal(true)
+  }
+
+  const picker = showPicker ? (
+    <OrderPicker orders={dbOrders} now={now} onPick={pickOrder} onClose={() => setShowPicker(false)} />
+  ) : null
 
   const dismissNotice = useCallback(() => {
     if (notice) markNoticeSeen(notice.key)
@@ -201,7 +219,7 @@ function ActiveOrderBubble() {
           <button
             type="button"
             className={`header-order-clock${awaitingCourier && bidCount > 0 ? ' has-bids' : ''}`}
-            onClick={() => setShowModal(true)}
+            onClick={openTracking}
             aria-haspopup="dialog"
             aria-label={`${title}. ${order.restaurants?.name ?? 'Tilaus'} · ${customerStatusLabel(order)}. Avaa tilauksen seuranta`}
           >
@@ -216,6 +234,7 @@ function ActiveOrderBubble() {
           headerSlot,
         )}
         {showModal && <OrderTrackingModal order={order} onClose={() => setShowModal(false)} />}
+        {picker}
         {noticeElement}
       </>
     )
@@ -226,8 +245,56 @@ function ActiveOrderBubble() {
   return (
     <>
       {showModal && <OrderTrackingModal order={order} onClose={() => setShowModal(false)} />}
+      {picker}
       {noticeElement}
     </>
+  )
+}
+
+// Valinta, kun käynnissä on useampi tilaus: ravintolan logo, nimi ja tila.
+function OrderPicker({ orders, now, onPick, onClose }) {
+  return (
+    <BottomSheet onClose={onClose} labelledBy="order-picker-title" compact>
+      <div className="order-picker">
+        <h2 id="order-picker-title" className="order-picker__title">
+          Käynnissä olevat tilaukset
+        </h2>
+        <ul className="order-picker__list">
+          {orders.map((row) => {
+            const name = row.restaurants?.name ?? 'Tilaus'
+            const thumb = restaurantThumb(row.restaurants?.name, row.restaurants?.image_url)
+            const minutes = minutesLeft(row, now)
+            const eta = row.status !== 'awaiting_courier' && minutes != null && minutes > 0 ? ` · n. ${minutes} min` : ''
+            return (
+              <li key={row.id}>
+                <button type="button" className="order-picker__row" onClick={() => onPick(row.id)}>
+                  <span className="order-picker__thumb">
+                    {thumb ? (
+                      <img
+                        src={thumb.src}
+                        alt=""
+                        className={thumb.logo ? 'brand-thumb-logo' : undefined}
+                        style={thumb.style}
+                      />
+                    ) : (
+                      name.trim().charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <span className="order-picker__text">
+                    <strong>{name}</strong>
+                    <small>
+                      {customerStatusLabel(row)}
+                      {eta}
+                    </small>
+                  </span>
+                  <ChevronRight size={18} strokeWidth={2} aria-hidden="true" className="order-picker__chevron" />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </BottomSheet>
   )
 }
 

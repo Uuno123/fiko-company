@@ -4933,3 +4933,37 @@ label.checkout-group__row:focus-within {
     font-size: 2.3rem;
   }
 }
+
+/* Kuljettajan etsinnästä etusivulle: pieni harmaa pyöreä nuoli. */
+.order-radar__home {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f0f0f2;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.order-radar__home:hover {
+  background: #e6e6e9;
+}
+.order-radar__home svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Tilaus tästä ravintolasta jo käynnissä: harmaa, ei painettava maksunappi. */
+.payment-submit.payment-submit--busy,
+.payment-submit.payment-submit--busy:disabled {
+  background: #ececee !important;
+  color: #6b6b6b !important;
+  font-size: 0.92rem;
+  font-weight: 600;
+  opacity: 1 !important;
+  cursor: default;
+}

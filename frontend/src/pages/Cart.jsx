@@ -43,6 +43,7 @@ import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { getRestaurantById, getRestaurants, createPaymentIntent } from '../lib/api.js'
+import { hasActiveOrderAt } from '../lib/activeOrders.js'
 import { stripePromise } from '../lib/stripeClient.js'
 import {
   formatDisplayAddress,
@@ -607,6 +608,21 @@ function Cart() {
   const activeGroup = cart.groups.find((g) => g.restaurantId === activeRestaurantId) ?? cart.groups[0] ?? null
   const activeRestaurant = activeGroup ? restaurants[activeGroup.restaurantId] : null
   const activeRestaurantClosed = activeRestaurant?.is_open === false
+  // Tilaus tästä ravintolasta jo käynnissä: maksunappi kertoo sen itse
+  // (käyttäjän pyyntö 12.12.2026, ei erillistä virhelaatikkoa).
+  const [activeOrderHere, setActiveOrderHere] = useState(false)
+  const activeRestaurantIdForCheck = activeGroup?.restaurantId ?? null
+  useEffect(() => {
+    let cancelled = false
+    setActiveOrderHere(false)
+    if (step !== 'review' || !customer?.id || !activeRestaurantIdForCheck) return undefined
+    hasActiveOrderAt(customer.id, activeRestaurantIdForCheck).then((busy) => {
+      if (!cancelled) setActiveOrderHere(busy)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [step, customer?.id, activeRestaurantIdForCheck])
   const restaurantLogo = activeGroup ? restaurantThumb(activeGroup.restaurantName, activeRestaurant?.image_url) : null
   const hasDeliveryCoords = Boolean(delivery.lat && delivery.lng)
   // Kuriirille menevä osoite: katu + porras/asunto, postinumero ja kaupunki.
@@ -810,6 +826,11 @@ function Cart() {
     setCreatingIntent(true)
     setPayError('')
     try {
+      // Sama ravintola ei saa kahta käynnissä olevaa tilausta (12.12.2026).
+      if (await hasActiveOrderAt(customer?.id, activeGroup.restaurantId)) {
+        setActiveOrderHere(true)
+        return
+      }
       if (!(await locateDeliveryAddress())) return
       const lines = activeGroup.lines.map((line) => ({
         menuItemId: line.item.id,
@@ -930,6 +951,11 @@ function Cart() {
       })
       .select()
       .single()
+    // Tietokannan esto (0070): sama ravintola, tilaus jo käynnissä.
+    if (orderError?.message?.includes('active_order_same_restaurant')) {
+      setActiveOrderHere(true)
+      throw new Error('Tilaus tästä ravintolasta on jo käynnissä.')
+    }
     if (orderError || !orderRow) throw orderError ?? new Error('Tilausriviä ei palautettu')
 
     const { error: itemsError } = await supabase.from('order_items').insert(
@@ -956,6 +982,10 @@ function Cart() {
     if (activeRestaurantClosed || !activeGroup || placingOrder || !validateDetails()) return
     if (!customer) {
       setPayError('Kirjaudu sisään tehdäksesi tilauksen.')
+      return
+    }
+    if (await hasActiveOrderAt(customer.id, activeGroup.restaurantId)) {
+      setActiveOrderHere(true)
       return
     }
     setPlacingOrder(true)
@@ -1827,6 +1857,11 @@ function Cart() {
               {/* Puhelimella palkki on kiinni näytön alareunassa. Nappi vaihtuu
                   maksutavan mukaan: Google Pay, Apple Pay tai "Maksa · summa". */}
               <div className="checkout-paybar">
+                {activeOrderHere ? (
+                  <button type="button" className="payment-submit payment-submit--busy" disabled>
+                    Tilaus tästä ravintolasta on jo käynnissä
+                  </button>
+                ) : (
                 <button
                   type="button"
                   className={`payment-submit payment-submit--${quickPayMethod}`}
@@ -1867,6 +1902,7 @@ function Cart() {
                       </>
                     ))}
                 </button>
+                )}
               </div>
             </aside>
           </div>
@@ -2019,6 +2055,14 @@ function Cart() {
           // Kuljettajan etsintä samalla tutkalla kuin seurannassa (käyttäjän
           // pyyntö 12.11.2026: vanha kuvitus + vaihelista + laatikot pois).
           <div className="order-radar">
+            {/* Pieni harmaa nuoli vasemmassa yläkulmassa etusivulle (käyttäjä
+                12.12.2026: ei tietä etusivulle). Tilausta voi seurata etusivun
+                Seuraa tilausta -kuplasta. */}
+            <Link to="/" className="order-radar__home" aria-label="Etusivulle">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
             <div className="tracking__bids">
               <DeliveryBidPanel
                 orderId={order.id}
