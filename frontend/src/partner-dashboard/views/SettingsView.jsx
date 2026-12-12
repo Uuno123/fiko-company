@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Maximize, Smartphone, SunMedium, Volume2 } from 'lucide-react'
 import { useDashboardApi } from '../api.js'
 import { useChangeRequests } from '../changeRequests.js'
 import { useDashboard } from '../context.js'
 import { playChime, unlockAudio } from '../hooks.js'
-import { Card, ErrorNote, Field, PageHeader, SaveBar, Segmented, Toggle } from '../ui.jsx'
+import { Card, ErrorNote, Field, SaveBar, Segmented, Toggle } from '../ui.jsx'
 import { isChanged, useUnsavedWarning } from '../forms.js'
+import { centsToEuroInput, euroInputToCents } from '../utils.js'
 import { restaurantPlan } from '../utils.js'
-import ImageUploadField from '../ImageUploadField.jsx'
 import ChangeRequestDrawer, { LockedField } from './settings/ChangeRequestDrawer.jsx'
 import CompanyTab from './settings/CompanyTab.jsx'
 
@@ -23,14 +22,17 @@ const TABS = [
 function restaurantForm(restaurant) {
   return {
     category: restaurant.category ?? '',
-    image_url: restaurant.image_url ?? '',
-    logo_url: restaurant.logo_url ?? '',
+    // Oma kuljetus (0075)
+    self_delivery: Boolean(restaurant.self_delivery),
+    self_delivery_fee: centsToEuroInput(restaurant.self_delivery_fee_cents ?? 0),
+    self_delivery_radius_km: String(restaurant.self_delivery_radius_km ?? 5).replace('.', ','),
+    self_delivery_minutes: String(restaurant.self_delivery_minutes ?? 40),
   }
 }
 
 // Nimi, osoite ja kaupunki ovat lukittuja (muutos pyynnöllä ja dokumentilla,
-// migraatio 0055). Kategoria ja kansikuva tallentuvat suoraan alareunan
-// palkista (käyttäjä: muokkaukset olivat epäselviä).
+// migraatio 0055). Kategoria tallentuu alareunan palkista. Kansikuvaa ja logoa
+// ravintola ei saa itse päättää (käyttäjä 12.12.2026) - Bidrop asettaa ne.
 function RestaurantTab({ changes, onRequest }) {
   const { restaurant, patchRestaurant, toast } = useDashboard()
   const api = useDashboardApi()
@@ -56,15 +58,26 @@ function RestaurantTab({ changes, onRequest }) {
   }, [api])
 
   async function save() {
-    setSaving(true)
     setError('')
-    const err = await patchRestaurant({
-      category: form.category.trim(),
-      image_url: form.image_url.trim() || null,
-      // Logo vain muuttuessa: ennen migraatiota 0060 sarake puuttuu, eikä se
-      // saa estää muiden tietojen tallennusta.
-      ...(form.logo_url !== saved.logo_url ? { logo_url: form.logo_url.trim() || null } : {}),
-    })
+    const fields = { category: form.category.trim() }
+    const deliveryKeys = ['self_delivery', 'self_delivery_fee', 'self_delivery_radius_km', 'self_delivery_minutes']
+    // Toimitusasetukset vain muuttuessa: ennen migraatiota 0075 sarakkeita ei ole.
+    if (deliveryKeys.some((k) => form[k] !== saved[k])) {
+      const fee = euroInputToCents(form.self_delivery_fee || '0')
+      const radius = Number(form.self_delivery_radius_km.replace(',', '.'))
+      const minutes = Number(form.self_delivery_minutes)
+      if (fee == null || fee < 0 || fee > 2000) return setError('Kuljetusmaksu 0–20 €')
+      if (!(radius > 0 && radius <= 50)) return setError('Toimitusalue 0,5–50 km')
+      if (!Number.isInteger(minutes) || minutes < 10 || minutes > 180) return setError('Toimitusaika 10–180 min')
+      Object.assign(fields, {
+        self_delivery: form.self_delivery,
+        self_delivery_fee_cents: fee,
+        self_delivery_radius_km: radius,
+        self_delivery_minutes: minutes,
+      })
+    }
+    setSaving(true)
+    const err = await patchRestaurant(fields)
     setSaving(false)
     if (err) setError('Tallennus epäonnistui. Yritä uudelleen.')
     else {
@@ -75,8 +88,8 @@ function RestaurantTab({ changes, onRequest }) {
 
   return (
     <>
-      <div className="pd-two-col">
-        <Card title="Perustiedot" subtitle="Näkyvät asiakkaille ravintolan sivulla">
+      <div className="pd-set__cols">
+        <Card title="Perustiedot">
           {['name', 'address', 'city'].map((field) => (
             <LockedField
               key={field}
@@ -88,7 +101,7 @@ function RestaurantTab({ changes, onRequest }) {
             />
           ))}
           <p className="pd-muted pd-locked-note">
-            Nimi, osoite ja kaupunki muuttuvat Bidropin hyväksynnällä - liitä pyyntöön dokumentti, josta muutos näkyy.
+            Nimi, osoite ja kaupunki muuttuvat Bidropin hyväksynnällä.
           </p>
           <Field label="Kategoria" hint="Missä kategoriassa ravintolasi näkyy etusivulla ja haussa.">
             <select className="pd-select" value={form.category} onChange={(e) => set('category', e.target.value)}>
@@ -100,17 +113,42 @@ function RestaurantTab({ changes, onRequest }) {
           <ErrorNote>{error}</ErrorNote>
         </Card>
 
-        <Card title="Kansikuva" subtitle="Näkyy etusivulla, haussa ja ravintolan sivun ylälaidassa. Paras on vaakakuva.">
-          <ImageUploadField cover kind="cover" maxSize={1800} value={form.image_url} onChange={(url) => set('image_url', url)} />
-          {form.image_url !== saved.image_url && (
-            <p className="pd-muted pd-image-note">Uusi kuva näkyy asiakkaille, kun tallennat muutokset alhaalta.</p>
-          )}
-        </Card>
-
-        <Card title="Logo" subtitle="Näkyy asiakkaan tilauksen seurannassa. Paras on neliön muotoinen logo valkoisella tai värillisellä taustalla.">
-          <ImageUploadField logo kind="logo" maxSize={512} value={form.logo_url} onChange={(url) => set('logo_url', url)} />
-          {form.logo_url !== saved.logo_url && (
-            <p className="pd-muted pd-image-note">Uusi logo näkyy asiakkaille, kun tallennat muutokset alhaalta.</p>
+        <Card title="Toimitus">
+          <div className="pd-form-row">
+            <div>
+              <strong>Hoidamme kuljetukset itse</strong>
+              <p className="pd-muted">
+                {form.self_delivery
+                  ? 'Omat kuljettajasi toimittavat tilaukset. Bidropin kuljettajia ei kutsuta.'
+                  : 'Bidropin kuljettajat toimittavat tilaukset.'}
+              </p>
+            </div>
+            <Toggle checked={form.self_delivery} label="Hoidamme kuljetukset itse" onChange={(v) => set('self_delivery', v)} />
+          </div>
+          {form.self_delivery && (
+            <div className="pd-selfdel">
+              <label>
+                <span>Kuljetusmaksu</span>
+                <div className="pd-price-input">
+                  <input className="pd-input" inputMode="decimal" placeholder="0,00" value={form.self_delivery_fee} onChange={(e) => set('self_delivery_fee', e.target.value)} />
+                  <span aria-hidden="true">€</span>
+                </div>
+              </label>
+              <label>
+                <span>Toimitusalue</span>
+                <div className="pd-price-input">
+                  <input className="pd-input" inputMode="decimal" value={form.self_delivery_radius_km} onChange={(e) => set('self_delivery_radius_km', e.target.value)} />
+                  <span aria-hidden="true">km</span>
+                </div>
+              </label>
+              <label>
+                <span>Toimitusaika</span>
+                <div className="pd-price-input">
+                  <input className="pd-input" inputMode="numeric" value={form.self_delivery_minutes} onChange={(e) => set('self_delivery_minutes', e.target.value)} />
+                  <span aria-hidden="true">min</span>
+                </div>
+              </label>
+            </div>
           )}
         </Card>
       </div>
@@ -133,7 +171,7 @@ function DeviceTab() {
   }, [])
 
   return (
-    <div className="pd-two-col">
+    <div className="pd-set__cols">
       <div className="pd-stack">
         <Card title="Äänimerkki uusista tilauksista" subtitle="Soi 4 sekunnin välein, kunnes uusi tilaus on hyväksytty">
           <div className="pd-form-row">
@@ -162,14 +200,14 @@ function DeviceTab() {
               playChime(settings.volume)
             }}
           >
-            <Volume2 size={16} aria-hidden="true" /> Soita testiääni
+            Soita testiääni
           </button>
         </Card>
         <Card title="Näyttö" subtitle="Asetukset koskevat vain tätä laitetta">
           <div className="pd-form-row">
             <div>
               <strong>
-                <SunMedium size={16} aria-hidden="true" /> Näyttö pysyy päällä
+                Näyttö pysyy päällä
               </strong>
               <p className="pd-muted">
                 {!wakeSupported
@@ -184,7 +222,7 @@ function DeviceTab() {
           <div className="pd-form-row">
             <div>
               <strong>
-                <Maximize size={16} aria-hidden="true" /> Koko näytön tila
+                Koko näytön tila
               </strong>
               <p className="pd-muted">Piilottaa selaimen palkit keittiön laitteella.</p>
             </div>
@@ -200,14 +238,12 @@ function DeviceTab() {
       </div>
       <Card title="Asenna sovellukseksi">
         <div className="pd-install">
-          <Smartphone size={22} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <strong>iPad tai iPhone (Safari)</strong>
             <p className="pd-muted">Jaa-painike → Lisää Koti-valikkoon</p>
           </div>
         </div>
         <div className="pd-install">
-          <Smartphone size={22} strokeWidth={1.5} aria-hidden="true" />
           <div>
             <strong>Android (Chrome)</strong>
             <p className="pd-muted">Valikko ⋮ → Asenna sovellus</p>
@@ -239,8 +275,7 @@ export default function SettingsView() {
   }
 
   return (
-    <div className="pd-view">
-      <PageHeader title="Asetukset" description="Ravintolan tiedot, yritys- ja maksutiedot sekä tilauslaite." />
+    <div className="pd-view pd-set">
       <div className="pd-tabs">
         <Segmented value={tab} onChange={setTab} options={TABS} label="Asetusten osiot" />
       </div>

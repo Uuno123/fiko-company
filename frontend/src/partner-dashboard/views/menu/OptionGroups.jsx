@@ -1,36 +1,49 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
-import { OPTION_GROUP_TEMPLATES } from '../../../lib/optionGroupTemplates.js'
 import { useDashboardApi } from '../../api.js'
-import { ErrorNote, Toggle, useToast } from '../../ui.jsx'
-import { centsToEuroInput, euroInputToCents, formatPrice } from '../../utils.js'
+import { ErrorNote, Segmented, useConfirmTap, useToast } from '../../ui.jsx'
+import { centsToEuroInput, euroInputToCents } from '../../utils.js'
+
+// Koot ja lisätäytteet, yksinkertaistettu 12.12.2026 (käyttäjä: "ihan vitun
+// monimutkainen"): ryhmällä on vain nimi, valitaanko yksi vai useita, ja
+// vaihtoehdot hintoineen. Yksi = pakollinen yksi valinta (koko, juoma),
+// Useita = vapaaehtoiset lisätäytteet. Vanhat min/max/ilmaiset/oletus-arvot
+// säilyvät ennallaan, ellei valintatapaa vaihdeta.
+const TYPES = [
+  { value: 'single', label: 'Yksi' },
+  { value: 'multi', label: 'Useita' },
+]
+
+const TYPE_FIELDS = {
+  single: { selection_type: 'single', min_selections: 1, max_selections: 1 },
+  multi: { selection_type: 'multi', min_selections: 0, max_selections: null },
+}
+
+const blankOption = () => ({ id: null, name: '', price: '', is_default: false })
 
 function toDraft(group) {
-  return {
-    name: group.name,
-    selection_type: group.selection_type,
-    min_selections: String(group.min_selections ?? 0),
-    max_selections: group.max_selections == null ? '' : String(group.max_selections),
-    free_selections: String(group.free_selections ?? 0),
-    options: group.options.map((o) => ({
-      id: o.id,
-      name: o.name,
-      price: centsToEuroInput(o.price_delta_cents ?? 0),
-      is_default: o.is_default,
-    })),
-  }
+  const options = group.options.map((o) => ({
+    id: o.id,
+    name: o.name,
+    price: o.price_delta_cents ? centsToEuroInput(o.price_delta_cents) : '',
+    is_default: o.is_default,
+  }))
+  return { name: group.name, selection_type: group.selection_type, options: options.length ? options : [blankOption()] }
 }
 
 function GroupEditor({ group, onSaved, onDelete }) {
   const api = useDashboardApi()
   const toast = useToast()
-  const [draft, setDraft] = useState(() => toDraft(group))
-  const [open, setOpen] = useState(false)
+  const [initial, setInitial] = useState(() => toDraft(group))
+  const [draft, setDraft] = useState(initial)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial)
+  const [confirmDelete, tapDelete] = useConfirmTap(onDelete)
 
   useEffect(() => {
-    setDraft(toDraft(group))
+    const next = toDraft(group)
+    setInitial(next)
+    setDraft(next)
   }, [group])
 
   function setOption(index, field, value) {
@@ -38,157 +51,111 @@ function GroupEditor({ group, onSaved, onDelete }) {
   }
 
   async function save() {
-    if (!draft.name.trim()) {
-      setError('Anna ryhmälle nimi')
-      return
-    }
+    if (!draft.name.trim()) return setError('Anna ryhmälle nimi')
     const options = []
     for (const option of draft.options) {
-      if (!option.name.trim()) {
-        setError('Jokaisella vaihtoehdolla pitää olla nimi')
-        return
-      }
+      if (!option.name.trim()) continue // tyhjät rivit jätetään pois
       const cents = euroInputToCents(option.price || '0')
-      if (cents == null) {
-        setError(`Tarkista vaihtoehdon "${option.name}" hinta`)
-        return
-      }
-      options.push({ ...option, price_delta_cents: cents })
+      if (cents == null || cents < 0) return setError(`Tarkista hinta: ${option.name}`)
+      options.push({ ...option, name: option.name.trim(), price_delta_cents: cents })
     }
+    if (options.length === 0) return setError('Lisää vähintään yksi vaihtoehto')
     setSaving(true)
     setError('')
     try {
+      const typeFields = draft.selection_type !== group.selection_type ? TYPE_FIELDS[draft.selection_type] : {}
       await api.saveOptionGroup(
         group.id,
-        {
-          name: draft.name.trim(),
-          selection_type: draft.selection_type,
-          min_selections: Number(draft.min_selections) || 0,
-          max_selections: draft.max_selections === '' ? null : Number(draft.max_selections),
-          free_selections: Number(draft.free_selections) || 0,
-        },
+        { name: draft.name.trim(), ...typeFields },
         options,
         group.options.map((o) => o.id),
       )
-      toast('Valintaryhmä tallennettu')
-      setOpen(false)
+      toast('Tallennettu')
       await onSaved()
     } catch (err) {
       console.error('Valintaryhmän tallennus epäonnistui', err)
-      setError('Tallennus epäonnistui. Tarkista tiedot ja yritä uudelleen.')
+      setError('Tallennus epäonnistui. Yritä uudelleen.')
     } finally {
       setSaving(false)
     }
   }
 
-  const required = Number(group.min_selections) > 0
-
-  if (!open) {
-    return (
-      <div className="pd-optgroup">
-        <button type="button" className="pd-optgroup__summary" onClick={() => setOpen(true)}>
-          <span>
-            <strong>{group.name}</strong>
-            <span className="pd-muted">
-              {required ? 'Pakollinen' : 'Valinnainen'} · {group.selection_type === 'single' ? 'yksi valinta' : 'monivalinta'} ·{' '}
-              {group.options.length} vaihtoehtoa
-            </span>
-          </span>
-          <span className="pd-link">Muokkaa</span>
-        </button>
-        <p className="pd-optgroup__preview">
-          {group.options.map((o) => `${o.name}${o.price_delta_cents ? ` +${formatPrice(o.price_delta_cents)}` : ''}`).join(' · ')}
-        </p>
-      </div>
-    )
-  }
-
   return (
-    <div className="pd-optgroup is-open">
-      <div className="pd-form-grid">
-        <label className="pd-field pd-field--full">
-          <span className="pd-field__label">Ryhmän nimi</span>
-          <input className="pd-input" value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} />
-        </label>
-        <label className="pd-field">
-          <span className="pd-field__label">Valintatapa</span>
-          <select
-            className="pd-select"
-            value={draft.selection_type}
-            onChange={(e) => setDraft((d) => ({ ...d, selection_type: e.target.value }))}
-          >
-            <option value="single">Yksi vaihtoehto</option>
-            <option value="multi">Useita vaihtoehtoja</option>
-          </select>
-        </label>
-        <label className="pd-field">
-          <span className="pd-field__label">Vähintään</span>
-          <input className="pd-input" inputMode="numeric" value={draft.min_selections} onChange={(e) => setDraft((d) => ({ ...d, min_selections: e.target.value }))} />
-        </label>
-        <label className="pd-field">
-          <span className="pd-field__label">Enintään</span>
-          <input className="pd-input" inputMode="numeric" placeholder="Ei rajaa" value={draft.max_selections} onChange={(e) => setDraft((d) => ({ ...d, max_selections: e.target.value }))} />
-        </label>
-        <label className="pd-field">
-          <span className="pd-field__label">Ilmaisia</span>
-          <input className="pd-input" inputMode="numeric" value={draft.free_selections} onChange={(e) => setDraft((d) => ({ ...d, free_selections: e.target.value }))} />
-        </label>
+    <div className="pd-opt">
+      <div className="pd-opt__head">
+        <input
+          className="pd-input pd-opt__name"
+          value={draft.name}
+          placeholder="Ryhmän nimi, esim. Koko"
+          aria-label="Ryhmän nimi"
+          onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
+        />
+        <Segmented
+          size="sm"
+          value={draft.selection_type}
+          onChange={(selection_type) => setDraft((d) => ({ ...d, selection_type }))}
+          options={TYPES}
+          label="Montako asiakas voi valita"
+        />
       </div>
-      <p className="pd-muted">Vähintään 1 = asiakkaan on pakko valita. "Ilmaisia" = näin monta ensimmäistä valintaa on maksuttomia.</p>
+      <p className="pd-opt__hint">
+        {draft.selection_type === 'single' ? 'Asiakas valitsee yhden.' : 'Asiakas voi valita useita tai ei yhtään.'}
+      </p>
 
-      <div className="pd-options">
+      <div className="pd-opt__rows">
         {draft.options.map((option, index) => (
-          <div key={option.id ?? `new-${index}`} className="pd-options__row">
-            <input className="pd-input" placeholder="Vaihtoehto" value={option.name} onChange={(e) => setOption(index, 'name', e.target.value)} />
-            <input className="pd-input pd-input--price" inputMode="decimal" placeholder="0,00" value={option.price} onChange={(e) => setOption(index, 'price', e.target.value)} />
-            <label className="pd-options__default" title="Valittuna oletuksena">
-              <Toggle
-                checked={Boolean(option.is_default)}
-                label="Oletus"
-                onChange={(checked) =>
-                  setDraft((d) => ({
-                    ...d,
-                    options: d.options.map((o, i) => ({
-                      ...o,
-                      is_default: i === index ? checked : d.selection_type === 'single' ? false : o.is_default,
-                    })),
-                  }))
-                }
+          <div key={option.id ?? `new-${index}`} className="pd-opt__row">
+            <input
+              className="pd-input"
+              placeholder={draft.selection_type === 'single' ? 'Esim. Iso' : 'Esim. Juusto'}
+              value={option.name}
+              aria-label="Vaihtoehto"
+              onChange={(e) => setOption(index, 'name', e.target.value)}
+            />
+            <div className="pd-opt__price">
+              <span aria-hidden="true">+</span>
+              <input
+                className="pd-input"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={option.price}
+                aria-label={`${option.name || 'Vaihtoehdon'} lisähinta`}
+                onChange={(e) => setOption(index, 'price', e.target.value)}
               />
-              <span>Oletus</span>
-            </label>
+              <span aria-hidden="true">€</span>
+            </div>
             <button
               type="button"
-              className="pd-icon-btn"
+              className="pd-opt__remove"
               aria-label={`Poista ${option.name || 'vaihtoehto'}`}
-              onClick={() => setDraft((d) => ({ ...d, options: d.options.filter((_, i) => i !== index) }))}
+              onClick={() =>
+                setDraft((d) => {
+                  const rest = d.options.filter((_, i) => i !== index)
+                  return { ...d, options: rest.length ? rest : [blankOption()] }
+                })
+              }
             >
-              <Trash2 size={16} aria-hidden="true" />
+              ×
             </button>
           </div>
         ))}
-        <button
-          type="button"
-          className="pd-btn pd-btn--ghost pd-btn--sm"
-          onClick={() => setDraft((d) => ({ ...d, options: [...d.options, { id: null, name: '', price: '0,00', is_default: false }] }))}
-        >
-          <Plus size={15} aria-hidden="true" /> Lisää vaihtoehto
-        </button>
       </div>
 
-      <ErrorNote>{error}</ErrorNote>
-      <div className="pd-optgroup__actions">
-        <button type="button" className="pd-btn pd-btn--ghost pd-btn--danger-text pd-btn--sm" onClick={onDelete}>
-          Poista ryhmä
+      <div className="pd-opt__foot">
+        <button type="button" className="pd-opt__link" onClick={() => setDraft((d) => ({ ...d, options: [...d.options, blankOption()] }))}>
+          + Lisää vaihtoehto
         </button>
         <span className="pd-spacer" />
-        <button type="button" className="pd-btn pd-btn--ghost pd-btn--sm" onClick={() => { setDraft(toDraft(group)); setOpen(false); setError('') }}>
-          Peruuta
+        <button type="button" className={`pd-opt__link pd-opt__link--danger${confirmDelete ? ' is-armed' : ''}`} onClick={tapDelete}>
+          {confirmDelete ? 'Poista varmasti?' : 'Poista ryhmä'}
         </button>
-        <button type="button" className="pd-btn pd-btn--primary pd-btn--sm" onClick={save} disabled={saving}>
-          {saving ? 'Tallennetaan...' : 'Tallenna ryhmä'}
-        </button>
+        {dirty && (
+          <button type="button" className="pd-btn pd-btn--primary pd-btn--sm" onClick={save} disabled={saving}>
+            {saving ? 'Tallennetaan...' : 'Tallenna valinnat'}
+          </button>
+        )}
       </div>
+      <ErrorNote>{error}</ErrorNote>
     </div>
   )
 }
@@ -215,44 +182,22 @@ export default function OptionGroups({ menuItemId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menuItemId])
 
-  async function addFromTemplate(template) {
+  async function add(type) {
     try {
       await api.createOptionGroup(
         menuItemId,
-        {
-          name: template.label,
-          selection_type: template.selection_type,
-          min_selections: template.min_selections,
-          max_selections: template.max_selections,
-          free_selections: template.free_selections,
-        },
-        template.options.map((o) => ({ name: o.name, price_delta_cents: euroInputToCents(o.price) ?? 0, is_default: o.is_default })),
-        groups.length,
-      )
-      await load()
-    } catch (error) {
-      console.error('Valintaryhmän lisäys epäonnistui', error)
-      toast('Ryhmän lisäys epäonnistui', 'error')
-    }
-  }
-
-  async function addBlank() {
-    try {
-      await api.createOptionGroup(
-        menuItemId,
-        { name: 'Uusi valintaryhmä', selection_type: 'single', min_selections: 0, max_selections: 1, free_selections: 0 },
+        { name: type === 'single' ? 'Koko' : 'Lisätäytteet', ...TYPE_FIELDS[type], free_selections: 0 },
         [],
         groups.length,
       )
       await load()
     } catch (error) {
       console.error('Valintaryhmän lisäys epäonnistui', error)
-      toast('Ryhmän lisäys epäonnistui', 'error')
+      toast('Lisäys epäonnistui', 'error')
     }
   }
 
   async function remove(groupId) {
-    if (!window.confirm('Poistetaanko valintaryhmä vaihtoehtoineen?')) return
     try {
       await api.deleteOptionGroup(groupId)
       await load()
@@ -263,25 +208,25 @@ export default function OptionGroups({ menuItemId }) {
   }
 
   return (
-    <div className="pd-optgroups">
+    <div className="pd-opts">
       {status === 'loading' && <div className="pd-skeleton pd-skeleton--row" />}
-      {status === 'error' && <ErrorNote>Valintaryhmiä ei voitu hakea.</ErrorNote>}
-      {status === 'ready' && groups.length === 0 && (
-        <p className="pd-muted">Ei valintoja. Lisää esimerkiksi koko tai lisätäytteet.</p>
-      )}
+      {status === 'error' && <ErrorNote>Valintoja ei voitu hakea.</ErrorNote>}
       {groups.map((group) => (
         <GroupEditor key={group.id} group={group} onSaved={load} onDelete={() => remove(group.id)} />
       ))}
-      <div className="pd-chips">
-        {OPTION_GROUP_TEMPLATES.map((template) => (
-          <button key={template.key} type="button" className="pd-chip" onClick={() => addFromTemplate(template)}>
-            <Plus size={14} aria-hidden="true" /> {template.label}
+      {status === 'ready' && groups.length === 0 && (
+        <p className="pd-opt__hint">Ei pakollinen. Lisää vain, jos tuotteella on esim. kokoja tai lisätäytteitä.</p>
+      )}
+      {status === 'ready' && (
+        <div className="pd-opts__add">
+          <button type="button" className="pd-locked__ask" onClick={() => add('single')}>
+            + Koko tai muu valinta
           </button>
-        ))}
-        <button type="button" className="pd-chip" onClick={addBlank}>
-          <Plus size={14} aria-hidden="true" /> Tyhjä ryhmä
-        </button>
-      </div>
+          <button type="button" className="pd-locked__ask" onClick={() => add('multi')}>
+            + Lisätäytteet
+          </button>
+        </div>
+      )}
     </div>
   )
 }

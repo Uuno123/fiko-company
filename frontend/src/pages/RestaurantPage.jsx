@@ -122,8 +122,37 @@ function DealCountdown() {
   )
 }
 
+// Ravintolan oman tarjouksen ajastin (0072): aikaa offer_ends_at-hetkeen.
+function OfferCountdown({ endsAt }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const ms = Math.max(0, new Date(endsAt).getTime() - now)
+  return (
+    <span className="deal-price__timer" role="timer" aria-label={`Tarjous päättyy ${formatCountdown(ms)}`}>
+      <Clock size={12} strokeWidth={2.6} aria-hidden="true" />
+      {formatCountdown(ms)}
+    </span>
+  )
+}
+
 function DealPrice({ item, className }) {
   const percent = dealPercent(item.id)
+  // Ravintolan oma tarjous (0072): normaali hinta yliviivattuna, ei ajastinta.
+  const was = item.original_price_cents
+  const offerLive = !item.offer_ends_at || new Date(item.offer_ends_at) > new Date()
+  if (!percent && was > item.price_cents && offerLive) {
+    return (
+      <span className={`${className} deal-price`}>
+        <span className="deal-price__now">{formatPrice(item.price_cents)}</span>
+        <s className="deal-price__was">{formatPrice(was)}</s>
+        <span className="deal-price__tag">−{Math.round((1 - item.price_cents / was) * 100)} %</span>
+        {item.offer_ends_at && <OfferCountdown endsAt={item.offer_ends_at} />}
+      </span>
+    )
+  }
   if (!percent) return <span className={className}>{formatPrice(item.price_cents)}</span>
   return (
     <span className={`${className} deal-price`}>

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, FileUp, Lock } from 'lucide-react'
+import { Check, FileUp } from 'lucide-react'
 import AddressMapPicker from '../../../components/AddressMapPicker.jsx'
 import { CHANGE_FIELDS, DOCUMENT_TYPES, changeRequestErrorText, displayValue, validateChange } from '../../changeRequests.js'
 import { Badge, Drawer, ErrorNote, Field } from '../../ui.jsx'
@@ -15,7 +15,7 @@ export function LockedField({ field, label, value, pending, rejected, onRequest 
     <div className="pd-locked">
       <div className="pd-locked__text">
         <span className="pd-locked__label">
-          <Lock size={12} strokeWidth={2.4} aria-hidden="true" /> {label ?? CHANGE_FIELDS[field].label}
+          {label ?? CHANGE_FIELDS[field].label}
         </span>
         <strong>{value || <span className="pd-muted">Ei asetettu</span>}</strong>
         {pending ? (
@@ -26,8 +26,8 @@ export function LockedField({ field, label, value, pending, rejected, onRequest 
           </span>
         ) : null}
       </div>
-      <button type="button" className="pd-btn pd-btn--secondary pd-btn--sm" onClick={onRequest} disabled={Boolean(pending)}>
-        {pending ? 'Pyyntö lähetetty' : 'Pyydä muutosta'}
+      <button type="button" className="pd-locked__ask" onClick={onRequest} disabled={Boolean(pending)}>
+        {pending ? 'Pyyntö lähetetty' : 'Muuta'}
       </button>
     </div>
   )

@@ -18,7 +18,7 @@ export default function PreviewBids() {
           </div>
           <p className="order-radar__facts">
             <span>Burger Talli</span>
-            <span>FIKO-0064</span>
+            <span>#0064</span>
             <span>6,19 €</span>
           </p>
           <a href="/" className="order-radar__home">

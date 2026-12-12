@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useDashboard } from '../context.js'
-import { BarChart, Card, PageHeader, Segmented, Stat } from '../ui.jsx'
+import { BarChart, Segmented } from '../ui.jsx'
 import { DAY_MS, daysAgo, formatPrice, inRange, lineTotalCents, percentChange, sumSales } from '../utils.js'
 
 const PERIODS = [
@@ -43,7 +43,14 @@ export default function StatsView() {
       const from = new Date(start.getTime() + i * bucketDays * DAY_MS)
       const to = new Date(from.getTime() + bucketDays * DAY_MS)
       const label =
-        bucketDays === 7 ? `vk ${i + 1}` : days === 7 ? from.toLocaleDateString('fi-FI', { weekday: 'short' }) : `${from.getDate()}.${from.getMonth() + 1}`
+        bucketDays === 7
+          ? `vk ${i + 1}`
+          : days === 7
+            ? from.toLocaleDateString('fi-FI', { weekday: 'short' })
+            : // 30 pv: joka viides päivä ja tämä päivä, muuten akseli on pelkkää numerosotkua.
+              (bucketCount - 1 - i) % 5 === 0
+              ? `${from.getDate()}.${from.getMonth() + 1}`
+              : ''
       return { key: i, label, value: sumSales(valid.filter((o) => inRange(o, from, to))), highlight: i === bucketCount - 1 }
     })
 
@@ -105,54 +112,71 @@ export default function StatsView() {
   const maxQty = Math.max(1, ...stats.topProducts.map((p) => p.qty))
   const deliveryShare = stats.valid.length ? Math.round((stats.delivery / stats.valid.length) * 100) : 0
 
-  return (
-    <div className="pd-view">
-      <PageHeader
-        title="Tilastot"
-        description="Myynti, suosituimmat tuotteet ja kiireisimmät ajat."
-        actions={<Segmented value={days} onChange={setDays} options={PERIODS} label="Aikaväli" />}
-      />
+  const periodLabel = PERIODS.find((p) => p.value === days)?.label.replace('päivää', 'pv')
+  const hasSales = stats.valid.length > 0
+  const returningShare = stats.customers ? Math.round((stats.returning / stats.customers) * 100) : 0
 
-      <div className="pd-summary">
-        <Stat label="Myynti (ravintolalle)" value={formatPrice(stats.sales)} delta={percentChange(stats.sales, stats.prevSales)} />
-        <Stat label="Tilaukset" value={stats.valid.length} delta={percentChange(stats.valid.length, stats.prevCount)} />
-        <Stat label="Keskiostos" value={formatPrice(stats.avg)} delta={percentChange(stats.avg, stats.prevAvg)} />
-        <Stat
-          label="Hylätyt ja perutut"
-          value={`${stats.cancelRate} %`}
-          delta={stats.prevCancelRate || stats.cancelRate ? stats.cancelRate - stats.prevCancelRate : 0}
-          deltaInvert
-        />
+  // Raportit pelkistettynä 12.12.2026: yksi yhteenvetokortti kuten historiassa,
+  // osiot ilman laatikoita, ei värillisiä nuolia.
+  return (
+    <div className="pd-view pd-rep">
+      <div className="pd-rep__tools">
+        <Segmented value={days} onChange={setDays} options={PERIODS} label="Aikaväli" />
       </div>
 
-      <Card title="Myynti" subtitle={days === 90 ? 'Viikoittain' : 'Päivittäin'}>
-        <BarChart data={stats.chart} formatValue={formatPrice} height={240} />
-      </Card>
-
-      <div className="pd-two-col">
-        <Card title="Myydyimmät tuotteet" subtitle="Kappalemäärän mukaan, hinnat ennen alennuksia">
-          {stats.topProducts.length === 0 ? (
-            <p className="pd-muted">Ei myyntiä valitulla aikavälillä.</p>
-          ) : (
-            <ol className="pd-top">
-              {stats.topProducts.map((p, i) => (
-                <li key={p.name}>
-                  <span className="pd-top__rank">{i + 1}</span>
-                  <span className="pd-top__name">
-                    <strong>{p.name}</strong>
-                    <span className="pd-top__bar">
-                      <span style={{ width: `${(p.qty / maxQty) * 100}%` }} />
-                    </span>
-                  </span>
-                  <span className="pd-top__qty">{p.qty} kpl</span>
-                  <span className="pd-top__sales">{formatPrice(p.sales)}</span>
-                </li>
-              ))}
-            </ol>
+      <section className="pd-hist__summary pd-rep__summary">
+        <div className="pd-hist__sales">
+          <span>Myynti · {periodLabel}</span>
+          <strong>{formatPrice(stats.sales)}</strong>
+          <Change value={percentChange(stats.sales, stats.prevSales)} />
+        </div>
+        <div className="pd-hist__facts">
+          <span>
+            <b>{stats.valid.length}</b> tilausta
+          </span>
+          <span>
+            keskiostos <b>{formatPrice(stats.avg)}</b>
+          </span>
+          {stats.cancelRate > 0 && (
+            <span>
+              hylätty tai peruttu <b>{stats.cancelRate} %</b>
+            </span>
           )}
-        </Card>
+        </div>
+      </section>
 
-        <Card title="Kiireisimmät ajat" subtitle="Tilausmäärät viikonpäivän ja kellonajan mukaan">
+      <section className="pd-rep__section">
+        <h2>Myynti {days === 90 ? 'viikoittain' : 'päivittäin'}</h2>
+        {hasSales ? (
+          <BarChart data={stats.chart} formatValue={formatPrice} height={200} />
+        ) : (
+          <p className="pd-rep__empty">Ei myyntiä valitulla aikavälillä.</p>
+        )}
+      </section>
+
+      <div className="pd-rep__cols">
+        <section className="pd-rep__section">
+          <h2>Myydyimmät tuotteet</h2>
+          {!hasSales && <p className="pd-rep__empty">Ei vielä myytyjä tuotteita.</p>}
+          <ol className="pd-top">
+            {stats.topProducts.map((p, i) => (
+              <li key={p.name}>
+                <span className="pd-top__rank">{i + 1}</span>
+                <span className="pd-top__name">
+                  <strong>{p.name}</strong>
+                  <span className="pd-top__bar">
+                    <span style={{ width: `${(p.qty / maxQty) * 100}%` }} />
+                  </span>
+                </span>
+                <span className="pd-top__qty">{p.qty} kpl</span>
+                <span className="pd-top__sales">{formatPrice(p.sales)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="pd-rep__section">
+          <h2>Kiireisimmät ajat</h2>
           <div className="pd-heat" role="img" aria-label="Tilausmäärät viikonpäivittäin ja tunneittain">
             <span />
             {HEAT_HOURS.map((h) => (
@@ -164,24 +188,43 @@ export default function StatsView() {
               <HeatRow key={day} day={day} values={stats.heat[d]} max={stats.heatMax} />
             ))}
           </div>
-          <div className="pd-heat__legend">
-            <span>Vähän</span>
-            <span className="pd-heat__scale" aria-hidden="true" />
-            <span>Paljon</span>
-          </div>
-        </Card>
+        </section>
       </div>
 
-      <div className="pd-summary">
-        <Stat label="Kotiinkuljetus" value={`${deliveryShare} %`} hint={`Nouto ${stats.valid.length ? 100 - deliveryShare : 0} %`} />
-        <Stat label="Asiakkaita" value={stats.customers} hint={`${stats.returning} tilasi useammin kuin kerran`} />
-        <Stat
-          label="Palaavat asiakkaat"
-          value={`${stats.customers ? Math.round((stats.returning / stats.customers) * 100) : 0} %`}
-        />
-        <Stat label="Luvattu valmistusaika" value={stats.avgPromised != null ? `${stats.avgPromised} min` : '–'} hint="Keskimäärin hyväksyttäessä" />
-      </div>
+      <section className="pd-rep__section">
+        <h2>Asiakkaat</h2>
+        <div className="pd-hist__facts pd-rep__facts">
+          <span>
+            kotiinkuljetus <b>{deliveryShare} %</b>
+          </span>
+          <span>
+            nouto <b>{100 - deliveryShare} %</b>
+          </span>
+          <span>
+            <b>{stats.customers}</b> asiakasta
+          </span>
+          <span>
+            palaavia <b>{returningShare} %</b>
+          </span>
+          {stats.avgPromised != null && (
+            <span>
+              luvattu valmistusaika <b>{stats.avgPromised} min</b>
+            </span>
+          )}
+        </div>
+      </section>
     </div>
+  )
+}
+
+// Muutos edelliseen jaksoon pienellä harmaalla tekstillä, ilman nuolia.
+function Change({ value }) {
+  if (value == null || value === 0) return null
+  return (
+    <em className="pd-rep__change">
+      {value > 0 ? '+' : '−'}
+      {Math.abs(value)} % edelliseen jaksoon
+    </em>
   )
 }
 

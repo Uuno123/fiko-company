@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MessageSquareReply, Star } from 'lucide-react'
 import { useDashboardApi } from '../api.js'
 import { useDashboard } from '../context.js'
-import { Card, EmptyState, ErrorNote, PageHeader, Segmented, Stat } from '../ui.jsx'
+import { ErrorNote, Segmented } from '../ui.jsx'
 import { relativeDay } from '../utils.js'
 
-function Stars({ value, size = 15 }) {
+const STAR_PATH =
+  'M11.1 3.3a1 1 0 0 1 1.8 0l2.2 4.6 5 .7a1 1 0 0 1 .56 1.7l-3.62 3.53.86 4.98a1 1 0 0 1-1.45 1.05L12 17.5l-4.45 2.36a1 1 0 0 1-1.45-1.05l.86-4.98L3.34 10.3a1 1 0 0 1 .56-1.7l5-.7Z'
+
+// Täytetyt tähdet ilman lucidea; päällä valkoinen, pois harmaa (12.12.2026).
+function Stars({ value, size = 13 }) {
   return (
     <span className="pd-stars" aria-label={`${value} / 5 tähteä`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} size={size} className={n <= value ? 'is-on' : ''} aria-hidden="true" />
+        <svg key={n} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={n <= value ? 'is-on' : ''} aria-hidden="true">
+          <path d={STAR_PATH} />
+        </svg>
       ))}
     </span>
   )
@@ -41,14 +46,9 @@ function ReviewItem({ review, onReply }) {
   return (
     <li className="pd-review">
       <div className="pd-review__head">
-        <span className="pd-review__avatar" aria-hidden="true">
-          {review.author_name[0]}
-        </span>
-        <span>
-          <strong>{review.author_name}</strong>
-          <span className="pd-muted">{relativeDay(review.created_at)}</span>
-        </span>
         <Stars value={review.rating} />
+        <strong>{review.author_name}</strong>
+        <span className="pd-muted">{relativeDay(review.created_at)}</span>
       </div>
       {review.comment ? <p className="pd-review__text">{review.comment}</p> : <p className="pd-review__text pd-muted">Pelkkä tähtiarvio</p>}
       {open ? (
@@ -80,8 +80,8 @@ function ReviewItem({ review, onReply }) {
           </button>
         </div>
       ) : (
-        <button type="button" className="pd-btn pd-btn--ghost pd-btn--sm" onClick={() => setOpen(true)}>
-          <MessageSquareReply size={15} aria-hidden="true" /> Vastaa
+        <button type="button" className="pd-review__answer" onClick={() => setOpen(true)}>
+          Vastaa
         </button>
       )}
     </li>
@@ -135,28 +135,51 @@ export default function ReviewsView() {
   const distribution = [5, 4, 3, 2, 1].map((stars) => ({ stars, count: reviews.filter((r) => r.rating === stars).length }))
   const visible = reviews.filter((r) => (filter === 'unanswered' ? !r.reply : filter === 'low' ? r.rating <= 3 : true))
 
+  // Arviot pelkistetty 12.12.2026: yhteenvetokortti kuten historiassa, lista ilman laatikoita.
   return (
-    <div className="pd-view">
-      <PageHeader title="Arviot" description="Mitä asiakkaat sanovat - vastaaminen parantaa uusintatilauksia." />
-
+    <div className="pd-view pd-rep pd-revs">
       {status === 'error' && <ErrorNote>Arvosteluja ei voitu hakea. Tarkista yhteys.</ErrorNote>}
       {status === 'loading' && <div className="pd-skeleton pd-skeleton--block" />}
 
       {status === 'ready' && count === 0 && (
-        <Card>
-          <EmptyState
-            icon={Star}
-            title="Ei vielä arvosteluja"
-            text="Asiakas voi arvostella ravintolan, kun hänen tilauksensa on valmis. Arvostelut ja vastauksesi näkyvät täällä."
-          />
-        </Card>
+        <p className="pd-rep__empty">
+          Ei vielä arvioita. Asiakas voi arvioida ravintolan, kun tilaus on valmis. Arviot ja vastauksesi näkyvät täällä.
+        </p>
       )}
 
       {status === 'ready' && count > 0 && (
-        <div className="pd-two-col pd-two-col--narrow-right">
-          <Card title="Kaikki arviot" action={<Segmented size="sm" value={filter} onChange={setFilter} options={FILTERS} label="Suodatus" />}>
+        <>
+          <section className="pd-hist__summary pd-rep__summary">
+            <div className="pd-hist__sales">
+              <span>
+                Keskiarvo · {count} {count === 1 ? 'arvio' : 'arviota'}
+              </span>
+              <strong className="pd-revs__avg">
+                {average.toFixed(1).replace('.', ',')}
+                <Stars value={Math.round(average)} size={15} />
+              </strong>
+            </div>
+            <div className="pd-hist__facts">
+              {distribution
+                .filter((row) => row.count > 0)
+                .map((row) => (
+                  <span key={row.stars}>
+                    {row.stars} ★ <b>{row.count}</b>
+                  </span>
+                ))}
+              <span>
+                vastattu <b>{Math.round((answered / count) * 100)} %</b>
+              </span>
+            </div>
+          </section>
+
+          <section className="pd-rep__section">
+            <div className="pd-revs__bar">
+              <h2>Arviot</h2>
+              <Segmented size="sm" value={filter} onChange={setFilter} options={FILTERS} label="Suodatus" />
+            </div>
             {visible.length === 0 ? (
-              <EmptyState icon={Star} title="Ei arvioita tällä suodatuksella" />
+              <p className="pd-rep__empty">Ei arvioita tällä suodatuksella.</p>
             ) : (
               <ul className="pd-reviews">
                 {visible.map((review) => (
@@ -164,37 +187,8 @@ export default function ReviewsView() {
                 ))}
               </ul>
             )}
-          </Card>
-
-          <div className="pd-stack">
-            <Card title="Yhteenveto">
-              <div className="pd-rating-summary">
-                <strong>{average.toFixed(1).replace('.', ',')}</strong>
-                <Stars value={Math.round(average)} size={18} />
-                <span className="pd-muted">
-                  {count} {count === 1 ? 'arvio' : 'arviota'}
-                </span>
-              </div>
-              <ul className="pd-distribution">
-                {distribution.map((row) => (
-                  <li key={row.stars}>
-                    <span>{row.stars}</span>
-                    <span className="pd-distribution__track">
-                      <span style={{ width: `${(row.count / count) * 100}%` }} />
-                    </span>
-                    <span className="pd-muted">{row.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card>
-              <div className="pd-stats-row pd-stats-row--2">
-                <Stat label="Vastausprosentti" value={`${Math.round((answered / count) * 100)} %`} />
-                <Stat label="Vastaamatta" value={count - answered} />
-              </div>
-            </Card>
-          </div>
-        </div>
+          </section>
+        </>
       )}
     </div>
   )

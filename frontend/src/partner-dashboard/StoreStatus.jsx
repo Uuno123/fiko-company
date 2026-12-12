@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Flame, Pause, Play, Power } from 'lucide-react'
+import { CaretIcon, FlameIcon, PauseIcon, PlayIcon, PowerIcon } from './NavIcons.jsx'
 import { formatTime, storageGet, storageSet } from './utils.js'
 import { useNow } from './hooks.js'
 import { useToast } from './ui.jsx'
 
 const PAUSE_OPTIONS = [15, 30, 60]
-const BUSY_OPTIONS = [10, 20]
 
 // Tauko ja kiireinen tila toimivat oikeasti olemassa olevilla sarakkeilla:
 // tauko = is_open false + paluuaika tällä laitteella (kojelauta avaa ravintolan
@@ -116,14 +115,14 @@ export default function StoreStatus({ status }) {
           {status.pause && <span>jatkuu klo {formatTime(status.pause.until)}</span>}
           {!status.pause && status.busy && <span>kiire +{status.busy.extra} min</span>}
         </span>
-        <ChevronDown size={16} aria-hidden="true" />
+        <CaretIcon />
       </button>
 
       {menuOpen && (
         <div className="pd-menu pd-status__menu" role="menu">
           {status.state !== 'open' && (
             <button type="button" role="menuitem" onClick={() => run(status.open, 'Ravintola on auki tilauksille')}>
-              <Play size={16} aria-hidden="true" /> Avaa tilauksille
+              <PlayIcon /> Avaa tilauksille
             </button>
           )}
           <span className="pd-menu__label">Tauko tilauksiin</span>
@@ -134,32 +133,21 @@ export default function StoreStatus({ status }) {
               role="menuitem"
               onClick={() => run(() => status.startPause(minutes), `Tauko ${minutes} min - avautuu automaattisesti`)}
             >
-              <Pause size={16} aria-hidden="true" /> {minutes} minuuttia
+              <PauseIcon /> {minutes} minuuttia
             </button>
           ))}
           {status.state !== 'closed' && (
             <button type="button" role="menuitem" onClick={() => run(status.closeForDay, 'Ravintola suljettu')}>
-              <Power size={16} aria-hidden="true" /> Sulje toistaiseksi
+              <PowerIcon /> Sulje toistaiseksi
             </button>
           )}
-          <span className="pd-menu__label">Kiireinen keittiö</span>
-          {BUSY_OPTIONS.map((extra) => (
-            <button
-              key={extra}
-              type="button"
-              role="menuitem"
-              className={status.busy?.extra === extra ? 'is-active' : ''}
-              onClick={() => run(() => status.startBusy(extra), `Valmistusaikaa pidennetty ${extra} min`)}
-            >
-              <Flame size={16} aria-hidden="true" /> +{extra} min valmistusaikaan
-            </button>
-          ))}
+          {/* Kiireinen keittiö (+10/+20 min) ja tauon ohjeteksti pois valikosta
+              (käyttäjä 12.12.2026). Kiireen voi yhä asettaa Saatavuus-sivulla. */}
           {status.busy && (
             <button type="button" role="menuitem" onClick={() => run(status.stopBusy, 'Kiireinen tila pois')}>
-              <Flame size={16} aria-hidden="true" /> Kiire ohi
+              <FlameIcon /> Kiire ohi
             </button>
           )}
-          <p className="pd-menu__note">Tauko avautuu itsestään, kun kojelauta on auki tällä laitteella.</p>
         </div>
       )}
     </div>

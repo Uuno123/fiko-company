@@ -1,25 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
-  BarChart3,
-  ChevronDown,
-  ClipboardList,
-  Clock,
-  History,
-  Home,
-  LifeBuoy,
-  LogOut,
-  Megaphone,
-  MoreHorizontal,
-  Settings,
-  Star,
   UtensilsCrossed,
-  Volume2,
-  VolumeX,
-  Wallet,
   WifiOff,
 } from 'lucide-react'
-import DelivoLogo from '../components/DelivoLogo.jsx'
 import { usePartnerAuth } from '../lib/PartnerAuthContext.jsx'
 import { useDashboardApi } from './api.js'
 import { DashboardContext } from './context.js'
@@ -36,35 +20,83 @@ import {
 import StoreStatus, { useStoreStatus } from './StoreStatus.jsx'
 import { EmptyState, ToastProvider, useToast } from './ui.jsx'
 import { storageGet, storageSet } from './utils.js'
-import HomeView from './views/HomeView.jsx'
 import OrdersView from './views/OrdersView.jsx'
 import HistoryView from './views/HistoryView.jsx'
 import MenuView from './views/MenuView.jsx'
 import AvailabilityView from './views/AvailabilityView.jsx'
 import ReviewsView from './views/ReviewsView.jsx'
-import MarketingView from './views/MarketingView.jsx'
 import StatsView from './views/StatsView.jsx'
 import FinanceView from './views/FinanceView.jsx'
 import SettingsView from './views/SettingsView.jsx'
 import SupportView from './views/SupportView.jsx'
+import MarketingView from './views/MarketingView.jsx'
+import {
+  BurgerIcon,
+  CaretIcon,
+  CloseIcon,
+  MenuIcon,
+  OrdersIcon,
+  ReportsIcon,
+  ReviewsIcon,
+  MarketingIcon,
+  SettingsIcon,
+  SignOutIcon,
+  SoundOffIcon,
+  SoundOnIcon,
+} from './NavIcons.jsx'
 import './dashboard.css'
+import './dashboard-v3.css'
 
+// Uusi runko (käyttäjän valinnat 12.12.2026): tilaukset etusivuna, viisi
+// sivua yläpalkissa, tumma keittiöteema. Jokaisella sivulla omat alasivut:
+// historia tilauksissa, saatavuus ruokalistassa, talous raporteissa ja tuki
+// asetuksissa. Koti ja Markkinointi poistuivat.
 const NAV = [
-  { path: '', label: 'Koti', icon: Home },
-  { path: 'tilaukset', label: 'Tilaukset', icon: ClipboardList, showPending: true },
-  { path: 'historia', label: 'Historia', icon: History },
-  { path: 'ruokalista', label: 'Ruokalista', icon: UtensilsCrossed },
-  { path: 'saatavuus', label: 'Saatavuus', icon: Clock },
-  { path: 'arviot', label: 'Arviot', icon: Star },
-  { path: 'markkinointi', label: 'Markkinointi', icon: Megaphone },
-  { path: 'tilastot', label: 'Tilastot', icon: BarChart3 },
-  { path: 'talous', label: 'Talous', icon: Wallet },
-  { path: 'asetukset', label: 'Asetukset', icon: Settings, bottom: true },
-  { path: 'tuki', label: 'Tuki', icon: LifeBuoy, bottom: true },
+  {
+    path: '',
+    label: 'Tilaukset',
+    icon: OrdersIcon,
+    showPending: true,
+    sub: [
+      { path: '', label: 'Käynnissä' },
+      { path: 'historia', label: 'Historia' },
+    ],
+  },
+  {
+    path: 'ruokalista',
+    label: 'Ruokalista',
+    icon: MenuIcon,
+    sub: [
+      { path: 'ruokalista', label: 'Tuotteet' },
+      { path: 'saatavuus', label: 'Saatavuus' },
+    ],
+  },
+  {
+    path: 'raportit',
+    label: 'Raportit',
+    icon: ReportsIcon,
+    sub: [
+      { path: 'raportit', label: 'Myynti' },
+      { path: 'talous', label: 'Talous' },
+    ],
+  },
+  { path: 'markkinointi', label: 'Markkinointi', icon: MarketingIcon },
+  { path: 'arviot', label: 'Arviot', icon: ReviewsIcon },
+  {
+    path: 'asetukset',
+    label: 'Asetukset',
+    icon: SettingsIcon,
+    sub: [
+      { path: 'asetukset', label: 'Asetukset' },
+      { path: 'tuki', label: 'Tuki' },
+    ],
+  },
 ]
 
-// Puhelimen alapalkissa neljä tärkeintä, loput "Lisää"-valikossa.
-const MOBILE_PRIMARY = ['', 'tilaukset', 'ruokalista', 'tilastot']
+// Sivu, jolle polun ensimmäinen osa kuuluu ('' = tilaukset).
+function sectionFor(segment) {
+  return NAV.find((item) => item.path === segment || item.sub?.some((sub) => sub.path === segment)) ?? NAV[0]
+}
 
 function navHref(basePath, path) {
   return path ? `${basePath}/${path}` : basePath
@@ -107,7 +139,7 @@ function AccountMenu({ restaurant, restaurants, onSelect, onSignOut }) {
           <strong>{restaurant.name}</strong>
           <span>{restaurant.city || restaurant.category}</span>
         </span>
-        <ChevronDown size={16} aria-hidden="true" />
+        <CaretIcon />
       </button>
       {open && (
         <div className="pd-menu pd-account__menu" role="menu">
@@ -132,7 +164,7 @@ function AccountMenu({ restaurant, restaurants, onSelect, onSignOut }) {
             </>
           )}
           <button type="button" role="menuitem" onClick={onSignOut}>
-            <LogOut size={16} aria-hidden="true" /> Kirjaudu ulos
+            <SignOutIcon /> Kirjaudu ulos
           </button>
         </div>
       )}
@@ -169,7 +201,7 @@ function SoundButton({ settings, updateSettings, pendingCount }) {
         }
       }}
     >
-      {on ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+      {on ? <SoundOnIcon /> : <SoundOffIcon />}
       {on && !unlocked && <span className="pd-topbar__hint-dot" aria-hidden="true" />}
     </button>
   )
@@ -180,7 +212,6 @@ function Shell({ basePath, restaurants, signOut, refreshRestaurants }) {
   const toast = useToast()
   const [activeId, setActiveId] = useState(() => storageGet('pd-active-restaurant', null))
   const [overrides, setOverrides] = useState({})
-  const [moreOpen, setMoreOpen] = useState(false)
   const [settings, updateSettings] = useDeviceSettings()
   const online = useOnline()
 
@@ -230,98 +261,128 @@ function Shell({ basePath, restaurants, signOut, refreshRestaurants }) {
     toast,
   }
 
-  const mainNav = NAV.filter((item) => !item.bottom)
-  const bottomNav = NAV.filter((item) => item.bottom)
-  const mobileMore = NAV.filter((item) => !MOBILE_PRIMARY.includes(item.path))
+  const location = useLocation()
+  const relative = location.pathname.startsWith(basePath) ? location.pathname.slice(basePath.length) : ''
+  const segment = relative.replace(/^\/+/, '').split('/')[0] ?? ''
+  const section = sectionFor(segment)
+  // Hampurilaisvalikko (käyttäjän pyyntö 12.12.2026): sivut liukuvat
+  // vasemmalta, yläpalkissa valikkonappi ja ravintolan nimi.
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [location.pathname])
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const onKey = (e) => e.key === 'Escape' && setMenuOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
 
-  function renderNavItem(item, onNavigate) {
+  function renderNavItem(item) {
     const Icon = item.icon
+    const active = item === section
     return (
       <NavLink
         key={item.path}
         to={navHref(basePath, item.path)}
         end={item.path === ''}
-        className={({ isActive }) => `pd-nav__item${isActive ? ' is-active' : ''}`}
-        onClick={onNavigate}
+        className={`pd3-nav__item${active ? ' is-active' : ''}`}
+        aria-current={active ? 'page' : undefined}
       >
-        <span className="pd-nav__icon">
-          <Icon size={21} strokeWidth={1.75} aria-hidden="true" />
-          {item.showPending && pendingCount > 0 && <span className="pd-nav__badge">{pendingCount}</span>}
+        {/* Omat täytetyt kuvakkeet (NavIcons.jsx), ei vakioviivakuvakkeita. */}
+        <span className="pd3-nav__icon">
+          <Icon />
         </span>
-        <span className="pd-nav__label">{item.label}</span>
+        <span className="pd3-nav__label">{item.label}</span>
+        {item.showPending && pendingCount > 0 && <span className="pd3-nav__count">{pendingCount}</span>}
       </NavLink>
     )
   }
 
   return (
     <DashboardContext.Provider value={contextValue}>
-      <div className="pd">
-        <nav className="pd-rail" aria-label="Kojelaudan osiot">
-          <span className="pd-rail__brand">
-            <DelivoLogo />
-          </span>
-          <div className="pd-rail__group">{mainNav.map((item) => renderNavItem(item))}</div>
-          <div className="pd-rail__group pd-rail__group--bottom">{bottomNav.map((item) => renderNavItem(item))}</div>
-        </nav>
-
-        <div className="pd-main">
-          <header className="pd-topbar">
-            <AccountMenu
-              restaurant={restaurant}
-              restaurants={restaurants}
-              onSelect={selectRestaurant}
-              onSignOut={signOut}
-            />
-            <div className="pd-topbar__right">
-              <SoundButton settings={settings} updateSettings={updateSettings} pendingCount={pendingCount} />
-              <StoreStatus status={status} />
-            </div>
-          </header>
-
-          {!online && (
-            <div className="pd-offline" role="alert">
-              <WifiOff size={18} aria-hidden="true" />
-              Ei yhteyttä - uudet tilaukset eivät näy ennen kuin yhteys palaa. Lista päivittyy automaattisesti.
-            </div>
-          )}
-
-          <main className="pd-content">
-            <Routes>
-              <Route index element={<HomeView />} />
-              <Route path="tilaukset" element={<OrdersView />} />
-              <Route path="historia" element={<HistoryView />} />
-              <Route path="ruokalista" element={<MenuView />} />
-              <Route path="saatavuus" element={<AvailabilityView />} />
-              <Route path="arviot" element={<ReviewsView />} />
-              <Route path="markkinointi" element={<MarketingView />} />
-              <Route path="tilastot" element={<StatsView />} />
-              <Route path="talous" element={<FinanceView />} />
-              <Route path="asetukset" element={<SettingsView />} />
-              <Route path="tuki" element={<SupportView />} />
-              <Route path="*" element={<Navigate to={basePath} replace />} />
-            </Routes>
-          </main>
-        </div>
-
-        <nav className="pd-tabbar" aria-label="Kojelaudan osiot">
-          {NAV.filter((item) => MOBILE_PRIMARY.includes(item.path)).map((item) =>
-            renderNavItem(item, () => setMoreOpen(false)),
-          )}
+      <div className="pd pd--v3">
+        <header className="pd3-topbar">
           <button
             type="button"
-            className={`pd-nav__item${moreOpen ? ' is-active' : ''}`}
-            aria-expanded={moreOpen}
-            onClick={() => setMoreOpen((v) => !v)}
+            className="pd3-burger"
+            aria-label="Avaa valikko"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
           >
-            <span className="pd-nav__icon">
-              <MoreHorizontal size={21} strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <span className="pd-nav__label">Lisää</span>
+            <BurgerIcon />
+            {pendingCount > 0 && <span className="pd3-burger__badge">{pendingCount}</span>}
           </button>
-          {moreOpen && (
-            <div className="pd-tabbar__more">{mobileMore.map((item) => renderNavItem(item, () => setMoreOpen(false)))}</div>
-          )}
-        </nav>
+          <AccountMenu restaurant={restaurant} restaurants={restaurants} onSelect={selectRestaurant} onSignOut={signOut} />
+          <span className="pd3-topbar__page">{section.label}</span>
+          <div className="pd3-topbar__right">
+            <SoundButton settings={settings} updateSettings={updateSettings} pendingCount={pendingCount} />
+            <StoreStatus status={status} />
+          </div>
+        </header>
+
+        {menuOpen && <div className="pd3-scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
+        <aside className={`pd3-side${menuOpen ? ' is-open' : ''}`} aria-hidden={!menuOpen} inert={!menuOpen}>
+          <div className="pd3-side__head">
+            <span className="pd3-side__title">Valikko</span>
+            <button type="button" className="pd3-burger" aria-label="Sulje valikko" onClick={() => setMenuOpen(false)}>
+              <CloseIcon />
+            </button>
+          </div>
+          <nav className="pd3-nav" aria-label="Kojelaudan osiot">
+            {NAV.map((item) => renderNavItem(item))}
+          </nav>
+          <div className="pd3-side__bottom">
+            <button type="button" className="pd3-side__signout" onClick={signOut}>
+              <SignOutIcon /> Kirjaudu ulos
+            </button>
+          </div>
+        </aside>
+
+        <div className="pd3-main">
+
+        {!online && (
+          <div className="pd-offline" role="alert">
+            <WifiOff size={18} aria-hidden="true" />
+            Ei yhteyttä - uudet tilaukset eivät näy ennen kuin yhteys palaa. Lista päivittyy automaattisesti.
+          </div>
+        )}
+
+        {section.sub && (
+          <nav className="pd3-subnav" aria-label={`${section.label}: alasivut`}>
+            {section.sub.map((sub) => (
+              <NavLink
+                key={sub.path}
+                to={navHref(basePath, sub.path)}
+                end
+                // Oma vertailu: NavLinkin end ei tunnista osoitetta, jossa on kauttaviiva lopussa.
+                className={`pd3-subnav__item${sub.path === segment ? ' is-active' : ''}`}
+              >
+                {sub.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+
+        <main className={`pd-content pd3-content pd3-content--${segment || 'tilaukset'}`}>
+          <Routes>
+            <Route index element={<OrdersView />} />
+            <Route path="historia" element={<HistoryView />} />
+            <Route path="ruokalista" element={<MenuView />} />
+            <Route path="saatavuus" element={<AvailabilityView />} />
+            <Route path="raportit" element={<StatsView />} />
+            <Route path="talous" element={<FinanceView />} />
+            <Route path="markkinointi" element={<MarketingView />} />
+            <Route path="arviot" element={<ReviewsView />} />
+            <Route path="asetukset" element={<SettingsView />} />
+            <Route path="tuki" element={<SupportView />} />
+            {/* Vanhat osoitteet uusiin sivuihin. */}
+            <Route path="tilaukset" element={<Navigate to={basePath} replace />} />
+            <Route path="tilastot" element={<Navigate to={`${basePath}/raportit`} replace />} />
+            <Route path="*" element={<Navigate to={basePath} replace />} />
+          </Routes>
+        </main>
+        </div>
       </div>
     </DashboardContext.Provider>
   )

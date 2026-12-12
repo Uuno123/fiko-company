@@ -11,7 +11,8 @@ import { ErrorNote } from './ui.jsx'
 // tapaan. Nettiosoitteen voi edelleen liittää käsin.
 // cover: iso esikatselu, jota painamalla kuvan voi vaihtaa (kansikuva).
 // logo: pyöreä esikatselu (ravintolan logo tilauksen seurannassa).
-export default function ImageUploadField({ value, onChange, kind, cover = false, logo = false, maxSize = 1600 }) {
+// thumb: pieni neliö, jota painamalla kuvan lisää tai vaihtaa (tuotelomake 12.12.2026).
+export default function ImageUploadField({ value, onChange, kind, cover = false, logo = false, thumb = false, maxSize = 1600 }) {
   const { restaurant } = useDashboard()
   const api = useDashboardApi()
   const input = useRef(null)
@@ -37,6 +38,37 @@ export default function ImageUploadField({ value, onChange, kind, cover = false,
 
   const pick = () => input.current?.click()
   const showImage = value && broken !== value
+
+  const fileInput = (
+    <input
+      ref={input}
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={(e) => {
+        upload(e.target.files?.[0])
+        e.target.value = ''
+      }}
+    />
+  )
+
+  if (thumb) {
+    return (
+      <div className="pd-thumb-field">
+        <button type="button" className="pd-thumb" onClick={pick} disabled={busy} aria-label={value ? 'Vaihda kuva' : 'Lisää kuva'}>
+          {showImage ? <img src={value} alt="" onError={() => setBroken(value)} /> : <span>{busy ? 'Ladataan…' : '+ Kuva'}</span>}
+          {showImage && busy && <span className="pd-thumb__busy">Ladataan…</span>}
+        </button>
+        {value && !busy && (
+          <button type="button" className="pd-thumb-field__remove" onClick={() => onChange('')}>
+            Poista
+          </button>
+        )}
+        {fileInput}
+        <ErrorNote>{error}</ErrorNote>
+      </div>
+    )
+  }
 
   return (
     <div className="pd-image-field">
@@ -92,16 +124,7 @@ export default function ImageUploadField({ value, onChange, kind, cover = false,
         />
       )}
 
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          upload(e.target.files?.[0])
-          e.target.value = ''
-        }}
-      />
+      {fileInput}
       <ErrorNote>{error}</ErrorNote>
     </div>
   )
