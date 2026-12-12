@@ -3,7 +3,7 @@ import { Download, Search, SearchX } from 'lucide-react'
 import { orderStatusLabel } from '../../lib/orderStatus.js'
 import { useDashboard } from '../context.js'
 import OrderDetail, { STATUS_TONE } from '../OrderDetail.jsx'
-import { Badge, Card, EmptyState, PageHeader, Segmented, Stat } from '../ui.jsx'
+import { Badge, EmptyState, Segmented } from '../ui.jsx'
 import {
   ACTIVE_STATUSES,
   daysAgo,
@@ -93,18 +93,11 @@ export default function HistoryView() {
   }
 
   return (
-    <div className="pd-view">
-      <PageHeader
-        title="Historia"
-        description="Kaikki tilaukset haettavissa ja ladattavissa kirjanpitoa varten."
-        actions={
-          <button type="button" className="pd-btn pd-btn--secondary" onClick={exportCsv} disabled={filtered.length === 0}>
-            <Download size={16} aria-hidden="true" /> Lataa CSV
-          </button>
-        }
-      />
-
-      <div className="pd-filters">
+    // Pelkistetty historia (käyttäjä 12.12.2026: "100 AI"): ei kuvaustekstiä,
+    // ei tunnuslukukortteja eikä laatikkoa taulukon ympärillä. Yksi
+    // työkalurivi, yhteenveto yhtenä tekstirivinä ja tilaukset riveinä.
+    <div className="pd-view pd-hist">
+      <div className="pd-filters pd-hist__tools">
         <label className="pd-search">
           <Search size={17} aria-hidden="true" />
           <input
@@ -130,16 +123,34 @@ export default function HistoryView() {
           <option value="delivery">Kotiinkuljetus</option>
           <option value="pickup">Nouto</option>
         </select>
+        <button type="button" className="pd-hist__csv" onClick={exportCsv} disabled={filtered.length === 0}>
+          <Download size={15} aria-hidden="true" /> CSV
+        </button>
       </div>
 
-      <div className="pd-summary">
-        <Stat label="Tilauksia" value={filtered.length} />
-        <Stat label="Myynti (ravintolalle)" value={formatPrice(sales)} />
-        <Stat label="Keskiostos" value={formatPrice(valid.length ? Math.round(sales / valid.length) : 0)} />
-        <Stat label="Hylätyt ja perutut" value={filtered.length - valid.length} />
+      {/* Yksi yhteenvetokortti (käyttäjän valinta 12.12.2026): myynti isona
+          vasemmalla, muut luvut pienempinä oikealla. */}
+      <div className="pd-hist__summary">
+        <div className="pd-hist__sales">
+          <span>Myynti · {RANGES.find((r) => r.value === range)?.label ?? ''}</span>
+          <strong>{formatPrice(sales)}</strong>
+        </div>
+        <div className="pd-hist__facts">
+          <span>
+            <b>{filtered.length}</b> {filtered.length === 1 ? 'tilaus' : 'tilausta'}
+          </span>
+          <span>
+            <b>{formatPrice(valid.length ? Math.round(sales / valid.length) : 0)}</b> keskiostos
+          </span>
+          {filtered.length - valid.length > 0 && (
+            <span>
+              <b>{filtered.length - valid.length}</b> hylätty tai peruttu
+            </span>
+          )}
+        </div>
       </div>
 
-      <Card padded={false}>
+      <div className="pd-hist__table">
         {status === 'ready' && filtered.length === 0 ? (
           <EmptyState icon={SearchX} title="Ei tilauksia näillä ehdoilla" text="Kokeile pidempää aikaväliä tai tyhjennä haku." />
         ) : (
@@ -173,7 +184,10 @@ export default function HistoryView() {
                     <td>
                       <Badge tone={STATUS_TONE[o.status]}>{orderStatusLabel(o.status, o.delivery_method)}</Badge>
                     </td>
-                    <td className="pd-num">{formatPrice(restaurantShareCents(o))}</td>
+                    {/* Hylätty tai peruttu tilaus ei tuo ravintolalle mitään. */}
+                    <td className="pd-num">
+                      {o.status === 'cancelled' ? <span className="pd-muted">-</span> : formatPrice(restaurantShareCents(o))}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -187,9 +201,7 @@ export default function HistoryView() {
             </button>
           </div>
         )}
-      </Card>
-
-      <p className="pd-footnote">Näkymä kattaa viimeisimmät 500 tilausta.</p>
+      </div>
 
       {selected && <OrderDetail order={selected} onClose={() => setSelectedId(null)} />}
     </div>

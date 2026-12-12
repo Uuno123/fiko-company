@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { FileText, FileUp } from 'lucide-react'
 import { CHANGE_FIELDS, DOCUMENT_STATUS, DOCUMENT_TYPES, changeRequestErrorText, displayValue, maskIban } from '../../changeRequests.js'
 import { useDashboard } from '../../context.js'
 import { Badge, Card, EmptyState, ErrorNote, Field } from '../../ui.jsx'
@@ -37,9 +36,9 @@ export default function CompanyTab({ changes, onRequest }) {
   }
 
   return (
-    <div className="pd-two-col">
+    <div className="pd-set__cols">
       <div className="pd-stack">
-        <Card title="Yritys- ja maksutiedot" subtitle="Tilitykset maksetaan tälle tilille. Muutokset Bidropin hyväksynnällä.">
+        <Card title="Yritys- ja maksutiedot" subtitle="Tilitykset maksetaan tälle tilille.">
           {['company_name', 'business_id', 'iban'].map((field) => (
             <LockedField
               key={field}
@@ -81,7 +80,6 @@ export default function CompanyTab({ changes, onRequest }) {
           <ul className="pd-list">
             {changes.documents.map((d) => (
               <li key={d.id}>
-                <FileText size={18} strokeWidth={1.75} aria-hidden="true" className="pd-muted" />
                 <span>
                   <strong>{DOCUMENT_TYPES[d.type] ?? d.type}</strong>
                   <span className="pd-muted">
@@ -109,7 +107,6 @@ export default function CompanyTab({ changes, onRequest }) {
             </select>
           </Field>
           <button type="button" className="pd-dropzone" onClick={() => fileInput.current?.click()} disabled={uploading}>
-            <FileUp size={20} strokeWidth={1.75} aria-hidden="true" />
             <span>
               <strong>{uploading ? 'Lähetetään…' : 'Valitse tiedosto ja lähetä'}</strong>
               <span className="pd-muted">Kuva tai PDF, enintään 10 Mt</span>

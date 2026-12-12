@@ -13,6 +13,27 @@ export function PageHeader({ title, description, actions }) {
   )
 }
 
+// Kaksivaiheinen vahvistus ilman selaimen ilmoitusta (käyttäjä 12.12.2026:
+// "poista tuo vitun alert"): ensimmäinen painallus muuttaa napin tekstiksi
+// "Poista varmasti?", toinen suorittaa. Palautuu itsestään 3 sekunnissa.
+export function useConfirmTap(action, delay = 3000) {
+  const [armed, setArmed] = useState(false)
+  useEffect(() => {
+    if (!armed) return undefined
+    const t = setTimeout(() => setArmed(false), delay)
+    return () => clearTimeout(t)
+  }, [armed, delay])
+  return [
+    armed,
+    () => {
+      if (armed) {
+        setArmed(false)
+        action()
+      } else setArmed(true)
+    },
+  ]
+}
+
 export function Card({ title, subtitle, action, className = '', children, padded = true }) {
   return (
     <section className={`pd-card${padded ? '' : ' pd-card--flush'} ${className}`}>
@@ -250,8 +271,17 @@ export function ToastProvider({ children }) {
       {children}
       <div className="pd-toasts" aria-live="polite">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`pd-toast pd-toast--${toast.tone}`}>
-            {toast.text}
+          // Tumma ilmoitus, jossa täytetty merkki: vihreä onnistuminen, punainen virhe (12.12.2026).
+          <div key={toast.id} className={`pd-toast pd-toast--${toast.tone}`} role={toast.tone === 'error' ? 'alert' : 'status'}>
+            <svg className="pd-toast__icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="currentColor" />
+              {toast.tone === 'error' ? (
+                <path d="M12 6.8a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1-2.4 0V8a1.2 1.2 0 0 1 1.2-1.2Zm0 8.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z" fill="#0e0f11" />
+              ) : (
+                <path d="m7.6 12.3 2.9 2.9 5.9-6" fill="none" stroke="#0e0f11" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              )}
+            </svg>
+            <span>{toast.text.replace(' - ', ' · ')}</span>
           </div>
         ))}
       </div>

@@ -60,6 +60,11 @@ export function cancelReasonText(order) {
   return `${reason} Tilauksesta ei veloiteta - mahdollinen maksu palautetaan kortillesi.`
 }
 
+// Pelkkä syy ilman veloituslausetta (tilausmuutoksen ilmoitus näyttää veloituksen omana rivinään).
+export function cancelReasonSentence(order) {
+  return REASON_SENTENCES[order?.cancel_reason] ?? 'Tilaus peruttiin.'
+}
+
 export function cancelReasonShort(order) {
   return REASON_SHORT[order?.cancel_reason] ?? 'Peruttu'
 }

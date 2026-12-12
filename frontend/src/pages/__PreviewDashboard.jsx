@@ -67,7 +67,7 @@ function makeOrders() {
     n += 1
     return {
       id: `o${n}`,
-      order_number: `DLV-${String(n).padStart(4, '0')}`,
+      order_number: `#${String(n).padStart(4, '0')}`,
       customer_id: `c${Math.floor(rand() * 30)}`,
       status,
       delivery_method: delivery ? 'delivery' : 'pickup',
@@ -142,6 +142,7 @@ function useMockApi() {
       { id: 'd1', type: 'business_register', status: 'approved', admin_note: null, change_request_id: null, created_at: new Date(PREVIEW_NOW - 40 * DAY_MS).toISOString() },
       { id: 'd2', type: 'food_permit', status: 'approved', admin_note: null, change_request_id: null, created_at: new Date(PREVIEW_NOW - 40 * DAY_MS).toISOString() },
     ]
+    let promotions = []
     return {
       fetchChangeRequests: () => wait(changeRequests),
       createChangeRequest: (_restaurantId, { field, newValue, reason }) => {
@@ -155,6 +156,16 @@ function useMockApi() {
       fetchDocuments: () => wait(documents),
       uploadRestaurantImage: (_restaurantId, blob) => wait(URL.createObjectURL(blob)),
       fetchReviews: () => wait(reviews),
+      fetchPromotions: () => wait(promotions),
+      startPromotion: (_restaurantId, { kind, priceCents, startsAt, endsAt, budgetCents }) => {
+        const row = { id: `p${Date.now()}`, kind, price_cents: priceCents, budget_cents: budgetCents ?? null, starts_at: startsAt, ends_at: endsAt, created_at: new Date().toISOString() }
+        promotions = [row, ...promotions]
+        return wait(row)
+      },
+      endPromotion: (id) => {
+        promotions = promotions.map((p) => (p.id === id ? { ...p, ends_at: new Date().toISOString() } : p))
+        return wait()
+      },
       replyToReview: (id, reply) => {
         const text = reply.trim() || null
         reviews = reviews.map((r) => (r.id === id ? { ...r, reply: text, replied_at: text ? new Date().toISOString() : null } : r))

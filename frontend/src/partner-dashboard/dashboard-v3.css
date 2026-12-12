@@ -1,0 +1,1986 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Kumppanin kojelauta, uusi runko (12.12.2026): tumma keittiöteema,
+   tilaukset etusivuna, viisi sivua hampurilaisvalikossa, alasivut
+   välilehtinä. Värit tulevat dashboard.css:n --pd-* -muuttujista.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* Tiivis mittakaava (käyttäjä: "kaikki on liian suurta"): rem-koot
+   skaalautuvat juuresta, dashboardin ollessa auki pohjakoko 14 px. */
+html:has(.pd--v3) {
+  font-size: 14px;
+}
+
+.pd--v3 {
+  color-scheme: dark;
+}
+
+/* Tekstit vaaleaa taustaa vasten (napit, joiden tausta on --pd-ink). */
+.pd-avatar--initial,
+.pd-btn--primary,
+.pd-chip.is-active,
+.pd-toast,
+.pd-chart__tip,
+.pd-item__main:hover .pd-item__edit,
+.pd-item__main:focus-visible .pd-item__edit {
+  color: #0e0f11 !important;
+}
+
+.pd-btn--primary:hover:not(:disabled) {
+  background: #fff;
+}
+
+/* ── Yläpalkki: valikko, ravintola, sivun nimi, äänet ja tila ───────── */
+.pd3-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px 0 8px;
+  background: #08090a;
+  border-bottom: 1px solid var(--pd-line);
+}
+
+.pd3-burger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--pd-ink);
+  cursor: pointer;
+}
+
+.pd3-burger:hover {
+  background: var(--pd-subtle);
+}
+
+.pd3-burger__badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--pd-accent);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+.pd3-topbar .pd-account {
+  min-width: 0;
+}
+
+.pd3-topbar .pd-account__trigger {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+}
+
+.pd3-topbar .pd-account__trigger:hover {
+  background: var(--pd-subtle);
+}
+
+.pd3-topbar .pd-account__name {
+  min-width: 0;
+}
+
+.pd3-topbar .pd-account__name strong {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pd-ink);
+}
+
+.pd3-topbar .pd-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 auto;
+}
+
+/* Nykyinen sivu nimen perässä, hillitysti. */
+.pd3-topbar__page {
+  padding-left: 12px;
+  border-left: 1px solid var(--pd-line-strong);
+  color: var(--pd-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pd3-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.pd3-topbar .pd-topbar__icon {
+  width: 36px;
+  height: 36px;
+  background: var(--pd-subtle);
+  border-color: transparent;
+  color: var(--pd-ink);
+}
+
+.pd3-topbar .pd-status__trigger {
+  height: 36px;
+}
+
+/* ── Vasemmalta liukuva valikko ────────────────────────────────────── */
+.pd3-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+  animation: pd3-fade 0.18s ease;
+}
+
+@keyframes pd3-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.pd3-side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 264px;
+  max-width: 86vw;
+  padding: 10px 10px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #08090a;
+  border-right: 1px solid var(--pd-line);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.24s;
+}
+
+.pd3-side.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.pd3-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 4px 8px;
+}
+
+.pd3-side__title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+.pd3-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pd3-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--pd-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pd3-nav__item:hover {
+  color: var(--pd-ink);
+}
+
+.pd3-nav__item.is-active {
+  background: var(--pd-subtle);
+  color: var(--pd-ink);
+}
+
+.pd3-nav__count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 11px;
+  background: var(--pd-accent);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.pd3-side__bottom {
+  padding-top: 8px;
+  border-top: 1px solid var(--pd-line);
+}
+
+.pd3-side__signout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--pd-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pd3-side__signout:hover {
+  background: var(--pd-subtle);
+  color: var(--pd-ink);
+}
+
+/* ── Alasivut ──────────────────────────────────────────────────────── */
+.pd3-subnav {
+  display: flex;
+  gap: 18px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--pd-line);
+}
+
+.pd3-subnav__item {
+  position: relative;
+  padding: 10px 0 9px;
+  color: var(--pd-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pd3-subnav__item:hover,
+.pd3-subnav__item.is-active {
+  color: var(--pd-ink);
+}
+
+.pd3-subnav__item.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--pd-ink);
+}
+
+/* Sivun nimi on jo yläpalkissa: näkymien omat otsikot pois, kuvaus ja
+   toiminnot (esim. lataus, lisää tuote) jäävät. */
+.pd--v3 .pd-page-header h1 {
+  display: none;
+}
+
+.pd--v3 .pd-page-header p {
+  margin-top: 0;
+}
+
+/* ── Sisältö ───────────────────────────────────────────────────────── */
+.pd3-content {
+  max-width: none;
+  padding: 14px 18px 32px;
+}
+
+.pd3-content--tilaukset {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.pd--v3 .pd-view {
+  gap: 14px;
+}
+
+.pd--v3 .pd-card {
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.pd--v3 .pd-btn {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.pd--v3 .pd-chip {
+  height: 32px;
+  padding: 0 12px;
+}
+
+.pd--v3 .pd-detail-block {
+  margin-bottom: 14px;
+}
+
+.pd--v3 .pd-lines li {
+  padding: 8px 0;
+}
+
+.pd--v3 .pd-drawer__head {
+  padding: 14px 18px 12px;
+}
+
+.pd--v3 .pd-drawer__body {
+  padding: 14px 18px 20px;
+}
+
+.pd--v3 .pd-drawer__foot {
+  padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Tilaukset: lista + tiedot täyttää näytön (yläpalkki 54 + alasivut 39). */
+.pd--v3 .pd-orders--split {
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 12px;
+  height: calc(100dvh - 54px - 39px - 24px);
+  min-height: 420px;
+}
+
+.pd--v3 .pd-orders__list {
+  gap: 14px;
+}
+
+.pd--v3 .pd-orow {
+  padding: 10px 12px;
+}
+
+.pd--v3 .pd-orow.is-selected {
+  border-color: var(--pd-ink);
+  box-shadow: 0 0 0 1px var(--pd-ink);
+}
+
+.pd--v3 .pd-orow--pending {
+  padding-left: 9px;
+  background: rgba(255, 59, 68, 0.08);
+}
+
+.pd--v3 .pd-order-pane__head h2 {
+  font-size: 1.25rem;
+}
+
+.pd--v3 .pd-order-pane__foot .pd-btn {
+  min-height: 46px;
+  font-size: 0.98rem;
+}
+
+@media (max-width: 1100px) {
+  .pd--v3 .pd-orders--split {
+    grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .pd3-topbar {
+    height: 52px;
+    padding: 0 10px 0 4px;
+  }
+
+  .pd3-topbar__page,
+  .pd3-topbar .pd-account__name span {
+    display: none;
+  }
+
+  .pd3-topbar .pd-account__name strong {
+    max-width: 120px;
+  }
+
+  .pd3-subnav {
+    padding: 0 14px;
+  }
+
+  .pd3-content {
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pd--v3 .pd-orders--split {
+    height: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .pd3-topbar .pd-account__name strong {
+    max-width: 110px;
+  }
+}
+
+.pd3-nav__icon {
+  display: inline-flex;
+  opacity: 0.7;
+}
+
+.pd3-nav__item.is-active .pd3-nav__icon {
+  opacity: 1;
+}
+
+/* ── Tilaukset: kolme saraketta koko leveydellä (12.12.2026) ────────── */
+.pd3-content--tilaukset {
+  padding: 12px 14px;
+}
+
+.pd-board3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  height: calc(100dvh - 54px - 39px - 24px);
+  min-height: 420px;
+}
+
+.pd-board3__col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 12px;
+  background: #121316;
+  border: 1px solid var(--pd-line);
+}
+
+.pd-board3__col--new {
+  border-top: 3px solid var(--pd-accent);
+}
+
+.pd-board3__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pd-muted);
+}
+
+.pd-board3__head span {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--pd-subtle);
+  color: var(--pd-ink-2);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+.pd-board3__col--new .pd-board3__head span {
+  background: var(--pd-accent);
+  color: #fff;
+}
+
+.pd-board3__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+.pd-board3__empty {
+  margin: 0;
+  padding: 14px 4px;
+  font-size: 0.88rem;
+  color: var(--pd-muted);
+}
+
+.pd-ocard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--pd-line);
+  border-radius: 10px;
+  background: var(--pd-surface);
+}
+
+.pd-ocard--pending {
+  border-color: rgba(255, 59, 68, 0.45);
+  background: rgba(255, 59, 68, 0.07);
+}
+
+.pd-ocard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pd-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pd-ocard__top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pd-ocard__top strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.pd-ocard__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pd-ink-2);
+}
+
+.pd-ocard__time {
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.pd-ocard__meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+.pd-ocard__lines {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.92rem;
+}
+
+.pd-ocard__lines li span {
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.pd-ocard__more {
+  color: var(--pd-muted);
+  font-size: 0.82rem;
+}
+
+.pd-ocard__note {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--pd-warning-soft);
+  color: var(--pd-warning);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.pd-ocard__action {
+  width: 100%;
+  height: 40px !important;
+}
+
+@media (max-width: 820px) {
+  .pd-board3 {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .pd-board3__list {
+    overflow: visible;
+  }
+}
+
+/* Ravintolan kuva pois yläpalkista (käyttäjä 12.12.2026): pelkkä nimi. */
+.pd3-topbar .pd-account__trigger > .pd-avatar {
+  display: none;
+}
+
+.pd3-topbar .pd-account__name {
+  display: flex;
+}
+
+/* Koko sivun tausta tummaksi myös dashboardin ulkopuolelta (ei vaaleaa
+   reunaa leveällä tai lyhyellä sivulla). */
+html:has(.pd--v3),
+html:has(.pd--v3) body {
+  background: #0e0f11;
+}
+
+/* Alasivun välilehti: ei kohdistuslaatikkoa hiirellä painaessa. */
+.pd3-subnav__item:focus {
+  outline: none;
+}
+
+.pd3-subnav__item:focus-visible {
+  outline: 2px solid var(--pd-line-strong);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Historia pelkistettynä (12.12.2026) ───────────────────────────── */
+.pd-hist {
+  gap: 10px;
+}
+
+.pd-hist__tools {
+  gap: 8px;
+}
+
+.pd-hist__tools .pd-search,
+.pd-hist__tools .pd-select {
+  height: 36px;
+  border-color: transparent;
+  background: var(--pd-subtle);
+}
+
+.pd-hist__tools .pd-search {
+  flex: 1 1 220px;
+}
+
+.pd-hist__tools .pd-segmented {
+  background: none;
+  padding: 0;
+}
+
+.pd-hist__csv {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pd-subtle);
+  color: var(--pd-ink-2);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pd-hist__csv:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pd-hist__summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 4px 0 6px;
+  padding: 14px 18px;
+  border: 1px solid var(--pd-line);
+  border-radius: 12px;
+  background: var(--pd-surface);
+}
+
+.pd-hist__sales {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pd-hist__sales span {
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+.pd-hist__sales strong {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--pd-ink);
+}
+
+.pd-hist__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.9rem;
+  color: var(--pd-muted);
+}
+
+.pd-hist__facts b {
+  color: var(--pd-ink);
+  font-weight: 600;
+}
+
+.pd-hist__table .pd-table th {
+  padding: 8px 10px;
+  background: none;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pd-hist__table .pd-table td {
+  padding: 11px 10px;
+}
+
+.pd-hist__table .pd-table th:first-child,
+.pd-hist__table .pd-table td:first-child {
+  padding-left: 0;
+}
+
+.pd-hist__table .pd-table th:last-child,
+.pd-hist__table .pd-table td:last-child {
+  padding-right: 0;
+}
+
+.pd-hist__table .pd-table__row:hover td {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* Tila pelkkänä tekstinä, ei värillistä palloa. Uusi tilaus punaisella. */
+.pd-hist__table .pd-badge {
+  padding: 0;
+  background: none !important;
+  color: var(--pd-ink-2);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.pd-hist__table .pd-badge--accent {
+  color: var(--pd-accent);
+  font-weight: 600;
+}
+
+.pd-hist__table .pd-badge--danger {
+  color: var(--pd-muted);
+}
+
+/* ── Ilmoitukset (toast) ───────────────────────────────────────────── */
+.pd-toasts {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.pd-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(440px, calc(100vw - 32px));
+  padding: 11px 16px 11px 12px;
+  border: 1px solid #2e2f34;
+  border-radius: 14px;
+  background: #1b1c20 !important;
+  color: #f3f3f1 !important;
+  font-size: 0.92rem;
+  font-weight: 500;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  animation: pd3-toast-in 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes pd3-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.pd-toast__icon {
+  flex: 0 0 auto;
+  color: var(--pd-success);
+}
+
+.pd-toast--error .pd-toast__icon {
+  color: var(--pd-accent);
+}
+
+/* ── Saatavuus pelkistettynä (12.12.2026: "vähemmän AI") ────────────── */
+.pd-avail .pd-card {
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+}
+
+.pd-avail .pd-two-col {
+  gap: 36px;
+}
+
+.pd-avail .pd-hours__row {
+  padding: 8px 0;
+}
+
+/* Kytkin hillitysti: valkoinen päällä, ei kirkkaan vihreää. */
+.pd--v3 .pd-toggle {
+  width: 40px;
+  height: 24px;
+  background: var(--pd-line-strong);
+}
+
+.pd--v3 .pd-toggle.is-on {
+  background: var(--pd-ink);
+}
+
+.pd--v3 .pd-toggle__thumb {
+  width: 18px;
+  height: 18px;
+}
+
+.pd--v3 .pd-toggle.is-on .pd-toggle__thumb {
+  background: #0e0f11;
+  transform: translateX(16px);
+}
+
+/* Kellonajat: ei reunaa eikä kelloikonia. */
+.pd-avail .pd-input--time {
+  width: 84px;
+  height: 34px;
+  padding: 0 10px;
+  border-color: transparent;
+  background: var(--pd-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-avail .pd-input--time::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.pd-avail .pd-card__head .pd-btn {
+  color: var(--pd-muted);
+  font-weight: 500;
+}
+
+/* ── Raportit: pelkistetty (12.12.2026) ─────────────────────────────── */
+.pd-rep__tools {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pd-rep__change {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-style: normal;
+  color: var(--pd-muted);
+}
+
+.pd-rep__empty {
+  margin: 8px 2px;
+  font-size: 0.9rem;
+  color: var(--pd-muted);
+}
+
+.pd-rep__section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pd-line);
+}
+
+.pd-rep__section h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+
+.pd-rep__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 40px;
+}
+
+@media (max-width: 760px) {
+  .pd-rep__cols {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.pd-rep .pd-chart__bar {
+  border-radius: 3px 3px 0 0;
+}
+
+.pd-rep .pd-chart__label {
+  font-size: 0.68rem;
+}
+
+.pd-rep .pd-top {
+  gap: 10px;
+}
+
+.pd-rep .pd-top__rank {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--pd-muted);
+  font-weight: 500;
+}
+
+.pd-rep .pd-top__bar {
+  height: 3px;
+}
+
+.pd-rep .pd-top__bar span {
+  background: var(--pd-ink-2);
+}
+
+.pd-rep .pd-heat {
+  gap: 3px;
+}
+
+.pd-rep .pd-heat__day {
+  font-weight: 500;
+}
+
+.pd-rep .pd-heat__cell {
+  border-radius: 3px;
+  background: var(--pd-subtle);
+  box-shadow: none;
+  background-image: linear-gradient(rgba(243, 243, 241, var(--heat)), rgba(243, 243, 241, var(--heat)));
+}
+
+.pd-rep .pd-chart__label {
+  min-height: 1.2em;
+}
+
+.pd-rep .pd-heat__cell {
+  aspect-ratio: auto;
+  height: 22px;
+}
+
+.pd-rep .pd-chart__label {
+  overflow: visible;
+}
+
+.pd-fin__note {
+  margin: 0 2px;
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+/* ── Arviot: pelkistetty (12.12.2026) ───────────────────────────────── */
+.pd--v3 .pd-stars {
+  gap: 2px;
+  color: var(--pd-line-strong);
+}
+
+.pd--v3 .pd-stars .is-on {
+  color: var(--pd-ink);
+  fill: currentColor;
+}
+
+.pd-revs__avg {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pd-revs__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pd-revs .pd-review {
+  gap: 6px;
+  padding: 14px 0;
+}
+
+.pd-revs .pd-review:first-child {
+  padding-top: 0;
+}
+
+.pd-revs .pd-review__head {
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.pd-revs .pd-review__head .pd-muted {
+  font-size: 0.8rem;
+}
+
+.pd-revs .pd-review__text {
+  font-size: 0.92rem;
+  color: var(--pd-ink);
+}
+
+.pd-review__answer {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+  cursor: pointer;
+}
+
+.pd-review__answer:hover {
+  color: var(--pd-ink);
+}
+
+.pd-revs .pd-review__reply {
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--pd-line-strong);
+  border-radius: 0;
+  background: none;
+  font-size: 0.86rem;
+}
+
+.pd-revs .pd-review__reply strong {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+
+.pd-revs .pd-review__text.pd-muted {
+  color: var(--pd-muted);
+}
+
+.pd-revs .pd-review__reply .pd-link {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pd-muted);
+  text-decoration: none;
+}
+
+/* Arvio omana selkeänä korttina (12.12.2026). */
+.pd-revs .pd-reviews {
+  gap: 10px;
+}
+
+.pd-revs .pd-review,
+.pd-revs .pd-review:first-child {
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--pd-line);
+  border-radius: 12px;
+  background: var(--pd-surface);
+}
+
+.pd-revs .pd-review__answer {
+  margin-top: 2px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--pd-subtle);
+  font-weight: 600;
+  color: var(--pd-ink-2);
+}
+
+.pd-revs .pd-review__answer:hover {
+  background: var(--pd-line-strong);
+  color: var(--pd-ink);
+}
+
+/* ── Asetukset: pelkistetty (12.12.2026) ────────────────────────────── */
+.pd-set .pd-tabs {
+  margin-bottom: 4px;
+}
+
+.pd-set__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0 40px;
+}
+
+.pd-set__cols > :only-child {
+  grid-column: 1 / -1;
+  max-width: 640px;
+}
+
+@media (max-width: 760px) {
+  .pd-set__cols {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.pd-set .pd-stack {
+  gap: 20px;
+}
+
+.pd-set .pd-card {
+  gap: 12px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--pd-line);
+  border-radius: 0;
+  background: none;
+}
+
+.pd-set .pd-card__head h2 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+
+.pd-set .pd-card__head p {
+  font-size: 0.8rem;
+}
+
+.pd-set .pd-locked {
+  padding: 10px 0;
+}
+
+.pd-set .pd-locked__label {
+  font-size: 0.78rem;
+}
+
+.pd-locked__ask {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pd-subtle);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--pd-ink-2);
+  cursor: pointer;
+}
+
+.pd-locked__ask:hover:not(:disabled) {
+  background: var(--pd-line-strong);
+  color: var(--pd-ink);
+}
+
+.pd-locked__ask:disabled {
+  color: var(--pd-muted);
+  cursor: default;
+}
+
+.pd-set .pd-locked-note {
+  padding: 0;
+  background: none;
+  font-size: 0.8rem;
+}
+
+.pd-set .pd-select {
+  height: 38px;
+  border-color: transparent;
+  background-color: var(--pd-subtle);
+}
+
+.pd-set .pd-list--padded > li {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.pd-set .pd-install {
+  padding: 4px 0;
+}
+
+.pd-set .pd-card--flush .pd-card__head {
+  padding: 0;
+}
+
+.pd-set .pd-badge {
+  padding: 0;
+  background: none;
+  font-size: 0.8rem;
+}
+
+.pd-set .pd-list strong {
+  font-size: 0.92rem;
+}
+
+.pd-set .pd-subform {
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--pd-line);
+  border-radius: 0;
+  background: none;
+}
+
+.pd-set .pd-dropzone {
+  border-color: var(--pd-line-strong);
+  background: none;
+}
+
+.pd-set .pd-btn--secondary {
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--pd-subtle);
+  font-size: 0.82rem;
+  color: var(--pd-ink-2);
+}
+
+.pd-set .pd-btn--secondary:hover {
+  background: var(--pd-line-strong);
+  color: var(--pd-ink);
+}
+
+/* ── Tuotelomake: yksinkertainen (12.12.2026) ───────────────────────── */
+.pd-item-form--simple {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pd-item-form__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pd-item-form__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pd-thumb-field {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pd-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px dashed var(--pd-line-strong);
+  border-radius: 12px;
+  background: var(--pd-subtle);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+  cursor: pointer;
+}
+
+.pd-thumb:has(img) {
+  border-style: solid;
+  border-color: var(--pd-line);
+}
+
+.pd-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pd-thumb__busy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.pd-thumb-field__remove,
+.pd-item-form__delete {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+  cursor: pointer;
+}
+
+.pd-thumb-field__remove:hover,
+.pd-item-form__delete:hover {
+  color: var(--pd-danger);
+}
+
+.pd-price-input {
+  position: relative;
+  max-width: 160px;
+}
+
+.pd-price-input .pd-input {
+  padding-right: 30px;
+}
+
+.pd-price-input > span {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--pd-muted);
+  pointer-events: none;
+}
+
+.pd-item-form--simple .pd-input,
+.pd-item-form--simple .pd-select {
+  border-color: transparent;
+  background-color: var(--pd-subtle);
+}
+
+.pd-item-form--simple .pd-input:focus,
+.pd-item-form--simple .pd-select:focus {
+  border-color: var(--pd-line-strong);
+}
+
+.pd-item-more {
+  border-top: 1px solid var(--pd-line);
+}
+
+.pd-item-more:last-of-type {
+  border-bottom: 1px solid var(--pd-line);
+}
+
+.pd-item-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pd-item-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pd-item-more > summary .pd-muted {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-item-more > summary::after {
+  content: '';
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-left: -4px;
+  border-right: 2px solid var(--pd-muted);
+  border-bottom: 2px solid var(--pd-muted);
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.pd-item-more[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.pd-item-more[open] {
+  padding-bottom: 14px;
+}
+
+.pd-item-more .pd-tag-group + .pd-tag-group {
+  margin-top: 12px;
+}
+
+.pd-item-more > summary {
+  justify-content: flex-start;
+}
+
+.pd-item-more > summary .pd-muted {
+  margin-left: auto;
+}
+
+/* ── Koot ja lisätäytteet: yksinkertainen (12.12.2026) ──────────────── */
+.pd-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pd-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--pd-line);
+  border-radius: 12px;
+}
+
+.pd-opt__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pd-opt__name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.pd-opt__hint {
+  margin: -2px 0 2px;
+  font-size: 0.78rem;
+  color: var(--pd-muted);
+}
+
+.pd-opt__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pd-opt__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.pd-opt__price {
+  position: relative;
+}
+
+.pd-opt__price .pd-input {
+  padding: 0 24px 0 24px;
+  text-align: right;
+}
+
+.pd-opt__price > span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem;
+  color: var(--pd-muted);
+  pointer-events: none;
+}
+
+.pd-opt__price > span:first-child {
+  left: 10px;
+}
+
+.pd-opt__price > span:last-child {
+  right: 10px;
+}
+
+.pd-opt__remove {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--pd-muted);
+  cursor: pointer;
+}
+
+.pd-opt__remove:hover {
+  background: var(--pd-subtle);
+  color: var(--pd-ink);
+}
+
+.pd-opt__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.pd-opt__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--pd-ink-2);
+  cursor: pointer;
+}
+
+.pd-opt__link--danger {
+  font-weight: 500;
+  color: var(--pd-muted);
+}
+
+.pd-opt__link--danger:hover {
+  color: var(--pd-danger);
+}
+
+.pd-opts__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Kaksivaiheinen poisto: toinen painallus punaisena. */
+.pd-opt__link--danger.is-armed,
+.pd-item-form__delete.is-armed {
+  font-weight: 600;
+  color: var(--pd-danger);
+}
+
+.pd-item-form__warn {
+  font-size: 0.8rem;
+  color: var(--pd-warning);
+}
+
+/* ── Tarjoushinta tuotelomakkeessa (0072, 12.12.2026) ───────────────── */
+.pd-offer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pd-offer .pd-price-input {
+  width: 140px;
+}
+
+.pd-price-input--offer .pd-input {
+  color: var(--pd-success);
+  font-weight: 700;
+}
+
+.pd-offer__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -4px;
+}
+
+.pd-offer__pct {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--pd-success);
+}
+
+.pd-item__price s {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--pd-muted);
+}
+
+.pd-offer .pd-price-input--hours {
+  width: 96px;
+}
+
+.pd-offer__ends {
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+.pd-duration {
+  display: flex;
+  gap: 6px;
+}
+
+.pd-offer .pd-price-input--hours {
+  width: 84px;
+}
+
+.pd-price-input--hours .pd-input {
+  padding-right: 38px;
+}
+
+.pd-offer--modal {
+  margin-bottom: 10px;
+}
+
+/* ── Markkinointi (0073, 12.12.2026) ────────────────────────────────── */
+.pd-mkt__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .pd-mkt__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pd-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--pd-line);
+  border-radius: 14px;
+  background: var(--pd-surface);
+}
+
+.pd-promo.is-live {
+  border-color: rgba(60, 207, 118, 0.45);
+}
+
+.pd-promo__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pd-promo__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.pd-promo__live {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--pd-success);
+}
+
+.pd-promo__text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--pd-ink-2);
+}
+
+.pd-promo__price {
+  margin: 6px 0 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pd-promo__price span {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--pd-muted);
+}
+
+.pd-promo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--pd-line);
+}
+
+.pd-promo__meta {
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+.pd-mkt__past {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+}
+
+.pd-mkt__past li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Kalenterivalinta ja budjetti (0074). */
+.pd-daterange {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pd-daterange label,
+.pd-promo__budget {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+
+.pd-daterange label {
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-daterange__dash {
+  padding-bottom: 10px;
+  color: var(--pd-muted);
+}
+
+.pd-mkt .pd-input {
+  height: 38px;
+  border-color: transparent;
+  background: var(--pd-subtle);
+  color-scheme: dark;
+}
+
+.pd-mkt input[type='date'] {
+  width: 100%;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-mkt input[type='date']::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.pd-promo__budget .pd-price-input {
+  max-width: 160px;
+}
+
+/* ── Markkinointi pelkistetty + kalenteri (12.12.2026) ──────────────── */
+.pd-mkt__list {
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+}
+
+.pd-promo2 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--pd-line);
+}
+
+.pd-promo2:first-child {
+  padding-top: 4px;
+}
+
+.pd-promo2__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pd-promo2__head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.pd-promo2__status {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pd-success);
+}
+
+.pd-promo2__price {
+  margin-left: auto;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--pd-ink-2);
+}
+
+.pd-promo2__text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--pd-muted);
+}
+
+.pd-promo2__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+.pd-promo2__meta {
+  font-size: 0.8rem;
+  color: var(--pd-muted);
+}
+
+.pd-promo2__budget {
+  width: 120px;
+}
+
+/* Kalenteri */
+.pd-rcal {
+  position: relative;
+}
+
+.pd-rcal__field {
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--pd-subtle);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--pd-ink);
+  cursor: pointer;
+}
+
+.pd-rcal__field.is-open {
+  border-color: var(--pd-line-strong);
+}
+
+.pd-rcal__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 268px;
+  padding: 12px;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: 12px;
+  background: #1b1c20;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.pd-rcal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.pd-rcal__head button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--pd-ink-2);
+  cursor: pointer;
+}
+
+.pd-rcal__head button:hover:not(:disabled) {
+  background: var(--pd-subtle);
+}
+
+.pd-rcal__head button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pd-rcal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.pd-rcal__wd {
+  padding: 4px 0;
+  font-size: 0.7rem;
+  color: var(--pd-muted);
+  text-align: center;
+}
+
+.pd-rcal__day {
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--pd-ink);
+  cursor: pointer;
+}
+
+.pd-rcal__day:hover:not(:disabled) {
+  border-radius: 8px;
+  background: var(--pd-subtle);
+}
+
+.pd-rcal__day:disabled {
+  color: var(--pd-line-strong);
+  cursor: default;
+}
+
+.pd-rcal__day.is-today {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pd-rcal__day.is-between {
+  border-radius: 0;
+  background: rgba(243, 243, 241, 0.1);
+}
+
+.pd-rcal__day.is-start,
+.pd-rcal__day.is-end,
+.pd-rcal__day.is-start:hover,
+.pd-rcal__day.is-end:hover {
+  border-radius: 8px;
+  background: var(--pd-ink);
+  font-weight: 700;
+  color: #0e0f11;
+}
+
+.pd-rcal__hint {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  color: var(--pd-muted);
+  text-align: center;
+}
+
+/* Oma kuljetus (0075) */
+.pd-selfdel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pd-selfdel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--pd-muted);
+}
+
+.pd-selfdel .pd-price-input {
+  width: 120px;
+}
+
+.pd-set .pd-selfdel .pd-input {
+  height: 38px;
+  border-color: transparent;
+  background: var(--pd-subtle);
+  padding-right: 38px;
+}

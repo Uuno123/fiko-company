@@ -7,7 +7,7 @@ import { AuthContext } from '../lib/AuthContext.jsx'
 
 const MOCK_ORDER = {
   id: 'mock-order-1',
-  order_number: 'BIDROP-0015',
+  order_number: '#0015',
   // ?tila=awaiting_courier näyttää kuljettajan etsinnän.
   status: new URLSearchParams(window.location.search).get('tila') ?? 'pending',
   delivery_method: 'delivery',

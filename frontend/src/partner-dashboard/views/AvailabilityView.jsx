@@ -1,89 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Copy, Flame, Pause, Play, Power } from 'lucide-react'
 import { useDashboard } from '../context.js'
-import { Badge, Card, ErrorNote, PageHeader, SaveBar, Toggle } from '../ui.jsx'
+import { Card, ErrorNote, SaveBar, Toggle } from '../ui.jsx'
 import { isChanged, useUnsavedWarning } from '../forms.js'
-import { WEEKDAYS, formatTime, normalizeOpeningHours } from '../utils.js'
-
-function StatusCard() {
-  const { storeStatus, toast } = useDashboard()
-  const [busy, setBusy] = useState(false)
-
-  async function run(action, message) {
-    setBusy(true)
-    const error = await action()
-    setBusy(false)
-    toast(error ? 'Tilan vaihto epäonnistui' : message, error ? 'error' : 'default')
-  }
-
-  const label = {
-    open: { title: 'Auki tilauksille', text: 'Asiakkaat voivat tilata juuri nyt.', tone: 'success' },
-    paused: { title: 'Tauolla', text: `Tilaukset jatkuvat automaattisesti klo ${storeStatus.pause ? formatTime(storeStatus.pause.until) : ''}.`, tone: 'warning' },
-    closed: { title: 'Suljettu', text: 'Asiakkaat eivät voi tilata ennen kuin avaat.', tone: 'neutral' },
-  }[storeStatus.state]
-
-  return (
-    <Card title="Tila nyt" className="pd-avail-status">
-      <div className="pd-avail-status__head">
-        <Badge tone={label.tone}>{label.title}</Badge>
-        <p>{label.text}</p>
-      </div>
-      <div className="pd-button-row">
-        {storeStatus.state !== 'open' && (
-          <button type="button" className="pd-btn pd-btn--primary" disabled={busy} onClick={() => run(storeStatus.open, 'Ravintola avattu')}>
-            <Play size={16} aria-hidden="true" /> Avaa tilauksille
-          </button>
-        )}
-        {[15, 30, 60].map((minutes) => (
-          <button
-            key={minutes}
-            type="button"
-            className="pd-btn pd-btn--secondary"
-            disabled={busy}
-            onClick={() => run(() => storeStatus.startPause(minutes), `Tauko ${minutes} min`)}
-          >
-            <Pause size={16} aria-hidden="true" /> Tauko {minutes} min
-          </button>
-        ))}
-        {storeStatus.state !== 'closed' && (
-          <button type="button" className="pd-btn pd-btn--ghost" disabled={busy} onClick={() => run(storeStatus.closeForDay, 'Ravintola suljettu')}>
-            <Power size={16} aria-hidden="true" /> Sulje
-          </button>
-        )}
-      </div>
-      <div className="pd-form-row">
-        <div>
-          <strong>
-            <Flame size={16} aria-hidden="true" /> Kiireinen keittiö
-          </strong>
-          <p className="pd-muted">
-            {storeStatus.busy
-              ? `Valmistusaikaa pidennetty ${storeStatus.busy.extra} min - asiakkaat näkevät pidemmän arvion.`
-              : 'Pidennä asiakkaille näkyvää valmistusaikaa ruuhkan ajaksi.'}
-          </p>
-        </div>
-        <div className="pd-button-row">
-          {[10, 20].map((extra) => (
-            <button
-              key={extra}
-              type="button"
-              className={`pd-chip${storeStatus.busy?.extra === extra ? ' is-active' : ''}`}
-              disabled={busy}
-              onClick={() => run(() => storeStatus.startBusy(extra), `Valmistusaikaa +${extra} min`)}
-            >
-              +{extra} min
-            </button>
-          ))}
-          {storeStatus.busy && (
-            <button type="button" className="pd-chip" disabled={busy} onClick={() => run(storeStatus.stopBusy, 'Kiire ohi')}>
-              Kiire ohi
-            </button>
-          )}
-        </div>
-      </div>
-    </Card>
-  )
-}
+import { WEEKDAYS, normalizeOpeningHours } from '../utils.js'
 
 function OpeningHoursCard() {
   const { restaurant, patchRestaurant, toast } = useDashboard()
@@ -139,7 +58,7 @@ function OpeningHoursCard() {
       subtitle="Näkyvät asiakkaille ravintolan sivulla"
       action={
         <button type="button" className="pd-btn pd-btn--ghost pd-btn--sm" onClick={copyMondayToWeekdays}>
-          <Copy size={15} aria-hidden="true" /> Maanantai kaikille arkipäiville
+          Kopioi maanantai arkipäiville
         </button>
       }
     >
@@ -217,11 +136,11 @@ function PrepTimeCard() {
 
 export default function AvailabilityView() {
   return (
-    <div className="pd-view">
-      <PageHeader title="Saatavuus" description="Milloin ja miten asiakkaat voivat tilata ravintolastasi." />
+    // Pelkistetty (käyttäjä 12.12.2026: "vähemmän AI"): Tila nyt -kortti pois,
+    // koska auki/tauko/kiinni on jo yläpalkissa. Ei laatikoita eikä kuvakkeita.
+    <div className="pd-view pd-avail">
       <div className="pd-two-col">
         <div className="pd-stack">
-          <StatusCard />
           <OpeningHoursCard />
         </div>
         <div className="pd-stack">

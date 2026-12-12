@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { ImageOff, Pencil, Percent, Plus, Search, UtensilsCrossed } from 'lucide-react'
+import { ImageOff, Pencil, Plus, Search, UtensilsCrossed } from 'lucide-react'
 import { INGREDIENT_TAG_GROUPS } from '../../lib/ingredientTags.js'
 import { useDashboard } from '../context.js'
 import { useMenu } from '../hooks.js'
-import { Badge, Card, EmptyState, ErrorNote, Field, Modal, PageHeader, Segmented, Toggle } from '../ui.jsx'
-import { euroInputToCents, formatPrice } from '../utils.js'
+import { Badge, Card, EmptyState, ErrorNote, PageHeader, Segmented, Toggle } from '../ui.jsx'
+import { formatPrice } from '../utils.js'
 import ItemDrawer from './menu/ItemDrawer.jsx'
+import CategoryOfferModal, { isOfferLive } from './menu/CategoryOfferModal.jsx'
 
 const DIET_TAGS = INGREDIENT_TAG_GROUPS.find((g) => g.label === 'Ruokavaliot')?.tags ?? []
 const DIET_SHORT = { Gluteeniton: 'G', Laktoositon: 'L', Maidoton: 'M', Vegaaninen: 'VE', Kasvis: 'K', Pähkinätön: 'PÄ' }
@@ -16,92 +17,6 @@ const FILTERS = [
   { value: 'noimage', label: 'Ilman kuvaa' },
 ]
 
-function BulkPriceModal({ items, categories, onClose, onApply }) {
-  const [category, setCategory] = useState('all')
-  const [mode, setMode] = useState('percent')
-  const [amount, setAmount] = useState('5')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  const targets = items.filter((i) => category === 'all' || (i.category || 'Ruokalista') === category)
-  const value = mode === 'percent' ? parseFloat(String(amount).replace(',', '.')) : euroInputToCents(amount)
-
-  function newPrice(cents) {
-    if (value == null || Number.isNaN(value)) return cents
-    const next = mode === 'percent' ? Math.round(cents * (1 + value / 100)) : cents + value
-    // Pyöristys lähimpään 10 senttiin, jottei hinnoista tule 12,97 €.
-    return Math.max(Math.round(next / 10) * 10, 0)
-  }
-
-  async function apply() {
-    if (value == null || Number.isNaN(value) || value === 0) {
-      setError('Anna muutos, esim. 5 tai -10')
-      return
-    }
-    setBusy(true)
-    setError('')
-    const failed = await onApply(targets.map((i) => ({ id: i.id, price_cents: newPrice(i.price_cents) })))
-    setBusy(false)
-    if (failed > 0) setError(`${failed} tuotteen päivitys epäonnistui. Yritä uudelleen.`)
-    else onClose()
-  }
-
-  return (
-    <Modal
-      title="Muuta hintoja kerralla"
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="pd-btn pd-btn--ghost" onClick={onClose}>
-            Peruuta
-          </button>
-          <button type="button" className="pd-btn pd-btn--primary" onClick={apply} disabled={busy || targets.length === 0}>
-            {busy ? 'Päivitetään...' : `Päivitä ${targets.length} tuotetta`}
-          </button>
-        </>
-      }
-    >
-      <div className="pd-form-grid">
-        <Field label="Kategoria" className="pd-field--full">
-          <select className="pd-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="all">Kaikki tuotteet</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Muutos" as="div">
-          <Segmented
-            size="sm"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'percent', label: '%' },
-              { value: 'euro', label: '€' },
-            ]}
-          />
-        </Field>
-        <Field label={mode === 'percent' ? 'Prosenttia (+/−)' : 'Euroa (+/−)'}>
-          <input className="pd-input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        </Field>
-      </div>
-      <ul className="pd-price-preview">
-        {targets.slice(0, 5).map((i) => (
-          <li key={i.id}>
-            <span>{i.name}</span>
-            <span className="pd-muted">{formatPrice(i.price_cents)}</span>
-            <strong>{formatPrice(newPrice(i.price_cents))}</strong>
-          </li>
-        ))}
-        {targets.length > 5 && <li className="pd-muted">+ {targets.length - 5} muuta</li>}
-      </ul>
-      <ErrorNote>{error}</ErrorNote>
-    </Modal>
-  )
-}
-
 export default function MenuView() {
   const { restaurant, toast } = useDashboard()
   const menu = useMenu(restaurant.id)
@@ -109,7 +24,7 @@ export default function MenuView() {
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState(null)
-  const [showBulk, setShowBulk] = useState(false)
+  const [offerCategory, setOfferCategory] = useState(null)
 
   const categories = useMemo(
     () => [...new Set(menu.items.map((i) => i.category || 'Ruokalista'))].sort((a, b) => a.localeCompare(b, 'fi')),
@@ -145,7 +60,6 @@ export default function MenuView() {
   }
 
   async function remove() {
-    if (!window.confirm(`Poistetaanko "${editing.name}" ruokalistalta?`)) return
     const error = await menu.deleteItem(editing.id)
     if (error) toast('Poisto epäonnistui', 'error')
     else {
@@ -154,14 +68,26 @@ export default function MenuView() {
     }
   }
 
-  async function applyBulk(changes) {
+  const itemsIn = (c) => menu.items.filter((i) => (i.category || 'Ruokalista') === c)
+
+  async function applyCategoryOffer(changes) {
     let failed = 0
-    for (const change of changes) {
-      const error = await menu.updateItem(change.id, { price_cents: change.price_cents })
-      if (error) failed += 1
+    for (const { id, ...fields } of changes) {
+      if (await menu.updateItem(id, fields)) failed += 1
     }
-    if (failed === 0) toast(`${changes.length} tuotteen hinta päivitetty`)
+    if (!failed) {
+      toast(`Tarjous asetettu: ${offerCategory}`)
+      setOfferCategory(null)
+    }
     return failed
+  }
+
+  async function endCategoryOffer(c) {
+    let failed = 0
+    for (const item of itemsIn(c).filter(isOfferLive)) {
+      if (await menu.updateItem(item.id, { price_cents: item.original_price_cents, original_price_cents: null, offer_ends_at: null })) failed += 1
+    }
+    toast(failed ? 'Tarjouksen poisto epäonnistui' : `Tarjous poistettu: ${c}`, failed ? 'error' : 'default')
   }
 
   const soldOutCount = menu.items.filter((i) => i.is_available === false).length
@@ -173,9 +99,6 @@ export default function MenuView() {
         description={`${menu.items.length} tuotetta · ${categories.length} kategoriaa${soldOutCount ? ` · ${soldOutCount} loppu` : ''}`}
         actions={
           <>
-            <button type="button" className="pd-btn pd-btn--secondary" onClick={() => setShowBulk(true)} disabled={menu.items.length === 0}>
-              <Percent size={16} aria-hidden="true" /> Muuta hintoja
-            </button>
             <button type="button" className="pd-btn pd-btn--primary" onClick={() => setEditing('new')}>
               <Plus size={16} aria-hidden="true" /> Lisää tuote
             </button>
@@ -231,7 +154,23 @@ export default function MenuView() {
           )}
 
           {grouped.map((group) => (
-            <Card key={group.category} title={group.category} subtitle={`${group.items.length} tuotetta`} padded={false}>
+            <Card
+              key={group.category}
+              title={group.category}
+              subtitle={`${group.items.length} tuotetta`}
+              padded={false}
+              action={
+                itemsIn(group.category).some(isOfferLive) ? (
+                  <button type="button" className="pd-locked__ask" onClick={() => endCategoryOffer(group.category)}>
+                    Poista tarjous
+                  </button>
+                ) : (
+                  <button type="button" className="pd-locked__ask" onClick={() => setOfferCategory(group.category)}>
+                    + Tarjous koko kategoriaan
+                  </button>
+                )
+              }
+            >
               <ul className="pd-items">
                 {group.items.map((item) => {
                   const diets = (item.tags ?? []).filter((t) => DIET_TAGS.includes(t))
@@ -263,7 +202,10 @@ export default function MenuView() {
                             </span>
                           )}
                         </span>
-                        <span className="pd-item__price">{formatPrice(item.price_cents)}</span>
+                        <span className="pd-item__price">
+                          {formatPrice(item.price_cents)}
+                          {isOfferLive(item) && <s>{formatPrice(item.original_price_cents)}</s>}
+                        </span>
                         <span className="pd-item__edit" aria-hidden="true">
                           <Pencil size={14} strokeWidth={2} />
                           <span>Muokkaa</span>
@@ -295,8 +237,13 @@ export default function MenuView() {
         />
       )}
 
-      {showBulk && (
-        <BulkPriceModal items={menu.items} categories={categories} onClose={() => setShowBulk(false)} onApply={applyBulk} />
+      {offerCategory && (
+        <CategoryOfferModal
+          category={offerCategory}
+          items={itemsIn(offerCategory)}
+          onClose={() => setOfferCategory(null)}
+          onApply={applyCategoryOffer}
+        />
       )}
     </div>
   )

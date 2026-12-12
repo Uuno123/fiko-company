@@ -134,6 +134,40 @@ export const supabaseApi = {
     return supabase.storage.from('restaurant-images').getPublicUrl(path).data.publicUrl
   },
 
+  // Markkinointi (0073): mainosbanneri-nosto ja ilmainen kuljetus.
+  async fetchPromotions(restaurantId) {
+    const data = check(
+      await supabase
+        .from('restaurant_promotions')
+        .select('id, kind, price_cents, budget_cents, starts_at, ends_at, created_at')
+        .eq('restaurant_id', restaurantId)
+        .order('created_at', { ascending: false })
+        .limit(50),
+    )
+    return data ?? []
+  },
+
+  async startPromotion(restaurantId, { kind, priceCents, startsAt, endsAt, budgetCents }) {
+    return check(
+      await supabase
+        .from('restaurant_promotions')
+        .insert({
+          restaurant_id: restaurantId,
+          kind,
+          price_cents: priceCents,
+          starts_at: startsAt,
+          ends_at: endsAt,
+          budget_cents: budgetCents ?? null,
+        })
+        .select('id, kind, price_cents, budget_cents, starts_at, ends_at, created_at')
+        .single(),
+    )
+  },
+
+  async endPromotion(promotionId) {
+    check(await supabase.from('restaurant_promotions').update({ ends_at: new Date().toISOString() }).eq('id', promotionId))
+  },
+
   async fetchPlatformCategories() {
     const data = check(await supabase.from('restaurants').select('category'))
     return [...new Set((data ?? []).map((r) => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fi'))

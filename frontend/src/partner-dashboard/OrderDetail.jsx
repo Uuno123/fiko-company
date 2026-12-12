@@ -45,7 +45,7 @@ const REJECT_REASONS = RESTAURANT_REJECT_REASONS
 export function PendingCountdown({ createdAt, compact = false }) {
   const now = useNow(1000)
   const remainingMs = new Date(createdAt).getTime() + PENDING_AUTO_CANCEL_MINUTES * 60_000 - now
-  if (remainingMs <= 0) return <span className="pd-countdown is-expired">Peruuntuu hetkenä minä hyvänsä</span>
+  if (remainingMs <= 0) return <span className="pd-countdown is-expired">{compact ? 'Peruuntuu' : 'Peruuntuu hetkenä minä hyvänsä'}</span>
   const seconds = Math.floor(remainingMs / 1000)
   const text = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
   return (
@@ -220,7 +220,9 @@ function RejectModal({ order, onConfirm, onClose, busy, midway = false }) {
   )
 }
 
-export default function OrderDetail({ order, onClose }) {
+// inline: tabletin tilausnäkymän oikea paneeli (12.12.2026) - sama sisältö
+// ilman sivulta liukuvaa ikkunaa. Toiminnon jälkeen onClose valitsee seuraavan.
+export default function OrderDetail({ order, onClose, inline = false }) {
   const { ordersState, restaurant, storeStatus, toast } = useDashboard()
   const api = useDashboardApi()
   const [busy, setBusy] = useState(false)
@@ -330,13 +332,8 @@ export default function OrderDetail({ order, onClose }) {
     </div>
   )
 
-  return (
-    <Drawer
-      title={`Tilaus ${order.order_number}`}
-      subtitle={formatDateTime(order.created_at)}
-      onClose={onClose}
-      footer={order.status === 'pending' || active ? footer : null}
-    >
+  const body = (
+    <>
       <div className="pd-order-detail">
         <div className="pd-order-detail__status">
           <Badge tone={STATUS_TONE[order.status]}>{orderStatusLabel(order.status, order.delivery_method)}</Badge>
@@ -385,28 +382,6 @@ export default function OrderDetail({ order, onClose }) {
         )}
 
         <ErrorNote>{error}</ErrorNote>
-
-        <div className="pd-detail-block">
-          <h3>Asiakas</h3>
-          <div className="pd-customer">
-            <strong>{order.delivery_name || 'Asiakas'}</strong>
-            {order.delivery_phone && (
-              <a className="pd-customer__line" href={`tel:${order.delivery_phone}`}>
-                <Phone size={15} aria-hidden="true" /> {order.delivery_phone}
-              </a>
-            )}
-            {isDelivery && order.delivery_address && (
-              <span className="pd-customer__line">
-                <MapPin size={15} aria-hidden="true" /> {order.delivery_address}
-              </span>
-            )}
-          </div>
-          {order.delivery_notes && (
-            <p className="pd-note">
-              <MessageSquareText size={15} aria-hidden="true" /> {order.delivery_notes}
-            </p>
-          )}
-        </div>
 
         <div className="pd-detail-block">
           <h3>Tuotteet</h3>
@@ -460,6 +435,28 @@ export default function OrderDetail({ order, onClose }) {
           </div>
         </div>
 
+        <div className="pd-detail-block">
+          <h3>Asiakas</h3>
+          <div className="pd-customer">
+            <strong>{order.delivery_name || 'Asiakas'}</strong>
+            {order.delivery_phone && (
+              <a className="pd-customer__line" href={`tel:${order.delivery_phone}`}>
+                <Phone size={15} aria-hidden="true" /> {order.delivery_phone}
+              </a>
+            )}
+            {isDelivery && order.delivery_address && (
+              <span className="pd-customer__line">
+                <MapPin size={15} aria-hidden="true" /> {order.delivery_address}
+              </span>
+            )}
+          </div>
+          {order.delivery_notes && (
+            <p className="pd-note">
+              <MessageSquareText size={15} aria-hidden="true" /> {order.delivery_notes}
+            </p>
+          )}
+        </div>
+
         <div className="pd-detail-actions">
           <button type="button" className="pd-btn pd-btn--secondary" onClick={() => printOrderTicket(order, restaurant.name)}>
             <Printer size={16} aria-hidden="true" /> Tulosta tilauslappu
@@ -481,6 +478,36 @@ export default function OrderDetail({ order, onClose }) {
           onClose={() => setShowReject(false)}
         />
       )}
+    </>
+  )
+
+  const showFooter = order.status === 'pending' || active
+
+  if (inline) {
+    return (
+      <section className="pd-order-pane" aria-label={`Tilaus ${order.order_number}`}>
+        <header className="pd-drawer__head pd-order-pane__head">
+          <div>
+            <h2>
+              {order.order_number} · {order.delivery_name?.split(' ')[0] || 'Asiakas'}
+            </h2>
+            <p>{formatDateTime(order.created_at)}</p>
+          </div>
+        </header>
+        <div className="pd-drawer__body pd-order-pane__body">{body}</div>
+        {showFooter && <footer className="pd-drawer__foot pd-order-pane__foot">{footer}</footer>}
+      </section>
+    )
+  }
+
+  return (
+    <Drawer
+      title={`Tilaus ${order.order_number}`}
+      subtitle={formatDateTime(order.created_at)}
+      onClose={onClose}
+      footer={showFooter ? footer : null}
+    >
+      {body}
     </Drawer>
   )
 }
