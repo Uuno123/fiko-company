@@ -6987,7 +6987,7 @@
   .page--home .home-cats .home-cat-tile__label {
     width: 100%;
     text-align: center !important;
-    white-space: nowrap;
+    white-space: pre-line;
     overflow: visible !important;
     text-overflow: clip !important;
     max-width: none !important;
