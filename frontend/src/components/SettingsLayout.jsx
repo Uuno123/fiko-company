@@ -40,7 +40,7 @@ function SettingsLayout({ title, description, children, variant, backTo }) {
 
   async function handleSignOut() {
     await signOut()
-    navigate('/')
+    navigate('/ravintolat')
   }
 
   const firstName = customer?.name?.trim().split(/\s+/)[0]

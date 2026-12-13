@@ -735,3 +735,16 @@
     color: #7c7f78 !important;
   }
 }
+
+/* Korttien määrä näytön leveyden mukaan (käyttäjä 13.12.2026: "miksi tällä
+   näytön koolla kortit ovat niin isoja" ~2000 px näytöllä). Kortti pysyy
+   noin 300-340 px levyisenä: 1300-1699 px neljä, 1700 px+ viisi riville
+   (sisältöalue on leveällä näytöllä kiinteän levyinen, joten kuusi jäi
+   liian pieniksi). Alle 1300 px säännöt ennallaan. */
+@media (min-width: 1700px) {
+  .hgrid-row__scroll {
+    grid-auto-columns: calc((100% - 4 * 16px) / 5) !important;
+    gap: 16px !important;
+  }
+}
+

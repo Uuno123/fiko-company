@@ -11,6 +11,7 @@ import AddressGate from './components/AddressGate.jsx'
 import BottomSheet from './components/BottomSheet.jsx'
 import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
+import Landing from './pages/Landing.jsx'
 import SearchResults from './pages/SearchResults.jsx'
 import RestaurantPage from './pages/RestaurantPage.jsx'
 // Vanha CategoryPage korvattu listasivulla (11.12.2026), tiedosto jätetty talteen.
@@ -53,7 +54,7 @@ function ScrollToTop({ pathname }) {
   return null
 }
 
-const HOME_LOCATION = { pathname: '/', search: '', hash: '', state: null, key: 'auth-home' }
+const HOME_LOCATION = { pathname: '/ravintolat', search: '', hash: '', state: null, key: 'auth-home' }
 const AUTH_PATHS = ['/login', '/register']
 // Sama raja kuin BottomSheet.css:ssä.
 
@@ -86,7 +87,7 @@ function AppRoutes() {
 
   function closeSheet() {
     if (overPage) navigate(-1)
-    else navigate('/', { replace: true })
+    else navigate('/ravintolat', { replace: true })
   }
 
   // Kirjautumisen jälkeen takaisin sivulle, jonka päällä paneeli oli.
@@ -101,7 +102,9 @@ function AppRoutes() {
     <>
       <ScrollToTop pathname={pageLocation.pathname} />
       <Routes location={pageLocation}>
-        <Route path="/" element={<Home />} />
+        {/* Yleissivu juuressa, ruoan tilaus /ravintolat (13.12.2026). */}
+        <Route path="/" element={<Landing />} />
+        <Route path="/ravintolat" element={<Home />} />
         <Route path="/haku" element={<SearchResults />} />
         <Route path="/ravintola/:id" element={<RestaurantPage />} />
         <Route path="/kategoria/:slug" element={<CategoryRedirect />} />

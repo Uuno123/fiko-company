@@ -174,14 +174,14 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
               type="button"
               className="site-header__back"
               aria-label="Takaisin"
-              onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}
+              onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/ravintolat'))}
             >
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <path d="m12 5-5 5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </button>
           ) : (
-            <Link to="/" className="site-header__logo" aria-label="Bidrop etusivulle">
+            <Link to="/ravintolat" className="site-header__logo" aria-label="Bidrop etusivulle">
               <DelivoLogo />
             </Link>
           )}

@@ -127,7 +127,7 @@ function Register({ preview } = {}) {
     const resending = status === 'code-sent'
     if (!resending) setStatus('submitting')
 
-    rememberAuthRedirect(location.state?.from || '/')
+    rememberAuthRedirect(location.state?.from || '/ravintolat')
 
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
@@ -379,7 +379,7 @@ function Register({ preview } = {}) {
         </form>
       ) : (
         <>
-          <GoogleAuthButton label="Rekisteröidy Googlella" returnTo={location.state?.from || '/'} />
+          <GoogleAuthButton label="Rekisteröidy Googlella" returnTo={location.state?.from || '/ravintolat'} />
           <AppleAuthButton label="Rekisteröidy Apple ID:llä" />
           <FacebookAuthButton label="Rekisteröidy Facebookilla" />
           <p className="auth-divider">tai jatka sähköpostilla</p>
@@ -409,7 +409,7 @@ function Register({ preview } = {}) {
 
       <p className="auth-footer">
         Onko sinulla jo tili?{' '}
-        <Link to="/login" replace state={{ ...location.state, from: location.state?.from || '/' }}>
+        <Link to="/login" replace state={{ ...location.state, from: location.state?.from || '/ravintolat' }}>
           Kirjaudu sisään
         </Link>
       </p>

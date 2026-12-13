@@ -55,7 +55,7 @@ function AccountHub() {
 
   async function handleSignOut() {
     await signOut()
-    navigate('/')
+    navigate('/ravintolat')
   }
 
   return (

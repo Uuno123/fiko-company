@@ -11,7 +11,7 @@ const COLUMNS = [
   {
     title: 'Bidrop',
     links: [
-      { to: '/', label: 'Etusivu' },
+      { to: '/ravintolat', label: 'Etusivu' },
       { href: `mailto:${COMPANY.email}`, label: 'Ota yhteyttä' },
       { onClick: openCookieSettings, label: 'Evästeasetukset' },
     ],

@@ -179,7 +179,7 @@ function OrderHistory() {
           <div className="settings-empty">
             <p>Ei vielä tilauksia.</p>
           </div>
-          <Link to="/" className="auth-submit settings-empty__cta">
+          <Link to="/ravintolat" className="auth-submit settings-empty__cta">
             Selaa ravintoloita
           </Link>
         </section>

@@ -40,7 +40,7 @@ function ResetPassword() {
       return
     }
 
-    navigate('/', { replace: true })
+    navigate('/ravintolat', { replace: true })
   }
 
   if (!isSupabaseConfigured) {
