@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { MapPin } from 'lucide-react'
+import { LocateFixed, MapPin } from 'lucide-react'
 import DelivoLogo from '../components/DelivoLogo.jsx'
+import Footer from '../components/Footer.jsx'
 import MobileMenu from '../components/MobileMenu.jsx'
-import LandingIllustrations from '../components/LandingIllustrations.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { SEARCH_DEBOUNCE_MS, resolveSuggestion, searchAddresses } from '../lib/geocode.js'
+import { SEARCH_DEBOUNCE_MS, currentPosition, resolveSuggestion, reverseGeocode, searchAddresses } from '../lib/geocode.js'
 import { OUTSIDE_SERVICE_AREA_MESSAGE, isInServiceArea, saveDeliveryAddress } from '../lib/deliveryAddress.js'
 import './Landing.css'
-
 
 // Bidropin yleissivu (13.12.2026): sivu, jolle kaikki tulevat osoitteesta /.
 // Punainen koko ruudun yläosa: otsikko ja osoitekenttä keskellä. Osoitteen
@@ -70,6 +69,27 @@ export default function Landing() {
     setBusy(false)
   }
 
+  // Nykyinen sijainti (13.12.2026): sama kuin osoite-ikkunassa.
+  async function useMyLocation() {
+    setOpen(false)
+    setError('')
+    setBusy(true)
+    try {
+      const coords = await currentPosition()
+      const address = await reverseGeocode(coords.lat, coords.lng)
+      if (!address || !isInServiceArea(address)) {
+        setError(address ? OUTSIDE_SERVICE_AREA_MESSAGE : 'Sijaintia ei löytynyt. Kirjoita osoite käsin.')
+      } else {
+        saveDeliveryAddress(address)
+        navigate('/ravintolat')
+        return
+      }
+    } catch (err) {
+      setError(`${err.message} Voit myös kirjoittaa osoitteen.`)
+    }
+    setBusy(false)
+  }
+
   function handleSubmit(e) {
     e.preventDefault()
     if (results[0]) choose(results[0])
@@ -106,13 +126,12 @@ export default function Landing() {
           </div>
         </header>
       </div>
-      <section className="landing-hero">
-        <LandingIllustrations />
+      <section className="landing-hero landing-hero--photo">
         <div className="landing-hero__center">
           <h1 className="landing-hero__title">
             {/* Pisteet punaisella kuten logon i:n piste (13.12.2026). */}
             <span className="landing-hero__line">Ruoka kotiin<span className="landing-hero__dot">.</span></span>{' '}
-            <span className="landing-hero__line">Sinun hinnallasi<span className="landing-hero__dot">.</span></span>
+            <span className="landing-hero__line">Sinun <span className="landing-hero__accent">hinnallasi</span>.</span>
           </h1>
           <p className="landing-hero__lead">
             Kirjoita osoitteesi ja katso, mitkä ravintolat toimittavat sinulle.
@@ -131,7 +150,17 @@ export default function Landing() {
                 aria-label="Toimitusosoite"
                 autoComplete="off"
               />
-              <button type="submit" disabled={busy}>
+              <button
+                type="button"
+                className="landing-address__locate"
+                onClick={useMyLocation}
+                disabled={busy}
+                aria-label="Käytä nykyistä sijaintia"
+                title="Käytä nykyistä sijaintia"
+              >
+                <LocateFixed size={19} strokeWidth={2} aria-hidden="true" />
+              </button>
+              <button type="submit" className="landing-address__submit" disabled={busy}>
                 {busy ? 'Haetaan…' : 'Etsi ruokaa'}
               </button>
             </div>
@@ -162,6 +191,8 @@ export default function Landing() {
           </p>
         </div>
       </section>
+
+      <Footer />
 
       {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
     </div>

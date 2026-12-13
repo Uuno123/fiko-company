@@ -42,12 +42,9 @@ import {
   isInServiceArea,
   openAddressPicker,
   saveDeliveryAddress,
-  skipWelcome,
   useDeliveryAddress,
-  welcomeSkipped,
   withDistance,
 } from '../lib/deliveryAddress.js'
-import WelcomeAddress from '../components/WelcomeAddress.jsx'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { BRAND_LOGOS } from '../lib/brandLogos.js'
@@ -318,8 +315,7 @@ function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   const deliveryAddress = useDeliveryAddress()
-  const [welcomeDismissed, setWelcomeDismissed] = useState(welcomeSkipped)
-  const { customer, isAuthenticated, status: authStatus } = useAuth()
+  const { customer, isAuthenticated } = useAuth()
   // Kirjautuneen tiliin tallennettu osoite toimitusosoitteeksi, jos selaimessa
   // ei vielä ole osoitetta (esim. kirjautuminen ensikäynnin näkymästä).
   useEffect(() => {
@@ -662,23 +658,7 @@ function Home() {
     scroller.scrollBy({ left: direction * step * 2, behavior: 'smooth' })
   }
 
-  // Ensikäynnillä ilman osoitetta etusivun sijaan osoitenäkymä (käyttäjän
-  // pyyntö 31.10.2026). Osoitteen tallennus päivittää deliveryAddressin ja
-  // etusivu aukeaa; "Selaa silti" ohittaa näkymän pysyvästi. Kirjautuneelle
-  // näkymää ei näytetä (kirjautuminen näkymästä vie suoraan etusivulle), ja
-  // kirjautumistilan latautuessa odotetaan, ettei näkymä välähdä turhaan.
-  if (!deliveryAddress && !welcomeDismissed && !isAuthenticated) {
-    if (authStatus === 'loading') return null
-    return (
-      <WelcomeAddress
-        onSkip={() => {
-          skipWelcome()
-          setWelcomeDismissed(true)
-        }}
-      />
-    )
-  }
-
+  // Ensikäynnin osoitenäkymä (WelcomeAddress) poistettu 13.12.2026: yleissivu (/) hoitaa osoitteen.
   return (
     <div className={`page page--home${isAuthenticated ? '' : ' is-guest'}`}>
       {desktopSearchOpen && (
