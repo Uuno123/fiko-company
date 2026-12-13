@@ -6,7 +6,7 @@ const REDIRECT_KEY = 'delivo-register-redirect'
 
 export function rememberAuthRedirect(path) {
   try {
-    localStorage.setItem(REDIRECT_KEY, path || '/')
+    localStorage.setItem(REDIRECT_KEY, path || '/ravintolat')
   } catch {
     // Ei tallennustilaa - kirjautumisen jälkeen palataan etusivulle.
   }
@@ -14,7 +14,7 @@ export function rememberAuthRedirect(path) {
 
 export function readAuthRedirect() {
   try {
-    return localStorage.getItem(REDIRECT_KEY) || '/'
+    return localStorage.getItem(REDIRECT_KEY) || '/ravintolat'
   } catch {
     return '/'
   }

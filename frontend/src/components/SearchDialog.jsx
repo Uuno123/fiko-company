@@ -24,7 +24,7 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
     if (!isPhone) return
     onClose()
     // Etusivun koko ruudun hakunäkymä (sama kuin etusivun hakukuvake).
-    navigate('/', { state: { openSearch: true } })
+    navigate('/ravintolat', { state: { openSearch: true } })
   }, [isPhone, onClose, navigate])
 
   useEffect(() => {

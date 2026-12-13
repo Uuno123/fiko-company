@@ -1,0 +1,685 @@
+/* Yleissivu (13.12.2026): punainen koko ruudun yläosa, osoite keskellä. */
+.landing {
+  min-height: 100vh;
+  background: #fff;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 24px;
+  background: var(--delivo-orange);
+  color: #fff;
+}
+
+.landing-hero__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 0;
+}
+
+.landing-hero__logo {
+  display: inline-flex;
+  color: #fff;
+}
+
+.landing-hero__logo .delivo-logo {
+  height: 30px;
+}
+
+.landing-hero__link {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+.landing-hero__link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.landing-hero__center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 12vh;
+  text-align: center;
+}
+
+.landing-hero__title {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.landing-hero__lead {
+  margin: 18px 0 32px;
+  font-size: clamp(1rem, 1.6vw, 1.15rem);
+  opacity: 0.9;
+}
+
+.landing-address {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  text-align: left;
+}
+
+.landing-address__field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 62px;
+  padding: 0 7px 0 20px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--delivo-black);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.landing-address__field > svg {
+  flex-shrink: 0;
+  color: #6b6b67;
+}
+
+.landing-address__field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 1.02rem;
+  color: inherit;
+}
+
+.landing-address__field input::placeholder {
+  color: #8a8a86;
+}
+
+.landing-address__field button {
+  flex-shrink: 0;
+  height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--delivo-black);
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.landing-address__field button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.landing-address__results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+}
+
+.landing-address__results button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: var(--delivo-black);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.landing-address__results button:hover {
+  background: #f5f5f3;
+}
+
+.landing-address__results svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #6b6b67;
+}
+
+.landing-address__results span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.landing-address__results strong {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.landing-address__results span span {
+  overflow: hidden;
+  font-size: 0.82rem;
+  color: #6b6b67;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.landing-address__error {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .landing-address__field {
+    height: 56px;
+    padding-left: 16px;
+  }
+
+  .landing-address__field button {
+    height: 44px;
+    padding: 0 16px;
+  }
+}
+
+/* Valkoinen yläpalkki punaisen osion yläpuolella: musta logo, punainen piste. */
+.landing-topbar {
+  position: relative;
+  z-index: 2;
+  padding: 0 24px;
+  background: #fff;
+}
+
+.landing-topbar .landing-hero__header {
+  padding: 18px 0;
+}
+
+.landing-topbar .landing-hero__logo,
+.landing-topbar .landing-hero__link {
+  color: var(--delivo-black);
+}
+
+.landing-topbar + .landing-hero {
+  min-height: calc(100vh - 72px);
+  min-height: calc(100svh - 72px);
+}
+
+/* Hamburger logon vasemmalla ja pienempi logo (13.12.2026). */
+.landing-hero__brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.landing-hero__menu {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--delivo-black);
+  cursor: pointer;
+}
+
+.landing-hero__menu svg {
+  width: 20px;
+  height: 20px;
+}
+
+.landing-topbar .landing-hero__logo .delivo-logo {
+  height: 22px;
+}
+
+.landing-topbar .landing-hero__header {
+  padding: 14px 0;
+}
+
+.landing-topbar + .landing-hero {
+  min-height: calc(100vh - 64px);
+  min-height: calc(100svh - 64px);
+}
+
+/* Kirjaudu tekstinä, Rekisteröidy tummana pillerinä (13.12.2026). */
+.landing-auth {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.landing-auth a {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.landing-auth__login {
+  color: var(--delivo-black);
+}
+
+.landing-auth__login:hover {
+  background: #f3f3f1;
+}
+
+.landing-auth__register {
+  background: var(--delivo-black);
+  color: #fff;
+}
+
+@media (max-width: 420px) {
+  .landing-auth a {
+    height: 36px;
+    padding: 0 12px;
+    font-size: 0.86rem;
+  }
+}
+
+/* Piirretty ruokatausta punaisella (13.12.2026). */
+.landing-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-hero__center {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-doodles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-doodles__item {
+  position: absolute;
+  color: #fff;
+  opacity: 0.22;
+}
+
+.landing-doodles__item.is-faint {
+  opacity: 0.08;
+}
+
+@media (max-width: 600px) {
+  .landing-doodles__item {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* Omat tasaiset ruokakuvitukset reunoilla (13.12.2026). */
+.landing-illus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-art {
+  position: absolute;
+  height: auto;
+}
+
+.landing-art--pizza {
+  top: -9vw;
+  left: -7vw;
+  width: clamp(220px, 30vw, 520px);
+  transform: rotate(-12deg);
+}
+
+.landing-art--fries {
+  top: -2vw;
+  right: 4vw;
+  width: clamp(120px, 14vw, 250px);
+  transform: rotate(14deg);
+}
+
+.landing-art--burger {
+  bottom: -5vw;
+  left: 3vw;
+  width: clamp(180px, 22vw, 380px);
+  transform: rotate(8deg);
+}
+
+.landing-art--noodles {
+  right: -8vw;
+  bottom: -11vw;
+  width: clamp(240px, 32vw, 560px);
+}
+
+@media (max-width: 700px) {
+  .landing-art--pizza { top: -70px; left: -80px; width: 210px; }
+  .landing-art--fries { top: -20px; right: -10px; width: 110px; }
+  .landing-art--burger { bottom: -40px; left: -30px; width: 170px; }
+  .landing-art--noodles { right: -90px; bottom: -90px; width: 240px; }
+}
+
+/* Valkoinen yläosa punaisen sijaan (käyttäjä 13.12.2026). */
+.landing-hero {
+  background: #fff;
+  color: var(--delivo-black);
+}
+
+.landing-hero__lead {
+  color: #5c5c58;
+  opacity: 1;
+}
+
+.landing-address__field {
+  border: 1px solid #e4e4e0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+}
+
+.landing-address__error {
+  color: var(--delivo-orange);
+}
+
+.landing-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  transform: translate(-50%, -50%);
+}
+
+.landing-hero__dot {
+  color: var(--delivo-orange);
+}
+
+/* Etsi ruokaa -nappi punaisena (13.12.2026). */
+.landing-address__field button {
+  background: var(--delivo-orange);
+}
+
+.landing-address__field button:hover:not(:disabled) {
+  background: var(--delivo-orange-dark);
+}
+
+.landing-hero__lead strong {
+  color: var(--delivo-black);
+  font-weight: 700;
+}
+
+
+.landing-hero__lead strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+
+@media (max-width: 700px) {
+  .landing-dot {
+    display: none;
+  }
+}
+
+/* Väljempi otsikko: kumpikin lause omalla rivillään (13.12.2026). */
+.landing-hero__center {
+  max-width: 900px;
+}
+
+.landing-hero__title {
+  font-size: clamp(2.3rem, 5.4vw, 4.2rem);
+  line-height: 1.08;
+}
+
+.landing-hero__line {
+  display: block;
+  white-space: nowrap;
+}
+
+.landing-hero__lead {
+  margin: 24px 0 36px;
+}
+
+@media (max-width: 420px) {
+  .landing-hero__title {
+    font-size: 2.15rem;
+  }
+}
+
+/* Puhelinasettelu (13.12.2026): pienempi yläpalkki, osoitekenttä ja nappi
+   allekkain, kuvat pienempinä reunoilla. */
+@media (max-width: 600px) {
+  .landing-topbar,
+  .landing-hero {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .landing-topbar .landing-hero__header {
+    padding: 10px 0;
+  }
+
+  .landing-hero__brand {
+    gap: 8px;
+  }
+
+  .landing-topbar .landing-hero__logo .delivo-logo {
+    height: 20px;
+  }
+
+  .landing-auth {
+    gap: 2px;
+  }
+
+  .landing-auth a {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.84rem;
+  }
+
+  .landing-topbar + .landing-hero {
+    min-height: calc(100svh - 54px);
+  }
+
+  .landing-hero__center {
+    padding-bottom: 8vh;
+  }
+
+  .landing-hero__title {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .landing-hero__lead {
+    margin: 14px 0 24px;
+    font-size: 0.95rem;
+  }
+
+  .landing-address__field {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    gap: 10px;
+  }
+
+  .landing-address__field > svg {
+    position: absolute;
+    top: 17px;
+    left: 16px;
+    z-index: 1;
+  }
+
+  .landing-address__field input {
+    flex: 1 1 100%;
+    height: 54px;
+    padding: 0 16px 0 46px;
+    border: 1px solid #e4e4e0;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+    font-size: 1rem;
+  }
+
+  .landing-address__field button {
+    flex: 1 1 100%;
+    height: 52px;
+    font-size: 1rem;
+  }
+
+  .landing-address__results {
+    top: 62px;
+  }
+
+  .landing-art--pizza { top: -60px; left: -70px; width: 180px; }
+  .landing-art--fries { top: -16px; right: -14px; width: 92px; }
+  .landing-art--burger { bottom: -36px; left: -34px; width: 150px; }
+  .landing-art--noodles { right: -80px; bottom: -80px; width: 210px; }
+}
+
+
+/* Puhelimen yläpalkki samaan kokoon kuin /ravintolat-sivulla (56 px, logo 19 px)
+   ja vain Rekisteröidy-nappi (käyttäjä 13.12.2026). */
+.landing {
+  overflow-x: hidden;
+}
+
+@media (max-width: 600px) {
+  .landing-topbar .landing-hero__header {
+    height: 56px;
+    padding: 3px 0;
+  }
+
+  .landing-hero__brand {
+    gap: 10px;
+  }
+
+  .landing-hero__menu {
+    width: 34px;
+    height: 34px;
+  }
+
+  .landing-topbar .landing-hero__logo .delivo-logo {
+    height: 19px;
+  }
+
+  .landing-auth__login {
+    display: none !important;
+  }
+
+  .landing-auth__register {
+    height: 34px !important;
+    padding: 0 14px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+  }
+
+  .landing-topbar + .landing-hero {
+    min-height: calc(100svh - 56px);
+  }
+}
+
+/* Tietokoneen yläpalkki samaan kokoon ja sijoitteluun kuin /ravintolat-sivulla
+   (koko leveys, 67 px, hamburger 32 px, logo 22 px, napit 38 px) 13.12.2026. */
+@media (min-width: 601px) {
+  .landing-topbar {
+    padding: 0 24px;
+  }
+
+  /* Ei koko leveyttä (käyttäjä 13.12.2026): sisältö 1200 px keskellä. */
+  .landing-topbar .landing-hero__header {
+    max-width: 1200px;
+    height: 67px;
+    padding: 0;
+  }
+
+  .landing-hero__brand {
+    gap: 20px;
+  }
+
+  .landing-hero__menu {
+    width: 32px;
+    height: 32px;
+    margin-left: 0;
+  }
+
+  .landing-hero__menu svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .landing-auth {
+    gap: 8px;
+  }
+
+  .landing-auth a {
+    height: 38px;
+    font-size: 0.86rem;
+  }
+
+  .landing-auth .landing-auth__login {
+    padding: 0 8px;
+    font-weight: 600;
+    color: #2a1b12;
+  }
+
+  .landing-auth .landing-auth__login:hover {
+    background: none;
+    text-decoration: underline;
+  }
+
+  .landing-auth .landing-auth__register {
+    padding: 0 18px;
+    background: #2a1b12;
+  }
+
+  .landing-topbar + .landing-hero {
+    min-height: calc(100vh - 67px);
+  }
+}
+
+.landing-account {
+  margin: 22px 0 0;
+  font-size: 0.92rem;
+  color: #6b6b67;
+}
+
+.landing-account a {
+  font-weight: 700;
+  color: var(--delivo-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+

@@ -158,7 +158,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
             {/* Siistimpi yläosa (käyttäjän pyyntö 6.12.2026): pieni logo ilman
                 isoa logonappia, alla Kirjaudu ja Luo tili vierekkäin. */}
             {/* Logo vie etusivulle (käyttäjä 11.12.2026). */}
-            <Link to="/" className="mobile-menu__brand-link" aria-label="Bidrop etusivu" onClick={close}>
+            <Link to="/ravintolat" className="mobile-menu__brand-link" aria-label="Bidrop etusivu" onClick={close}>
               <DelivoLogo className="mobile-menu__brand" />
             </Link>
             <div className="mobile-menu__auth">

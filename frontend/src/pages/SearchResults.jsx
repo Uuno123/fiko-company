@@ -205,7 +205,7 @@ function SearchResults() {
 
       {!rowTitle && (
       <div className={`search-topbar${topbarCompact ? ' search-topbar--compact' : ''}`}>
-        <button type="button" className="search-topbar__back" aria-label="Takaisin" onClick={() => navigate('/')}>
+        <button type="button" className="search-topbar__back" aria-label="Takaisin" onClick={() => navigate('/ravintolat')}>
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="M12 5 7 10l5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

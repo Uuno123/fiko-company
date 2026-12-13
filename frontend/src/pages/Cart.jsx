@@ -1121,13 +1121,13 @@ function Cart() {
             type="button"
             className="cart-topbar__back"
             aria-label="Takaisin"
-            onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}
+            onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/ravintolat'))}
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M12 5 7 10l5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <Link to="/" className="cart-topbar__logo" aria-label="Bidrop etusivulle">
+          <Link to="/ravintolat" className="cart-topbar__logo" aria-label="Bidrop etusivulle">
             <DelivoLogo />
           </Link>
           <AccountMenu currentPath="/ostoskori" />
@@ -1168,13 +1168,13 @@ function Cart() {
             type="button"
             className="cart-topbar__back"
             aria-label="Takaisin"
-            onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))}
+            onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/ravintolat'))}
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M12 5 7 10l5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-          <Link to="/" className="cart-topbar__logo" aria-label="Bidrop etusivulle">
+          <Link to="/ravintolat" className="cart-topbar__logo" aria-label="Bidrop etusivulle">
             <DelivoLogo />
           </Link>
           <AccountMenu currentPath="/ostoskori" />
@@ -2058,7 +2058,7 @@ function Cart() {
             {/* Pieni harmaa nuoli vasemmassa yläkulmassa etusivulle (käyttäjä
                 12.12.2026: ei tietä etusivulle). Tilausta voi seurata etusivun
                 Seuraa tilausta -kuplasta. */}
-            <Link to="/" className="order-radar__home" aria-label="Etusivulle">
+            <Link to="/ravintolat" className="order-radar__home" aria-label="Etusivulle">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -2158,7 +2158,7 @@ function Cart() {
               </div>
             )}
 
-            <Link to="/" className="cart-empty__cta order-done__home">
+            <Link to="/ravintolat" className="cart-empty__cta order-done__home">
               Takaisin etusivulle
             </Link>
           </div>

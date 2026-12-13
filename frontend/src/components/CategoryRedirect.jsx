@@ -8,7 +8,7 @@ import { listPageHref } from '../lib/listPage.js'
 export default function CategoryRedirect() {
   const { slug } = useParams()
   const name = CATEGORY_NAMES.find((n) => categorySlug(n) === slug)
-  if (!name) return <Navigate to="/" replace />
+  if (!name) return <Navigate to="/ravintolat" replace />
   const title = CATEGORY_SHORT_LABELS[name] ?? name
   return <Navigate to={listPageHref(name, title)} replace />
 }

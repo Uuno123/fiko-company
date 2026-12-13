@@ -13,7 +13,7 @@ import './AuthForm.css'
 // työpöydällä omana sivunaan. onDone(osoite) kirjautumisen jälkeen.
 function Login({ onDone }) {
   const location = useLocation()
-  const redirectTo = location.state?.from || '/'
+  const redirectTo = location.state?.from || '/ravintolat'
 
   const [mode, setMode] = useState('login') // 'login' | 'forgot'
   // Ensimmäisellä ruudulla kysytään vain sähköposti (kuten lopullisessa

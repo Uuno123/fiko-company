@@ -12,7 +12,7 @@ import './HomeSidebar.css'
 // kirjautumislinkki. Kumppani-, tarjous- ja
 // ilmaisen kuljetuksen linkit poistettu (käyttäjän pyynnöt 6.11.2026).
 const MAIN_LINKS = [
-  { to: '/', label: 'Koti', icon: House, end: true },
+  { to: '/ravintolat', label: 'Koti', icon: House, end: true },
   // Ei tyhjälle hakusivulle (käyttäjän palaute 6.11.2026): kaikki ravintolat
   // suodattimineen, kuten Woltin/DoorDashin "Browse all".
   { to: listPageHref('Kaikki ravintolat', 'Kaikki ravintolat'), label: 'Selaa kaikkia', icon: TextSearch },

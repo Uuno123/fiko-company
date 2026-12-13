@@ -23,7 +23,7 @@ function SettingsProfile() {
 
   async function handleSignOut() {
     await signOut()
-    navigate('/')
+    navigate('/ravintolat')
   }
 
   function openEditor(field) {

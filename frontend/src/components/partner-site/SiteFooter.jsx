@@ -36,7 +36,7 @@ function SiteFooter({ lang }) {
               <Link to="/kumppani/kirjaudu">{t.footer.login}</Link>
             </li>
             <li>
-              <Link to="/">{t.footer.orderFood}</Link>
+              <Link to="/ravintolat">{t.footer.orderFood}</Link>
             </li>
           </ul>
         </div>
