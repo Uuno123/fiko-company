@@ -683,3 +683,280 @@
 
 
 
+
+/* Ei erillistä yläpalkkia (käyttäjä 13.12.2026): palkki kelluu yläosan päällä
+   läpinäkyvänä, ja kuvitukset jatkuvat sivun yläreunaan asti. */
+.landing {
+  position: relative;
+}
+
+.landing-topbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  background: transparent;
+}
+
+.landing-topbar + .landing-hero {
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+}
+
+/* Kuvitukset hieman sivuun, etteivät ne jää logon ja nappien alle. */
+.landing-art--pizza {
+  top: -11vw;
+  left: -13vw;
+}
+
+.landing-art--fries {
+  top: 64px;
+  right: 1.5vw;
+}
+
+@media (max-width: 600px) {
+  .landing-art--pizza { top: -40px; left: -110px; width: 170px; }
+  .landing-art--fries { top: 70px; right: -24px; width: 80px; }
+}
+
+@media (max-width: 600px) {
+  .landing-art--pizza { top: 74px; left: -96px; width: 160px; }
+  .landing-art--fries { top: 78px; right: -22px; width: 78px; }
+}
+
+/* Avainsana punaisella (13.12.2026). */
+.landing-hero__accent {
+  color: var(--delivo-orange);
+}
+
+/* Pizza yläpalkin alapuolelle, ettei se jää hamburgerin alle (13.12.2026). */
+@media (min-width: 601px) {
+  .landing-art--pizza {
+    top: 84px;
+    left: -12vw;
+  }
+}
+
+
+/* Nykyinen sijainti -nappi kentässä (13.12.2026): pieni harmaa pyöreä nappi. */
+.landing-address__field .landing-address__locate {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f1f1ef;
+  color: var(--delivo-black);
+}
+
+.landing-address__field .landing-address__locate:hover:not(:disabled) {
+  background: #e7e7e4;
+}
+
+@media (max-width: 600px) {
+  .landing-address__field .landing-address__locate {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 1;
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  .landing-address__field input {
+    padding-right: 56px;
+  }
+}
+
+/* Kuvitukset tasapainoon (13.12.2026): pizza vasemmalla ylhäällä, ranskalaiset
+   oikealla ylhäällä, burgeri vasemmalla alhaalla ja pienempi kulho oikealla
+   alhaalla - kaikki suunnilleen samankokoisia, ei leikkaudu pahasti. */
+@media (min-width: 601px) {
+  .landing-art--pizza { top: 96px; left: -6vw; width: clamp(200px, 22vw, 400px); }
+  .landing-art--fries { top: 90px; right: 5vw; width: clamp(130px, 13vw, 230px); }
+  .landing-art--burger { bottom: 4vh; left: 6vw; width: clamp(170px, 17vw, 300px); }
+  .landing-art--noodles { right: -4vw; bottom: -6vw; width: clamp(220px, 23vw, 410px); }
+}
+
+/* Logon ja hamburgerin hover samoin kuin /ravintolat-sivulla (13.12.2026). */
+.landing-hero__logo {
+  transform-origin: left center;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.landing-hero__logo:hover,
+.landing-hero__logo:focus-visible {
+  transform: scale(1.05);
+}
+
+.landing-hero__logo:active {
+  transform: scale(0.97);
+}
+
+.landing-hero__menu {
+  border-radius: 50%;
+  transition: background 0.15s ease;
+}
+
+.landing-hero__menu:hover {
+  background: #f1f2f4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero__logo,
+  .landing-hero__logo:hover,
+  .landing-hero__logo:active {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Oikea ruokakuva taustalla (13.12.2026): tumma yläosa, valkoinen teksti,
+   punainen avainsana ja nappi. Piirretyt kuvitukset poistettu. */
+.landing-hero--photo {
+  background: #1d1916 url('/hero-desktop.webp') center / cover no-repeat;
+  color: #fff;
+}
+
+.landing-hero--photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 48%, rgba(20, 16, 14, 0.55), rgba(20, 16, 14, 0) 70%);
+  pointer-events: none;
+}
+
+.landing-hero--photo .landing-hero__lead {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.landing-hero--photo .landing-address__field {
+  border-color: transparent;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+}
+
+.landing-hero--photo .landing-address__error {
+  color: #fff;
+}
+
+.landing-hero--photo .landing-account {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.landing-hero--photo .landing-account a {
+  color: #fff;
+}
+
+/* Yläpalkki valkoisena tumman kuvan päällä. */
+.landing-topbar .landing-hero__logo,
+.landing-topbar .landing-hero__menu {
+  color: #fff;
+}
+
+.landing-topbar .landing-hero__menu:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.landing-topbar .landing-auth .landing-auth__login {
+  color: #fff;
+}
+
+.landing-topbar .landing-auth .landing-auth__register {
+  background: #fff;
+  color: var(--delivo-black);
+}
+
+@media (max-width: 600px) {
+  .landing-hero--photo {
+    background-image: url('/hero-mobile.webp');
+    background-position: center;
+  }
+
+  .landing-hero--photo::before {
+    background: radial-gradient(ellipse 80% 40% at 50% 50%, rgba(20, 16, 14, 0.45), rgba(20, 16, 14, 0) 75%);
+  }
+}
+
+
+
+/* Tummalla kuvalla kirkkaampi punainen ilman laatikkoa (13.12.2026). */
+.landing-hero--photo .landing-hero__accent,
+.landing-hero--photo .landing-hero__dot {
+  color: #ff3b44;
+}
+
+/* ---- Loppusivu (13.12.2026): jatkaa hero-kuvan tummaa sävyä. ---- */
+.landing {
+  background: #1a1614;
+}
+
+/* Kuvan alareuna liukuu taustaan, ettei synny kovaa rajaa. */
+.landing-hero--photo::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 140px;
+  background: linear-gradient(to bottom, rgba(26, 22, 20, 0), #1a1614);
+  pointer-events: none;
+}
+
+.landing-kicker {
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.landing-h2 {
+  margin: 0;
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--delivo-black);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.landing-btn:hover {
+  transform: translateY(-1px);
+}
+
+.landing-textlink {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.landing-textlink:hover {
+  color: #fff;
+}
+
+.landing .site-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #1a1614;
+}
+

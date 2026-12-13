@@ -78,7 +78,7 @@ function Noodles() {
     <svg viewBox="0 0 360 360" className="landing-art landing-art--noodles" aria-hidden="true">
       <circle cx="194" cy="194" r="150" fill={SHADOW} />
       <circle cx="180" cy="180" r="150" fill="#f3f1ec" />
-      <circle cx="180" cy="180" r="150" fill="none" stroke="#2f6fd6" strokeWidth="6" strokeDasharray="14 10" opacity="0.5" />
+      <circle cx="180" cy="180" r="137" fill="none" stroke="#e6e2d8" strokeWidth="4" />
       <circle cx="180" cy="180" r="122" fill="#f08a3c" />
       {/* Nuudelit. */}
       <path d="M90 170c30-30 60 30 90 0s60 30 90 0M84 200c30-30 60 30 90 0s60 30 90 0M100 140c26-26 52 26 78 0s52 26 78 0M110 230c24-24 48 24 72 0s48 24 72 0" stroke="#ffd774" strokeWidth="9" fill="none" strokeLinecap="round" />
@@ -98,19 +98,9 @@ function Noodles() {
   )
 }
 
-// Punaiset pisteet taustalla, kuin logon i:n piste (13.12.2026). [x %, y %, koko px]
-const DOTS = [
-  [24, 18, 14], [19, 62, 18], [36, 82, 10], [8, 52, 9], [27, 92, 7],
-  [70, 16, 10], [78, 40, 16], [66, 74, 8], [88, 58, 9], [74, 90, 12],
-  [56, 88, 9], [92, 30, 7], [12, 34, 7],
-]
-
 export default function LandingIllustrations() {
   return (
     <div className="landing-illus" aria-hidden="true">
-      {DOTS.map(([x, y, size]) => (
-        <span key={`${x}-${y}`} className="landing-dot" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size }} />
-      ))}
       <Pizza />
       <Fries />
       <Burger />
