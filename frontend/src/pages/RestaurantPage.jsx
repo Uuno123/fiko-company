@@ -16,7 +16,7 @@ import { getRestaurantById } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favorites.js'
 import { useCart } from '../lib/CartContext.jsx'
-import { DELIVERY_PRICE_RANGE, formatEtaRange } from '../lib/delivery.js'
+import { DELIVERY_PRICE_FROM, formatEta } from '../lib/delivery.js'
 import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
@@ -340,7 +340,8 @@ function RestaurantPage() {
     const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
     nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
   }, [shownCategory])
-  const etaRange = formatEtaRange(restaurant?.pickup_estimate_minutes)
+  // Yksi aika aikavälin sijaan, kuten korteissa (käyttäjä 14.12.2026).
+  const etaRange = formatEta(restaurant?.pickup_estimate_minutes)
   const distance = restaurant ? formatDistance(restaurantDistanceKm(restaurant, deliveryAddress)) : null
 
   // Korostaa välilehden sen osion mukaan, jonka kohdalla ollaan: viimeinen osio,
@@ -614,7 +615,7 @@ function RestaurantPage() {
                   <span className={restaurant.free_delivery ? 'is-free' : undefined}>
                     <Bike size={15} strokeWidth={2.2} aria-hidden="true" />
                     {/* Sama hintatarjous-sanamuoto kuin etusivun korteissa (4.11.2026). */}
-                    {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Tarjoa kuljetuksesta ${DELIVERY_PRICE_RANGE}`}
+                    {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
                   </span>
                 </p>
                 {/* Sama tarjousmerkki kuin etusivun kortissa (käyttäjän pyyntö

@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   bidText: { marginTop: 4, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: '#6b4a3c' },
   bidScale: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   bidPrice: { fontFamily: fonts.semibold, fontSize: 12.5, color: colors.black, fontVariant: ['tabular-nums'] },
-  bidTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(244, 80, 30, 0.2)', justifyContent: 'center' },
+  bidTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(227, 38, 47, 0.2)', justifyContent: 'center' },
   bidFill: { width: '38%', height: 4, borderRadius: 2, backgroundColor: colors.orange },
   bidKnob: {
     position: 'absolute',

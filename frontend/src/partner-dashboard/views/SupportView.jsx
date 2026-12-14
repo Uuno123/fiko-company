@@ -1,13 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ChevronDown, FileText, Mail } from 'lucide-react'
+import { ChevronDown, Mail } from 'lucide-react'
 import { Card, PageHeader } from '../ui.jsx'
-
-// Kumppanisivun ehdot ja hinnasto (/kumppanina/ehdot ja /kumppanina#hinnat).
-const SUPPORT_LINKS = [
-  { to: '/kumppanina/ehdot', label: 'Ravintolaehdot' },
-  { to: '/kumppanina#hinnat', label: 'Paketit ja hinnasto' },
-]
 
 const TOPICS = [
   {
@@ -70,17 +63,6 @@ export default function SupportView() {
                 <span className="pd-muted">tuki@bidrop.fi · vastaamme arkisin saman päivän aikana</span>
               </span>
             </a>
-          </Card>
-          <Card title="Sopimukset">
-            <ul className="pd-list">
-              {SUPPORT_LINKS.map((link) => (
-                <li key={link.to}>
-                  <Link className="pd-inline" to={link.to}>
-                    <FileText size={17} strokeWidth={1.75} aria-hidden="true" /> {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </Card>
         </div>
       </div>

@@ -116,7 +116,7 @@ export default function OffersScreen() {
     <View>
       <View style={[styles.hero, { paddingTop: insets.top + 64 }]}>
         <Text style={styles.title}>
-          Tarjoukset<Text style={{ color: colors.orange }}>.</Text>
+          Tarjoukset<Text style={{ color: colors.orange, fontFamily: fonts.heading, fontSize: 52 }}>.</Text>
         </Text>
         <Text style={styles.subtitle}>Kuopion kovimmat edut yhdessä paikassa.</Text>
       </View>

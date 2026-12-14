@@ -4,7 +4,6 @@ import MainHeader from './MainHeader.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useIsMobile } from '../lib/useIsMobile.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
-import { initialsFor } from '../lib/initials.js'
 import './SettingsLayout.css'
 
 const NAV = [
@@ -69,7 +68,6 @@ function SettingsLayout({ title, description, children, variant, backTo }) {
             {/* Tervehdys ilman profiilikuvaa, kuten puhelimen tilisivulla
                 (käyttäjän pyyntö 31.10.2026: ei oranssia). */}
             <div className="account-side__identity">
-              <span className="brand-avatar brand-avatar--lg" aria-hidden="true">{initialsFor(customer)}</span>
               <span className="account-side__name">{firstName ? `Hei, ${firstName}` : 'Hei'}</span>
               <span className="account-side__email">{customer?.email}</span>
             </div>

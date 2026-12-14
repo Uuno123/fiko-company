@@ -17,13 +17,6 @@ const COLUMNS = [
     ],
   },
   {
-    title: 'Kumppanit',
-    links: [
-      { to: '/kumppanina', label: 'Ravintoloille' },
-      { to: '/kumppanina/kuljettajat', label: 'Kuljettajaksi' },
-    ],
-  },
-  {
     title: 'Tili',
     links: [
       { to: '/login', label: 'Kirjaudu' },

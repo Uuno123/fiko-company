@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FlatList, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { FlatList, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { ArrowRight } from 'lucide-react-native'
 import RestaurantCard from './RestaurantCard'
@@ -28,7 +28,7 @@ function ArrowButton({ onPress, light = false }) {
       accessibilityRole="button"
       accessibilityLabel="Näytä kaikki"
     >
-      <ArrowRight size={17} strokeWidth={2.4} color={colors.orange} />
+      <ArrowRight size={17} strokeWidth={2.4} color={light ? colors.black : colors.orange} />
     </Pressable>
   )
 }
@@ -42,7 +42,11 @@ function CardRail({ items, cardWidth, onOpen, inset = SIDE, large = false, heigh
       keyExtractor={(item) => String(item.id ?? item.name)}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ paddingHorizontal: inset, gap: GAP }}
+      // Jokainen pyyhkäisy siirtää tasan yhden kortin ja pysähtyy kortin reunaan
+      // (käyttäjä 14.12.2026: yksi kortti / pyyhkäisy, kuten App Store).
       snapToInterval={cardWidth + GAP}
+      snapToAlignment="start"
+      disableIntervalMomentum
       decelerationRate="fast"
       renderItem={({ item }) => (
         <RestaurantCard
@@ -57,11 +61,12 @@ function CardRail({ items, cardWidth, onOpen, inset = SIDE, large = false, heigh
 }
 
 // Tavallinen rivi: otsikko, nuolinappi ja vaakaan vierivät kortit.
-export function HomeRow({ section, onOpen, onSeeAll }) {
+export function HomeRow({ section, onOpen, onSeeAll, first = false }) {
   const { width } = useWindowDimensions()
-  const cardWidth = Math.round(width * 0.651)
+  // Hieman pienemmät kortit (käyttäjä 14.12.2026: 0,651 liian iso, 0,5 liian pieni, 0,58 hitusen kapea).
+  const cardWidth = Math.round(width * 0.61)
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, first && styles.rowFirst]}>
       <View style={styles.rowHead}>
         <SectionTitle title={section.title} style={styles.rowTitle} />
         <ArrowButton onPress={onSeeAll} />
@@ -76,7 +81,7 @@ export function HomeRow({ section, onOpen, onSeeAll }) {
 export function DealPanel({ section, onOpen, onSeeAll }) {
   const { width } = useWindowDimensions()
   const panelWidth = width
-  const cardWidth = Math.round((width - SIDE * 2) * 0.85)
+  const cardWidth = Math.round((width - SIDE * 2) * 0.8)
   const isDeals = section.type === 'deals'
   // Taustan koko mitataan paneelista: puhelimella prosenttikokoinen Svg
   // laskettiin ennen paneelin lopullista korkeutta, jolloin persikkatausta jäi
@@ -95,19 +100,23 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         preserveAspectRatio="none"
       >
         <Defs>
-          <LinearGradient id={`panel-${section.key}`} x1="0" y1="0" x2="0.35" y2="1">
-            <Stop offset="0" stopColor="#ffe1d2" />
-            <Stop offset="1" stopColor="#ffbf9f" />
+          {/* Sama liukuväri kuin webissä: 160deg #ffd2d4 -> #ff9fa4 (14.12.2026). */}
+          <LinearGradient id={`panel-${section.key}`} x1="0.33" y1="0" x2="0.67" y2="1">
+            <Stop offset="0" stopColor="#ffd2d4" />
+            <Stop offset="1" stopColor="#ff9fa4" />
           </LinearGradient>
         </Defs>
         <Rect x={0} y={0} width={panelWidth} height={panelHeight} fill={`url(#panel-${section.key})`} />
       </Svg>
       <View style={styles.panelHead}>
         <View style={{ flexShrink: 1 }}>
-          <BidropLogo size={14} style={{ marginLeft: -5 }} />
+          {/* Logon B samaan linjaan otsikon kanssa (14.12.2026): puhelimella logo alkaa
+              reunasta (polku x = 0), web-käännöksessä piirtyy n. 5,6 px oikealle. */}
+          <BidropLogo size={14} style={{ marginLeft: Platform.OS === 'web' ? -5.6 : 0 }} />
           <SectionTitle title={section.title} style={styles.panelTitle} dot={!isDeals} />
         </View>
-        {!isDeals ? <ArrowButton onPress={onSeeAll} light /> : null}
+        {/* Nuoli kaikissa paneeleissa kuten webissä; Katso kaikki tarjoukset -nappi poistettu (14.12.2026). */}
+        <ArrowButton onPress={onSeeAll} light />
       </View>
       <CardRail
         items={section.items}
@@ -115,23 +124,18 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         onOpen={onOpen}
         inset={SIDE}
         large
-        height={Math.ceil(cardWidth / 1.75) + 84}
+        // Pilleri on nyt kuvan sisällä, joten korkeus = kuva + nimi + tietorivi (14.12.2026).
+        height={Math.ceil(cardWidth / 1.75) + 50}
       />
-      {isDeals ? (
-        <Pressable
-          onPress={onSeeAll}
-          style={({ pressed }) => [styles.panelButton, pressed && styles.arrowPressed]}
-          accessibilityRole="button"
-        >
-          <Text style={styles.panelButtonText}>Katso kaikki tarjoukset</Text>
-        </Pressable>
-      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  row: { marginTop: 38 },
+  // Ohut jakoviiva rivien välissä kuten webissä (#ececea, 14.12.2026).
+  row: { marginTop: 22, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: '#ececea' },
+  // Ensimmäinen rivi yhtä lähellä kategorioita kuin webissä (n. 21 px), ei viivaa.
+  rowFirst: { marginTop: 12, paddingTop: 0, borderTopWidth: 0 },
   rowHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -140,9 +144,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIDE,
     marginBottom: 15,
   },
-  title: { fontFamily: fonts.headingBold, fontSize: 20.5, letterSpacing: -0.4, color: '#2a1b12' },
+  title: { fontFamily: fonts.headingBold, fontSize: 20.5, lineHeight: 26, letterSpacing: -0.4, color: '#2a1b12' },
   rowTitle: { flexShrink: 1 },
-  dot: { color: colors.orange },
+  // Isompi piste otsikon perässä (käyttäjä 14.12.2026).
+  dot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 28 },
   arrow: {
     width: 32,
     height: 32,
@@ -151,12 +156,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: colors.orangeSoft,
   },
-  arrowLight: { backgroundColor: 'rgba(255, 255, 255, 0.7)' },
+  // Tarjouspaneelin nuoli kuten webissä: vaaleanharmaa pohja, musta nuoli.
+  arrowLight: { backgroundColor: '#f4f4f2' },
   arrowPressed: { opacity: 0.7 },
   panel: {
     marginTop: 44,
     paddingTop: 26,
-    paddingBottom: 26,
+    paddingBottom: 20,
   },
   panelHead: {
     flexDirection: 'row',
@@ -166,14 +172,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: SIDE,
     marginBottom: 16,
   },
-  panelTitle: { marginTop: 5, fontSize: 22.5 },
-  panelButton: {
-    alignItems: 'center',
-    marginTop: 18,
-    marginHorizontal: SIDE,
-    paddingVertical: 11,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.6)',
-  },
-  panelButtonText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.black },
+  panelTitle: { marginTop: 5, fontSize: 22.5, lineHeight: 28 },
 })

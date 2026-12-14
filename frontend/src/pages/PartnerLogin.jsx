@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import PartnerHeader from '../components/PartnerHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
@@ -86,13 +86,6 @@ function PartnerLogin() {
               {status === 'submitting' ? 'Kirjaudutaan...' : 'Kirjaudu sisään'}
             </button>
           </form>
-
-          <p className="auth-footer">
-            Etkö ole vielä kumppani? <Link to="/kumppanina/hae">Jätä kumppanuushakemus</Link>
-          </p>
-          <p className="auth-footer">
-            <Link to="/kumppanina">← Takaisin kumppani-infoon</Link>
-          </p>
         </div>
       </main>
 

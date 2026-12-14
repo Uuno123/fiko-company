@@ -6987,13 +6987,15 @@
   .page--home .home-cats .home-cat-tile__label {
     width: 100%;
     text-align: center !important;
-    white-space: pre-line;
+    white-space: nowrap;
     overflow: visible !important;
     text-overflow: clip !important;
     max-width: none !important;
-    font-family: Nunito, Inter, sans-serif !important;
+    /* Bidropin otsikkofontti (käyttäjä 14.12.2026: vaihda fontti). */
+    font-family: 'Bricolage Grotesque', var(--font-display), sans-serif !important;
     font-size: 0.8rem !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
     color: #111 !important;
     line-height: 1.2 !important;
   }
@@ -7019,4 +7021,50 @@
   color: #fff;
   font: 800 0.68rem/14px Nunito, Inter, sans-serif !important;
   text-align: center;
+}
+
+/* Kategoriat ilman laatikoita (käyttäjä 14.12.2026): isommat kuvakkeet,
+   pehmeä varjo kuvakkeen alla, painettaessa pieni pomppu. Ilmainen kuljetus
+   punaisella tekstillä, koska se on tarjous eikä ruokalaji. */
+@media (max-width: 780px) {
+  .page--home .home-cats {
+    gap: 14px !important;
+  }
+
+  .page--home .home-cats .home-cat-tile {
+    gap: 6px !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .page--home .home-cats .home-cat-tile__art {
+    position: relative;
+    isolation: isolate;
+    width: 58px !important;
+    height: 58px !important;
+  }
+
+  .page--home .home-cats .home-cat-tile__art::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 70%;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 70%);
+    transform: translateX(-50%);
+    z-index: -1;
+  }
+
+  .page--home .home-cats .home-cat-tile__art img {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  }
+
+  .page--home .home-cats .home-cat-tile:active .home-cat-tile__art img {
+    transform: translateY(-3px) scale(1.06) !important;
+  }
+
+  .page--home .home-cats .home-cat-tile[href*='Ilmai'] .home-cat-tile__label {
+    color: var(--delivo-orange) !important;
+  }
 }

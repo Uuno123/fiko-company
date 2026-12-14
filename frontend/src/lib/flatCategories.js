@@ -5,8 +5,6 @@ import { listPageHref } from './listPage.js'
 // Ilmainen kuljetus vie samaan listaan kuin etusivun Ilmaiset kuljetukset -rivi.
 const TILES = [
   { label: 'Pizzat', icon: '/category-pizza-flat-3.webp', category: 'Kebab & Pizza' },
-  // Rivinvaihto: etusivun rivissä kahdelle riville (pre-line), muualla yhdellä.
-  { label: 'Ilmainen\nkuljetus', icon: '/category-free-delivery-flat.webp', to: listPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset') },
   // scale: täyteläinen kuva pienemmäksi, jotta näyttää yhtä isolta kuin muut.
   { label: 'Burgerit', icon: '/category-burger-flat-2.webp', category: 'Burgerit', scale: 0.82 },
   { label: 'Siivet', icon: '/category-chicken-flat-2.webp', category: 'Wingsit' },
@@ -16,6 +14,8 @@ const TILES = [
   { label: 'Pastat', icon: '/category-italian-flat-2.webp', category: 'Italialainen' },
   { label: 'Burritot', icon: '/category-mexican-flat-2.webp', category: 'Tacot' },
   { label: 'Vartaat', icon: '/category-greek-flat-3.webp', category: 'Kreikkalainen' },
+  // Rivin lopussa, ettei leveä nimi tee isoa väliä ensimmäiseen näkymään (14.12.2026).
+  { label: 'Ilmainen kuljetus', icon: '/category-free-delivery-flat.webp', to: listPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset') },
 ]
 
 export const FLAT_CATEGORY_TILES = TILES.map((tile) => ({

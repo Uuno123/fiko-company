@@ -493,3 +493,47 @@
   font-weight: 800;
   letter-spacing: 0.01em;
 }
+
+/* Punainen pallo liian räikeä ja AI (käyttäjä 14.12.2026): hillitty harmaa
+   pallo ja tumma teksti, sama harmaa kuin muissa pyöreissä napeissa. */
+.site-header .account-menu__trigger .account-menu__avatar,
+.account-menu__trigger .account-menu__avatar {
+  background: var(--round-button-bg, #f1f2f4) !important;
+  color: var(--delivo-black) !important;
+  box-shadow: none !important;
+  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.account-menu__trigger:hover .account-menu__avatar {
+  filter: none;
+  background: #e6e7ea !important;
+}
+
+/* Musta henkilökuvake ilman taustaa nimikirjainten sijaan (käyttäjä 14.12.2026). */
+.account-menu__trigger .account-menu__avatar,
+.site-header .account-menu__trigger .account-menu__avatar {
+  display: none !important;
+}
+
+.account-menu__trigger .account-menu__icon-avatar {
+  display: grid !important;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: none !important;
+  color: var(--delivo-black);
+  transition: background 0.15s ease;
+}
+
+.account-menu__trigger .account-menu__icon-avatar svg {
+  width: 24px;
+  height: 24px;
+}
+
+.account-menu__trigger:hover .account-menu__icon-avatar {
+  background: #f1f2f4 !important;
+}

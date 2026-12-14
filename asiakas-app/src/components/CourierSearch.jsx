@@ -435,7 +435,7 @@ const styles = StyleSheet.create({
   doneIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: colors.black },
   doneTitle: { fontFamily: fonts.semibold, fontSize: 15.5, color: colors.black },
   radarWrap: { alignItems: 'center' },
-  ring: { position: 'absolute', borderWidth: 2, borderColor: colors.orange, backgroundColor: 'rgba(244, 80, 30, 0.06)' },
+  ring: { position: 'absolute', borderWidth: 2, borderColor: colors.orange, backgroundColor: 'rgba(227, 38, 47, 0.06)' },
   logoRing: {
     borderWidth: 3,
     borderColor: '#ffffff',
