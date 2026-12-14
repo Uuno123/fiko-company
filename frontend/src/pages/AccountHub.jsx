@@ -3,7 +3,6 @@ import { Bell, ChevronRight, CreditCard, Lock, MessageCircle, ReceiptText, User 
 import SettingsLayout from '../components/SettingsLayout.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
-import { initialsFor } from '../lib/initials.js'
 import './Settings.css'
 import './AccountHub.css'
 
@@ -62,7 +61,6 @@ function AccountHub() {
     <SettingsLayout title="Tili" variant="hub">
       <Link to="/asetukset/tiedot" className="hub-profile">
         {/* Nimikirjainpallo ja tervehdys brändin tapaan (10.12.2026). */}
-        <span className="brand-avatar brand-avatar--lg" aria-hidden="true">{initialsFor(customer)}</span>
         <span className="hub-profile__who">
           <span className="hub-profile__name">{firstName ? `Hei, ${firstName}` : 'Hei'}</span>
           {customer?.email && <span className="hub-profile__line">{customer.email}</span>}

@@ -246,7 +246,7 @@ export default function CartScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 130 }}>
         <Text style={styles.title}>
-          Ostoskori<Text style={{ color: colors.orange }}>.</Text>
+          Ostoskori<Text style={{ color: colors.orange, fontFamily: fonts.heading, fontSize: 40 }}>.</Text>
         </Text>
 
         {groups.length > 1 ? (
@@ -621,7 +621,7 @@ function EmptyCart({ onBrowse, insetsTop }) {
       {/* Tyhjän korin kuva: käyttäjän 3D-ruokakassi (16.11.2026). */}
       <Image source={require('../../../assets/images/empty/cart-bag.png')} style={styles.emptyImage} resizeMode="contain" />
       <Text style={styles.emptyTitle}>
-        Kassi huutaa tyhjyyttään<Text style={{ color: colors.orange }}>.</Text>
+        Kassi huutaa tyhjyyttään<Text style={{ color: colors.orange, fontSize: 33 }}>.</Text>
       </Text>
       <Text style={styles.emptyText}>Nälkä? Hoidetaan. Valitse lähiravintola, niin täytetään tämä yhdessä.</Text>
       <Pressable onPress={onBrowse} style={({ pressed }) => [styles.emptyButton, pressed && { opacity: 0.8 }]} accessibilityRole="button">
@@ -633,7 +633,7 @@ function EmptyCart({ onBrowse, insetsTop }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  title: { marginHorizontal: SIDE, fontFamily: fonts.headingBold, fontSize: 30, letterSpacing: -0.6, color: colors.black },
+  title: { marginHorizontal: SIDE, fontFamily: fonts.headingBold, fontSize: 30, lineHeight: 37, letterSpacing: -0.6, color: colors.black },
   groupTabs: { gap: 8, paddingHorizontal: SIDE, paddingTop: 14 },
   chip: { justifyContent: 'center', height: 34, maxWidth: 240, paddingHorizontal: 13, borderRadius: 17, backgroundColor: colors.gray100 },
   chipOn: { backgroundColor: colors.black },
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
   doneButtonText: { fontFamily: fonts.semibold, fontSize: 15, color: '#ffffff' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, backgroundColor: colors.surface },
   emptyImage: { width: 180, height: 180 },
-  emptyTitle: { marginTop: 12, fontFamily: fonts.heading, fontSize: 25, letterSpacing: -0.5, color: colors.black, textAlign: 'center' },
+  emptyTitle: { marginTop: 12, fontFamily: fonts.heading, fontSize: 25, lineHeight: 31, letterSpacing: -0.5, color: colors.black, textAlign: 'center' },
   emptyText: { marginTop: 8, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.textMuted, textAlign: 'center' },
   emptyButton: { marginTop: 22, height: 44, paddingHorizontal: 22, justifyContent: 'center', borderRadius: 22, backgroundColor: colors.black },
   emptyButtonText: { fontFamily: fonts.semibold, fontSize: 14.5, color: '#ffffff' },

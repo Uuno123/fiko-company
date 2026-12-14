@@ -1,4 +1,4 @@
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { Store } from 'lucide-react'
 import PartnerHeader from './PartnerHeader.jsx'
 import { usePartnerAuth } from '../lib/PartnerAuthContext.jsx'
@@ -21,9 +21,6 @@ function NotOwnerNotice() {
               <button type="button" className="pd-btn pd-btn--secondary" onClick={() => signOut()}>
                 Kirjaudu ulos
               </button>
-              <Link to="/kumppanina/hae" className="pd-btn pd-btn--primary">
-                Jätä kumppanuushakemus
-              </Link>
             </div>
           }
         />

@@ -1,11 +1,11 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useRouter } from 'expo-router'
+import { useNavigation, useRouter } from 'expo-router'
 import { Bell, ChevronDown, Search, UserRound } from 'lucide-react-native'
 import PromoCarousel from '../../components/PromoCarousel'
-import BrandStrip from '../../components/BrandStrip'
-import WheelBanner from '../../components/WheelBanner'
+import FlatCategoryRow from '../../components/FlatCategoryRow'
+import CategoryList from '../../components/CategoryList'
 import AddressSheet from '../../components/AddressSheet'
 import { DealPanel, HomeRow } from '../../components/HomeSection'
 import { FeedEnd, HomeSkeleton } from '../../components/HomeExtras'
@@ -18,7 +18,7 @@ import { colors, fonts } from '../../theme'
 
 // Koti: header (käyttäjä, osoite, kello), hakupalkki, kuvapromo ja
 // ravintolarivit tarjouspaneeleineen (lib/homeRows.js). Ketjulogojen rivi
-// (BrandStrip) hakupalkin alla.
+// poistettu 14.12.2026 (käyttäjä: poista brändi-ikonit).
 export default function HomeScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -41,6 +41,15 @@ export default function HomeScreen() {
   // Tarjoukset avaa oman tarjoussivun (app/tarjoukset.jsx, 17.11.2026), muut haun.
   const searchFor = (q) =>
     q === 'Tarjoukset' ? router.push('/tarjoukset') : router.push({ pathname: '/haku', params: { q, t: String(Date.now()) } })
+  // Ruokakuvakkeet avaavat kategoriasivun kuten verkkosivulla (käyttäjä 14.12.2026).
+  // Näkyy Kodin headerin alla, jotta header ja alapalkki jäävät (käyttäjä 14.12.2026).
+  // Rivien nuolet avaavat saman näkymän rivin otsikolla ja ravintoloilla.
+  const [category, setCategory] = useState(null)
+  const openCategory = (q, label) => (q === 'Tarjoukset' ? router.push('/tarjoukset') : setCategory({ q, label }))
+  const closeCategory = useCallback(() => setCategory(null), [])
+  // Koti-välilehden painallus palaa kategoriasta etusivulle.
+  const navigation = useNavigation()
+  useEffect(() => navigation.addListener('tabPress', () => setCategory(null)), [navigation])
 
   return (
     <View style={styles.screen}>
@@ -88,6 +97,16 @@ export default function HomeScreen() {
         </View>
       </View>
 
+      {category ? (
+        <CategoryList
+          term={category.q}
+          title={category.label}
+          items={category.items}
+          restaurants={restaurants}
+          onBack={closeCategory}
+          onOpen={openRestaurant}
+        />
+      ) : (
       <ScrollView
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={
@@ -107,14 +126,9 @@ export default function HomeScreen() {
           <Text style={styles.searchText}>Hae ravintoloita ja ruokia</Text>
         </Pressable>
 
-        {/* Banneri ensin, ketjulogot sen alla pyöreinä (20.11.2026: eri järjestys
-            ja muoto kuin Woltin laattarivi). */}
+        {/* Ruokakategoriat hakupalkin alla, sama järjestys kuin webissä (14.12.2026). */}
         <View style={{ marginTop: 22 }}>
-          <PromoCarousel />
-        </View>
-
-        <View style={{ marginTop: 24 }}>
-          <BrandStrip onSelect={searchFor} />
+          <FlatCategoryRow onSelect={openCategory} />
         </View>
 
         {status === 'loading' ? (
@@ -126,16 +140,23 @@ export default function HomeScreen() {
             {sections.map((section, index) => (
               <Fragment key={section.key}>
                 {section.type === 'row' ? (
-                  <HomeRow section={section} onOpen={openRestaurant} onSeeAll={() => searchFor(section.seeAll)} />
+                  <HomeRow section={section} first={index === 0} onOpen={openRestaurant} onSeeAll={() => setCategory({ label: section.title, items: section.items })} />
                 ) : (
                   <DealPanel
                     section={section}
                     onOpen={openRestaurant}
-                    onSeeAll={() => searchFor(section.type === 'deals' ? 'Tarjoukset' : 'Ilmainen kuljetus')}
+                    onSeeAll={() =>
+                      section.type === 'deals' ? router.push('/tarjoukset') : setCategory({ label: section.title, items: section.items })
+                    }
                   />
                 )}
-                {/* Onnenpyörän banneri ensimmäisen rivin jälkeen: vie pyöräytyssivulle (16.11.2026). */}
-                {index === 0 ? <WheelBanner userId={session?.user?.id ?? null} onPress={() => router.push('/onnenpyora')} /> : null}
+                {/* Bannerit toisen ravintolarivin jälkeen, kuten webissä (14.12.2026). */}
+                {index === 1 ? (
+                  <View style={styles.bannerWrap}>
+                    <View style={styles.bannerDivider} />
+                    <PromoCarousel />
+                  </View>
+                ) : null}
               </Fragment>
             ))}
             {/* Loppu: ravintolat päättyvät tähän (15.11.2026). */}
@@ -143,6 +164,7 @@ export default function HomeScreen() {
           </>
         )}
       </ScrollView>
+      )}
 
       {/* Osoitteesta ensin lista: tallennetut osoitteet ja "Lisää uusi osoite" (16.11.2026). */}
       <AddressSheet
@@ -182,6 +204,9 @@ function shortAddress(full) {
 }
 
 const styles = StyleSheet.create({
+  // Bannerien yläpuolella sisennetty jakoviiva kuten webissä (14.12.2026).
+  bannerWrap: { marginTop: 22 },
+  bannerDivider: { height: StyleSheet.hairlineWidth * 2, marginHorizontal: 16, marginBottom: 18, backgroundColor: '#ececea' },
   screen: { flex: 1, backgroundColor: colors.surface },
   pressed: { opacity: 0.6 },
   siteHeader: {

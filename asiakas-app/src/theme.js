@@ -2,9 +2,10 @@
 // kuljettajasovelluksessa, jotta asiakassovellus näyttää samalta brändiltä.
 export const colors = {
   black: '#14150f',
-  orange: '#f4501e',
-  orangeDark: '#d93f10',
-  orangeSoft: '#ffece5',
+  // Bidropin punainen kuten verkkosivulla (--delivo-orange #e3262f, 14.12.2026).
+  orange: '#e3262f',
+  orangeDark: '#c41d26',
+  orangeSoft: '#fde8e9',
   surface: '#ffffff',
   textMuted: '#6c7066',
   open: '#2fae4e',

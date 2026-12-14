@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: SIZE / 2,
-    boxShadow: '0 2px 4px rgba(20, 21, 15, 0.08), 0 14px 28px -10px rgba(20, 21, 15, 0.35), 0 30px 50px -24px rgba(244, 80, 30, 0.35)',
+    boxShadow: '0 2px 4px rgba(20, 21, 15, 0.08), 0 14px 28px -10px rgba(20, 21, 15, 0.35), 0 30px 50px -24px rgba(227, 38, 47, 0.35)',
   },
   center: { alignItems: 'center', paddingHorizontal: 40 },
   number: {
