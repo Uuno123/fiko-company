@@ -1,7 +1,7 @@
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ArrowLeft, Bell, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react-native'
+import { ArrowLeft, Bell, ChevronRight, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react-native'
 import { Button } from '../../components/ui'
 import { formatDisplayAddress } from '../../../../frontend/src/lib/format'
 import { useAuth } from '../../lib/auth'
@@ -9,45 +9,73 @@ import { colors, fonts } from '../../theme'
 
 const SUPPORT = 'mailto:tuki@bidrop.fi'
 
-// Tilisivu täsmälleen kuten verkkosivun puhelimen tilisivu
-// (frontend/src/pages/AccountHub.jsx + SettingsLayout.jsx, käyttäjän pyyntö
-// 15.11.2026): yläpalkissa pyöreä takaisin-nappi ja otsikko "Tili",
-// tervehdys etunimellä (ei profiilikuvaa), sähköposti ja osoite, kevyet
-// listarivit ryhmissä ohuen viivan erottamina ja Kirjaudu ulos alhaalla.
+// Tilisivu sovelluksen näköisenä (käyttäjä 15.12.2026): iso otsikko,
+// nimi + sähköposti ilman profiilikuvaa, täysleveät rivit ja paksut harmaat
+// raidat ryhmien välissä. Ei kortteja, ympyröitä tai ikonilaattoja
+// (käyttäjä hylkäsi ne "liian AI pohjana").
 // Alasivut: app/asetukset/ (tiedot, salasana, ilmoitukset, maksutavat).
 const GROUPS = [
-  [
-    { key: 'tiedot', label: 'Omat tiedot', hint: 'Nimi, puhelin ja toimitusosoite', Icon: User, to: '/asetukset/tiedot' },
-    { key: 'salasana', label: 'Salasana', Icon: Lock, to: '/asetukset/salasana' },
-    { key: 'ilmoitukset', label: 'Ilmoitukset', hint: 'Tilausten tila ja sähköpostit', Icon: Bell, to: '/asetukset/ilmoitukset' },
-  ],
-  [
-    { key: 'tilaukset', label: 'Tilaukset', hint: 'Käynnissä olevat ja aiemmat tilaukset', Icon: ReceiptText, to: '/tilaukset' },
-    { key: 'maksutavat', label: 'Maksutavat', hint: 'Kortit ja muut maksutavat', Icon: CreditCard, to: '/asetukset/maksutavat' },
-  ],
-  [{ key: 'tuki', label: 'Ota yhteyttä', hint: 'tuki@bidrop.fi', Icon: MessageCircle, href: SUPPORT }],
+  {
+    title: 'Asetukset',
+    rows: [
+      { key: 'tiedot', label: 'Omat tiedot', hint: 'Nimi, puhelin ja osoite', Icon: User, to: '/asetukset/tiedot' },
+      { key: 'salasana', label: 'Salasana', Icon: Lock, to: '/asetukset/salasana' },
+      { key: 'ilmoitukset', label: 'Ilmoitukset', hint: 'Tilausten tila ja sähköpostit', Icon: Bell, to: '/asetukset/ilmoitukset' },
+    ],
+  },
+  {
+    title: 'Tilaaminen',
+    rows: [
+      { key: 'tilaukset', label: 'Tilaukset', hint: 'Käynnissä olevat ja aiemmat', Icon: ReceiptText, to: '/tilaukset' },
+      { key: 'maksutavat', label: 'Maksutavat', hint: 'Kortit ja muut maksutavat', Icon: CreditCard, to: '/asetukset/maksutavat' },
+    ],
+  },
+  {
+    title: 'Apu',
+    rows: [{ key: 'tuki', label: 'Ota yhteyttä', hint: 'tuki@bidrop.fi', Icon: MessageCircle, href: SUPPORT }],
+  },
 ]
 
-function TopBar({ title, onBack }) {
+function Header({ onBack }) {
   const insets = useSafeAreaInsets()
   return (
-    <View style={[styles.topbar, { paddingTop: insets.top }]}>
-      <View style={styles.topbarRow}>
-        <Pressable
-          onPress={onBack}
-          hitSlop={6}
-          style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-          accessibilityRole="button"
-          accessibilityLabel="Takaisin etusivulle"
-        >
-          <ArrowLeft size={22} strokeWidth={1.75} color={colors.black} />
-        </Pressable>
-        <Text style={styles.topbarTitle} numberOfLines={1}>
-          {title}
-        </Text>
-        <View style={{ width: 38 }} />
-      </View>
+    <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+      <Pressable
+        onPress={onBack}
+        hitSlop={6}
+        style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
+        accessibilityRole="button"
+        accessibilityLabel="Takaisin etusivulle"
+      >
+        <ArrowLeft size={22} strokeWidth={1.75} color={colors.black} />
+      </Pressable>
+      <Text style={styles.title}>
+        Tili<Text style={styles.titleDot}>.</Text>
+      </Text>
     </View>
+  )
+}
+
+function Row({ row, onPress, last }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+      accessibilityRole="button"
+    >
+      <row.Icon size={20} strokeWidth={1.7} color={colors.black} />
+      <View style={[styles.rowBody, !last && styles.rowDivider]}>
+        <View style={styles.rowText}>
+          <Text style={styles.rowLabel}>{row.label}</Text>
+          {row.hint ? (
+            <Text style={styles.rowHint} numberOfLines={1}>
+              {row.hint}
+            </Text>
+          ) : null}
+        </View>
+        <ChevronRight size={18} strokeWidth={1.8} color="#b5b5b1" />
+      </View>
+    </Pressable>
   )
 }
 
@@ -60,11 +88,15 @@ export default function AccountScreen() {
   if (!session) {
     return (
       <View style={styles.screen}>
-        <TopBar title="Tili" onBack={back} />
-        <View style={styles.content}>
-          <Text style={styles.name}>Hei!</Text>
-          <Text style={styles.line}>Kirjaudu sisään tilataksesi ja nähdäksesi tilauksesi.</Text>
-          <View style={{ gap: 10, marginTop: 24 }}>
+        <Header onBack={back} />
+        <View style={styles.guest}>
+          <Text style={styles.greeting}>
+            Hei<Text style={styles.greetingDot}>.</Text>
+          </Text>
+          <Text style={styles.guestText}>
+            Kirjaudu sisään, niin voit tilata, seurata tilauksiasi ja tallentaa osoitteesi.
+          </Text>
+          <View style={{ gap: 10, marginTop: 22 }}>
             <Button title="Kirjaudu sisään" onPress={() => router.push('/kirjautuminen')} />
             <Button title="Luo tili" variant="secondary" onPress={() => router.push('/rekisteroidy')} />
           </View>
@@ -73,7 +105,7 @@ export default function AccountScreen() {
     )
   }
 
-  const firstName = customer?.name?.trim().split(/\s+/)[0]
+  const name = customer?.name?.trim()
   const email = customer?.email || session.user.email
   const address = customer?.address ? formatDisplayAddress(customer.address) : null
 
@@ -84,47 +116,38 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.screen}>
-      <TopBar title="Tili" onBack={back} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
-        <Pressable
-          onPress={() => router.push('/asetukset/tiedot')}
-          style={({ pressed }) => [styles.profile, pressed && { opacity: 0.6 }]}
-          accessibilityRole="button"
-        >
-          <Text style={styles.name} numberOfLines={1}>
-            {firstName ? `Hei, ${firstName}!` : 'Hei!'}
+      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
+        <Header onBack={back} />
+        <View style={styles.profile}>
+          <Text style={styles.greeting} numberOfLines={1}>
+            {name ? `Hei, ${name.split(/\s+/)[0]}` : 'Hei'}
+            <Text style={styles.greetingDot}>.</Text>
           </Text>
           {email ? (
-            <Text style={styles.line} numberOfLines={1}>
+            <Text style={styles.profileLine} numberOfLines={1}>
               {email}
             </Text>
           ) : null}
           {address ? (
-            <Text style={styles.line} numberOfLines={1}>
+            <Text style={styles.profileLine} numberOfLines={1}>
               {address}
             </Text>
           ) : null}
-        </Pressable>
+          <Pressable
+            onPress={() => router.push('/asetukset/tiedot')}
+            hitSlop={8}
+            style={({ pressed }) => [styles.editWrap, pressed && { opacity: 0.5 }]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.edit}>Muokkaa tietoja</Text>
+          </Pressable>
+        </View>
 
-        {GROUPS.map((rows) => (
-          <View key={rows[0].key} style={styles.group}>
-            {rows.map((row) => (
-              <Pressable
-                key={row.key}
-                onPress={() => open(row)}
-                style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
-                accessibilityRole="button"
-              >
-                <row.Icon size={18} strokeWidth={1.8} color={colors.black} />
-                <View style={styles.rowText}>
-                  <Text style={styles.rowLabel}>{row.label}</Text>
-                  {row.hint ? (
-                    <Text style={styles.rowHint} numberOfLines={1}>
-                      {row.hint}
-                    </Text>
-                  ) : null}
-                </View>
-              </Pressable>
+        {GROUPS.map((group) => (
+          <View key={group.title} style={styles.group}>
+            <Text style={styles.groupTitle}>{group.title}</Text>
+            {group.rows.map((row, i) => (
+              <Row key={row.key} row={row} last={i === group.rows.length - 1} onPress={() => open(row)} />
             ))}
           </View>
         ))}
@@ -134,7 +157,7 @@ export default function AccountScreen() {
             await signOut()
             router.replace('/')
           }}
-          style={({ pressed }) => [styles.signOut, pressed && { transform: [{ scale: 0.97 }] }]}
+          style={({ pressed }) => [styles.signOut, pressed && styles.rowPressed]}
           accessibilityRole="button"
         >
           <Text style={styles.signOutText}>Kirjaudu ulos</Text>
@@ -146,44 +169,61 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  topbar: {
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e2e5db',
-  },
-  topbarRow: { flexDirection: 'row', alignItems: 'center', height: 56, paddingHorizontal: 9 },
   back: {
     width: 38,
     height: 38,
+    marginLeft: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 19,
-    backgroundColor: '#e2e4e8',
+    backgroundColor: '#e7e8ea',
   },
-  backPressed: { backgroundColor: '#d4d7dc' },
-  topbarTitle: {
+  backPressed: { backgroundColor: '#d9dadd' },
+  header: { flexDirection: 'row', alignItems: 'center' },
+  title: {
+    marginLeft: 12,
+    paddingBottom: 2,
+    fontFamily: fonts.headingBold,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -0.6,
+    color: colors.black,
+  },
+  titleDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 36 },
+  profile: { paddingHorizontal: 18, paddingTop: 36, paddingBottom: 26, gap: 2 },
+  greeting: { marginBottom: 6, fontFamily: fonts.headingBold, fontSize: 24, lineHeight: 29, letterSpacing: -0.4, color: colors.black },
+  greetingDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 29 },
+  profileLine: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
+  editWrap: { alignSelf: 'flex-start', marginTop: 10 },
+  edit: { fontFamily: fonts.medium, fontSize: 14, color: colors.black, textDecorationLine: 'underline' },
+  groupTitle: {
+    paddingHorizontal: 18,
+    paddingTop: 18,
+    paddingBottom: 2,
+    fontFamily: fonts.semibold,
+    fontSize: 13,
+    color: colors.textMuted,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', paddingLeft: 18 },
+  rowPressed: { backgroundColor: '#f7f7f5' },
+  rowBody: {
     flex: 1,
-    textAlign: 'center',
-    fontFamily: fonts.headingBold,
-    fontSize: 17,
-    color: colors.black,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 58,
+    marginLeft: 16,
+    paddingVertical: 11,
+    paddingRight: 16,
   },
-  content: { paddingHorizontal: 16, paddingTop: 16 },
-  profile: { gap: 2, paddingTop: 10, paddingBottom: 20 },
-  name: {
-    marginBottom: 2,
-    fontFamily: fonts.headingBold,
-    fontSize: 27,
-    lineHeight: 31,
-    letterSpacing: -0.5,
-    color: colors.black,
-  },
-  line: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
-  group: { paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#ecebe8' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 52, paddingVertical: 10 },
-  rowText: { flex: 1, minWidth: 0, gap: 1 },
-  rowLabel: { fontFamily: fonts.medium, fontSize: 15, color: colors.black },
-  rowHint: { fontFamily: fonts.regular, fontSize: 12.8, color: colors.textMuted },
-  signOut: { alignSelf: 'center', marginTop: 24, marginBottom: 8, paddingVertical: 8, paddingHorizontal: 12 },
-  signOutText: { fontFamily: fonts.medium, fontSize: 14.5, color: colors.textMuted },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: '#e6e6e3' },
+  // Selkeä täysleveä viiva ryhmien välissä (käyttäjä 15.12.2026).
+  group: { borderTopWidth: 1, borderTopColor: '#e1e1de' },
+  rowText: { flex: 1, minWidth: 0, gap: 2 },
+  rowLabel: { fontFamily: fonts.medium, fontSize: 15.7, color: colors.black },
+  rowHint: { fontFamily: fonts.regular, fontSize: 13.1, color: colors.textMuted },
+  signOut: { paddingHorizontal: 18, paddingVertical: 18, borderTopWidth: 1, borderTopColor: '#e1e1de' },
+  signOutText: { fontFamily: fonts.medium, fontSize: 15.7, color: colors.orange },
+  guest: { paddingHorizontal: 18, paddingTop: 36 },
+  guestText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
 })

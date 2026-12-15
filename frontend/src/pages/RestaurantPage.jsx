@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { BadgePercent, Bike, ChevronRight, Clock, Heart, Plus, Search, X } from 'lucide-react'
+import { Bike, ChevronRight, Clock, Heart, Plus, Search, X } from 'lucide-react'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
@@ -30,7 +30,6 @@ import {
   computeTotalDeltaCents,
   buildSelectedOptionsPayload,
 } from '../lib/menuOptions.js'
-import { offerBadge } from '../lib/offers.js'
 import { dealPercent, dealPriceCents, formatCountdown, msUntilDealsEnd } from '../lib/dailyDeals.js'
 import './RestaurantPage.css'
 
@@ -553,7 +552,10 @@ function RestaurantPage() {
                     restaurant.name?.[0]
                   )}
                 </span>
-                <h1 className="restaurant-mhead__name">{restaurant.name}</h1>
+                <h1 className="restaurant-mhead__name">
+                  {restaurant.name}
+                  <span className="restaurant-mhead__dot">.</span>
+                </h1>
                 <p className="restaurant-mhead__meta">
                   <button
                     type="button"
@@ -618,12 +620,6 @@ function RestaurantPage() {
                     {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
                   </span>
                 </p>
-                {/* Sama tarjousmerkki kuin etusivun kortissa (käyttäjän pyyntö
-                    4.11.2026: ravintolasivu yhteen sopivaksi etusivun kanssa). */}
-                <span className="restaurant-mhead__offer">
-                  <BadgePercent size={14} strokeWidth={2.4} aria-hidden="true" />
-                  {offerBadge(restaurant).text}
-                </span>
               </div>
 
               {/* Työpöytä: hakukenttä ja sydän tietojen tasolla oikealla

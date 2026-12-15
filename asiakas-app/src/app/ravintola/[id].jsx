@@ -1,10 +1,10 @@
-import { useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, Animated, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { SvgUri } from 'react-native-svg'
-import { ArrowLeft, BadgePercent, Bike, ChevronRight, Clock, Plus, Search, X } from 'lucide-react-native'
+import { ArrowLeft, Bike, ChevronRight, Clock, Plus, Search, X } from 'lucide-react-native'
 import { FadeImage } from '../../components/RestaurantCard'
 import { ScoreSmiley } from '../../components/Smiley'
 import ItemSheet from '../../components/ItemSheet'
@@ -12,11 +12,11 @@ import ReviewsSheet from '../../components/ReviewsSheet'
 import { getDemoReviews } from '../../../../frontend/src/lib/demoReviews'
 import DealPrice from '../../components/DealPrice'
 import { brandLogoFor } from '../../../../frontend/src/lib/brandLogos'
-import { DELIVERY_PRICE_RANGE, formatEtaRange } from '../../../../frontend/src/lib/delivery'
+import { DELIVERY_PRICE_FROM, formatEta } from '../../../../frontend/src/lib/delivery'
+import { getTodayHours } from '../../../../frontend/src/lib/openingHours'
 import { formatDistance, restaurantDistanceKm } from '../../../../frontend/src/lib/distance'
 import { formatDisplayAddress, formatPrice } from '../../../../frontend/src/lib/format'
 import { formatStars } from '../../../../frontend/src/lib/score'
-import { offerBadge } from '../../../../frontend/src/lib/offers'
 import { useRestaurant } from '../../lib/restaurant'
 import { imageUri } from '../../lib/restaurants'
 import { groupCount, groupTotalCents, useCart } from '../../lib/cart'
@@ -29,6 +29,9 @@ const SIDE = 16
 const BANNER_RATIO = 2
 // Takaisin-nappi pienempänä (käyttäjän pyyntö 17.11.2026).
 const BACK = 34
+// Vieritettäessä oma valkoinen header nuolelle ja haulle, välilehdet sen alla (15.12.2026).
+const HEADER = 52
+const TABS_GAP = 16 // tabsBar.marginTop
 const webOutline = Platform.select({ web: { outlineStyle: 'none' }, default: null })
 
 // Ravintolasivu (käyttäjän pyyntö 17.11.2026: "samat kuin webissä"): kuva,
@@ -48,6 +51,8 @@ export default function RestaurantScreen() {
   const [openItem, setOpenItem] = useState(null)
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const [query, setQuery] = useState('')
+  // Ruokalistan haku ylhäällä olevasta hakuikonista kuten verkkosivulla (käyttäjä 15.12.2026).
+  const [searchOpen, setSearchOpen] = useState(false)
   const [activeCategory, setActiveCategory] = useState(null)
   const scrollRef = useRef(null)
   const sectionY = useRef({})
@@ -55,6 +60,11 @@ export default function RestaurantScreen() {
   // Välilehdet kiinni ylhäällä: valkoinen tausta kellon alle ja tilaa takaisin-napille.
   const stickyY = useRef(0)
   const [stuck, setStuck] = useState(false)
+  // Kiinteä header liukuu ja häivyttyy esiin (käyttäjä 15.12.2026).
+  const barAnim = useRef(new Animated.Value(0)).current
+  useEffect(() => {
+    Animated.timing(barAnim, { toValue: stuck ? 1 : 0, duration: 200, useNativeDriver: Platform.OS !== 'web' }).start()
+  }, [stuck, barAnim])
 
   const items = useMemo(
     () => (restaurant?.menu_items ?? []).filter((item) => !query.trim() || matches(item, query)),
@@ -105,8 +115,20 @@ export default function RestaurantScreen() {
       ? `${pseudoReviewCount(restaurant.id)}+ arviota`
       : `${reviewTotal} ${reviewTotal === 1 ? 'arvio' : 'arviota'}`
   const brand = brandLogoFor(restaurant.name)
-  const badge = offerBadge(restaurant)
-  const eta = formatEtaRange(restaurant.pickup_estimate_minutes)
+  // Samat tekstit kuin verkkosivulla (käyttäjä 15.12.2026): yksi aika,
+  // "Toimitusmaksu alk. 1,99 €" ja "Avoinna · sulkeutuu klo 23.00".
+  const eta = formatEta(restaurant.pickup_estimate_minutes)
+  const hoursText = (() => {
+    const hours = getTodayHours(restaurant.opening_hours)
+    const valid = hours && !hours.closed && hours.open && hours.close
+    const fi = (t) => t.replace(':', '.')
+    if (restaurant.is_open === false) {
+      const now = new Date()
+      const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+      return valid && nowHm < hours.open ? `avautuu klo ${fi(hours.open)}` : null
+    }
+    return valid ? `sulkeutuu klo ${fi(hours.close)}` : null
+  })()
   const address = selected ? { lat: selected.lat, lng: selected.lng } : null
   const km = restaurantDistanceKm(restaurant, address)
   const group = groups.find((g) => g.restaurantId === restaurant.id)
@@ -115,14 +137,36 @@ export default function RestaurantScreen() {
   function jumpTo(category) {
     setActiveCategory(category)
     const y = sectionY.current[category]
-    // Välilehtipalkki (n. 52 px) jää kiinni ylös osion päälle.
-    if (y != null) scrollRef.current?.scrollTo({ y: menuY.current + y - 60, animated: true })
+    // Header ja välilehtipalkki jäävät kiinni ylös osion päälle.
+    if (y != null) scrollRef.current?.scrollTo({ y: menuY.current + y - (insets.top + HEADER + 54), animated: true })
+  }
+
+  function renderTabs() {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
+        {sections.map(([name]) => {
+          const on = (activeCategory ?? sections[0]?.[0]) === name
+          return (
+            <Pressable
+              key={name}
+              onPress={() => jumpTo(name)}
+              style={[styles.tab, on && styles.tabOn]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+            >
+              <Text style={[styles.tabText, on && styles.tabTextOn]}>{name}</Text>
+            </Pressable>
+          )
+        })}
+      </ScrollView>
+    )
   }
 
   function onScroll(e) {
-    const isStuck = e.nativeEvent.contentOffset.y >= stickyY.current - 1
+    // Kiinni, kun välilehdet ovat nousseet headerin alareunaan.
+    const isStuck = e.nativeEvent.contentOffset.y >= stickyY.current - (insets.top + HEADER) - 1
     if (isStuck !== stuck) setStuck(isStuck)
-    const y = e.nativeEvent.contentOffset.y + 70 - menuY.current
+    const y = e.nativeEvent.contentOffset.y + insets.top + HEADER + 64 - menuY.current
     let current = sections[0]?.[0] ?? null
     for (const [name] of sections) if ((sectionY.current[name] ?? Infinity) <= y) current = name
     if (current !== activeCategory) setActiveCategory(current)
@@ -133,7 +177,6 @@ export default function RestaurantScreen() {
       <StatusBar style="dark" />
       <ScrollView
         ref={scrollRef}
-        stickyHeaderIndices={[1]}
         onScroll={onScroll}
         scrollEventThrottle={32}
         keyboardShouldPersistTaps="handled"
@@ -155,7 +198,10 @@ export default function RestaurantScreen() {
                 <Text style={styles.logoLetter}>{restaurant.name?.[0]}</Text>
               )}
             </View>
-            <Text style={styles.name}>{restaurant.name}</Text>
+            <Text style={styles.name}>
+              {restaurant.name}
+              <Text style={styles.nameDot}>.</Text>
+            </Text>
             {/* Arvio linkkinä: avaa arvostelut (käyttäjän pyyntö 17.11.2026). */}
             <Pressable
               onPress={() => setReviewsOpen(true)}
@@ -186,7 +232,10 @@ export default function RestaurantScreen() {
                   .join(' · ')}
               </Text>
             ) : null}
-            <Text style={[styles.hours, closed && { color: colors.offerRed }]}>{closed ? 'Suljettu' : 'Avoinna'}</Text>
+            <Text style={[styles.hours, closed && { color: colors.offerRed }]}>
+              {closed ? 'Suljettu' : 'Avoinna'}
+              {hoursText ? <Text style={styles.hoursMuted}> · {hoursText}</Text> : null}
+            </Text>
             {/* Saman ketjun tai kategorian muut ravintolat, kuten verkkosivulla. */}
             {brand || restaurant.category ? (
               <Pressable
@@ -214,40 +263,21 @@ export default function RestaurantScreen() {
               <View style={styles.deliveryItem}>
                 <Bike size={15} strokeWidth={2.2} color={restaurant.free_delivery ? colors.orange : colors.textMuted} />
                 <Text style={[styles.deliveryText, restaurant.free_delivery && { color: colors.orange }]}>
-                  {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Tarjoa kuljetuksesta ${DELIVERY_PRICE_RANGE}`}
+                  {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
                 </Text>
               </View>
             </View>
-            {badge ? (
-              <View style={styles.offer}>
-                <BadgePercent size={14} strokeWidth={2.4} color="#ffffff" />
-                <Text style={styles.offerText}>{badge.text}</Text>
-              </View>
-            ) : null}
             {closed ? (
               <Text style={styles.closedNotice}>Ravintola on juuri nyt suljettu, eikä tilaaminen ole mahdollista.</Text>
             ) : null}
-
-            <View style={styles.search}>
-              <Search size={17} strokeWidth={2.2} color={colors.black} />
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder={`Hae ravintolasta ${restaurant.name}`}
-                placeholderTextColor={colors.textMuted}
-                style={[styles.searchInput, webOutline]}
-                accessibilityLabel="Hae ruokalistasta"
-              />
-              {query ? (
-                <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Tyhjennä haku">
-                  <X size={16} strokeWidth={2.2} color={colors.textMuted} />
-                </Pressable>
-              ) : null}
-            </View>
+            {/* Jakoviiva tietojen ja Suosituimmat-osion väliin kuten webissä (15.12.2026). */}
+            <View style={styles.headDivider} />
 
             {featured.length > 0 && !query ? (
-              <View style={{ marginTop: 26 }}>
-                <Text style={styles.sectionTitle}>Suosituimmat</Text>
+              <View style={{ marginTop: 18 }}>
+                <Text style={styles.sectionTitle}>
+                  Suosituimmat<Text style={styles.titleDot}>.</Text>
+                </Text>
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -265,8 +295,8 @@ export default function RestaurantScreen() {
                       <Text style={styles.featuredName} numberOfLines={2}>
                         {item.name}
                       </Text>
-                      {/* Suosituimmissa ei vanhaa hintaa (20.11.2026). */}
-                      <Price item={item} hideWas />
+                      {/* Vanha hinta yliviivattuna myös suosituimmissa kuten webissä (15.12.2026). */}
+                      <Price item={item} style={{ color: colors.textMuted }} />
                     </Pressable>
                   ))}
                 </ScrollView>
@@ -275,34 +305,10 @@ export default function RestaurantScreen() {
           </View>
         </View>
 
-        {/* Osiovälilehdet kiinnittyvät ylös vieritettäessä */}
-        <View
-          pointerEvents="box-none"
-          onLayout={(e) => (stickyY.current = e.nativeEvent.layout.y)}
-          style={{ marginTop: -insets.top, paddingTop: insets.top, backgroundColor: stuck ? colors.surface : 'transparent' }}
-        >
-          <View style={styles.tabsBar}>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={[styles.tabs, stuck && { paddingLeft: SIDE + BACK + 14 }]}
-            >
-              {sections.map(([name]) => {
-                const on = (activeCategory ?? sections[0]?.[0]) === name
-                return (
-                  <Pressable
-                    key={name}
-                    onPress={() => jumpTo(name)}
-                    style={[styles.tab, on && styles.tabOn]}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: on }}
-                  >
-                    <Text style={[styles.tabText, on && styles.tabTextOn]}>{name}</Text>
-                  </Pressable>
-                )
-              })}
-            </ScrollView>
-          </View>
+        {/* Osiovälilehdet sivun virrassa; vieritettäessä sama palkki näkyy
+            kiinteänä headerin alla (alempana, stuck). */}
+        <View onLayout={(e) => (stickyY.current = e.nativeEvent.layout.y + TABS_GAP)} style={styles.tabsBar}>
+          {renderTabs()}
         </View>
 
         <View style={{ paddingHorizontal: SIDE }} onLayout={(e) => (menuY.current = e.nativeEvent.layout.y)}>
@@ -313,7 +319,10 @@ export default function RestaurantScreen() {
               onLayout={(e) => (sectionY.current[name] = e.nativeEvent.layout.y)}
               style={{ marginTop: 26 }}
             >
-              <Text style={styles.sectionTitle}>{name}</Text>
+              <Text style={styles.sectionTitle}>
+                {name}
+                <Text style={styles.titleDot}>.</Text>
+              </Text>
               {list.map((item) => (
                 <MenuRow key={item.id} item={item} onPress={() => setOpenItem(item)} />
               ))}
@@ -322,15 +331,47 @@ export default function RestaurantScreen() {
         </View>
       </ScrollView>
 
+      {/* Vieritettäessä oma valkoinen header (nimi, nuoli ja haku) ja
+          välilehdet kiinni sen alla (käyttäjä 15.12.2026). */}
+      <Animated.View
+        pointerEvents={stuck ? 'auto' : 'none'}
+        style={[
+          styles.stuckBar,
+          {
+            paddingTop: insets.top,
+            opacity: barAnim,
+            transform: [{ translateY: barAnim.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) }],
+          },
+        ]}
+      >
+        <View style={[styles.stuckTitle, { height: HEADER }]}>
+          <Text style={styles.stuckTitleText} numberOfLines={1}>
+            {restaurant.name}
+          </Text>
+        </View>
+        <View style={[styles.tabsBar, { marginTop: 0 }]}>{renderTabs()}</View>
+      </Animated.View>
+
       {/* Takaisin kuvan päällä */}
       <Pressable
         onPress={back}
         hitSlop={8}
-        style={({ pressed }) => [styles.back, { top: insets.top + (stuck ? 23 : 10) }, pressed && { opacity: 0.7 }]}
+        style={({ pressed }) => [styles.back, { top: insets.top + (stuck ? (HEADER - BACK) / 2 : 10) }, stuck && styles.flatBtn, pressed && { opacity: 0.7 }]}
         accessibilityRole="button"
         accessibilityLabel="Takaisin"
       >
         <ArrowLeft size={18} strokeWidth={2.2} color={colors.black} />
+      </Pressable>
+
+      {/* Hakuikoni oikealla ylhäällä; avaa hakupalkin sivun yläreunaan. */}
+      <Pressable
+        onPress={() => setSearchOpen(true)}
+        hitSlop={8}
+        style={({ pressed }) => [styles.searchBtn, { top: insets.top + (stuck ? (HEADER - BACK) / 2 : 10) }, stuck && styles.flatBtn, pressed && { opacity: 0.7 }]}
+        accessibilityRole="button"
+        accessibilityLabel="Hae ruokalistasta"
+      >
+        <Search size={17} strokeWidth={2.2} color={colors.black} />
       </Pressable>
 
       {/* Korin palkki, kun tästä ravintolasta on tuotteita korissa */}
@@ -358,6 +399,16 @@ export default function RestaurantScreen() {
         countLabel={reviewCountLabel}
       />
 
+      {/* Haku omana koko ruudun näkymänään kuten verkkosivulla (käyttäjä 15.12.2026). */}
+      {searchOpen ? (
+        <MenuSearch
+          items={restaurant.menu_items ?? []}
+          restaurant={restaurant}
+          closed={closed}
+          onClose={() => setSearchOpen(false)}
+        />
+      ) : null}
+
       <ItemSheet restaurant={restaurant} item={openItem} closed={closed} onClose={() => setOpenItem(null)} />
     </View>
   )
@@ -380,6 +431,53 @@ function Price({ item, style, hideWas }) {
   return <DealPrice item={item} hideWas={hideWas} style={[{ marginTop: 6 }, style]} />
 }
 
+// Ravintolan oma haku: takaisin-nuoli ja hakukenttä ylhäällä, alla vain tämän
+// ravintolan tuotteet, jotka osuvat hakuun (web components/MenuSearch.jsx).
+// Tuote avautuu tämän kerroksen sisällä, joten haku jatkuu siitä mihin jäätiin.
+function MenuSearch({ items, restaurant, closed, onClose }) {
+  const restaurantName = restaurant.name
+  const [picked, setPicked] = useState(null)
+  const insets = useSafeAreaInsets()
+  const [text, setText] = useState('')
+  const results = useMemo(() => (text.trim() ? items.filter((item) => matches(item, text)) : []), [items, text])
+  return (
+    <Modal visible animationType="none" statusBarTranslucent onRequestClose={onClose}>
+    <View style={[styles.searchScreen, { paddingTop: insets.top + 8 }]}>
+      <View style={styles.searchBar}>
+        <Pressable onPress={onClose} hitSlop={8} style={styles.searchBack} accessibilityRole="button" accessibilityLabel="Sulje haku">
+          <ArrowLeft size={22} strokeWidth={1.9} color={colors.black} />
+        </Pressable>
+        <View style={styles.search}>
+          <Search size={17} strokeWidth={2.2} color={colors.black} />
+          <TextInput
+            autoFocus
+            value={text}
+            onChangeText={setText}
+            placeholder={`Hae ravintolasta ${restaurantName}`}
+            placeholderTextColor={colors.textMuted}
+            style={[styles.searchInput, webOutline]}
+            returnKeyType="search"
+            accessibilityLabel="Hae ruokalistasta"
+          />
+          {text ? (
+            <Pressable onPress={() => setText('')} hitSlop={8} accessibilityLabel="Tyhjennä haku">
+              <X size={16} strokeWidth={2.2} color={colors.textMuted} />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: insets.bottom + 24 }}>
+        {text.trim() && results.length === 0 ? <Text style={styles.empty}>Ei tuotteita haulle "{text.trim()}".</Text> : null}
+        {results.map((item) => (
+          <MenuRow key={item.id} item={item} onPress={() => setPicked(item)} />
+        ))}
+      </ScrollView>
+    </View>
+      <ItemSheet restaurant={restaurant} item={picked} closed={closed} onClose={() => setPicked(null)} />
+    </Modal>
+  )
+}
+
 function MenuRow({ item, onPress }) {
   const soldOut = item.is_available === false
   const uri = imageUri(item.image_url)
@@ -395,7 +493,7 @@ function MenuRow({ item, onPress }) {
           {item.name}
         </Text>
         {item.description ? (
-          <Text style={styles.rowDescription} numberOfLines={2}>
+          <Text style={styles.rowDescription} numberOfLines={1}>
             {item.description}
           </Text>
         ) : null}
@@ -443,11 +541,15 @@ const styles = StyleSheet.create({
     boxShadow: '0 2px 10px rgba(20, 21, 15, 0.15)',
   },
   logoLetter: { fontFamily: fonts.headingBold, fontSize: 24, color: colors.black },
-  name: { marginTop: 10, fontFamily: fonts.headingBold, fontSize: 27, lineHeight: 31, letterSpacing: -0.6, color: colors.black },
+  name: { marginTop: 10, fontFamily: fonts.headingBold, fontSize: 27, lineHeight: 31, letterSpacing: -0.6, color: colors.black, maxWidth: 300 },
+  // Punainen piste nimen perään (käyttäjä 15.12.2026).
+  headDivider: { height: StyleSheet.hairlineWidth * 2, marginTop: 22, backgroundColor: '#ececea' },
+  nameDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 35 },
   metaRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4, marginTop: 6 },
   metaStrong: { fontFamily: fonts.bold, fontSize: 14, color: colors.black },
   metaText: { flexShrink: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   hours: { marginTop: 4, fontFamily: fonts.semibold, fontSize: 13.5, color: '#1f8a4c' },
+  hoursMuted: { fontFamily: fonts.regular, color: colors.textMuted },
   deliveryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 10 },
   deliveryItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   // Toimitusaika ja kuljetus harmaalla (käyttäjän pyyntö 17.11.2026).
@@ -476,21 +578,45 @@ const styles = StyleSheet.create({
     color: '#8a1c22',
     backgroundColor: '#fde8e9',
   },
+  searchBtn: {
+    position: 'absolute',
+    right: 16,
+    width: BACK,
+    height: BACK,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: BACK / 2,
+    backgroundColor: '#ffffff',
+    boxShadow: '0 1px 6px rgba(20, 21, 15, 0.18)',
+  },
+  // Oma Modal-kerros: kenttä heti ylhäällä ja tyhjä näkymä ennen kirjoittamista (15.12.2026).
+  searchScreen: { flex: 1, backgroundColor: colors.surface },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ececea',
+  },
+  searchBack: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: '#e7e8ea' },
   search: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
     height: 44,
-    marginTop: 18,
     paddingHorizontal: 14,
     borderRadius: 22,
     backgroundColor: colors.gray100,
   },
   searchInput: { flex: 1, height: '100%', fontFamily: fonts.medium, fontSize: 14.5, color: colors.black },
   sectionTitle: { fontFamily: fonts.headingBold, fontSize: 21, letterSpacing: -0.3, color: colors.black },
+  titleDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 28 },
   featured: { width: 140 },
   featuredMedia: { width: 140, height: 140, overflow: 'hidden', borderRadius: 16, backgroundColor: colors.gray100 },
-  featuredName: { marginTop: 8, fontFamily: fonts.semibold, fontSize: 13.5, lineHeight: 17, color: '#202125' },
+  featuredName: { marginTop: 8, fontFamily: fonts.product, fontSize: 14.7, lineHeight: 18.4, color: colors.black },
   plus: {
     position: 'absolute',
     right: 8,
@@ -505,6 +631,10 @@ const styles = StyleSheet.create({
   },
   // Välilehdet kuten verkkosivulla (17.11.2026): lihava harmaa teksti, valittu
   // musta ohuella mustalla alaviivalla, alla vaalea viiva.
+  flatBtn: { boxShadow: 'none', backgroundColor: 'transparent' },
+  stuckBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.surface },
+  stuckTitle: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 64 },
+  stuckTitleText: { fontFamily: fonts.headingBold, fontSize: 16.5, color: colors.black },
   tabsBar: {
     marginTop: 16,
     borderBottomWidth: 1,
@@ -521,14 +651,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingVertical: 14,
+    paddingVertical: 11, // matalammat tuoterivit (käyttäjä 15.12.2026)
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#e6e6e3',
   },
-  rowName: { fontFamily: fonts.semibold, fontSize: 15.5, lineHeight: 20, color: '#202125' },
-  rowDescription: { marginTop: 3, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
+  rowName: { fontFamily: fonts.product, fontSize: 16, lineHeight: 20, color: colors.black },
+  rowDescription: { marginTop: 2, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.textMuted },
   soldOut: { marginTop: 6, fontFamily: fonts.semibold, fontSize: 13, color: colors.offerRed },
-  rowMedia: { width: 104, height: 104, overflow: 'hidden', borderRadius: 14, backgroundColor: colors.gray100 },
+  rowMedia: { width: 88, height: 88, overflow: 'hidden', borderRadius: 14, backgroundColor: colors.gray100 },
   rowDeal: {
     position: 'absolute',
     top: 6,

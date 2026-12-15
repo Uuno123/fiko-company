@@ -68,8 +68,12 @@ export function HomeRow({ section, onOpen, onSeeAll, first = false }) {
   return (
     <View style={[styles.row, first && styles.rowFirst]}>
       <View style={styles.rowHead}>
-        <SectionTitle title={section.title} style={styles.rowTitle} />
-        <ArrowButton onPress={onSeeAll} />
+        <View style={styles.rowTitle}>
+          <SectionTitle title={section.title} />
+          {section.subtitle ? <Text style={styles.subtitle}>{section.subtitle}</Text> : null}
+        </View>
+        {/* Yksinkertainen harmaa nuoli kuten webissä (käyttäjä 15.12.2026). */}
+        <ArrowButton onPress={onSeeAll} light />
       </View>
       <CardRail items={section.items} cardWidth={cardWidth} onOpen={onOpen} />
     </View>
@@ -114,6 +118,7 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
               reunasta (polku x = 0), web-käännöksessä piirtyy n. 5,6 px oikealle. */}
           <BidropLogo size={14} style={{ marginLeft: Platform.OS === 'web' ? -5.6 : 0 }} />
           <SectionTitle title={section.title} style={styles.panelTitle} dot={!isDeals} />
+          {section.subtitle ? <Text style={[styles.subtitle, styles.panelSubtitle]}>{section.subtitle}</Text> : null}
         </View>
         {/* Nuoli kaikissa paneeleissa kuten webissä; Katso kaikki tarjoukset -nappi poistettu (14.12.2026). */}
         <ArrowButton onPress={onSeeAll} light />
@@ -146,6 +151,9 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: fonts.headingBold, fontSize: 20.5, lineHeight: 26, letterSpacing: -0.4, color: '#2a1b12' },
   rowTitle: { flexShrink: 1 },
+  // Harmaa alaotsikko otsikon alla (käyttäjä 15.12.2026).
+  subtitle: { marginTop: 1, fontFamily: fonts.regular, fontSize: 13.5, lineHeight: 18, color: colors.textMuted },
+  panelSubtitle: { color: '#6b3a3d' },
   // Isompi piste otsikon perässä (käyttäjä 14.12.2026).
   dot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 28 },
   arrow: {

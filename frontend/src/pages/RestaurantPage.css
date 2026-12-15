@@ -2295,3 +2295,135 @@
   font-family: 'Nunito', var(--font-body, sans-serif);
   font-weight: 700;
 }
+
+/* Puhelimella yläosa samaksi kuin sovelluksessa (käyttäjän pyyntö 15.12.2026),
+   tekstit ennallaan: kuva 2:1, valkoinen pyöristetty tietoalue nousee kuvan
+   päälle, logo vasemmalla alueen yläreunan päällä ja tiedot vasemmalle
+   tasattuina allekkain. Pyöreät napit valkoisina varjolla. */
+@media (max-width: 780px) {
+  .restaurant-info--banner {
+    --rp-hero-h: calc(50vw + 22px);
+    padding-top: var(--rp-hero-h);
+  }
+
+  .restaurant-info--banner .restaurant-mhead {
+    position: relative;
+    z-index: 1;
+    margin: -22px calc(-1 * var(--rp-gutter)) 0;
+    padding: 1px var(--rp-gutter) 0;
+    border-radius: 22px 22px 0 0;
+    background: #fff;
+  }
+
+  .restaurant-mhead {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .restaurant-mhead__logo,
+  .restaurant-info--banner .restaurant-mhead__logo {
+    align-self: flex-start;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 6px;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 10px rgba(20, 21, 15, 0.15);
+    font-size: 1.5rem;
+  }
+
+  .restaurant-mhead__name {
+    margin: 10px 0 0;
+    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 31px;
+    letter-spacing: -0.6px;
+  }
+
+  .restaurant-mhead__meta {
+    margin-top: 6px;
+  }
+
+  .restaurant-mhead__rating,
+  .restaurant-mhead__hours,
+  .restaurant-mhead__delivery {
+    justify-content: flex-start;
+  }
+
+  .restaurant-mhead__rating {
+    font-size: 14px;
+  }
+
+  .restaurant-mhead__address {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .restaurant-mhead__hours {
+    margin-top: 4px;
+    font-size: 13.5px;
+  }
+
+  .restaurant-mhead__more {
+    align-self: flex-start;
+    margin-top: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .restaurant-mhead__delivery {
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .restaurant-mhead__offer {
+    align-self: flex-start;
+    margin-top: 12px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .site-header--overlay .site-header__back,
+  .site-header--overlay .site-header__round-btn {
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(20, 21, 15, 0.18);
+    backdrop-filter: none;
+  }
+}
+
+/* Nimi kahdelle riville ja punainen piste perään kuten muissa otsikoissa
+   (käyttäjän pyyntö 15.12.2026). */
+.restaurant-mhead__dot {
+  font-size: 1.3em;
+  font-weight: 800;
+  line-height: 0;
+  color: var(--delivo-orange);
+}
+
+@media (max-width: 780px) {
+  .restaurant-mhead__name {
+    max-width: 300px;
+  }
+}
+
+/* Ohut jakoviiva tietojen ja Suosituimmat-osion väliin (käyttäjän pyyntö 15.12.2026). */
+@media (max-width: 780px) {
+  .restaurant-mhead::after {
+    content: '';
+    display: block;
+    align-self: stretch;
+    height: 1px;
+    margin-top: 22px;
+    background: #ececea;
+  }
+}
+
+/* Suosituimmat-otsikko lähemmäs jakoviivaa (käyttäjän pyyntö 15.12.2026). */
+@media (max-width: 780px) {
+  .featured-items {
+    padding-top: 14px;
+  }
+}
