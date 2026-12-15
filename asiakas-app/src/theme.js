@@ -35,4 +35,7 @@ export const fonts = {
   // Isot otsikot kuten verkkosivulla nykyään (Bricolage Grotesque, 15.11.2026).
   heading: 'BricolageGrotesque_800ExtraBold',
   headingBold: 'BricolageGrotesque_700Bold',
+  // Tuotteiden nimet ja hinnat pyöreällä Nunitolla kuten verkkosivulla (15.12.2026).
+  product: 'Nunito_800ExtraBold',
+  productPrice: 'Nunito_700Bold',
 }

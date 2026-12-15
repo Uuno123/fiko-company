@@ -101,6 +101,7 @@ export default function HomeScreen() {
         <CategoryList
           term={category.q}
           title={category.label}
+          subtitle={category.subtitle}
           items={category.items}
           restaurants={restaurants}
           onBack={closeCategory}
@@ -140,13 +141,13 @@ export default function HomeScreen() {
             {sections.map((section, index) => (
               <Fragment key={section.key}>
                 {section.type === 'row' ? (
-                  <HomeRow section={section} first={index === 0} onOpen={openRestaurant} onSeeAll={() => setCategory({ label: section.title, items: section.items })} />
+                  <HomeRow section={section} first={index === 0} onOpen={openRestaurant} onSeeAll={() => setCategory({ label: section.title, subtitle: section.subtitle, items: section.items })} />
                 ) : (
                   <DealPanel
                     section={section}
                     onOpen={openRestaurant}
                     onSeeAll={() =>
-                      section.type === 'deals' ? router.push('/tarjoukset') : setCategory({ label: section.title, items: section.items })
+                      section.type === 'deals' ? router.push('/tarjoukset') : setCategory({ label: section.title, subtitle: section.subtitle, items: section.items })
                     }
                   />
                 )}

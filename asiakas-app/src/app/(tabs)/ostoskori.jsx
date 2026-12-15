@@ -337,7 +337,7 @@ export default function CartScreen() {
                 </View>
               </View>
               <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <Text style={[styles.linePrice, dealPercent(line.item.id) > 0 && { color: '#d9420f' }]}>
+                <Text style={[styles.linePrice, dealPercent(line.item.id) > 0 && { color: '#e3262f' }]}>
                   {formatPrice(lineUnitPriceCents(line) * line.quantity)}
                 </Text>
                 {/* Tarjoustuotteen alkuperäinen hinta yliviivattuna */}

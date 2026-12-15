@@ -15,7 +15,7 @@ const byRating = (a, b) => (b.rating ?? 0) - (a.rating ?? 0)
 // alapalkki jäävät näkyviin, siksi tämä on Kodin sisällä eikä oma sivu.
 // term = kategoria tai pikasuodatin (Ilmainen kuljetus), title = otsikko.
 // items: valmis lista (etusivun rivin nuoli näyttää saman rivin ravintolat).
-export default function CategoryList({ term, title, items, restaurants, onBack, onOpen }) {
+export default function CategoryList({ term, title, subtitle, items, restaurants, onBack, onOpen }) {
   // Ei takaisin-nuolta (käyttäjä 14.12.2026): Koti-välilehti tai Androidin
   // takaisin-painike palaa Kotiin.
   useEffect(() => {
@@ -43,10 +43,13 @@ export default function CategoryList({ term, title, items, restaurants, onBack, 
       keyExtractor={(item) => String(item.id ?? item.name)}
       contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: 32 }}
       ListHeaderComponent={
-        <Text style={styles.title} accessibilityRole="header">
-          {title}
+        <View style={styles.head}>
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
           <Text style={styles.dot}>.</Text>
         </Text>
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        </View>
       }
       ListEmptyComponent={<Text style={styles.empty}>Tästä kategoriasta ei löytynyt vielä ravintoloita.</Text>}
       ItemSeparatorComponent={() => <View style={{ height: 26 }} />}
@@ -62,9 +65,10 @@ export default function CategoryList({ term, title, items, restaurants, onBack, 
 }
 
 const styles = StyleSheet.create({
+  // Otsikko + harmaa alaotsikko (käyttäjä 15.12.2026); väli kortteihin 34.
+  head: { marginTop: 18, marginBottom: 34 },
+  subtitle: { marginTop: 4, fontFamily: fonts.regular, fontSize: 15, lineHeight: 20, color: colors.textMuted },
   title: {
-    marginTop: 18,
-    marginBottom: 34, // enemmän tilaa otsikon ja korttien väliin (14.12.2026)
     fontFamily: fonts.headingBold,
     fontSize: 30,
     lineHeight: 37,
