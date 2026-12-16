@@ -33,7 +33,7 @@ function ArrowButton({ onPress, light = false }) {
   )
 }
 
-function CardRail({ items, cardWidth, onOpen, inset = SIDE, large = false, height }) {
+function CardRail({ items, cardWidth, onOpen, inset = SIDE, large = false, height, tinted = false }) {
   return (
     <FlatList
       horizontal
@@ -53,6 +53,7 @@ function CardRail({ items, cardWidth, onOpen, inset = SIDE, large = false, heigh
           restaurant={item}
           width={cardWidth}
           large={large}
+          tinted={tinted}
           onPress={item.isPlaceholder ? undefined : () => onOpen(item)}
         />
       )}
@@ -85,17 +86,23 @@ export function HomeRow({ section, onOpen, onSeeAll, first = false }) {
 export function DealPanel({ section, onOpen, onSeeAll }) {
   const { width } = useWindowDimensions()
   const panelWidth = width
-  const cardWidth = Math.round((width - SIDE * 2) * 0.8)
-  const isDeals = section.type === 'deals'
+  // Myös Ilmaiset kuljetukset samalla tyylillä kuin Kovimmat tarjoukset
+  // (käyttäjä 16.12.2026): valkoinen osio, vaaleanpunaiset Wolt-kortit.
+  const isDeals = true
+  // Pienemmät tarjouskortit (käyttäjä 16.12.2026).
+  const cardWidth = Math.round((width - SIDE * 2) * (isDeals ? 0.68 : 0.8))
   // Taustan koko mitataan paneelista: puhelimella prosenttikokoinen Svg
   // laskettiin ennen paneelin lopullista korkeutta, jolloin persikkatausta jäi
   // lyhyeksi ja "Katso kaikki tarjoukset" näytti katkeavan (15.11.2026).
   const [panelHeight, setPanelHeight] = useState(0)
   return (
     <View
-      style={[styles.panel, { width: panelWidth }]}
+      style={[styles.panel, isDeals && styles.panelPlain, { width: panelWidth }]}
       onLayout={(e) => setPanelHeight(Math.ceil(e.nativeEvent.layout.height))}
     >
+      {/* Kovimmat tarjoukset ilman punaista taustaa; kortit ovat itse
+          vaaleanpunaisia kortteja (käyttäjä 16.12.2026). */}
+      {isDeals ? null : (
       <Svg
         style={[StyleSheet.absoluteFill, { height: panelHeight }]}
         width={panelWidth}
@@ -112,12 +119,14 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         </Defs>
         <Rect x={0} y={0} width={panelWidth} height={panelHeight} fill={`url(#panel-${section.key})`} />
       </Svg>
+      )}
       <View style={styles.panelHead}>
         <View style={{ flexShrink: 1 }}>
           {/* Logon B samaan linjaan otsikon kanssa (14.12.2026): puhelimella logo alkaa
               reunasta (polku x = 0), web-käännöksessä piirtyy n. 5,6 px oikealle. */}
-          <BidropLogo size={14} style={{ marginLeft: Platform.OS === 'web' ? -5.6 : 0 }} />
-          <SectionTitle title={section.title} style={styles.panelTitle} dot={!isDeals} />
+          {/* Bidrop-logo poistettu Kovimmista tarjouksista (käyttäjä 16.12.2026). */}
+          {isDeals ? null : <BidropLogo size={14} style={{ marginLeft: Platform.OS === 'web' ? -5.6 : 0 }} />}
+          <SectionTitle title={section.title} style={isDeals ? undefined : styles.panelTitle} />
           {section.subtitle ? <Text style={[styles.subtitle, styles.panelSubtitle]}>{section.subtitle}</Text> : null}
         </View>
         {/* Nuoli kaikissa paneeleissa kuten webissä; Katso kaikki tarjoukset -nappi poistettu (14.12.2026). */}
@@ -129,8 +138,10 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         onOpen={onOpen}
         inset={SIDE}
         large
-        // Korkeus = kuva + nimi + tietorivi + tarjouspilleri kortin alla (16.12.2026).
-        height={Math.ceil(cardWidth / 1.75) + 72}
+        tinted={isDeals}
+        // Korkeus = kuva + nimi + tietorivi + tarjouspilleri kortin alla (16.12.2026),
+        // kortin sisämarginaali lisäksi.
+        height={Math.ceil(cardWidth / 1.75) + 72 + (isDeals ? 14 : 0)}
       />
     </View>
   )
@@ -138,7 +149,8 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
 
 const styles = StyleSheet.create({
   // Ohut jakoviiva rivien välissä kuten webissä (#ececea, 14.12.2026).
-  row: { marginTop: 22, paddingTop: 24, borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: '#ececea' },
+  // Vähemmän tyhjää viivan ympärillä (käyttäjä 16.12.2026: ennen 22 + 24).
+  row: { marginTop: 14, paddingTop: 16, borderTopWidth: 2, borderTopColor: '#ececea' },
   // Ensimmäinen rivi yhtä lähellä kategorioita kuin webissä (n. 21 px), ei viivaa.
   rowFirst: { marginTop: 12, paddingTop: 0, borderTopWidth: 0 },
   rowHead: {
@@ -168,10 +180,12 @@ const styles = StyleSheet.create({
   arrowLight: { backgroundColor: '#f4f4f2' },
   arrowPressed: { opacity: 0.7 },
   panel: {
-    marginTop: 44,
+    marginTop: 30,
     paddingTop: 26,
     paddingBottom: 20,
   },
+  // Valkoinen tarjousosio: jakoviiva kuten tavallisissa riveissä.
+  panelPlain: { marginTop: 14, paddingTop: 16, paddingBottom: 4, borderTopWidth: 2, borderTopColor: '#ececea' },
   panelHead: {
     flexDirection: 'row',
     alignItems: 'flex-end',

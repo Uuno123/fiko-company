@@ -46,7 +46,13 @@ function FloatingTabBar({ state, emitter, navigateToTab }) {
               accessibilityState={{ selected: focused }}
               accessibilityLabel={tab.title}
             >
-              <View style={[styles.pill, focused && styles.pillActive]}>
+              {/* Tausta aina määritelty (läpinäkyvä / vaalea punainen) eikä näkymää
+                  litistetä: Androidilla pyöristys katosi ja pilleri näkyi neliönä,
+                  kun tausta lisättiin vasta välilehteä vaihdettaessa (16.12.2026). */}
+              <View
+                collapsable={false}
+                style={[styles.pill, { backgroundColor: focused ? colors.orangeSoft : 'transparent' }]}
+              >
                 <tab.Icon size={21} strokeWidth={focused ? 2.2 : 1.9} color={focused ? colors.orange : '#55585e'} />
                 {badge ? (
                   <View style={styles.badge}>
@@ -96,8 +102,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  pill: { width: 54, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15 },
-  pillActive: { backgroundColor: colors.orangeSoft },
+  pill: { width: 54, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, overflow: 'visible' },
   label: { fontFamily: fonts.medium, fontSize: 11, lineHeight: 14, color: '#55585e' },
   labelActive: { fontFamily: fonts.semibold, color: colors.black },
   badge: {

@@ -85,7 +85,7 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
   ],
   Italialainen: [
     { name: "Pizzeria Sorrento", rating: 4.4, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67320809b5de01710c50a016' },
-    { name: "Fjorno", rating: 4.7, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/67331c914d55f07b7e8941ef' },
+    { name: "Fjorno Pizzabar Kuopio Tori", rating: 4.7, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/67331c914d55f07b7e8941ef' },
     { name: "Blocco", rating: 4.6, pickup_estimate_minutes: 10, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67332fe2f80c1126648b754d' },
   ],
   // Vain ravintolat, joille on annettu oikea Wolt-kuva (käyttäjän pyyntö
