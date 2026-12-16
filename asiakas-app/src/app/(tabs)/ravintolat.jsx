@@ -149,7 +149,15 @@ export default function HomeScreen() {
                 {index === 1 ? (
                   <View style={styles.bannerWrap}>
                     <View style={styles.bannerDivider} />
-                    <PromoCarousel />
+                    <PromoCarousel
+                      onPress={(item) =>
+                        !item.action
+                          ? null
+                          : item.action === 'deals'
+                          ? router.push('/tarjoukset')
+                          : searchFor(item.action === 'free' ? 'Ilmainen kuljetus' : 'Kaikki ravintolat')
+                      }
+                    />
                   </View>
                 ) : null}
               </Fragment>
@@ -200,8 +208,8 @@ function shortAddress(full) {
 
 const styles = StyleSheet.create({
   // Bannerien yläpuolella sisennetty jakoviiva kuten webissä (14.12.2026).
-  bannerWrap: { marginTop: 22 },
-  bannerDivider: { height: StyleSheet.hairlineWidth * 2, marginHorizontal: 16, marginBottom: 18, backgroundColor: '#ececea' },
+  bannerWrap: { marginTop: 14 },
+  bannerDivider: { height: 2, marginHorizontal: 16, marginBottom: 14, backgroundColor: '#ececea' },
   screen: { flex: 1, backgroundColor: colors.surface },
   pressed: { opacity: 0.6 },
   siteHeader: {

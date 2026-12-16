@@ -1,34 +1,53 @@
 import { useEffect, useRef } from 'react'
-import { FlatList, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
+import { FlatList, Image, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
+import { ArrowRight } from 'lucide-react-native'
+import BidropLogo from './BidropLogo'
 import { colors, fonts } from '../theme'
 
-// Etusivun kuvapromot kuten verkkosivulla (Home.jsx PROMO_ITEMS). Kuvat ovat
-// ravintoloiden omia: vain suunnittelua varten, lupa ennen julkaisua.
+// Etusivun mainokset (käyttäjä 16.12.2026: "ei ravintoloita, vain mainoksia"):
+// Bidropin omat kampanjat DoorDashin mainoskortin tyyliin. Koodit toimivat
+// kassalla (Cart.jsx PROMO_CODES). action: mitä nappi avaa (ravintolat.jsx).
 export const PROMO_ITEMS = [
+  // Toisen yrityksen mainos käyttäjän antamalla logolla (16.12.2026).
+  // Ensimmäinen on Prisman, toinen Liikku-kuntokeskuksen mainos; url avaa yrityksen sivun.
   {
-    id: 'subway',
-    image: 'https://imageproxy.wolt.com/assets/68a861195a13d705dbfaa783',
-    title: 'Subway',
-    description: 'Subit, wrapit ja salaatit · 10–20 min',
+    id: 'partner-1',
+    color: '#ffd66b',
+    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXH0oHyDV_WABxbC2aGIjHgYk9zSbJ3HHuvzxgo1SpiA&s',
+    // Kuva täyttää koko kortin (käyttäjä 16.12.2026).
+    fill: true,
+    label: 'Mainos',
+    title: 'Prisma Kuopio – kaikki saman katon alta',
+    description: 'Ruoat, kodin tarvikkeet ja paljon muuta yhdellä käynnillä. Katso tämän viikon tarjoukset ja säästä arjen ostoksissa.',
+    button: 'Katso tarjoukset',
+    url: 'https://www.prisma.fi',
+    action: null,
   },
+  // Bidropin omat kortit (pelkkä logoympyrä) poistettu tyhjinä 16.12.2026.
+  // Toinen mainos käyttäjän ensimmäisellä kuvaosoitteella (16.12.2026).
   {
-    id: 'hesburger',
-    image: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd',
-    title: 'Hesburger',
-    description: 'Burgerit ja ateriat · 15–25 min',
+    id: 'partner-2',
+    color: '#a8d8ff',
+    logo: 'https://media-r2.cylex.fi/companies/1416/4579/logo/logo60617912.jpg',
+    label: 'Mainos',
+    title: 'Liikku Kuopio – treenaa omalla tavallasi',
+    description: 'Monipuolinen kuntosali, ryhmäliikuntatunnit ja rento tunnelma. Tule kokeilemaan ja aloita treeni jo tänään.',
+    button: 'Tutustu',
+    url: 'https://www.liikku.fi',
+    action: null,
   },
+  // Kolmas mainos: Finnair, käyttäjän antama kuva (16.12.2026).
   {
-    id: 'ozaki',
-    image: 'https://imageproxy.wolt.com/assets/67332fbb149445354de03f5c',
-    title: 'Ozaki Sushi',
-    description: 'Sushia ja sashimia · 20–30 min',
-  },
-  {
-    id: 'fjorno',
-    image: 'https://imageproxy.wolt.com/assets/67331c914d55f07b7e8941ef',
-    title: 'Fjorno',
-    description: 'Napolilainen pizza · ilmainen kuljetus',
+    id: 'partner-3',
+    color: '#0b1560',
+    logo: 'https://aivan.fi/wp-content/uploads/2026/01/Aivan_Design_Studio-News-Finnair_Identity-1.jpg',
+    fill: true,
+    label: 'Mainos',
+    title: 'Finnair – lähde matkaan Kuopiosta',
+    description: 'Lennot Kuopiosta Helsinkiin ja sieltä yli sataan kohteeseen maailmalla. Varaa seuraava matkasi helposti netissä.',
+    button: 'Katso lennot',
+    url: 'https://www.finnair.com',
+    action: null,
   },
 ]
 
@@ -37,7 +56,9 @@ const SIDE = 16
 // Asiakkaan oma pyyhkäisy nollaa ajastimen, jottei kuva vaihdu heti perään.
 const AUTO_ADVANCE_MS = 4500
 
-export default function PromoCarousel({ items = PROMO_ITEMS }) {
+// DoorDashin mainoskortin tyyliin (16.12.2026): värikortti, keskellä valkoinen
+// ympyrä Bidrop-logolla, alla lihava otsikko, harmaa kuvaus ja harmaa nappi.
+export default function PromoCarousel({ items = PROMO_ITEMS, onPress }) {
   const { width } = useWindowDimensions()
   const slideWidth = width - SIDE * 2
   const listRef = useRef(null)
@@ -99,24 +120,55 @@ export default function PromoCarousel({ items = PROMO_ITEMS }) {
         onScrollEndDrag={settle}
         renderItem={({ item }) => (
           <View style={{ width, paddingHorizontal: SIDE }}>
-          <View style={[styles.slide, { width: slideWidth }]}>
-            <Image source={{ uri: item.image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-            <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
-              <Defs>
-                <LinearGradient id="promo-shade" x1="0" y1="0.25" x2="0" y2="1">
-                  <Stop offset="0" stopColor="#000000" stopOpacity="0" />
-                  <Stop offset="1" stopColor="#000000" stopOpacity="0.62" />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill="url(#promo-shade)" />
-            </Svg>
-            <View style={styles.text}>
-              <Text style={styles.kicker}>Ravintola</Text>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.description}>{item.description}</Text>
-              <Text style={styles.sponsored}>Sponsoroitu</Text>
-            </View>
-          </View>
+            <Pressable
+              onPress={() => (item.url ? Linking.openURL(item.url) : onPress?.(item))}
+              style={({ pressed }) => [styles.slide, { width: slideWidth }, pressed && { opacity: 0.9 }]}
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+            >
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: item.color }]} />
+              {item.logo && item.fill ? (
+                // Ei ihan koko korttia (16.12.2026): kapea värireuna jää näkyviin.
+                <Image source={{ uri: item.logo }} style={styles.fillImage} resizeMode="cover" />
+              ) : item.logo ? (
+                // Kumppanin logo on pieni kuva: venytettynä koko korttiin se oli
+                // epätarkka (16.12.2026), joten se näytetään kokonaan keskellä
+                // valkoisella pohjalla.
+                // Värikortti (16.12.2026): logo valkoisessa laatassa keskellä.
+                <View style={styles.partnerTile}>
+                  <Image source={{ uri: item.logo }} style={styles.partnerLogo} resizeMode="contain" />
+                </View>
+              ) : item.hero ? (
+                <View style={styles.heroWrap}>
+                  <Text style={styles.heroNote}>{item.heroNote}</Text>
+                  <Text style={styles.hero}>{item.hero}</Text>
+                </View>
+              ) : (
+                <View style={styles.logoCircle}>
+                  <BidropLogo size={22} />
+                </View>
+              )}
+            </Pressable>
+            {/* Teksti ei saa katketa (16.12.2026): rivittyy tarvittaessa. */}
+            {/* Tyyliä tekstiin (16.12.2026): pieni punainen yläotsikko ja
+                otsikon perään brändin punainen piste. */}
+            {item.label ? <Text style={styles.label}>{item.label.toUpperCase()}</Text> : null}
+            <Text style={[styles.title, item.label && { marginTop: 4 }]}>
+              {item.title}
+              <Text style={styles.titleDot}>.</Text>
+            </Text>
+            <Text style={styles.description}>
+              {item.description}
+            </Text>
+            <Pressable
+              onPress={() => (item.url ? Linking.openURL(item.url) : onPress?.(item))}
+              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+              accessibilityRole="button"
+            >
+              {/* Nappiin tyyliä (16.12.2026): musta nappi, valkoinen teksti ja punainen nuoli. */}
+              <Text style={styles.buttonText}>{item.button}</Text>
+              <ArrowRight size={18} color={colors.orange} strokeWidth={2.6} />
+            </Pressable>
           </View>
         )}
       />
@@ -125,10 +177,52 @@ export default function PromoCarousel({ items = PROMO_ITEMS }) {
 }
 
 const styles = StyleSheet.create({
-  slide: { height: 200, overflow: 'hidden', borderRadius: 10, backgroundColor: '#2a2a28' },
-  text: { position: 'absolute', left: 16, right: 16, bottom: 16 },
-  kicker: { fontFamily: fonts.bold, fontSize: 11, letterSpacing: 0.66, textTransform: 'uppercase', color: '#ffffff' },
-  title: { marginTop: 6, fontFamily: fonts.heading, fontSize: 24, lineHeight: 28, letterSpacing: -0.48, color: '#ffffff' },
-  description: { marginTop: 2, fontFamily: fonts.regular, fontSize: 14, lineHeight: 19, color: '#f2f0ec' },
-  sponsored: { marginTop: 2, fontFamily: fonts.regular, fontSize: 13, color: '#d4d0c8' },
+  slide: {
+    height: 190,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: '#ececea',
+  },
+  fillImage: { width: '60%', height: '56%', borderRadius: 10 },
+  partnerTile: {
+    overflow: 'hidden',
+    width: '58%',
+    height: '66%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: '#ffffff',
+  },
+  partnerLogo: { width: '86%', height: '86%' },
+  heroWrap: { alignItems: 'center' },
+  heroNote: { fontFamily: fonts.headingBold, fontSize: 16, color: 'rgba(255,255,255,0.8)' },
+  hero: { fontFamily: fonts.headingBold, fontSize: 64, lineHeight: 72, letterSpacing: -2, color: '#ffffff' },
+  logoCircle: {
+    overflow: 'hidden',
+    width: 128,
+    height: 128,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 64,
+    backgroundColor: '#ffffff',
+  },
+  label: { marginTop: 14, fontFamily: fonts.bold, fontSize: 11.5, letterSpacing: 1.2, color: colors.orange },
+  titleDot: { color: colors.orange },
+  title: { marginTop: 14, fontFamily: fonts.headingBold, fontSize: 20.5, lineHeight: 26, letterSpacing: -0.4, color: colors.black },
+  description: { marginTop: 2, fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 20, color: colors.textMuted },
+  button: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 46,
+    marginTop: 14,
+    borderRadius: 23,
+    backgroundColor: colors.black,
+  },
+  buttonPressed: { opacity: 0.85 },
+  buttonText: { fontFamily: fonts.headingBold, fontSize: 16, letterSpacing: -0.2, color: '#ffffff' },
 })
