@@ -32,13 +32,12 @@ function byNameHash(a, b) {
 // Sama teemalista kuin verkkosivulla (Home.jsx THEME_ROWS).
 const THEME_ROWS = [
   { id: 'Suosikit', title: 'Kuopiolaisten suosikit',
-    subtitle: 'Parhaiten arvioidut paikat', compare: SORT_COMPARATORS.rating, seeAll: 'Arvio 4,5+' },
+    compare: SORT_COMPARATORS.rating, seeAll: 'Arvio 4,5+' },
   { id: 'Nopeat', title: 'Tulloo vauhilla',
-    subtitle: 'Perillä alle puolessa tunnissa', compare: SORT_COMPARATORS.eta, seeAll: 'Alle 30 min' },
+    compare: SORT_COMPARATORS.eta, seeAll: 'Alle 30 min' },
   {
     id: 'Uutta',
     title: 'Uskalla kokkeilla',
-    subtitle: 'Löydä uusi lempipaikka',
     compare: byNameHash,
     seeAll: 'Lähelläsi',
     exclude: ["McDonald's Kuopio Tehtaankatu"],
@@ -47,28 +46,24 @@ const THEME_ROWS = [
   {
     id: 'Maailma',
     title: 'Maailma maistuu Kuopiossa',
-    subtitle: 'Aasiaa, Intiaa, Italiaa ja muuta',
     compare: byNameHash,
     categories: ['Aasialainen', 'Kiinalainen', 'Intialainen', 'Tacot', 'Italialainen', 'Kreikkalainen'],
   },
   {
     id: 'Kevyet',
     title: 'Kevyttä mut hyvvee',
-    subtitle: 'Salaatit, bowlit ja vegaaniset',
     compare: SORT_COMPARATORS.rating,
     categories: ['Salaatit', 'Bowlit', 'Aasialainen', 'Aamiainen', 'Vegaani'],
   },
   {
     id: 'Lounas',
     title: 'Lounastauon pelastajat',
-    subtitle: 'Nopeat ja täyttävät annokset',
     compare: SORT_COMPARATORS.eta,
     categories: ['Kotiruoka', 'Salaatit', 'Intialainen', 'Kiinalainen', 'Italialainen'],
   },
   {
     id: 'Ilta',
     title: 'Iltanälkään sohvalle',
-    subtitle: 'Burgerit, pizzat ja kebabit',
     compare: SORT_COMPARATORS.rating,
     categories: ['Burgerit', 'Kebab & Pizza', 'Tacot', 'Kiinalainen', 'Aasialainen'],
   },
@@ -128,7 +123,6 @@ export function buildHomeSections(restaurants, address) {
     ? {
         key: 'nearby',
         title: 'Aivan nurkan takana',
-        subtitle: 'Lähimmät ravintolat, nopein toimitus',
         seeAll: 'Lähelläsi',
         items: rankRestaurants(allRows, { address, compare: SORT_COMPARATORS.distance }).slice(0, NEARBY_COUNT),
       }
@@ -170,8 +164,8 @@ export function buildHomeSections(restaurants, address) {
   const sections = []
   rows.forEach((row, index) => {
     sections.push(row)
-    if (index === dealsAfter) sections.push({ type: 'deals', key: 'deals', title: 'Kovimmat tarjoukset', subtitle: 'Parhaat alennukset juuri nyt', items: deals })
-    if (index === freeAfter) sections.push({ type: 'free', key: 'free', title: 'Ilmaiset kuljetukset', subtitle: 'Ei toimitusmaksua', items: free })
+    if (index === dealsAfter) sections.push({ type: 'deals', key: 'deals', title: 'Kovimmat tarjoukset', items: deals })
+    if (index === freeAfter) sections.push({ type: 'free', key: 'free', title: 'Ilmaiset kuljetukset', items: free })
   })
   return sections
 }

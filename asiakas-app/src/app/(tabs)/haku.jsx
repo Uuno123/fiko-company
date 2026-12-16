@@ -193,6 +193,7 @@ export default function SearchScreen() {
 // Aloitusnäkymä (web SearchStart.jsx)
 
 function SearchStart({ pool, onSearch, onOpen }) {
+  const insets = useSafeAreaInsets()
   const recent = useRecentSearches()
   const top = useMemo(
     () => pool.filter((r) => !r.isPlaceholder || r.image_url).sort(byRating).slice(0, 5),
@@ -208,13 +209,14 @@ function SearchStart({ pool, onSearch, onOpen }) {
       )
     }
     return CATEGORY_NAMES.filter((c) => !CATEGORY_NAMES.some((o) => o !== c && o.toLowerCase().startsWith(`${c.toLowerCase()} `)))
-      .map((name) => ({ name, image: imageFor(name) }))
+      // "Kebab & Pizza" näkyy pelkkänä "Pizzat" (käyttäjä 16.12.2026: vain jompikumpi).
+      .map((name) => ({ name, label: name === 'Kebab & Pizza' ? 'Pizzat' : name, query: name === 'Kebab & Pizza' ? 'Pizza' : name, image: imageFor(name) }))
       .filter((c) => c.image)
       .slice(0, 6)
   }, [pool])
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.startContent}>
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[styles.startContent, { paddingBottom: insets.bottom + 24 }]}>
       {recent.length > 0 ? (
         <View>
           <View style={styles.head}>
@@ -287,12 +289,12 @@ function SearchStart({ pool, onSearch, onOpen }) {
             {tiles.map((tile) => (
               <Pressable
                 key={tile.name}
-                onPress={() => onSearch(tile.name)}
+                onPress={() => onSearch(tile.query)}
                 style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
                 accessibilityRole="button"
               >
                 <Text style={styles.tileName} numberOfLines={2}>
-                  {tile.name}
+                  {tile.label}
                 </Text>
                 <View style={styles.tileImage}>
                   <FadeImage uri={imageUri(tile.image)} style={styles.fill} />
@@ -320,6 +322,7 @@ function SearchStart({ pool, onSearch, onOpen }) {
 // Ehdotukset kirjoittaessa (web SearchSuggest.jsx)
 
 function SearchSuggest({ query, pool, onSeeAll, onOpen, router }) {
+  const insets = useSafeAreaInsets()
   const [itemResults, setItemResults] = useState([])
   const [restaurantResults, setRestaurantResults] = useState([])
   const [shopItems, setShopItems] = useState([])
@@ -427,7 +430,7 @@ function SearchSuggest({ query, pool, onSeeAll, onOpen, router }) {
   )
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.suggestContent}>
+    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={[styles.suggestContent, { paddingBottom: insets.bottom + 24 }]}>
       {shownRestaurants.length > 0 ? (
         <View>
           <View style={[styles.head, styles.padded]}>
@@ -620,6 +623,7 @@ function ItemRow({ item, shop, router }) {
 // Hakutulokset-sivu (web SearchResults.jsx)
 
 function SearchResults({ term, pool, filters, setFilters, filterOpen, setFilterOpen, address, onSearch, onOpen }) {
+  const insets = useSafeAreaInsets()
   const categories = useMemo(() => categoriesOf(pool), [pool])
   const base = useMemo(() => {
     if (isDealsQuery(term)) return dealsFillerRestaurants()
@@ -638,7 +642,7 @@ function SearchResults({ term, pool, filters, setFilters, filterOpen, setFilterO
         keyExtractor={(item) => String(item.id ?? item.name)}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingHorizontal: SIDE, paddingBottom: insets.bottom + 16 }}
         ListHeaderComponent={
           <View>
             <Text style={styles.resultsTitle} accessibilityRole="header">

@@ -49,14 +49,6 @@ export default function RestaurantCard({ restaurant, width, onPress, large = fal
     >
       <View style={[styles.imageWrap, large && styles.imageLarge, imageAspect && { aspectRatio: imageAspect }]}>
         {uri ? <FadeImage uri={uri} style={styles.image} /> : null}
-        {/* Tarjouspilleri kortin kuvan sisällä vasemmassa yläkulmassa (käyttäjä 14.12.2026). */}
-        {badge ? (
-          <View style={styles.offer}>
-            <Text style={styles.offerText} numberOfLines={1}>
-              {badge.text}
-            </Text>
-          </View>
-        ) : null}
       </View>
 
       <View style={styles.heading}>
@@ -84,6 +76,16 @@ export default function RestaurantCard({ restaurant, width, onPress, large = fal
         {distance ? ` · ${distance}` : ''}
       </Text>
 
+      {/* Tarjouspilleri kortin alla tietorivin jälkeen (käyttäjä 16.12.2026,
+          ennen kuvan sisällä), pelkkä punainen teksti ilman taustaa. */}
+      {badge ? (
+        <View style={styles.offer}>
+          <Text style={styles.offerText} numberOfLines={1}>
+            {badge.text}
+          </Text>
+        </View>
+      ) : null}
+
     </Pressable>
   )
 }
@@ -99,21 +101,12 @@ const styles = StyleSheet.create({
   },
   imageLarge: { aspectRatio: 1.75, borderRadius: 14 },
   image: { width: '100%', height: '100%' },
-  // Pieni pilleri ilman ikonia, sama punainen kuin webissä (käyttäjä 14.12.2026).
   offer: {
-    flexDirection: 'row',
-    alignItems: 'center',
     alignSelf: 'flex-start',
-    position: 'absolute',
-    top: 7,
-    left: 7,
-    maxWidth: '90%',
-    paddingHorizontal: 5,
-    paddingVertical: 1.5,
-    borderRadius: 5,
-    backgroundColor: colors.orange, // sama kuin webin --offer-red #e3262f
+    maxWidth: '100%',
+    marginTop: 3,
   },
-  offerText: { flexShrink: 1, fontFamily: fonts.semibold, fontSize: 9.8, letterSpacing: 0.05, color: '#ffffff' },
+  offerText: { fontFamily: fonts.product, fontSize: 13.5, color: colors.orange },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   name: {
     flex: 1,
