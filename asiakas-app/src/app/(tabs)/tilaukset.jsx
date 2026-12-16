@@ -12,6 +12,7 @@ import { formatPrice } from '../../../../frontend/src/lib/format'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { colors, fonts } from '../../theme'
+import { useTabBarSpace } from '../../lib/tabBar'
 
 const ACTIVE = ['awaiting_courier', 'pending', 'confirmed', 'preparing', 'ready']
 // Käynnissä myös, kun ravintola on jo luovuttanut ruoan mutta kuljettaja on
@@ -25,6 +26,7 @@ const isActive = (o) =>
 export default function OrdersScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const tabSpace = useTabBarSpace()
   const { session } = useAuth()
   const [orders, setOrders] = useState([])
   const [status, setStatus] = useState('loading')
@@ -81,7 +83,7 @@ export default function OrdersScreen() {
           keyExtractor={(order) => order.id}
           stickySectionHeadersEnabled={false}
           renderSectionHeader={({ section }) => <Text style={styles.sectionHeader}>{section.title}</Text>}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: tabSpace + 16 }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}

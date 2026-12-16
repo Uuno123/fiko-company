@@ -1,11 +1,13 @@
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
-import { ArrowLeft, Bell, ChevronRight, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react-native'
+import { Bell, ChevronRight, CreditCard, Lock, MessageCircle, ReceiptText, User } from 'lucide-react-native'
 import { Button } from '../../components/ui'
+import ScrollTitleBar, { TITLE_BAR, useStuckOnScroll } from '../../components/ScrollTitleBar'
 import { formatDisplayAddress } from '../../../../frontend/src/lib/format'
 import { useAuth } from '../../lib/auth'
 import { colors, fonts } from '../../theme'
+import { useTabBarSpace } from '../../lib/tabBar'
 
 const SUPPORT = 'mailto:tuki@bidrop.fi'
 
@@ -36,23 +38,14 @@ const GROUPS = [
   },
 ]
 
-function Header({ onBack }) {
+// Iso otsikko; nuoli ja vierittäessä esiin tuleva palkki: ScrollTitleBar
+// (sama kuin "Näytä kaikki" -sivulla, käyttäjä 16.12.2026).
+function Header() {
   const insets = useSafeAreaInsets()
   return (
-    <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-      <Pressable
-        onPress={onBack}
-        hitSlop={6}
-        style={({ pressed }) => [styles.back, pressed && styles.backPressed]}
-        accessibilityRole="button"
-        accessibilityLabel="Takaisin etusivulle"
-      >
-        <ArrowLeft size={22} strokeWidth={1.75} color={colors.black} />
-      </Pressable>
-      <Text style={styles.title}>
-        Tili<Text style={styles.titleDot}>.</Text>
-      </Text>
-    </View>
+    <Text style={[styles.title, { marginTop: insets.top + TITLE_BAR + 4 }]} accessibilityRole="header">
+      Tili<Text style={styles.titleDot}>.</Text>
+    </Text>
   )
 }
 
@@ -80,15 +73,18 @@ function Row({ row, onPress, last }) {
 }
 
 export default function AccountScreen() {
+  const tabSpace = useTabBarSpace()
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { session, customer, signOut } = useAuth()
   const back = () => (router.canGoBack() ? router.back() : router.navigate('/ravintolat'))
+  const { stuck, onScroll } = useStuckOnScroll()
 
   if (!session) {
     return (
       <View style={styles.screen}>
-        <Header onBack={back} />
+        <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: tabSpace + 16 }}>
+        <Header />
         <View style={styles.guest}>
           <Text style={styles.greeting}>
             Hei<Text style={styles.greetingDot}>.</Text>
@@ -101,6 +97,8 @@ export default function AccountScreen() {
             <Button title="Luo tili" variant="secondary" onPress={() => router.push('/rekisteroidy')} />
           </View>
         </View>
+        </ScrollView>
+        <ScrollTitleBar title="Tili" onBack={back} stuck={stuck} />
       </View>
     )
   }
@@ -116,8 +114,8 @@ export default function AccountScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}>
-        <Header onBack={back} />
+      <ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: tabSpace + 16 }}>
+        <Header />
         <View style={styles.profile}>
           <Text style={styles.greeting} numberOfLines={1}>
             {name ? `Hei, ${name.split(/\s+/)[0]}` : 'Hei'}
@@ -163,34 +161,23 @@ export default function AccountScreen() {
           <Text style={styles.signOutText}>Kirjaudu ulos</Text>
         </Pressable>
       </ScrollView>
+      <ScrollTitleBar title="Tili" onBack={back} stuck={stuck} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
-  back: {
-    width: 38,
-    height: 38,
-    marginLeft: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 19,
-    backgroundColor: '#e7e8ea',
-  },
-  backPressed: { backgroundColor: '#d9dadd' },
-  header: { flexDirection: 'row', alignItems: 'center' },
   title: {
-    marginLeft: 12,
-    paddingBottom: 2,
+    paddingHorizontal: 18,
     fontFamily: fonts.headingBold,
     fontSize: 30,
-    lineHeight: 38,
+    lineHeight: 37,
     letterSpacing: -0.6,
     color: colors.black,
   },
-  titleDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 36 },
-  profile: { paddingHorizontal: 18, paddingTop: 36, paddingBottom: 26, gap: 2 },
+  titleDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 40 },
+  profile: { paddingHorizontal: 18, paddingTop: 26, paddingBottom: 26, gap: 2 },
   greeting: { marginBottom: 6, fontFamily: fonts.headingBold, fontSize: 24, lineHeight: 29, letterSpacing: -0.4, color: colors.black },
   greetingDot: { color: colors.orange, fontFamily: fonts.heading, fontSize: 29 },
   profileLine: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
@@ -224,6 +211,6 @@ const styles = StyleSheet.create({
   rowHint: { fontFamily: fonts.regular, fontSize: 13.1, color: colors.textMuted },
   signOut: { paddingHorizontal: 18, paddingVertical: 18, borderTopWidth: 1, borderTopColor: '#e1e1de' },
   signOutText: { fontFamily: fonts.medium, fontSize: 15.7, color: colors.orange },
-  guest: { paddingHorizontal: 18, paddingTop: 36 },
+  guest: { paddingHorizontal: 18, paddingTop: 26 },
   guestText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.textMuted },
 })

@@ -129,8 +129,8 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         onOpen={onOpen}
         inset={SIDE}
         large
-        // Pilleri on nyt kuvan sisällä, joten korkeus = kuva + nimi + tietorivi (14.12.2026).
-        height={Math.ceil(cardWidth / 1.75) + 50}
+        // Korkeus = kuva + nimi + tietorivi + tarjouspilleri kortin alla (16.12.2026).
+        height={Math.ceil(cardWidth / 1.75) + 72}
       />
     </View>
   )

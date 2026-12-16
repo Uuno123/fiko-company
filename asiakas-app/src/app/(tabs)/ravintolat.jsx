@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useRouter } from 'expo-router'
-import { Bell, ChevronDown, Search, UserRound } from 'lucide-react-native'
+import { Bell, ChevronDown, UserRound } from 'lucide-react-native'
 import PromoCarousel from '../../components/PromoCarousel'
 import FlatCategoryRow from '../../components/FlatCategoryRow'
 import CategoryList from '../../components/CategoryList'
@@ -15,6 +15,7 @@ import { useAuth } from '../../lib/auth'
 import { useActiveOrderId } from '../../lib/activeOrders'
 import { addAddress, removeAddress, selectAddress, updateAddress, useDeliveryAddresses } from '../../lib/deliveryAddresses'
 import { colors, fonts } from '../../theme'
+import { useTabBarSpace } from '../../lib/tabBar'
 
 // Koti: header (käyttäjä, osoite, kello), hakupalkki, kuvapromo ja
 // ravintolarivit tarjouspaneeleineen (lib/homeRows.js). Ketjulogojen rivi
@@ -22,6 +23,7 @@ import { colors, fonts } from '../../theme'
 export default function HomeScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const tabSpace = useTabBarSpace()
   const { session, customer } = useAuth()
   // Kello: käynnissä olevan tilauksen seurantaan, muuten kaikkiin tilauksiin (18.11.2026).
   const activeOrderId = useActiveOrderId()
@@ -53,49 +55,54 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.screen}>
-      {/* Header (käyttäjän pyyntö 15.11.2026): vain osoite, kello ja käyttäjä. */}
-      <View style={[styles.siteHeader, { paddingTop: insets.top }]}>
-        {/* Oma asettelu (20.11.2026, ei Woltin käyttäjä-osoite-kello -keskitystä):
-            vasemmalla "Tuodaan heti" ja osoite, oikealla kello ja käyttäjä
-            ilman harmaita ympyröitä. */}
-        <View style={styles.siteHeaderRow}>
-          <Pressable
-            onPress={() => setAddressSheetOpen(true)}
-            style={({ pressed }) => [styles.address, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Vaihda toimitusosoite"
-          >
-            <Text style={styles.addressLabel}>Tuodaan heti</Text>
-            <View style={styles.addressRow}>
-              <Text style={styles.addressValue} numberOfLines={1}>
-                {selected ? shortAddress(selected.full) : 'Lisää osoite'}
-              </Text>
-              <ChevronDown size={16} strokeWidth={2.6} color={colors.orange} />
-            </View>
-          </Pressable>
+      {/* Kategoria-/rivisivulla ei Kodin headeria (käyttäjä 16.12.2026). */}
+      {category ? null : (
+        <>
+        {/* Header (käyttäjän pyyntö 15.11.2026): vain osoite, kello ja käyttäjä. */}
+        <View style={[styles.siteHeader, { paddingTop: insets.top }]}>
+          {/* Oma asettelu (20.11.2026, ei Woltin käyttäjä-osoite-kello -keskitystä):
+              vasemmalla "Tuodaan heti" ja osoite, oikealla kello ja käyttäjä
+              harmailla pyöreillä taustoilla (16.12.2026). */}
+          <View style={styles.siteHeaderRow}>
+            <Pressable
+              onPress={() => setAddressSheetOpen(true)}
+              style={({ pressed }) => [styles.address, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Vaihda toimitusosoite"
+            >
+              <Text style={styles.addressLabel}>Tuodaan heti</Text>
+              <View style={styles.addressRow}>
+                <Text style={styles.addressValue} numberOfLines={1}>
+                  {selected ? shortAddress(selected.full) : 'Minne tuodaan?'}
+                </Text>
+                <ChevronDown size={19} strokeWidth={2.6} color={colors.orange} />
+              </View>
+            </Pressable>
 
-          <Pressable
-            hitSlop={8}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-            accessibilityRole="button"
-            onPress={() => router.push(activeOrderId ? `/tilaus/${activeOrderId}` : '/tilaukset')}
-            accessibilityLabel={hasActiveOrder ? 'Tilaukset ja ilmoitukset, tilaus käynnissä' : 'Tilaukset ja ilmoitukset'}
-          >
-            <Bell size={22} strokeWidth={1.9} color={colors.black} />
-            {/* Oranssi pallo vain, kun on ilmoitettavaa: käynnissä oleva tilaus. */}
-            {hasActiveOrder ? <View style={styles.bellDot} /> : null}
-          </Pressable>
-          <Pressable
-            onPress={() => router.push(session ? '/tili' : '/kirjautuminen')}
-            hitSlop={8}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel={session ? 'Tili' : 'Kirjaudu sisään'}
-          >
-            <UserRound size={22} strokeWidth={1.9} color={colors.black} />
-          </Pressable>
+            <Pressable
+              hitSlop={8}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+              onPress={() => router.push(activeOrderId ? `/tilaus/${activeOrderId}` : '/tilaukset')}
+              accessibilityLabel={hasActiveOrder ? 'Tilaukset ja ilmoitukset, tilaus käynnissä' : 'Tilaukset ja ilmoitukset'}
+            >
+              <Bell size={20} strokeWidth={1.9} color={colors.black} />
+              {/* Oranssi pallo vain, kun on ilmoitettavaa: käynnissä oleva tilaus. */}
+              {hasActiveOrder ? <View style={styles.bellDot} /> : null}
+            </Pressable>
+            <Pressable
+              onPress={() => router.push(session ? '/tili' : '/kirjautuminen')}
+              hitSlop={8}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={session ? 'Tili' : 'Kirjaudu sisään'}
+            >
+              <UserRound size={20} strokeWidth={1.9} color={colors.black} />
+            </Pressable>
+          </View>
         </View>
-      </View>
+        </>
+      )}
 
       {category ? (
         <CategoryList
@@ -109,26 +116,13 @@ export default function HomeScreen() {
         />
       ) : (
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: tabSpace + 16 }}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.orange} colors={[colors.orange]} />
         }
       >
-        {/* Hakupalkki headerin ja bannerin välissä (käyttäjän pyyntö 16.11.2026):
-            painallus avaa Haun kursori valmiiksi kentässä. Kategoriat poistettu
-            (components/CategoryTiles.jsx talteen). */}
-        <Pressable
-          onPress={() => router.push({ pathname: '/haku', params: { focus: '1', t: String(Date.now()) } })}
-          style={({ pressed }) => [styles.searchBar, pressed && styles.searchBarPressed]}
-          accessibilityRole="search"
-          accessibilityLabel="Hae ravintoloita ja ruokia"
-        >
-          <Search size={19} strokeWidth={2.3} color={colors.black} />
-          <Text style={styles.searchText}>Hae ravintoloita ja ruokia</Text>
-        </Pressable>
-
-        {/* Ruokakategoriat hakupalkin alla, sama järjestys kuin webissä (14.12.2026). */}
-        <View style={{ marginTop: 22 }}>
+        {/* Ruokakategoriat heti headerin alla; hakukenttä poistettu (16.12.2026), haku on alapalkissa. */}
+        <View style={{ marginTop: 18 }}>
           <FlatCategoryRow onSelect={openCategory} />
         </View>
 
@@ -219,33 +213,22 @@ const styles = StyleSheet.create({
   siteHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10 },
   bellDot: {
     position: 'absolute',
-    top: 6,
-    right: 7,
+    top: 8,
+    right: 9,
     width: 9,
     height: 9,
     borderRadius: 5,
     borderWidth: 2,
-    borderColor: colors.surface,
+    borderColor: '#f1f1ef',
     backgroundColor: colors.orange,
   },
-  iconButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  // Harmaat pyöreät taustat kellolle ja käyttäjälle (käyttäjä 16.12.2026).
+  iconButton: { width: 40, height: 40, marginLeft: 2, alignItems: 'center', justifyContent: 'center', borderRadius: 20, backgroundColor: '#f1f1ef' },
   address: { flex: 1, alignItems: 'flex-start', marginRight: 6 },
+  // Pelkkä osoite + musta nuoli kuten DoorDashissa (käyttäjä 16.12.2026).
   addressLabel: { fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted },
-  addressRow: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: '100%' },
-  addressValue: { flexShrink: 1, fontFamily: fonts.headingBold, fontSize: 17, letterSpacing: -0.2, color: colors.black },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    height: 48,
-    marginTop: 14,
-    marginHorizontal: 16,
-    paddingHorizontal: 16,
-    borderRadius: 24,
-    backgroundColor: colors.gray100,
-  },
-  searchBarPressed: { backgroundColor: colors.gray200 },
-  searchText: { fontFamily: fonts.medium, fontSize: 15, color: colors.textMuted },
+  addressRow: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  addressValue: { flexShrink: 1, fontFamily: fonts.headingBold, fontSize: 18, letterSpacing: -0.2, color: colors.black },
   message: {
     marginTop: 40,
     paddingHorizontal: 32,

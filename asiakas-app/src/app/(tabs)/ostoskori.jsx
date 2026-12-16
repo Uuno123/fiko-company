@@ -57,6 +57,7 @@ import { supabase } from '../../lib/supabase'
 import { checkPromoCode } from '../../lib/promo'
 import { addAddress, removeAddress, selectAddress, updateAddress, useDeliveryAddresses } from '../../lib/deliveryAddresses'
 import { colors, fonts } from '../../theme'
+import ScrollTitleBar, { TITLE_BAR, useStuckOnScroll } from '../../components/ScrollTitleBar'
 
 const SIDE = 16
 const webOutline = Platform.select({ web: { outlineStyle: 'none' }, default: null })
@@ -79,6 +80,8 @@ const PAY_METHODS = [
 export default function CartScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  // Ei alapalkkia korissa (16.12.2026): nuoli takaisin ja vierittäessä palkki.
+  const { stuck, onScroll } = useStuckOnScroll()
   const { groups } = useCart()
   const { session, customer } = useAuth()
   const { addresses, selected } = useDeliveryAddresses(customer)
@@ -136,7 +139,13 @@ export default function CartScreen() {
       ? haversineKm({ lat: Number(restaurant.lat), lng: Number(restaurant.lng) }, { lat: selected.lat, lng: selected.lng })
       : null
 
-  if (!activeGroup) return <EmptyCart onBrowse={() => router.navigate('/ravintolat')} insetsTop={insets.top} />
+  if (!activeGroup)
+    return (
+      <View style={{ flex: 1 }}>
+        <EmptyCart onBrowse={() => router.navigate('/ravintolat')} insetsTop={insets.top} />
+        <ScrollTitleBar title="Ostoskori" onBack={() => router.navigate('/ravintolat')} stuck={false} />
+      </View>
+    )
 
   function validate() {
     const next = {}
@@ -243,8 +252,13 @@ export default function CartScreen() {
     payMethod === 'apple' ? 'Maksa Apple Paylla' : payMethod === 'google' ? 'Maksa Google Paylla' : 'Maksa kortilla'
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 130 }}>
+    <View style={styles.screen}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingTop: insets.top + TITLE_BAR, paddingBottom: insets.bottom + 110 }}
+      >
         <Text style={styles.title}>
           Ostoskori<Text style={{ color: colors.orange, fontFamily: fonts.heading, fontSize: 40 }}>.</Text>
         </Text>
@@ -479,7 +493,7 @@ export default function CartScreen() {
       </ScrollView>
 
       {/* Maksupalkki alhaalla */}
-      <View style={styles.payBar}>
+      <View style={[styles.payBar, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
           onPress={pay}
           disabled={placing || closed}
@@ -490,6 +504,7 @@ export default function CartScreen() {
           <Text style={styles.payTotal}>{formatPrice(total)}</Text>
         </Pressable>
       </View>
+      <ScrollTitleBar title="Ostoskori" onBack={() => router.navigate('/ravintolat')} stuck={stuck} />
 
       <AddressSheet
         visible={addressOpen}
