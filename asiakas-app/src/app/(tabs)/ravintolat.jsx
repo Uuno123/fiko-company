@@ -111,6 +111,7 @@ export default function HomeScreen() {
           subtitle={category.subtitle}
           items={category.items}
           restaurants={restaurants}
+          address={address}
           onBack={closeCategory}
           onOpen={openRestaurant}
         />
@@ -151,7 +152,13 @@ export default function HomeScreen() {
                     <View style={styles.bannerDivider} />
                     <PromoCarousel
                       onPress={(item) =>
-                        !item.action
+                        // Ravintolabanneri avaa ravintolan, löytymättä haun (17.12.2026).
+                        item.restaurant
+                          ? (() => {
+                              const match = restaurants.find((r) => r.name?.toLowerCase().includes(item.restaurant.toLowerCase()))
+                              return match ? openRestaurant(match) : searchFor(item.restaurant)
+                            })()
+                          : !item.action
                           ? null
                           : item.action === 'deals'
                           ? router.push('/tarjoukset')

@@ -652,3 +652,80 @@
     display: none !important;
   }
 }
+
+/* Listasivun (esim. Burgerit) määrä ja suodatinnapit kuten sovelluksessa (17.12.2026). */
+.list-count {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6c7066;
+}
+
+.list-filters {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.list-filter {
+  flex: none;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 18px;
+  background: #f1f1ef;
+  color: #14150f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.list-filter:hover {
+  background: #e6e6e3;
+}
+
+.list-filter.is-active {
+  background: #14150f;
+  color: #ffffff;
+}
+
+/* Header kuten etusivulla (käyttäjä 17.12.2026): logo ja napit vierivät pois,
+   vain osoiterivi kiinnittyy ylälaitaan. */
+@media (max-width: 560px) {
+  .page--search .site-header {
+    position: relative !important;
+  }
+
+  .page--search .main-header__mobile-top {
+    top: 0 !important;
+  }
+}
+
+/* Kuten etusivulla: osoiterivi saa lisää tilaa yläpuolelleen vasta, kun
+   sivua vieritetään ja rivi on kiinni ylälaidassa (käyttäjä 17.12.2026). */
+@media (max-width: 560px) {
+  .page--search .main-header__mobile-top {
+    transition: transform 0.22s ease, padding-top 0.28s ease, box-shadow 0.2s ease !important;
+  }
+
+  .page--search .main-header__mobile-top.is-scrolled {
+    padding-top: 22px !important;
+    padding-bottom: 0 !important;
+  }
+}
+
+/* Ei valmiiksi liian iso header (käyttäjä 17.12.2026): ei ylimääräistä tilaa
+   osoitteen alla ennen jakoviivaa. */
+@media (max-width: 560px) {
+  .page--search .main-header__mobile-top {
+    padding-bottom: 0 !important;
+  }
+}

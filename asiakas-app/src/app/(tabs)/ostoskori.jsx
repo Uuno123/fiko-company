@@ -32,6 +32,7 @@ import {
   Trash2,
   User,
   UtensilsCrossed,
+  Tag,
 } from 'lucide-react-native'
 import AddressSheet from '../../components/AddressSheet'
 import { Toggle } from '../../components/SettingsUI'
@@ -96,6 +97,8 @@ export default function CartScreen() {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [promoInput, setPromoInput] = useState('')
+  // Koodikenttä aukeaa linkistä kuten webissä (17.12.2026).
+  const [promoOpen, setPromoOpen] = useState(false)
   const [promo, setPromo] = useState(null)
   const [promoError, setPromoError] = useState('')
   const [payMethod, setPayMethod] = useState(PAY_METHODS[0].key)
@@ -278,7 +281,7 @@ export default function CartScreen() {
           </ScrollView>
         ) : null}
 
-        {/* Toimitustapa */}
+        {/* Toimitustapa: alleviivatut välilehdet kuten webissä (17.12.2026). */}
         <View style={styles.segment}>
           {[
             ['delivery', 'Kotiinkuljetus'],
@@ -299,11 +302,11 @@ export default function CartScreen() {
         {closed ? <Text style={styles.closed}>Ravintola on juuri nyt suljettu, eikä tilaaminen ole mahdollista.</Text> : null}
 
         <Section
-          title="Tilaus"
+          title="Tilauksen tuotteet"
           action={
             <Pressable onPress={() => router.push(`/ravintola/${activeGroup.restaurantId}`)} hitSlop={8} style={styles.link}>
-              <Plus size={15} strokeWidth={2.4} color={colors.black} />
-              <Text style={styles.linkText}>Lisää tuotteita</Text>
+              <Plus size={16} strokeWidth={2.2} color={colors.black} />
+              <Text style={styles.linkText}>Lisää</Text>
             </Pressable>
           }
         >
@@ -326,38 +329,39 @@ export default function CartScreen() {
                     {line.selectedOptions.map((o) => o.name).join(', ')}
                   </Text>
                 ) : null}
-                <View style={styles.stepper}>
-                  <Pressable
-                    onPress={() => setQuantity(activeGroup.restaurantId, line.item.id, line.quantity - 1, line.optionsKey)}
-                    hitSlop={6}
-                    style={styles.stepButton}
-                    accessibilityLabel={line.quantity === 1 ? `Poista ${line.item.name} korista` : 'Vähennä määrää'}
-                  >
-                    {line.quantity === 1 ? (
-                      <Trash2 size={14} strokeWidth={2} color={colors.black} />
-                    ) : (
-                      <Minus size={14} strokeWidth={2.4} color={colors.black} />
-                    )}
-                  </Pressable>
-                  <Text style={styles.qty}>{line.quantity}</Text>
-                  <Pressable
-                    onPress={() => setQuantity(activeGroup.restaurantId, line.item.id, line.quantity + 1, line.optionsKey)}
-                    hitSlop={6}
-                    style={styles.stepButton}
-                    accessibilityLabel="Lisää määrää"
-                  >
-                    <Plus size={14} strokeWidth={2.4} color={colors.black} />
-                  </Pressable>
+                {/* Hinta nimen alla kuten webissä (17.12.2026). */}
+                <View style={styles.linePrices}>
+                  <Text style={[styles.linePrice, originalUnitCents(line) > lineUnitPriceCents(line) && { color: '#e3262f' }]}>
+                    {formatPrice(lineUnitPriceCents(line) * line.quantity)}
+                  </Text>
+                  {/* Alkuperäinen hinta yliviivattuna vain, jos se on oikeasti isompi */}
+                  {originalUnitCents(line) > lineUnitPriceCents(line) ? (
+                    <StrikePrice>{formatPrice(originalUnitCents(line) * line.quantity)}</StrikePrice>
+                  ) : null}
                 </View>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                <Text style={[styles.linePrice, dealPercent(line.item.id) > 0 && { color: '#e3262f' }]}>
-                  {formatPrice(lineUnitPriceCents(line) * line.quantity)}
-                </Text>
-                {/* Tarjoustuotteen alkuperäinen hinta yliviivattuna */}
-                {dealPercent(line.item.id) > 0 ? (
-                  <StrikePrice>{formatPrice(originalUnitCents(line) * line.quantity)}</StrikePrice>
-                ) : null}
+              <View style={styles.stepper}>
+                <Pressable
+                  onPress={() => setQuantity(activeGroup.restaurantId, line.item.id, line.quantity - 1, line.optionsKey)}
+                  hitSlop={6}
+                  style={styles.stepButton}
+                  accessibilityLabel={line.quantity === 1 ? `Poista ${line.item.name} korista` : 'Vähennä määrää'}
+                >
+                  {line.quantity === 1 ? (
+                    <Trash2 size={14} strokeWidth={2} color={colors.black} />
+                  ) : (
+                    <Minus size={14} strokeWidth={2.4} color={colors.black} />
+                  )}
+                </Pressable>
+                <Text style={styles.qty}>{line.quantity}</Text>
+                <Pressable
+                  onPress={() => setQuantity(activeGroup.restaurantId, line.item.id, line.quantity + 1, line.optionsKey)}
+                  hitSlop={6}
+                  style={styles.stepButton}
+                  accessibilityLabel="Lisää määrää"
+                >
+                  <Plus size={14} strokeWidth={2.4} color={colors.black} />
+                </Pressable>
               </View>
             </View>
           ))}
@@ -413,51 +417,6 @@ export default function CartScreen() {
           {errors.phone ? <Text style={styles.error}>{errors.phone}</Text> : null}
         </Section>
 
-        <Section title="Yhteenveto">
-          <Row label={`Tuotteet (${groupCount(activeGroup)} kpl)`} value={formatPrice(subtotal)} />
-          {promoApplies ? <Row label={`Alennus (${promo.code})`} value={`−${formatPrice(discount)}`} accent /> : null}
-          <Row
-            label={`Kuljetus${method === 'delivery' && distanceKm != null ? ` (${distanceKm.toFixed(1).replace('.', ',')} km)` : ''}`}
-            value={method === 'delivery' ? DELIVERY_PRICE_RANGE : 'Ei toimitusta'}
-          />
-          <Row label="Palvelumaksu" value={formatPrice(serviceFee)} />
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Yhteensä</Text>
-            <Text style={styles.totalValue}>{formatPrice(total)}</Text>
-          </View>
-          {method === 'delivery' ? <Text style={styles.note}>Kuljetuksen hinta sovitaan kuljettajan kanssa tilauksen jälkeen.</Text> : null}
-
-          {promo ? (
-            <View style={styles.promoOn}>
-              <Text style={styles.promoOnText}>
-                {promo.code} · {promo.label}
-                {!promoApplies ? ' (vain noudossa)' : ''}
-              </Text>
-              <Pressable onPress={() => { setPromo(null); setPromoInput('') }} hitSlop={8}>
-                <Text style={styles.promoRemove}>Poista</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <View style={styles.promo}>
-              <TextInput
-                value={promoInput}
-                onChangeText={(v) => { setPromoInput(v); setPromoError('') }}
-                placeholder="Alennuskoodi"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                style={[styles.promoInput, webOutline]}
-                onSubmitEditing={applyPromo}
-                accessibilityLabel="Alennuskoodi"
-              />
-              <Pressable onPress={applyPromo} disabled={!promoInput.trim()} style={[styles.promoButton, !promoInput.trim() && { opacity: 0.4 }]}>
-                <Text style={styles.promoButtonText}>Käytä</Text>
-              </Pressable>
-            </View>
-          )}
-          {promoError ? <Text style={styles.error}>{promoError}</Text> : null}
-        </Section>
-
         <Section title="Maksutapa">
           <View style={styles.group}>
             {PAY_METHODS.map((m, i) => {
@@ -486,6 +445,57 @@ export default function CartScreen() {
           </View>
         </Section>
 
+        <Section title="Yhteenveto">
+          <Row label={`Tuotteet (${groupCount(activeGroup)} kpl)`} value={formatPrice(subtotal)} />
+          {promoApplies ? <Row label={`Alennus (${promo.code})`} value={`−${formatPrice(discount)}`} accent /> : null}
+          <Row
+            label={`Kuljetus${method === 'delivery' && distanceKm != null ? ` (${distanceKm.toFixed(1).replace('.', ',')} km)` : ''}`}
+            value={method === 'delivery' ? DELIVERY_PRICE_RANGE : 'Ei toimitusta'}
+          />
+          <Row label="Palvelumaksu" value={formatPrice(serviceFee)} />
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Kokonaissumma</Text>
+            <Text style={styles.totalValue}>{formatPrice(total)}</Text>
+          </View>
+          {method === 'delivery' ? <Text style={styles.note}>Kuljetuksen hinta sovitaan kuljettajan kanssa tilauksen jälkeen.</Text> : null}
+
+          {promo ? (
+            <View style={styles.promoOn}>
+              <Text style={styles.promoOnText}>
+                {promo.code} · {promo.label}
+                {!promoApplies ? ' (vain noudossa)' : ''}
+              </Text>
+              <Pressable onPress={() => { setPromo(null); setPromoInput('') }} hitSlop={8}>
+                <Text style={styles.promoRemove}>Poista</Text>
+              </Pressable>
+            </View>
+          ) : !promoOpen ? (
+            <Pressable onPress={() => setPromoOpen(true)} style={styles.promoLink} accessibilityRole="button">
+              <Tag size={17} strokeWidth={1.9} color={colors.black} />
+              <Text style={styles.promoLinkText}>Lisää alennus- tai lahjakorttikoodi</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.promo}>
+              <TextInput
+                value={promoInput}
+                onChangeText={(v) => { setPromoInput(v); setPromoError('') }}
+                placeholder="Alennuskoodi"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                style={[styles.promoInput, webOutline]}
+                onSubmitEditing={applyPromo}
+                accessibilityLabel="Alennuskoodi"
+              />
+              <Pressable onPress={applyPromo} disabled={!promoInput.trim()} style={[styles.promoButton, !promoInput.trim() && { opacity: 0.4 }]}>
+                <Text style={styles.promoButtonText}>Käytä</Text>
+              </Pressable>
+            </View>
+          )}
+          {promoError ? <Text style={styles.error}>{promoError}</Text> : null}
+        </Section>
+
+
         {payError ? <Text style={[styles.error, { marginHorizontal: SIDE, marginTop: 14 }]}>{payError}</Text> : null}
         {Object.keys(errors).length ? (
           <Text style={[styles.error, { marginHorizontal: SIDE, marginTop: 8 }]}>Täydennä puuttuvat tiedot ennen maksamista.</Text>
@@ -500,7 +510,9 @@ export default function CartScreen() {
           style={({ pressed }) => [styles.payButton, (placing || closed) && { opacity: 0.5 }, pressed && { opacity: 0.85 }]}
           accessibilityRole="button"
         >
+          {/* Punainen "Maksa | summa" -nappi kuten webissä (17.12.2026). */}
           <Text style={styles.payText}>{!session ? 'Kirjaudu tilataksesi' : payLabel}</Text>
+          <View style={styles.payDivider} />
           <Text style={styles.payTotal}>{formatPrice(total)}</Text>
         </Pressable>
       </View>
@@ -548,7 +560,10 @@ function Section({ title, action, children }) {
   return (
     <View style={styles.section}>
       <View style={styles.sectionHead}>
-        <Text style={styles.sectionTitle}>{title}</Text>
+        <Text style={styles.sectionTitle}>
+          {title}
+          <Text style={styles.sectionDot}>.</Text>
+        </Text>
         {action}
       </View>
       {children}
@@ -654,10 +669,10 @@ const styles = StyleSheet.create({
   chipOn: { backgroundColor: colors.black },
   chipText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.black },
   chipTextOn: { color: '#ffffff' },
-  segment: { flexDirection: 'row', marginTop: 16, marginHorizontal: SIDE, padding: 4, borderRadius: 24, backgroundColor: colors.gray100 },
-  segmentItem: { flex: 1, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 20 },
-  segmentOn: { backgroundColor: '#ffffff', boxShadow: '0 1px 4px rgba(20, 21, 15, 0.12)' },
-  segmentText: { fontFamily: fonts.semibold, fontSize: 14, color: colors.textMuted },
+  segment: { flexDirection: 'row', marginTop: 16, marginHorizontal: SIDE, borderBottomWidth: 2, borderBottomColor: '#ececea' },
+  segmentItem: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center', marginBottom: -2, borderBottomWidth: 3, borderBottomColor: 'transparent' },
+  segmentOn: { borderBottomColor: colors.black },
+  segmentText: { fontFamily: fonts.semibold, fontSize: 15.5, color: colors.textMuted },
   segmentTextOn: { color: colors.black },
   closed: {
     marginTop: 14,
@@ -672,17 +687,16 @@ const styles = StyleSheet.create({
   },
   section: { marginTop: 28, paddingHorizontal: SIDE },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sectionTitle: { fontFamily: fonts.headingBold, fontSize: 20, letterSpacing: -0.3, color: colors.black },
+  sectionTitle: { fontFamily: fonts.headingBold, fontSize: 22, letterSpacing: -0.4, color: colors.black },
+  sectionDot: { color: colors.orange },
   link: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  linkText: { fontFamily: fonts.semibold, fontSize: 13.5, color: colors.black },
+  linkText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.black },
   restaurantName: { marginBottom: 4, fontFamily: fonts.medium, fontSize: 13.5, color: colors.textMuted },
   line: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e6e6e3',
+    paddingVertical: 10,
   },
   lineMedia: {
     width: 58,
@@ -693,13 +707,12 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: colors.gray100,
   },
-  lineName: { fontFamily: fonts.semibold, fontSize: 14.5, color: colors.black },
+  lineName: { fontFamily: fonts.semibold, fontSize: 14.5, lineHeight: 19, color: colors.black },
+  linePrices: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   lineOptions: { marginTop: 2, fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    marginTop: 8,
     height: 32,
     borderRadius: 16,
     backgroundColor: colors.gray100,
@@ -707,16 +720,16 @@ const styles = StyleSheet.create({
   stepButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center' },
   qty: { minWidth: 16, textAlign: 'center', fontFamily: fonts.bold, fontSize: 13.5, color: colors.black },
   linePrice: { fontFamily: fonts.semibold, fontSize: 14.5, color: colors.black },
-  group: { overflow: 'hidden', borderWidth: 1, borderColor: '#ececea', borderRadius: 16 },
+  // Ei laatikkoa, rivit jakoviivoin kuten webissä (17.12.2026).
+  group: { overflow: 'hidden' },
   groupRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 56,
-    paddingHorizontal: 14,
+    minHeight: 60,
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0ee',
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#ececea',
   },
   groupRowLast: { borderBottomWidth: 0 },
   rowMain: { fontFamily: fonts.medium, fontSize: 15, color: colors.black },
@@ -728,20 +741,23 @@ const styles = StyleSheet.create({
   flag: { borderWidth: StyleSheet.hairlineWidth, borderColor: '#d9d9d6', borderRadius: 2 },
   error: { marginTop: 6, fontFamily: fonts.medium, fontSize: 13, color: colors.offerRed },
   sumRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5 },
-  sumLabel: { fontFamily: fonts.regular, fontSize: 14.5, color: colors.black },
-  sumValue: { fontFamily: fonts.medium, fontSize: 14.5, color: colors.black },
+  sumLabel: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
+  sumValue: { fontFamily: fonts.regular, fontSize: 15, color: colors.textMuted },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 6,
-    paddingTop: 10,
-    borderTopWidth: 1,
+    alignItems: 'baseline',
+    marginTop: 14,
+    paddingTop: 16,
+    borderTopWidth: 1.5,
     borderTopColor: '#ececea',
   },
-  totalLabel: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
-  totalValue: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
+  totalLabel: { fontFamily: fonts.headingBold, fontSize: 22, letterSpacing: -0.4, color: colors.black },
+  totalValue: { fontFamily: fonts.headingBold, fontSize: 22, letterSpacing: -0.4, color: colors.black },
   note: { marginTop: 6, fontFamily: fonts.regular, fontSize: 12.5, color: colors.textMuted },
   promo: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
+  promoLink: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, paddingVertical: 4 },
+  promoLinkText: { fontFamily: fonts.medium, fontSize: 15, color: colors.black, textDecorationLine: 'underline' },
   promoInput: {
     flex: 1,
     height: 44,
@@ -791,14 +807,16 @@ const styles = StyleSheet.create({
   payButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 52,
+    justifyContent: 'center',
+    gap: 16,
+    height: 56,
     paddingHorizontal: 20,
-    borderRadius: 26,
-    backgroundColor: colors.black,
+    borderRadius: 28,
+    backgroundColor: colors.orange,
   },
-  payText: { fontFamily: fonts.semibold, fontSize: 15, color: '#ffffff' },
-  payTotal: { fontFamily: fonts.bold, fontSize: 15, color: '#ffffff' },
+  payText: { fontFamily: fonts.headingBold, fontSize: 17, color: '#ffffff' },
+  payDivider: { width: 1, height: 24, backgroundColor: 'rgba(255,255,255,0.45)' },
+  payTotal: { fontFamily: fonts.headingBold, fontSize: 17, color: '#ffffff' },
   overlay: {
     position: 'absolute',
     top: 0,

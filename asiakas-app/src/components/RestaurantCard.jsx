@@ -12,6 +12,16 @@ import { colors, fonts } from '../theme'
 
 const useNativeDriver = Platform.OS !== 'web'
 
+// Kupongin ehdot sujuvammin (17.12.2026): "−30 % tilauksesta (max 7 €)" ->
+// "Koko tilauksesta · max 7 €", ilman sulkeita.
+function couponTerms(text) {
+  const t = text
+    .replace(/^−\d+\s*%\s*/, '')
+    .replace(/\s*\((max [^)]+)\)/, ' · $1')
+    .replace(/^tilauksesta/, 'koko tilauksesta')
+  return t.replace(/^./, (c) => c.toUpperCase())
+}
+
 // Kuva häivytetään esiin latauduttuaan, jolloin kortit eivät välähdä.
 export function FadeImage({ uri, style, resizeMode = 'cover' }) {
   const opacity = useRef(new Animated.Value(0)).current
@@ -88,10 +98,14 @@ export default function RestaurantCard({ restaurant, width, onPress, large = fal
           <View style={styles.offerStub}>
             <Text style={styles.offerValue}>{badge.value.replace('%', ' %')}</Text>
           </View>
-          <View style={styles.offerTear} />
+          {/* Repäisykohta: katkoviiva ja pyöreät lovet ylä- ja alareunassa kortin
+              taustan värillä, jotta kuponki näyttää oikealta lipulta (17.12.2026). */}
+          <View style={styles.offerTear}>
+            <View style={[styles.notch, styles.notchTop, { backgroundColor: tinted ? TINT : '#ffffff' }]} />
+            <View style={[styles.notch, styles.notchBottom, { backgroundColor: tinted ? TINT : '#ffffff' }]} />
+          </View>
           <Text style={styles.offerText} numberOfLines={1}>
-            {/* Vain ensimmäinen kirjain isolla (käyttäjä 16.12.2026). */}
-            {badge.text.replace(/^−\d+\s*%\s*/, '').replace(/^./, (c) => c.toUpperCase())}
+            {couponTerms(badge.text)}
           </Text>
         </View>
       ) : null}
@@ -100,11 +114,14 @@ export default function RestaurantCard({ restaurant, width, onPress, large = fal
   )
 }
 
+const TINT = '#ffc9cc'
+
 const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
-  tinted: { overflow: 'hidden', paddingBottom: 12, borderRadius: 14, backgroundColor: '#ffc9cc' },
+  tinted: { overflow: 'hidden', paddingBottom: 16, borderRadius: 14, backgroundColor: TINT },
   imageTinted: { borderRadius: 0 },
-  textTinted: { marginHorizontal: 12 },
+  // Enemmän tyhjää tilaa vaaleanpunaisessa osassa (17.12.2026).
+  textTinted: { marginHorizontal: 16 },
   offerTinted: { backgroundColor: '#ffffff' },
   closed: { opacity: 0.5 },
   imageWrap: {
@@ -129,6 +146,9 @@ const styles = StyleSheet.create({
   offerValue: { fontFamily: fonts.headingBold, fontSize: 12, lineHeight: 16, color: '#ffffff' },
   // Katkoviiva kannan ja ehtojen välissä.
   offerTear: { width: 0, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: '#ffffff', marginVertical: -1 },
+  notch: { position: 'absolute', left: -5.75, width: 10, height: 10, borderRadius: 5 },
+  notchTop: { top: -5 },
+  notchBottom: { bottom: -5 },
   offerText: {
     flexShrink: 1,
     alignSelf: 'center',

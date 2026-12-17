@@ -626,3 +626,11 @@
   background: var(--delivo-orange) !important;
   color: #fff !important;
 }
+
+/* Tarjousosioiden otsikko tummanpunaisena vaaleanpunaisella pohjalla
+   (käyttäjä 17.12.2026). */
+.page--home .category-row--deals .category-row__title,
+.page--home .hgrid-row--deal h2 {
+  color: #c41d26 !important;
+  -webkit-text-fill-color: #c41d26 !important;
+}
