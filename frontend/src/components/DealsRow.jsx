@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import DelivoLogo from './DelivoLogo.jsx'
 import RestaurantCard from './RestaurantCard.jsx'
 import './DealsRow.css'
 
@@ -69,7 +68,7 @@ function DealsRow({
         {/* Pieni Bidrop-logo otsikon yläpuolella (käyttäjän pyyntö 29.10.2026):
             Bidropin omat valinnat. */}
         <div className="deals-row__heading">
-          <DelivoLogo className="deals-row__logo" />
+          {/* Bidrop-logo poistettu (käyttäjä 17.12.2026). */}
           <h2 className="category-row__title" id={`${rowId}-title`}>
             {title}
           </h2>

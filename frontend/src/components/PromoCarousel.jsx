@@ -50,7 +50,42 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
         onBlur={resume}
       >
         {items.map((item) => {
-          const content = (
+          // Mainosbanneri (video tai valmis mainoskuva adImage): media kokonaan
+          // näkyvissä, teksti vasemmalla tummana ilman varjostusta.
+          const content = item.video || item.adImage ? (
+            <>
+              {item.adImage ? (
+                <img
+                  className="promo-carousel__img promo-carousel__img--ad"
+                  src={item.adImage}
+                  alt={item.alt}
+                />
+              ) : (
+              <video
+                className="promo-carousel__img promo-carousel__img--ad"
+                src={item.video}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                aria-label={item.alt}
+              />
+              )}
+              <div className="promo-carousel__text promo-carousel__text--video">
+                {item.label && <span className="promo-carousel__vlabel">{item.label}</span>}
+                <h3 className="promo-carousel__vtitle">{item.title}</h3>
+                {item.description && <p className="promo-carousel__vdesc">{item.description}</p>}
+                {item.cta && (
+                  <span className="promo-carousel__vcta">
+                    {item.cta}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                )}
+              </div>
+              {item.sponsored && <span className="promo-carousel__vsponsored">Sponsoroitu</span>}
+            </>
+          ) : (
             <>
               <img className="promo-carousel__img" src={item.image} alt={item.alt ?? ''} loading="lazy" />
               <div className="promo-carousel__shade" aria-hidden="true" />

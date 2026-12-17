@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { FlatList, Image, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
-import { ArrowRight } from 'lucide-react-native'
+
 import BidropLogo from './BidropLogo'
 import { colors, fonts } from '../theme'
 
@@ -8,46 +8,44 @@ import { colors, fonts } from '../theme'
 // Bidropin omat kampanjat DoorDashin mainoskortin tyyliin. Koodit toimivat
 // kassalla (Cart.jsx PROMO_CODES). action: mitä nappi avaa (ravintolat.jsx).
 export const PROMO_ITEMS = [
-  // Toisen yrityksen mainos käyttäjän antamalla logolla (16.12.2026).
-  // Ensimmäinen on Prisman, toinen Liikku-kuntokeskuksen mainos; url avaa yrityksen sivun.
+  // Takaisin ravintoloiden bannerikuviin (käyttäjä 17.12.2026), kuva täyttää
+  // kortin ja alle teksti. Kuvat ravintoloiden omia: vain suunnitteluun, lupa
+  // ennen julkaisua. restaurant: nimi, jolla nappi avaa ravintolan.
   {
-    id: 'partner-1',
-    color: '#ffd66b',
-    logo: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXH0oHyDV_WABxbC2aGIjHgYk9zSbJ3HHuvzxgo1SpiA&s',
-    // Kuva täyttää koko kortin (käyttäjä 16.12.2026).
-    fill: true,
-    label: 'Mainos',
-    title: 'Prisma Kuopio – kaikki saman katon alta',
-    description: 'Ruoat, kodin tarvikkeet ja paljon muuta yhdellä käynnillä. Katso tämän viikon tarjoukset ja säästä arjen ostoksissa.',
-    button: 'Katso tarjoukset',
-    url: 'https://www.prisma.fi',
-    action: null,
+    id: 'subway',
+    image: 'https://imageproxy.wolt.com/assets/68a861195a13d705dbfaa783',
+    restaurant: 'Subway',
+    label: 'Sponsoroitu',
+    title: 'Subway – tuoreet subit nopeasti',
+    description: 'Subit, wrapit ja salaatit juuri sinun valitsemillasi täytteillä. Perillä 10–20 minuutissa.',
+    button: 'Tilaa Subwaysta',
   },
-  // Bidropin omat kortit (pelkkä logoympyrä) poistettu tyhjinä 16.12.2026.
-  // Toinen mainos käyttäjän ensimmäisellä kuvaosoitteella (16.12.2026).
   {
-    id: 'partner-2',
-    color: '#a8d8ff',
-    logo: 'https://media-r2.cylex.fi/companies/1416/4579/logo/logo60617912.jpg',
-    label: 'Mainos',
-    title: 'Liikku Kuopio – treenaa omalla tavallasi',
-    description: 'Monipuolinen kuntosali, ryhmäliikuntatunnit ja rento tunnelma. Tule kokeilemaan ja aloita treeni jo tänään.',
-    button: 'Tutustu',
-    url: 'https://www.liikku.fi',
-    action: null,
+    id: 'hesburger',
+    image: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd',
+    restaurant: 'Hesburger',
+    label: 'Sponsoroitu',
+    title: 'Hesburger – suomalaisten suosikki',
+    description: 'Burgerit, ateriat ja ranskalaiset kotiovelle. Perillä 15–25 minuutissa.',
+    button: 'Tilaa Hesburgerista',
   },
-  // Kolmas mainos: Finnair, käyttäjän antama kuva (16.12.2026).
   {
-    id: 'partner-3',
-    color: '#0b1560',
-    logo: 'https://aivan.fi/wp-content/uploads/2026/01/Aivan_Design_Studio-News-Finnair_Identity-1.jpg',
-    fill: true,
-    label: 'Mainos',
-    title: 'Finnair – lähde matkaan Kuopiosta',
-    description: 'Lennot Kuopiosta Helsinkiin ja sieltä yli sataan kohteeseen maailmalla. Varaa seuraava matkasi helposti netissä.',
-    button: 'Katso lennot',
-    url: 'https://www.finnair.com',
-    action: null,
+    id: 'ozaki',
+    image: 'https://imageproxy.wolt.com/assets/67332fbb149445354de03f5c',
+    restaurant: 'Ozaki',
+    label: 'Sponsoroitu',
+    title: 'Ozaki Sushi – tuoretta joka päivä',
+    description: 'Käsin tehtyä sushia ja sashimia Kuopion keskustasta. Perillä 20–30 minuutissa.',
+    button: 'Tilaa Ozakista',
+  },
+  {
+    id: 'fjorno',
+    image: 'https://imageproxy.wolt.com/assets/67331c914d55f07b7e8941ef',
+    restaurant: 'Fjorno',
+    label: 'Sponsoroitu',
+    title: 'Fjorno – napolilainen pizza',
+    description: 'Kiviuunissa paistettua pizzaa Kuopion torin laidalta, ja kuljetus on ilmainen.',
+    button: 'Tilaa Fjornosta',
   },
 ]
 
@@ -127,7 +125,17 @@ export default function PromoCarousel({ items = PROMO_ITEMS, onPress }) {
               accessibilityLabel={item.title}
             >
               <View style={[StyleSheet.absoluteFill, { backgroundColor: item.color }]} />
-              {item.logo && item.fill ? (
+              {item.image ? (
+                <>
+                  <Image source={{ uri: item.image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                  {/* "Sponsoroitu" pienenä kuvan päällä valkoisella harmaalla pohjalla (17.12.2026). */}
+                  {item.label ? (
+                    <View style={styles.sponsorBadge}>
+                      <Text style={styles.sponsorText}>{item.label}</Text>
+                    </View>
+                  ) : null}
+                </>
+              ) : item.logo && item.fill ? (
                 // Ei ihan koko korttia (16.12.2026): kapea värireuna jää näkyviin.
                 <Image source={{ uri: item.logo }} style={styles.fillImage} resizeMode="cover" />
               ) : item.logo ? (
@@ -152,23 +160,16 @@ export default function PromoCarousel({ items = PROMO_ITEMS, onPress }) {
             {/* Teksti ei saa katketa (16.12.2026): rivittyy tarvittaessa. */}
             {/* Tyyliä tekstiin (16.12.2026): pieni punainen yläotsikko ja
                 otsikon perään brändin punainen piste. */}
-            {item.label ? <Text style={styles.label}>{item.label.toUpperCase()}</Text> : null}
-            <Text style={[styles.title, item.label && { marginTop: 4 }]}>
+            {item.label && !item.image ? <Text style={styles.label}>{item.label.toUpperCase()}</Text> : null}
+            <Text style={[styles.title, item.label && !item.image && { marginTop: 4 }]}>
               {item.title}
               <Text style={styles.titleDot}>.</Text>
             </Text>
             <Text style={styles.description}>
               {item.description}
             </Text>
-            <Pressable
-              onPress={() => (item.url ? Linking.openURL(item.url) : onPress?.(item))}
-              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-              accessibilityRole="button"
-            >
-              {/* Nappiin tyyliä (16.12.2026): musta nappi, valkoinen teksti ja punainen nuoli. */}
-              <Text style={styles.buttonText}>{item.button}</Text>
-              <ArrowRight size={18} color={colors.orange} strokeWidth={2.6} />
-            </Pressable>
+            {/* Mustat napit poistettu bannereiden alta (käyttäjä 17.12.2026):
+                kuvan painallus avaa ravintolan. */}
           </View>
         )}
       />
@@ -187,6 +188,16 @@ const styles = StyleSheet.create({
     borderColor: '#ececea',
   },
   fillImage: { width: '60%', height: '56%', borderRadius: 10 },
+  sponsorBadge: {
+    position: 'absolute',
+    top: 10,
+    left: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: 'rgba(30,30,28,0.55)',
+  },
+  sponsorText: { fontFamily: fonts.medium, fontSize: 11, color: '#f2f2f0' },
   partnerTile: {
     overflow: 'hidden',
     width: '58%',

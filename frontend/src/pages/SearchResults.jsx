@@ -14,6 +14,7 @@ import { supabase } from '../lib/supabaseClient.js'
 import { browseFromParams, browseToParams, hasBrowseFilters, matchesBrowse } from '../lib/browseFilters.js'
 import BrowseSheet from '../components/BrowseSheet.jsx'
 import { CATEGORY_NAMES } from '../lib/categories.js'
+import { offerBadge } from '../lib/offers.js'
 import './SearchResults.css'
 
 // Lajitteluvaihtoehdot: työpöydän valikko ja mobiilin suodatinpaneeli.
@@ -23,6 +24,16 @@ const SORT_OPTIONS = [
   { value: 'rating', label: 'Paras arvio' },
   { value: 'eta', label: 'Nopein toimitus' },
   { value: 'distance', label: 'Lähin ensin', needsAddress: true },
+]
+
+// Listasivun (esim. Burgerit) ja hakutulosten suodatinnapit kuten sovelluksessa (17.12.2026):
+// otsikon alla ravintoloiden määrä ja pienet harmaat napit.
+const LIST_FILTERS = [
+  { key: 'all', label: 'Kaikki' },
+  { key: 'deals', label: 'Tarjoukset', test: (r) => Boolean(offerBadge(r)) },
+  { key: 'free', label: 'Ilmainen kuljetus', test: (r) => Boolean(r.free_delivery) },
+  { key: 'near', label: 'Lähelläni', needsAddress: true },
+  { key: 'top', label: 'Paras arvio' },
 ]
 
 const RESULT_LIMIT = 20
@@ -38,6 +49,7 @@ function SearchResults() {
   // Etusivun rivin "Näytä kaikki" (?rivi=otsikko): listasivu rivin otsikolla,
   // ei hakua - hakukenttä tyhjänä ja piilossa (käyttäjän pyyntö 10.12.2026).
   const rowTitle = searchParams.get('rivi')
+  const [listFilter, setListFilter] = useState('all')
   // Etusivun suodatinsivun valinnat (BrowseSheet, 7.11.2026) URL-parametreista.
   const browse = useMemo(() => browseFromParams(searchParams), [searchParams])
   const browseActive = hasBrowseFilters(browse)
@@ -187,6 +199,15 @@ function SearchResults() {
     )
   }, [allRestaurants, activeFilters, restaurantSort, deliveryAddress, popularity, browse])
 
+  // Listasivun suodatinnappi rajaa ja järjestää näytettävät ravintolat.
+  const shownRestaurants = useMemo(() => {
+    const f = LIST_FILTERS.find((x) => x.key === listFilter)
+    let list = f?.test ? sortedRestaurants.filter(f.test) : sortedRestaurants
+    if (f?.key === 'top') list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+    if (f?.key === 'near') list = [...list].sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity))
+    return list
+  }, [sortedRestaurants, listFilter])
+
   return (
     <div className="page page--search">
       {/* Työpöydällä normaali delivo-header (logo, haku, tili, kori) - sama kuin
@@ -257,6 +278,26 @@ function SearchResults() {
             )}
           </div>
           {query && !rowTitle && quickFilter?.id !== 'all' && <p className="search-results__heading-sub">haulle &quot;{query}&quot;</p>}
+          {status === 'ready' && query.trim() && allRestaurants.length > 0 && (
+            <>
+              <p className="list-count">
+                {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
+              </p>
+              <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
+                {LIST_FILTERS.filter((f) => !f.needsAddress || deliveryAddress).map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    className={`list-filter${listFilter === f.key ? ' is-active' : ''}`}
+                    aria-pressed={listFilter === f.key}
+                    onClick={() => setListFilter(f.key)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Sama suodatinsivu kuin etusivun hakupalkin napista (käyttäjän pyyntö
@@ -293,7 +334,8 @@ function SearchResults() {
                   "Nopein toimitus" lukevat samoja kenttiä joita kortti jo näyttää,
                   ei mitään uutta tai keksittyä. Yhden osuman kanssa lajittelu ei
                   tee mitään, joten kontrollia ei silloin näytetä. */}
-              {allRestaurants.length > 1 && (
+              {/* Listasivulla napit hoitavat järjestyksen, ei erillistä valikkoa (17.12.2026). */}
+              {allRestaurants.length > 1 && !rowTitle && (
                 <div className="search-sort">
                   <label htmlFor="restaurant-sort" className="search-sort__label">
                     Lajittelu
@@ -325,7 +367,7 @@ function SearchResults() {
             </div>
 
             <div className="search-results__restaurant-grid">
-              {sortedRestaurants.map((r) => (
+              {shownRestaurants.map((r) => (
                 <RestaurantCard key={r.id} restaurant={r} disabled={r.isPlaceholder} />
               ))}
             </div>

@@ -141,7 +141,7 @@ export function DealPanel({ section, onOpen, onSeeAll }) {
         tinted={isDeals}
         // Korkeus = kuva + nimi + tietorivi + tarjouspilleri kortin alla (16.12.2026),
         // kortin sisämarginaali lisäksi.
-        height={Math.ceil(cardWidth / 1.75) + 72 + (isDeals ? 14 : 0)}
+        height={Math.ceil(cardWidth / 1.75) + 72 + (isDeals ? 22 : 0)}
       />
     </View>
   )

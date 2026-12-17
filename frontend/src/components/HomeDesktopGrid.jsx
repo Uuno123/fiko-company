@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import DelivoLogo from './DelivoLogo.jsx'
 import PromoCarousel from './PromoCarousel.jsx'
 import RestaurantCard from './RestaurantCard.jsx'
 import './HomeDesktopGrid.css'
@@ -26,7 +25,6 @@ function GridRow({ title, seeAllTo, items, deal, hot, favoriteIds, onToggleFavor
     <section className={`hgrid-row${deal ? ' hgrid-row--deal' : ''}${hot ? ' hgrid-row--hot' : ''}`}>
       <div className="hgrid-row__head">
         <div className="hgrid-row__title">
-          {deal && <DelivoLogo className="hgrid-row__logo" />}
           <h2>{title}</h2>
         </div>
         <div className="hgrid-row__actions">

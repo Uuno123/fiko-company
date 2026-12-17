@@ -973,9 +973,7 @@ function Home() {
                       : `/kategoria/${categorySlug(category)}`,
                   items,
                 },
-                ...(groupIndex === dealsAfterIndex && activeCategory === ALL && dealsItems.length > 0
-                  ? [{ key: 'deals-row', title: 'Kovimmat tarjoukset', seeAllTo: rowPageHref('Tarjoukset', 'Kovimmat tarjoukset'), items: dealsItems, deal: true }]
-                  : []),
+                // Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026).
                 ...(groupIndex === freeDeliveryAfterIndex && freeDeliveryItems.length > 0
                   ? [
                       {
@@ -1121,16 +1119,7 @@ function Home() {
                         </section>
                       )}
 
-                      {/* Kebab & Pizzaa seuraavan rivin jälkeen Kovimmat tarjoukset. */}
-                      {groupIndex === dealsAfterIndex && (
-                        <DealsRow
-                          seeAllTo={rowPageHref('Tarjoukset', 'Kovimmat tarjoukset')}
-                          items={dealsItems}
-                          favoriteIds={favoriteIds}
-                          onToggleFavorite={toggleFavorite}
-                          onScrollRow={scrollRow}
-                        />
-                      )}
+                      {/* Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026). */}
 
                       {groupIndex === freeDeliveryAfterIndex && (
                         <DealsRow
