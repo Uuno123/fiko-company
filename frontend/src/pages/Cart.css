@@ -2196,7 +2196,7 @@ label.checkout-group__row:focus-within {
 
 .page--cart .order-done.order-done--bids h1.order-bids__title {
   margin: 14px 0 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2275,7 +2275,7 @@ label.checkout-group__row:focus-within {
 }
 
 .page--cart .order-done--bids .bid-panel__head h3 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
 }
@@ -4144,7 +4144,7 @@ label.checkout-group__row:focus-within {
 /* --- Otsikot ja yläosa --- */
 .page--cart .checkout-section__head h2,
 .page--cart .checkout-summary > h2 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.2rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em;
@@ -4480,7 +4480,7 @@ label.checkout-group__row:focus-within {
 }
 
 .page--cart .checkout-summary__total strong {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
 }
 
 /* --- Maksunappi: kortilla brändin punainen; Google/Apple Pay mustina --- */
@@ -4724,7 +4724,7 @@ label.checkout-group__row:focus-within {
   border: 0;
   background: #f1f1ef;
   color: #3a3a3a;
-  font: 600 13px/1 Inter, sans-serif;
+  font: 600 13px/1 'DM Sans', sans-serif;
   padding: 8px 12px;
   border-radius: 999px;
   cursor: pointer;
@@ -4743,7 +4743,7 @@ label.checkout-group__row:focus-within {
   border: 0;
   background: none;
   color: #6b6b6b;
-  font: 600 14px/1 Nunito, Inter, sans-serif;
+  font: 600 14px/1 'DM Sans', 'DM Sans', sans-serif;
   padding: 8px 18px;
   border-radius: 999px;
   cursor: pointer;
@@ -4800,7 +4800,7 @@ label.checkout-group__row:focus-within {
   border: 0;
   background: none;
   scroll-snap-align: center;
-  font: 600 20px/40px Nunito, Inter, sans-serif;
+  font: 600 20px/40px 'DM Sans', 'DM Sans', sans-serif;
   color: #9a9a9a;
   cursor: pointer;
   padding: 0;
@@ -4808,7 +4808,7 @@ label.checkout-group__row:focus-within {
 .wheel__item.is-selected { color: #111; font-weight: 800; }
 .wheel__sep {
   position: relative;
-  font: 800 20px/1 Nunito, Inter, sans-serif;
+  font: 800 20px/1 'DM Sans', 'DM Sans', sans-serif;
   color: #111;
 }
 
@@ -4842,7 +4842,7 @@ label.checkout-group__row:focus-within {
 .empty-cart__title {
   margin: 0;
   color: #111;
-  font-family: 'Bricolage Grotesque', Inter, sans-serif;
+  font-family: 'Poppins', 'DM Sans', sans-serif;
   font-size: 1.9rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -4898,7 +4898,7 @@ label.checkout-group__row:focus-within {
 }
 
 .empty-cart__label {
-  font-family: Nunito, Inter, sans-serif;
+  font-family: 'DM Sans', 'DM Sans', sans-serif;
   font-size: 0.86rem;
   font-weight: 700;
   white-space: nowrap;

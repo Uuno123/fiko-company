@@ -51,7 +51,7 @@
 }
 
 .hgrid__count {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--delivo-black);
@@ -216,7 +216,7 @@
 
 .hgrid-row__head h2 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -318,7 +318,7 @@
 
 .hgrid-hero__text h1 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 3rem;
   font-weight: 800;
   line-height: 1.05;
@@ -354,7 +354,7 @@
 }
 
 .hgrid-hero__promo-text strong {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.2;
@@ -713,7 +713,7 @@
    9.12.2026): nimi ravintolasivun fontilla, alatiedot ohuina ja siroina. */
 @media (min-width: 781px) {
   .page--home .hgrid-row__scroll .restaurant-card__heading h3 {
-    font-family: 'Bricolage Grotesque', var(--font-display) !important;
+    font-family: 'Poppins', var(--font-display) !important;
     font-size: 1rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em !important;
@@ -748,3 +748,10 @@
   }
 }
 
+
+/* Rivit vierivät vain vaakasuunnassa (22.12.2026): sisältö oli pari pikseliä
+   rivin korkeutta suurempi, jolloin rivi nappasi hiiren rullan pystyvierityksen
+   eikä sivu liikkunut kortin päällä. */
+html body .hgrid-row__scroll {
+  overflow-y: hidden !important;
+}

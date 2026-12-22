@@ -2,7 +2,7 @@
    kassan valmis-näkymässä ja tilauksen seurannassa (10.11.2026). */
 .order-bids__title {
   margin: 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.02em;

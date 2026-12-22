@@ -44,8 +44,8 @@
      lukee tätä, jottei väliin jää rakoa. */
   --site-header-height: 66px;
 
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
 
   color-scheme: light;
 }
@@ -248,7 +248,7 @@ html body .deals-timer {
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.18),
     0 1px 2px rgba(196, 29, 38, 0.25);
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -258,4 +258,10 @@ html body .deals-timer {
   width: 56px;
   height: 56px;
   font-size: 1.25rem;
+}
+
+/* Fontit yhtenäistetty (22.12.2026): otsikot Poppins, muu teksti DM Sans.
+   Vanhat kirjainvälit oli tehty Bricolagelle; Poppins tarvitsee väljemmän. */
+html body :is(h1, h2, h3, .category-row__title, .promo-carousel__title) {
+  letter-spacing: -0.01em !important;
 }

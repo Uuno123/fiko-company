@@ -380,7 +380,7 @@
 }
 
 .page--home .category-row--hot .category-row__title {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.45rem;
   font-weight: 800;
   line-height: 1.12;

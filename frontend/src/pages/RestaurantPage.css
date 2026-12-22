@@ -1960,7 +1960,7 @@
 .restaurant-mhead__name,
 .featured-items__title,
 .menu-section__title {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   letter-spacing: -0.02em;
 }
 
@@ -1986,7 +1986,7 @@
 }
 
 .restaurant-menu-tabs__btn {
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
 }
 
 .restaurant-mhead__offer {
@@ -2008,20 +2008,20 @@
    nimi ja hinta Nunitolla (ladataan index.html:ssä), kuvaus ennallaan. */
 .menu-card__name,
 .featured-item__name {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 800;
   letter-spacing: 0;
 }
 
 .menu-card__price,
 .featured-item__price {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 700;
 }
 
 /* Välilehdet samalla pyöreällä fontilla kuin tuotekortit (käyttäjän pyyntö 4.11.2026). */
 .restaurant-menu-tabs__btn {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 800;
   letter-spacing: 0;
 }
@@ -2072,7 +2072,7 @@
   border-radius: 999px;
   background: #e3262f;
   color: #fff;
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-size: 0.66rem;
   font-weight: 700;
   line-height: 1.5;
@@ -2111,7 +2111,7 @@
   border-radius: 999px;
   background: #fdeced;
   color: #c41d26;
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-size: 0.66rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -2122,13 +2122,13 @@
    9.11.2026): Inter pyöreän Nuniton tilalle. */
 .restaurant-menu-tabs__btn,
 .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active):hover {
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .restaurant-menu-tabs__btn--active {
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 600;
 }
 
@@ -2286,13 +2286,13 @@
 .restaurant-menu-tabs .restaurant-menu-tabs__btn,
 .restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active),
 .restaurant-menu-tabs .restaurant-menu-tabs__btn:not(.restaurant-menu-tabs__btn--active):hover {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 500;
   letter-spacing: 0;
 }
 
 .restaurant-menu-tabs .restaurant-menu-tabs__btn--active {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 700;
 }
 
@@ -2333,7 +2333,7 @@
 
   .restaurant-mhead__name {
     margin: 10px 0 0;
-    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-family: 'Poppins', var(--font-display);
     font-size: 27px;
     font-weight: 700;
     line-height: 31px;

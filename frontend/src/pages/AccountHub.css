@@ -148,7 +148,7 @@
 }
 
 .hub-profile__name {
-  font-family: 'Bricolage Grotesque', var(--font-display) !important;
+  font-family: 'Poppins', var(--font-display) !important;
   font-size: 1.6rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;

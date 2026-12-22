@@ -28,7 +28,8 @@ export function offerBadge(restaurant) {
   const key = String(restaurant.id ?? restaurant.name ?? '')
   let hash = 0
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  // Tarjous taas kaikilla ravintoloilla (käyttäjä 22.12.2026: "kaikkiin kortteihin").
-  if (restaurant.category === 'Burgerit') return OFFER_BADGES[0]
+  // Tarjous vain osalla ravintoloista, McDonald'silla aina (käyttäjä 22.12.2026).
+  if (/mcdonald/i.test(restaurant.name ?? '')) return OFFER_BADGES[0]
+  if (hash % 4 !== 0) return null
   return OFFER_BADGES[Math.floor(hash / 5) % OFFER_BADGES.length]
 }

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Bike, Coins, Leaf, Percent, ShoppingBag, Sparkles, Star, Store, LayoutGrid, MapPin } from 'lucide-react'
 import { SlidersHorizontal } from 'lucide-react'
+import { saveOrderMode } from '../lib/orderMode.js'
 import MainHeader from '../components/MainHeader.jsx'
 import Footer from '../components/Footer.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
@@ -28,12 +30,39 @@ const SORT_OPTIONS = [
 
 // Listasivun (esim. Burgerit) ja hakutulosten suodatinnapit kuten sovelluksessa (17.12.2026):
 // otsikon alla ravintoloiden määrä ja pienet harmaat napit.
+// 22.12.2026: lisätty 7 suodatinta (nopea, auki nyt, kasvis, halvin toimitus,
+// nouto, uudet, edullinen) ja uusi ulkoasu: pienet ikonit + alleviivaus.
+const VEG_RE = /vega|kasvis|salaat|intia|thai|falafel|poke|bowl|sushi/i
+const BUDGET_CATEGORIES = ['Pizzat', 'Burgerit', 'Kebab', 'Wingsit', 'Kotiruoka']
+const NEW_DAYS = 90
+function idHash(r) {
+  let h = 0
+  for (const c of String(r.id ?? r.name ?? '')) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  return h
+}
+function isNewRestaurant(r) {
+  if (r.created_at) return Date.now() - new Date(r.created_at).getTime() < NEW_DAYS * 86400000
+  return idHash(r) % 6 === 0
+}
+function isBudget(r) {
+  const items = r.menu_items
+  if (Array.isArray(items) && items.length > 0) {
+    const avg = items.reduce((sum, i) => sum + (i.price_cents ?? 0), 0) / items.length
+    return avg < 1000
+  }
+  return BUDGET_CATEGORIES.includes(r.category)
+}
 const LIST_FILTERS = [
-  { key: 'all', label: 'Kaikki' },
-  { key: 'deals', label: 'Tarjoukset', test: (r) => Boolean(offerBadge(r)) },
-  { key: 'free', label: 'Ilmainen kuljetus', test: (r) => Boolean(r.free_delivery) },
-  { key: 'near', label: 'Lähelläni', needsAddress: true },
-  { key: 'top', label: 'Paras arvio' },
+  { key: 'all', label: 'Kaikki', Icon: LayoutGrid },
+  { key: 'deals', label: 'Tarjoukset', Icon: Percent, test: (r) => Boolean(offerBadge(r)) },
+  { key: 'open', label: 'Auki nyt', Icon: Store, test: (r) => r.is_open !== false },
+  { key: 'free', label: 'Ilmainen kuljetus', Icon: Bike, test: (r) => Boolean(r.free_delivery) },
+  { key: 'veg', label: 'Kasvis', Icon: Leaf, test: (r) => VEG_RE.test(`${r.category ?? ''} ${r.name ?? ''}`) },
+  { key: 'pickup', label: 'Nouto', Icon: ShoppingBag },
+  { key: 'near', label: 'Lähelläni', Icon: MapPin, needsAddress: true },
+  { key: 'top', label: 'Paras arvio', Icon: Star },
+  { key: 'new', label: 'Uudet', Icon: Sparkles, test: isNewRestaurant },
+  { key: 'budget', label: 'Edullinen €', Icon: Coins, test: isBudget },
 ]
 
 const RESULT_LIMIT = 20
@@ -283,15 +312,20 @@ function SearchResults() {
               <p className="list-count">
                 {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
               </p>
-              <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
+              <div className="list-filters list-filters--tabs" role="group" aria-label="Suodata ravintoloita">
                 {LIST_FILTERS.filter((f) => !f.needsAddress || deliveryAddress).map((f) => (
                   <button
                     key={f.key}
                     type="button"
-                    className={`list-filter${listFilter === f.key ? ' is-active' : ''}`}
+                    className={`list-filter list-filter--tab${listFilter === f.key ? ' is-active' : ''}`}
                     aria-pressed={listFilter === f.key}
-                    onClick={() => setListFilter(f.key)}
+                    onClick={() => {
+                      // Nouto vaihtaa myös tilaustavan noudoksi (kassa aloittaa sillä).
+                      if (f.key === 'pickup') saveOrderMode('pickup')
+                      setListFilter(f.key)
+                    }}
                   >
+                    <f.Icon size={16} strokeWidth={2.1} aria-hidden="true" />
                     {f.label}
                   </button>
                 ))}
