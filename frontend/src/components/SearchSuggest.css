@@ -909,3 +909,165 @@
 .search-suggest-section .search-suggest-meta--stack span.price-free {
   font-weight: 600 !important;
 }
+
+/* Hakuehdotusten ravintolakortit samaan tyyliin kuin etusivun kortit
+   (käyttäjä 22.12.2026): ei laatikkoa eikä varjoa, Poppins-nimi punaisella
+   pisteellä, harmaa DM Sans -toimitusmaksu, arvio Open Sans + punainen tähti,
+   tarjouslappu kuvan vasemmassa yläkulmassa. */
+html body .search-suggest-restaurant-card {
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .search-suggest-restaurant-card__media {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px !important;
+}
+
+html body .search-suggest-restaurant-card__badge {
+  position: absolute !important;
+  top: 8px !important;
+  left: 6px !important;
+  right: auto !important;
+  bottom: auto !important;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  padding: 4px 9px !important;
+  border-radius: 6px !important;
+  background: #e3262f !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .search-suggest-restaurant-card__body {
+  padding: 8px 0 0 !important;
+}
+
+html body .search-suggest-restaurant-card__name {
+  display: flex !important;
+  align-items: center;
+  min-width: 0;
+  overflow: visible !important;
+  color: #111 !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.25 !important;
+}
+
+.search-suggest-restaurant-card__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-suggest-restaurant-card__dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  margin: 0.3em 0 0 2px;
+  border-radius: 50%;
+  background: #e3262f;
+}
+
+html body .search-suggest-restaurant-card__meta {
+  padding: 0 !important;
+  color: #7a7c77 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+
+html body .search-suggest-restaurant-card__meta .search-suggest-fee {
+  margin-top: 1px;
+  color: #7a7c77 !important;
+}
+
+html body .search-suggest-restaurant-card__meta .search-suggest-meta__second {
+  margin-top: 2px;
+  color: #7a7c77 !important;
+  font-size: 13px !important;
+}
+
+.search-suggest-meta__score {
+  color: #111;
+  font-family: 'Open Sans', sans-serif;
+  font-weight: 700;
+}
+
+html body .search-suggest-restaurant-card__meta .search-suggest-meta__star {
+  margin-left: 2px;
+  color: #e3262f !important;
+  font-size: 16.5px;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
+.search-suggest-meta__count {
+  margin-left: 6px;
+}
+
+/* Nimi samaan linjaan muiden rivien kanssa (ei sisennystä). */
+html body .search-suggest-restaurant-card .search-suggest-restaurant-card__body,
+html body .search-suggest-restaurant-card .search-suggest-restaurant-card__name {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+
+/* Arvosana tummana ja paksuna (käyttäjä 22.12.2026). */
+html body .search-suggest-restaurant-card__meta .search-suggest-meta__score {
+  color: #111 !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-weight: 700 !important;
+}
+
+/* Tuoterivien kuljetus- ja arviorivit samaan tyyliin kuin korteissa. */
+html body .search-suggest-item__meta {
+  color: #7a7c77 !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+
+html body .search-suggest-item__meta .search-suggest-fee,
+html body .search-suggest-item__meta .search-suggest-meta__second {
+  color: #7a7c77 !important;
+}
+
+html body .search-suggest-item__meta .search-suggest-meta__second {
+  margin-top: 2px;
+}
+
+html body .search-suggest-item__meta .search-suggest-meta__score {
+  color: #111 !important;
+  font-family: 'Open Sans', sans-serif !important;
+  font-weight: 700 !important;
+}
+
+html body .search-suggest-item__meta .search-suggest-meta__star {
+  margin-left: 2px;
+  color: #e3262f !important;
+  font-size: 1.25em;
+  line-height: 1;
+  vertical-align: -0.08em;
+}
+
+html body .search-suggest-fee .fee-free-red {
+  color: #e3262f !important;
+}

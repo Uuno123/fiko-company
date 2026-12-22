@@ -129,13 +129,13 @@ const DEMO_RESTAURANTS = {
   [DEMO_MCDONALDS_ID]: {
     id: DEMO_MCDONALDS_ID,
     // Ravintolan nimi sijainnin kanssa (käyttäjän pyyntö 3.11.2026).
-    name: "McDonald's Kuopio Tehtaankatu",
+    name: "McDonald's Kuopio Tehdaskatu",
     category: 'Burgerit',
     image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg',
     description: 'Esittelyravintola - tilaukset ovat oikeita, maksu on simuloitu.',
     // Kuvitteellinen osoite Kuopion keskustassa, jotta etäisyys, reittikartta
     // ja tilauksen seuranta toimivat.
-    address: 'Tehtaankatu, Kuopio',
+    address: 'Tehdaskatu, Kuopio',
     city: 'Kuopio',
     lat: 62.8922,
     lng: 27.6795,

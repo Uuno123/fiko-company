@@ -68,7 +68,8 @@ function AccountMenu({ currentPath, variant }) {
             <PersonIcon />
             Kirjaudu
           </Link>
-          <Link to="/register" state={{ from: currentPath }} className="auth-pill-btn">
+          {/* Rekisteröidy avaa saman kirjautumisikkunan (käyttäjä 22.12.2026). */}
+          <Link to="/login" state={{ from: currentPath }} className="auth-pill-btn">
             Rekisteröidy
           </Link>
         </div>

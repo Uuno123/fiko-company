@@ -50,15 +50,28 @@ export function RestaurantResultCard({ restaurant: r, onNavigate, placeholderHre
         ) : (
           <RestaurantAvatarPlaceholder name={r.name} />
         )}
-        {badge && <span className="search-suggest-restaurant-card__badge">{badge.text}</span>}
+        {/* Sama tarjouslappu kuin etusivun korteissa (22.12.2026). */}
+        {badge && (
+          <span className="search-suggest-restaurant-card__badge">
+            {`${String(badge.value).replace(/[^0-9]/g, '')}% säästöä valituista tuotteista`}
+          </span>
+        )}
       </div>
       <div className="search-suggest-restaurant-card__body">
-        <span className="search-suggest-restaurant-card__name">{r.name}</span>
+        <span className="search-suggest-restaurant-card__name">
+          <span className="search-suggest-restaurant-card__name-text">{r.name}</span>
+        </span>
         {/* Kategoria pois hakuehdotuksista (käyttäjä 10.12.2026). */}
       </div>
       <DeliveryMeta shop={r} className="search-suggest-restaurant-card__meta" withRating />
     </Wrapper>
   )
+}
+
+// Arvostelujen määrä pyöristettynä kuten etusivun korteissa: 493 -> "490+".
+function roundedReviewCount(count) {
+  const n = Number(count) || 0
+  return n < 10 ? String(n) : `${Math.floor(n / 10) * 10}+`
 }
 
 // Kuljetusrivi: pyörä, hinta (ilmainen oranssina) ja aika; tuotteilla myös arvio.
@@ -71,13 +84,15 @@ function DeliveryMeta({ shop, className, withRating = false }) {
   return (
     <span className={`${className} search-suggest-meta--stack`}>
       <span className="search-suggest-fee">
-        {shop.free_delivery ? (<>Toimitusmaksu <span className="price-free">0,00 €</span></>) : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
+        {shop.free_delivery ? (<>Toimitusmaksu <span className="fee-free-red">0,00 €</span></>) : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
       </span>
       {hasRating || eta ? (
         <span className="search-suggest-meta__second">
           {hasRating && (
             <>
-              {formatStars(shop.rating)} <span className="search-suggest-meta__star">★</span> ({reviewCountFor(shop)})
+              <b className="search-suggest-meta__score">{formatStars(shop.rating)}</b>
+              <span className="search-suggest-meta__star">★</span>
+              <span className="search-suggest-meta__count">({roundedReviewCount(reviewCountFor(shop))})</span>
             </>
           )}
           {hasRating && eta ? ' · ' : ''}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Bell, CreditCard, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
+import { Bell, Briefcase, ChevronRight, CreditCard, Handshake, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { listPageHref } from '../lib/listPage.js'
@@ -74,22 +74,18 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
     { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset', icon: Bell },
     { href: 'mailto:tuki@bidrop.fi', label: 'Ohje', icon: LifeBuoy },
   ]
+  // Vain kolme linkkiä (käyttäjä 22.12.2026). Omia sivuja ei vielä ole,
+  // joten Yrityksille ja Kumppaneille avaavat sähköpostin aiheella.
   const links = [
-    ...(isAuthenticated
-      ? []
-      : [{ to: listPageHref('Kaikki ravintolat', 'Kaikki ravintolat'), label: 'Selaa kaikkia ravintoloita' }]),
-    // Uudet linkit vanhojen tilalle (käyttäjän pyyntö 12.11.2026): pikahaut
-    // tarjouksiin, ilmaisiin kuljetuksiin ja lähimpiin sekä asiakastuki.
-    { to: listPageHref('Tarjoukset', 'Tarjoukset'), label: 'Tarjoukset' },
-    { to: listPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'), label: 'Ilmainen kuljetus' },
-    { to: listPageHref('Lähelläsi', 'Lähelläsi'), label: 'Lähelläsi' },
-    { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki' },
+    { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille', icon: Briefcase },
+    { href: 'mailto:tuki@bidrop.fi?subject=Kumppaniksi%20Bidropiin', label: 'Kumppaneille', icon: Handshake },
+    { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki', icon: LifeBuoy },
   ]
 
   return (
     <div className={`mobile-menu${leaving ? ' is-leaving' : ''}`}>
       <div className="mobile-menu__backdrop" onClick={close} />
-      <nav className="mobile-menu__panel" aria-label="Valikko">
+      <nav className="mobile-menu__panel mobile-menu__panel--v2" aria-label="Valikko">
         {isAuthenticated ? (
           <>
             {/* Profiili: pyöreä käyttäjäikoni, nimi ja Hallinnoi tiliä -linkki. */}
@@ -152,15 +148,15 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
             {/* Siistimpi yläosa (käyttäjän pyyntö 6.12.2026): pieni logo ilman
                 isoa logonappia, alla Kirjaudu ja Luo tili vierekkäin. */}
             {/* Logo vie etusivulle (käyttäjä 11.12.2026). */}
-            <Link to="/ravintolat" className="mobile-menu__brand-link" aria-label="Bidrop etusivu" onClick={close}>
-              <DelivoLogo className="mobile-menu__brand" />
-            </Link>
-            <div className="mobile-menu__auth">
-              <Link to="/login" state={{ from: location.pathname }} className="mobile-menu__login" onClick={close}>
-                Kirjaudu
-              </Link>
+            {/* Logo poistettu valikosta (käyttäjä 22.12.2026). */}
+            {/* Liity ja Kirjaudu sisään allekkain koko leveydeltä (käyttäjän
+                mallikuva 22.12.2026). */}
+            <div className="mobile-menu__auth mobile-menu__auth--stack">
               <Link to="/register" state={{ from: location.pathname }} className="mobile-menu__join" onClick={close}>
-                Luo tili
+                Liity
+              </Link>
+              <Link to="/login" state={{ from: location.pathname }} className="mobile-menu__login" onClick={close}>
+                Kirjaudu sisään
               </Link>
             </div>
           </>
@@ -169,21 +165,34 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
         {/* Kirjautuneelle ei tekstilinkkejä (käyttäjän pyyntö 8.12.2026):
             tilin ikonilista riittää. */}
         {!isAuthenticated && (
-          <ul className="mobile-menu__list">
-            {links.map(({ to, href, label }) => (
-              <li key={label}>
-                {href ? (
-                  <a href={href} className="mobile-menu__link" onClick={close}>
-                    {label}
-                  </a>
-                ) : (
-                  <Link to={to} className="mobile-menu__link" onClick={close}>
-                    {label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mobile-menu__list mobile-menu__list--v2">
+              {links.map(({ to, href, label, icon: Icon }) => {
+                const content = (
+                  <>
+                    <span className="mobile-menu__icon" aria-hidden="true">
+                      <Icon size={19} strokeWidth={1.9} />
+                    </span>
+                    <span className="mobile-menu__label">{label}</span>
+                    <ChevronRight className="mobile-menu__chev" size={18} strokeWidth={2} aria-hidden="true" />
+                  </>
+                )
+                return (
+                  <li key={label}>
+                    {href ? (
+                      <a href={href} className="mobile-menu__link mobile-menu__link--v2" onClick={close}>
+                        {content}
+                      </a>
+                    ) : (
+                      <Link to={to} className="mobile-menu__link mobile-menu__link--v2" onClick={close}>
+                        {content}
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </>
         )}
 
         {/* Sovellusnosto alareunassa: oma kuvake, lyhyt teksti ja nappi, joka
@@ -193,7 +202,10 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
             <span className="mobile-menu__app-icon" aria-hidden="true">
               <DelivoLogo />
             </span>
-            <p>Sovelluksessa tilaaminen on vielä nopeampaa.</p>
+            <p>
+              <strong>Bidrop-sovellus</strong>
+              Tilaaminen on sovelluksessa vielä nopeampaa.
+            </p>
           </div>
           {/* Kauppanapit (käyttäjän pyyntö 9.11.2026). Sovellus ei ole vielä
               kaupoissa, joten molemmat avaavat "tulossa pian" -ikkunan. */}

@@ -148,7 +148,7 @@ function RestaurantCard({
         {BIDROP_CARD ? (
           <div className="restaurant-card__meta restaurant-card__meta--bidrop restaurant-card__meta--rating">
             {freeDelivery ? (
-              <span>Toimitusmaksu {formatPrice(0)}</span>
+              <span>Toimitusmaksu <span className="fee-free-red">{formatPrice(0)}</span></span>
             ) : (
               <span title="Kuljettajat tarjoavat hintaa, sinä valitset">
                 Toimitusmaksu alk. {formatPrice(DELIVERY_BID.minCents)}

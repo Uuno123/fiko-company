@@ -120,7 +120,7 @@ export default function Landing() {
             <Link to="/login" state={{ from: '/ravintolat' }} className="landing-auth__login">
               Kirjaudu
             </Link>
-            <Link to="/register" state={{ from: '/ravintolat' }} className="landing-auth__register">
+            <Link to="/login" state={{ from: '/ravintolat' }} className="landing-auth__register">
               Rekisteröidy
             </Link>
           </div>

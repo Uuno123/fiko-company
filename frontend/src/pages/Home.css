@@ -7100,3 +7100,199 @@ html body .page .home-address .home-address__value,
 html body .page .home-address .home-address__value * {
   font-size: 14.5px !important;
 }
+
+/* Uusi puhelimen hakunäkymä (käyttäjän mallikuva 22.12.2026): harmaa
+   pyöreä kenttä takaisin-nuolella, alla Suosituimmat luokat -lista. */
+.home-search-overlay--v2 .home-search-overlay__close {
+  display: none !important;
+}
+
+.home-search-overlay--v2 .home-search-overlay__bar {
+  padding: 12px 14px 8px !important;
+  border-bottom: none !important;
+}
+
+.home-search-overlay--v2 .home-search {
+  display: flex !important;
+  height: 48px !important;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 0 6px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: #f3f3f1 !important;
+}
+
+.home-search-overlay--v2 .home-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  color: #14150f;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 16px !important;
+  outline: none;
+}
+
+.home-search-overlay--v2 .home-search-overlay__back {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #14150f;
+  cursor: pointer;
+}
+
+.home-search-cats {
+  padding: 10px 16px 24px;
+}
+
+.home-search-cats__title {
+  margin: 6px 0 4px;
+  color: #6b6d68;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.home-search-cats ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-search-cats__row {
+  display: flex;
+  height: 62px;
+  align-items: center;
+  gap: 16px;
+  margin-left: 4px;
+  border-bottom: 1px solid #ececea;
+  color: #14150f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-search-cats__row img {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.home-search-overlay--v2 {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.home-search-overlay--v2 .home-search-cats,
+.home-search-overlay--v2 .home-search-cats ul,
+.home-search-overlay--v2 .home-search-cats li {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+.home-search-overlay--v2 .home-search-cats__row {
+  width: auto !important;
+}
+
+/* Hakunäkymän ravintolarivi (22.12.2026). */
+.home-search-overlay--v2 .home-search-cats__title--row {
+  margin-top: 26px;
+  color: #14150f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.home-search-overlay--v2 .home-search-rail {
+  display: flex !important;
+  gap: 12px;
+  margin: 10px -16px 0;
+  padding: 0 16px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.home-search-overlay--v2 .home-search-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.home-search-overlay--v2 .home-search-rail__item {
+  flex: 0 0 220px;
+  scroll-snap-align: start;
+}
+
+.home-search-overlay--v2 .home-search-rail__item .restaurant-card {
+  width: 100% !important;
+}
+
+.home-search-overlay--v2 .home-search-rail__item .restaurant-card__media {
+  height: 112px !important;
+  aspect-ratio: auto !important;
+  border-radius: 12px;
+}
+
+.home-search-overlay--v2 .home-search-rail__item .restaurant-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-search-overlay--v2 .home-search-overlay__back svg {
+  width: 24px;
+  height: 24px;
+}
+
+.home-search-overlay--v2 .home-search-rail {
+  margin: 10px 0 0 !important;
+  padding: 0 0 8px !important;
+}
+
+.home-search-overlay--v2 .home-search-rail__item,
+.home-search-overlay--v2 .home-search-rail__item .restaurant-card {
+  flex: 0 0 220px !important;
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+}
+
+/* Hakunäkymä vierittyy, jotta ravintolarivi näkyy; rivi ilman otsikkoa
+   (käyttäjä 22.12.2026). */
+.home-search-overlay--v2 {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.home-search-overlay--v2 .home-search-rail {
+  margin-top: 22px !important;
+}
+
+/* Rivin kortit samannäköisiksi kuin etusivulla: ei laatikkoa, varjoa eikä
+   sisätäytettä. Hakukenttä pysyy ylhäällä vieritettäessä. */
+.home-search-overlay--v2 .home-search-rail .restaurant-card {
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.home-search-overlay--v2 .home-search-rail .restaurant-card__body {
+  padding: 8px 0 0 !important;
+}
+
+.home-search-overlay--v2 .home-search-overlay__bar {
+  position: sticky !important;
+  top: 0;
+  z-index: 3;
+  background: #fff;
+}

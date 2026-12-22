@@ -24,7 +24,7 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
   Burgerit: [
     // demoId: tilattavissa esittelyä varten (lib/demoRestaurants.js), ei pelkkä täytekortti.
     // McDonald's 9,8 / 10 (käyttäjän pyyntö 28.10.2026; tallennettu 1–5-asteikolla 4.9).
-    { name: "McDonald's Kuopio Tehtaankatu", keywords: ['mäkkäri', 'mäkki', 'mcd'], rating: 4.9, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg', demoId: 'b42ac227-e8eb-4086-8de4-f2d7043465fd' },
+    { name: "McDonald's Kuopio Tehdaskatu", keywords: ['mäkkäri', 'mäkki', 'mcd'], rating: 4.9, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg', demoId: 'b42ac227-e8eb-4086-8de4-f2d7043465fd' },
     { name: 'Hesburger Kuopio Puijonkatu', keywords: ['hese'], rating: 4.0, pickup_estimate_minutes: 14, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd' },
     { name: 'Burger King Kuopio Kauppakatu', rating: 4.2, pickup_estimate_minutes: 16, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/673206fbae168d77add71220' },
     { name: 'Hook Kuopio', rating: 4.6, pickup_estimate_minutes: 18, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/697ca18d8d71993ce3310d3c' },
@@ -231,7 +231,7 @@ export const DEALS_QUERY = 'Tarjoukset'
 // mobiilin etusivun rivi): kolmantena.
 export const DEALS_LINK_INDEX = 2
 export const DEALS_RESTAURANTS = [
-  "McDonald's Kuopio Tehtaankatu",
+  "McDonald's Kuopio Tehdaskatu",
   'Kuopion Volkan Ravintola',
   'Hesburger Kuopio Puijonkatu',
   'Friends & Burgers Kuopio Matkus',

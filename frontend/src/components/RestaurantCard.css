@@ -1409,3 +1409,8 @@ html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaur
 html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
   font-size: 11px !important;
 }
+
+/* Ilmainen toimitus 0,00 € punaisella (käyttäjä 22.12.2026). */
+html body .fee-free-red {
+  color: #e3262f !important;
+}

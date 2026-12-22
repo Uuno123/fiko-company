@@ -544,3 +544,311 @@
   background: none !important;
   color: var(--delivo-black) !important;
 }
+
+/* ===== Uusi valikko (käyttäjä 22.12.2026) =====
+   Korttien tyyli: Poppins-otsikot, DM Sans -tekstit, ohuet harmaat ikonit,
+   osioiden pienet otsikot, sulkunappi ja siisti sovellusnosto. */
+.mobile-menu .mobile-menu__panel--v2 {
+  padding: 22px 20px 20px !important;
+  font-family: 'DM Sans', Inter, sans-serif;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__close {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: #f1f1ef;
+  color: #14150f;
+  cursor: pointer;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__brand-link {
+  align-self: flex-start;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__intro {
+  margin: 18px 0 0;
+  color: #6b6d68;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__join,
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__login {
+  display: grid !important;
+  height: 46px !important;
+  place-items: center;
+  border-radius: 12px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-decoration: none;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__join {
+  background: #14150f !important;
+  color: #fff !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__login {
+  background: #f1f1ef !important;
+  color: #14150f !important;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__section {
+  margin: 26px 0 4px;
+  color: #8a8c87;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__list--v2 {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__list--v2 li + li .mobile-menu__link {
+  border-top: none !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__link--v2 {
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0 !important;
+  color: #14150f !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  text-decoration: none;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #f4f4f2;
+  color: #14150f;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__chev {
+  flex-shrink: 0;
+  color: #b4b5b1;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__link--v2:hover .mobile-menu__icon {
+  background: #ffe9ea;
+  color: #e3262f;
+}
+
+/* Sovellusnosto: vaalea laatikko, nimi lihavoituna. */
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__app {
+  margin-top: auto !important;
+  padding: 16px !important;
+  border-radius: 16px;
+  background: #f6f6f4;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__app-row p {
+  margin: 0 !important;
+  color: #6b6d68 !important;
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__app-row p strong {
+  display: block;
+  color: #14150f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Linkit ilman osio-otsikkoa: väli napeista (22.12.2026). */
+.mobile-menu__panel--v2 .mobile-menu__auth + .mobile-menu__list--v2 {
+  margin-top: 22px !important;
+}
+
+/* Kauppanappien teksti mahtuu kokonaan (22.12.2026). */
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store {
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+}
+
+/* Napit suoraan logon alle ilman johdantotekstiä (22.12.2026). */
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
+  margin-top: 26px !important;
+}
+
+/* Tervetulotarjous valikon keskellä (22.12.2026). */
+.mobile-menu__panel--v2 .mobile-menu__promo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff0f0;
+  color: #14150f;
+  text-decoration: none;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__promo-badge {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 14px;
+  background: #e3262f;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__promo-text {
+  color: #6b6d68;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.mobile-menu__panel--v2 .mobile-menu__promo-text strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #14150f;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
+  font-size: 12.5px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store {
+  gap: 6px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
+  font-size: 12px !important;
+  overflow: visible !important;
+}
+
+/* Logo samalle korkeudelle sulkunapin kanssa ja tasainen 18 px väli
+   napeille (käyttäjä 22.12.2026: "tyhjä tila on random"). */
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__brand-link {
+  display: flex !important;
+  height: 36px;
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__brand {
+  margin: 0 !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 {
+  padding-top: 16px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
+  margin-top: 18px !important;
+}
+
+/* Sulkunappi samalle linjalle logon kanssa. */
+.mobile-menu__panel--v2 .mobile-menu__close {
+  top: 10px;
+}
+
+/* Linkit suoraan logon alle, kun napit poistettiin (22.12.2026). */
+.mobile-menu__panel--v2 .mobile-menu__brand-link + .mobile-menu__list--v2 {
+  margin-top: 22px !important;
+}
+
+/* Harmaa erotinviiva logon ja linkkien väliin (käyttäjä 22.12.2026). */
+.mobile-menu__panel--v2 .mobile-menu__brand-link + .mobile-menu__list--v2 {
+  margin-top: 18px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #ececea;
+}
+
+/* Ilman logoa: linkit sulkunapin alle, harmaa viiva yläpuolella (22.12.2026). */
+.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type {
+  margin-top: 46px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #ececea;
+}
+
+/* Napit allekkain mallikuvan mukaan (22.12.2026): musta Liity, harmaa
+   Kirjaudu sisään, harmaa viiva ennen linkkejä. */
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px !important;
+  margin-top: 6px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__join,
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__login {
+  height: 50px !important;
+  border-radius: 10px !important;
+  font-size: 15px !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__login {
+  font-weight: 500 !important;
+}
+
+.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type,
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack + .mobile-menu__list--v2 {
+  margin-top: 18px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid #ececea;
+}
+
+/* Linkit lähemmäs nappeja, ei erotinviivaa (käyttäjä 22.12.2026). */
+.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type,
+.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack + .mobile-menu__list--v2 {
+  margin-top: 10px !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+}

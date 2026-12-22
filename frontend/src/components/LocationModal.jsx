@@ -46,7 +46,9 @@ function LocationModal({ mode = 'change', onClose }) {
 
   // Hakunäkymässä kenttä kohdistetaan heti.
   useEffect(() => {
-    if (view === 'search') inputRef.current?.focus()
+    // Puhelimella ei kohdisteta automaattisesti, ettei näppäimistö ponnahda
+    // heti esiin (käyttäjä 22.12.2026) - käyttäjä napauttaa kenttää itse.
+    if (view === 'search' && !window.matchMedia('(max-width: 639px)').matches) inputRef.current?.focus()
   }, [view])
 
   useEffect(() => {
@@ -269,18 +271,36 @@ function LocationModal({ mode = 'change', onClose }) {
               )}
             </div>
 
-            <div className="location-modal__actions">
-              <button type="button" className="location-modal__action" onClick={() => openSearch()}>
-                <Plus size={20} strokeWidth={2} aria-hidden="true" />
-                Lisää uusi osoite
+            {/* Uusi ulkoasu (käyttäjä 22.12.2026, vanha oli liian matala):
+                hakukenttä heti ylhäällä ja sijaintirivi pyöreällä ikonilla ja
+                selitteellä. Kenttä avaa osoitehaun. */}
+            <button type="button" className="location-modal__fake-field" onClick={() => openSearch()}>
+              <Search size={19} strokeWidth={2.3} aria-hidden="true" />
+              <span>Hae katuosoitetta</span>
+            </button>
+
+            <div className="location-modal__actions location-modal__actions--v2">
+              <button type="button" className="location-modal__action-v2" onClick={useMyLocation} disabled={locating}>
+                <span className="location-modal__action-icon" aria-hidden="true">
+                  {locating ? (
+                    <span className="location-modal__spinner" />
+                  ) : (
+                    <Navigation size={19} strokeWidth={2.2} />
+                  )}
+                </span>
+                <span className="location-modal__action-text">
+                  <strong>{locating ? 'Paikannetaan…' : 'Käytä nykyistä sijaintia'}</strong>
+                  <span>Näet heti lähimmät ravintolat</span>
+                </span>
               </button>
-              <button type="button" className="location-modal__action" onClick={useMyLocation} disabled={locating}>
-                {locating ? (
-                  <span className="location-modal__spinner" aria-hidden="true" />
-                ) : (
-                  <Navigation size={19} strokeWidth={2} aria-hidden="true" />
-                )}
-                {locating ? 'Paikannetaan…' : 'Käytä nykyistä sijaintia'}
+              <button type="button" className="location-modal__action-v2" onClick={() => openSearch()}>
+                <span className="location-modal__action-icon" aria-hidden="true">
+                  <Plus size={20} strokeWidth={2.2} />
+                </span>
+                <span className="location-modal__action-text">
+                  <strong>Lisää uusi osoite</strong>
+                  <span>Koti, työpaikka tai muu paikka</span>
+                </span>
               </button>
             </div>
 

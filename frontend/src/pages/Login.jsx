@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import GoogleAuthButton from '../components/GoogleAuthButton.jsx'
 import AppleAuthButton from '../components/AppleAuthButton.jsx'
 import FacebookAuthButton from '../components/FacebookAuthButton.jsx'
@@ -23,6 +24,10 @@ function Login({ onDone }) {
   const [step, setStep] = useState('email') // 'email' | 'password'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  // Jatka-nappi tulee näkyviin vasta, kun sähköposti on kirjoitettu kokonaan
+  // (käyttäjä 22.12.2026).
+  const emailComplete = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
   const [status, setStatus] = useState('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -81,13 +86,42 @@ function Login({ onDone }) {
     <div className="auth-card">
       {mode === 'login' ? (
         <>
-          <DelivoLogo className="auth-logo" />
-          <h1 id="auth-title">Kirjaudu sisään</h1>
-
-          <GoogleAuthButton returnTo={redirectTo} />
-          <AppleAuthButton />
-          <FacebookAuthButton />
-          <p className="auth-divider">tai jatka sähköpostilla</p>
+          {step === 'email' ? (
+            <>
+              <DelivoLogo className="auth-logo" />
+              <h1 id="auth-title">Luo tili tai kirjaudu sisään</h1>
+              <GoogleAuthButton returnTo={redirectTo} />
+              <AppleAuthButton />
+              <FacebookAuthButton />
+              <p className="auth-divider">tai jatka sähköpostilla</p>
+            </>
+          ) : (
+            // Salasanavaihe uusiksi (käyttäjä 22.12.2026): otsikko ja sähköposti
+            // harmaana Vaihda-linkillä, ei somenappeja, viivoja eikä laatikoita.
+            <div className="auth-pw-head">
+              <h1 id="auth-title">Tervetuloa takaisin</h1>
+              {/* Tili näkyy tuttuna tilirivinä (kuten Googlen kirjautumisessa):
+                  käyttäjä näkee heti, millä tilillä on kirjautumassa. */}
+              <p className="auth-pw-head__email">
+                <span className="auth-pw-head__avatar" aria-hidden="true">
+                  {email.trim().charAt(0).toUpperCase()}
+                </span>
+                <span className="auth-pw-head__address">{email}</span>
+                <button
+                  type="button"
+                  className="auth-pw-head__change"
+                  onClick={() => {
+                    setErrorMessage('')
+                    setStatus('idle')
+                    setPassword('')
+                    setStep('email')
+                  }}
+                >
+                  Vaihda
+                </button>
+              </p>
+            </div>
+          )}
 
           {step === 'email' ? (
             <form className="auth-form" onSubmit={handleEmailContinue}>
@@ -104,43 +138,38 @@ function Login({ onDone }) {
                 />
               </div>
 
-              <button type="submit" className="auth-submit">
-                Jatka
-              </button>
+              {emailComplete && (
+                <button type="submit" className="auth-submit auth-submit--reveal">
+                  Jatka
+                </button>
+              )}
             </form>
           ) : (
             <form className="auth-form" onSubmit={handleLogin}>
               {errorMessage && <p className="auth-error">{errorMessage}</p>}
 
-              {/* Siistimpi salasanavaihe (käyttäjä 11.12.2026): sähköposti ilman
-                  laatikkoa, pieni harmaa Vaihda ja unohtunut salasana oikealla. */}
-              <p className="auth-step-email">
-                <span className="auth-step-email__label">Kirjaudutaan tilillä</span>
-                <span className="auth-step-email__value">{email}</span>
-                <button
-                  type="button"
-                  className="auth-link-button auth-step-email__change"
-                  onClick={() => {
-                    setErrorMessage('')
-                    setStatus('idle')
-                    setStep('email')
-                  }}
-                >
-                  Vaihda
-                </button>
-              </p>
 
               <div className="auth-field">
                 <label htmlFor="password">Salasana</label>
+                <div className="auth-pw-input">
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   required
                   autoFocus
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
+                <button
+                  type="button"
+                  className="auth-pw-input__toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Piilota salasana' : 'Näytä salasana'}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+                </div>
               </div>
 
               <button
@@ -161,18 +190,12 @@ function Login({ onDone }) {
             </form>
           )}
 
-          <p className="auth-footer">
-            Eikö sinulla ole vielä tiliä?{' '}
-            <Link to="/register" replace state={{ ...location.state, from: redirectTo }}>
-              Rekisteröidy
-            </Link>
-          </p>
 
           {/* Referenssikuvassa "tietosuojaseloste" on linkki, mutta sellaista sivua ei ole
                   vielä olemassa - rikkinäisen linkin sijaan teksti on toistaiseksi pelkkää tekstiä. */}
-          <p className="auth-legal">
-            Bidropin tietosuojaseloste sisältää tietoa henkilötietojen käsittelystä Bidropilla.
-          </p>
+          {step === 'email' && <p className="auth-legal">
+            Bidropin <strong>tietosuojaseloste</strong> sisältää tietoa henkilötietojen käsittelystä Bidropilla.
+          </p>}
         </>
       ) : (
         <>
