@@ -7094,3 +7094,9 @@ html body .page .home-address .home-address__value * {
   font-weight: 600 !important;
   letter-spacing: -0.01em !important;
 }
+
+/* Osoite hieman pienemmäksi (15,7 -> 14,5 px) (käyttäjä 22.12.2026). */
+html body .page .home-address .home-address__value,
+html body .page .home-address .home-address__value * {
+  font-size: 14.5px !important;
+}
