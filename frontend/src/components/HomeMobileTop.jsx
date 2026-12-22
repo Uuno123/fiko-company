@@ -4,6 +4,7 @@ import CartIcon from './CartIcon.jsx'
 import { OPEN_TRACKING_EVENT } from './ActiveOrderBubble.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
+import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
 
 // Puhelimen osoiterivi headerin alla: osoite vasemmalla, haku, kello ja
@@ -11,6 +12,7 @@ import { formatDisplayAddress } from '../lib/format.js'
 // pyyntö 10.12.2026 "osoite ja kaikki myös"). Tyylit Home.css:ssä.
 export default function HomeMobileTop({ onSearch }) {
   const cart = useCart()
+  const { isAuthenticated } = useAuth()
   const deliveryAddress = useDeliveryAddress()
 
   return (
@@ -41,18 +43,21 @@ export default function HomeMobileTop({ onSearch }) {
         <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={onSearch}>
           <Search size={21} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        <Link
-          to="/omat-tilaukset"
-          className="home-mobile-icon home-mobile-bell"
-          aria-label="Tilaukset ja ilmoitukset"
-          onClick={(e) => {
-            if (!document.querySelector('.header-order-clock')) return
-            e.preventDefault()
-            window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
-          }}
-        >
-          <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
-        </Link>
+        {/* Kello vain kirjautuneille (käyttäjä 22.12.2026). */}
+        {isAuthenticated && (
+          <Link
+            to="/omat-tilaukset"
+            className="home-mobile-icon home-mobile-bell"
+            aria-label="Tilaukset ja ilmoitukset"
+            onClick={(e) => {
+              if (!document.querySelector('.header-order-clock')) return
+              e.preventDefault()
+              window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
+            }}
+          >
+            <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
+          </Link>
+          )}
         <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
           <CartIcon size={21} />
           {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}

@@ -777,7 +777,7 @@
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   color: #111;
-  font: 700 0.74rem/1 Nunito, Inter, sans-serif;
+  font: 700 0.74rem/1 'DM Sans', 'DM Sans', sans-serif;
   white-space: nowrap;
 }
 
@@ -801,7 +801,7 @@
   align-items: center;
   gap: 3px;
   color: #111;
-  font: 700 0.82rem/1 Nunito, Inter, sans-serif;
+  font: 700 0.82rem/1 'DM Sans', 'DM Sans', sans-serif;
 }
 
 .restaurant-card--bidrop .restaurant-card__meta--bidrop {
@@ -855,7 +855,7 @@ html body .page .restaurant-card .restaurant-card__offer.restaurant-card__offer 
 
 html body .page .restaurant-card .restaurant-card__offer-amount {
   flex-shrink: 0;
-  font-family: 'Bricolage Grotesque', sans-serif;
+  font-family: 'Poppins', sans-serif;
   font-size: 0.92rem;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -943,7 +943,7 @@ html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaur
 /* Arvio nimen perässä: musta numero, punainen tähti, harmaa määrä (22.12.2026). */
 .restaurant-card--bidrop .restaurant-card__score--count {
   gap: 0;
-  font: 600 0.82rem/1 Inter, sans-serif;
+  font: 600 0.82rem/1 'DM Sans', sans-serif;
   color: #14150f;
 }
 
@@ -975,7 +975,7 @@ html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaur
   padding: 4px 10px;
   background: #e3262f;
   color: #fff;
-  font: 700 0.76rem/1.25 Inter, sans-serif;
+  font: 700 0.76rem/1.25 'DM Sans', sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1014,7 +1014,7 @@ html body .page .restaurant-card .restaurant-card__offer.restaurant-card__offer 
 /* Mallikuvan fonttia muistuttava (Uber Move -tyylinen) DM Sans tarjouslappuun
    (käyttäjä 22.12.2026: "fontti ei ole sama"). */
 .restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
-  font-family: 'DM Sans', Inter, sans-serif;
+  font-family: 'DM Sans', 'DM Sans', sans-serif;
   font-weight: 600;
   letter-spacing: -0.005em;
 }
@@ -1413,4 +1413,9 @@ html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer
 /* Ilmainen toimitus 0,00 € punaisella (käyttäjä 22.12.2026). */
 html body .fee-free-red {
   color: #e3262f !important;
+}
+
+/* Kokeilu (käyttäjä 22.12.2026): ei punaista pistettä korttien nimessä. */
+html body .restaurant-card__name-dot {
+  display: none !important;
 }

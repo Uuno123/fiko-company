@@ -67,7 +67,7 @@ const STRIPE_APPEARANCE = {
     colorTextSecondary: '#6c7066',
     colorTextPlaceholder: '#6c7066',
     colorDanger: '#9a2828',
-    fontFamily: 'Inter, system-ui, sans-serif',
+    fontFamily: '"DM Sans", system-ui, sans-serif',
     fontSizeBase: '16px',
     fontWeightNormal: '500',
     borderRadius: '12px',
@@ -1954,7 +1954,7 @@ function Cart() {
               </button>
 
               <div ref={paymentElementRef}>
-                <Elements stripe={stripePromise} options={{ clientSecret: paymentIntent.clientSecret, appearance: STRIPE_APPEARANCE }}>
+                <Elements stripe={stripePromise} options={{ clientSecret: paymentIntent.clientSecret, appearance: STRIPE_APPEARANCE, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap' }] }}>
                   <StripeCardSection
                     clientSecret={paymentIntent.clientSecret}
                     cardName={cardName}

@@ -7,6 +7,8 @@
 .pd-loading,
 .pd-overlay,
 .pd-toasts {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --pd-bg: #0e0f11;
   --pd-surface: #17181b;
   --pd-line: #26272b;

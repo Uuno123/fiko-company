@@ -71,9 +71,11 @@ export default function HomeDesktopGrid({ groups = [], promoItems = [], favorite
           <p>Kuopion ravintolat ovelle. Kuljettajat tarjoavat hinnan, sinä valitset.</p>
         </div>
         {/* Ravintoloiden kuvapromot kuten puhelimella (käyttäjän pyyntö 10.11.2026). */}
-        <div className="hgrid-hero__promo">
+        {promoItems.length > 0 && (
+          <div className="hgrid-hero__promo">
           <PromoCarousel items={promoItems} ariaLabel="Tarjoukset" />
         </div>
+        )}
       </div>
 
       <div className="hgrid__rows">

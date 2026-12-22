@@ -52,7 +52,11 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
         {items.map((item) => {
           // Mainosbanneri (video tai valmis mainoskuva adImage): media kokonaan
           // näkyvissä, teksti vasemmalla tummana ilman varjostusta.
-          const content = item.video || item.adImage ? (
+          // Valmis bannerikuva reunasta reunaan (käyttäjä 22.12.2026): ei
+          // tummennusta eikä sivuston tekstejä, kaikki teksti on kuvassa.
+          const content = item.banner ? (
+            <img className="promo-carousel__img promo-carousel__img--banner" src={item.banner} alt={item.alt ?? ''} loading="lazy" />
+          ) : item.video || item.adImage ? (
             <>
               {item.adImage ? (
                 <img
@@ -98,7 +102,7 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
             </>
           )
           return (
-            <div className="promo-carousel__slide" key={item.id}>
+            <div className={`promo-carousel__slide${item.light ? ' promo-carousel__slide--light' : ''}${item.banner ? ' promo-carousel__slide--banner' : ''}`} key={item.id}>
               {/* Ilman hrefiä kortti ei ole linkki (mainostetut ravintolat eivät
                   vielä ole palvelussa, käyttäjän pyyntö 10.11.2026). */}
               {!item.href ? (
@@ -112,6 +116,7 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
                   {content}
                 </a>
               )}
+              {item.banner && item.sponsored && <span className="promo-carousel__below">Sponsoroitu</span>}
             </div>
           )
         })}

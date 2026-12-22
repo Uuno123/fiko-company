@@ -2504,7 +2504,7 @@
 /* Persoonallisempi fontti etusivun riviotsikoille (käyttäjän pyyntö
    3.11.2026): Bricolage Grotesque (Google Fonts, ilmainen). */
 .page--home .category-row__title {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -2565,7 +2565,7 @@
 /* Persoonallisempi yläosa (käyttäjän pyyntö 3.11.2026): osoite riviotsikoiden
    fontilla, Toimitus/Nouto-napissa ikoni ja valintapaneelissa selitykset. */
 .home-address__value {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   letter-spacing: -0.01em;
 }
 
@@ -2587,7 +2587,7 @@
 }
 
 .order-mode-sheet h2 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.2rem;
 }
 
@@ -2703,7 +2703,7 @@
 
 .app-sheet h2 {
   margin: 4px 0 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.2rem;
 }
 
@@ -2750,7 +2750,7 @@
 }
 
 .brand-tile__name {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-size: 0.86rem;
   font-weight: 800;
 }
@@ -2898,7 +2898,7 @@
 
 .promo-card__text h3 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
@@ -3107,7 +3107,7 @@
 
 .promo-card__copy h3 {
   margin: 0;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.05;
@@ -3133,7 +3133,7 @@
 }
 
 .promo-card__copy h3 {
-  font-family: 'Inter', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.22;
@@ -3184,13 +3184,13 @@
 /* Tarjouskortin otsikko ja nappi Plus Jakarta Sansilla (käyttäjän pyyntö
    4.11.2026: kokeile eri fonttia; lähimpänä mallikuvan lihavaa sansia). */
 .promo-card__copy h3 {
-  font-family: 'Plus Jakarta Sans', var(--font-body, sans-serif);
+  font-family: 'Poppins', var(--font-body, sans-serif);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .promo-card__cta {
-  font-family: 'Plus Jakarta Sans', var(--font-body, sans-serif);
+  font-family: 'Poppins', var(--font-body, sans-serif);
   font-weight: 700;
 }
 
@@ -3198,7 +3198,7 @@
    Nunito ladataan jo index.html:ssä. */
 .promo-card__copy h3,
 .promo-card__cta {
-  font-family: 'Nunito', var(--font-body, sans-serif);
+  font-family: 'DM Sans', var(--font-body, sans-serif);
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -3269,7 +3269,7 @@
 }
 
 .promo-card__copy h3 {
-  font-family: 'Plus Jakarta Sans', var(--font-body, sans-serif);
+  font-family: 'Poppins', var(--font-body, sans-serif);
   font-size: 1.06rem;
   font-weight: 800;
   line-height: 1.2;
@@ -3289,7 +3289,7 @@
   margin-top: 12px;
   padding: 8px 16px;
   background: #1c140d;
-  font-family: 'Plus Jakarta Sans', var(--font-body, sans-serif);
+  font-family: 'Poppins', var(--font-body, sans-serif);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -3325,14 +3325,14 @@
 }
 
 .promo-card__copy h3 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .promo-card__cta {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-weight: 600;
 }
 
@@ -3531,7 +3531,7 @@
 }
 
 .promo-card--ad .promo-card__copy h3 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.18rem;
   font-weight: 700;
   line-height: 1.15;
@@ -3847,7 +3847,7 @@
    (käyttäjän palaute 4.11.2026). Sama fontti myös vierittämättömänä. */
 @media (max-width: 560px) {
   .page--home .home-address__value {
-    font-family: 'Inter', var(--font-body, sans-serif);
+    font-family: 'DM Sans', var(--font-body, sans-serif);
     letter-spacing: -0.01em;
   }
 
@@ -4453,7 +4453,7 @@
 
 .cat-sheet h2 {
   margin: 0 0 14px;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.25rem;
 }
 
@@ -4497,7 +4497,7 @@
 }
 
 .cat-sheet__all {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -4597,7 +4597,7 @@
 
 .browse-sheet h2 {
   margin: 0 0 16px;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.3rem;
 }
 
@@ -6262,7 +6262,7 @@
 /* Tervehdysotsikko */
 @media (min-width: 781px) {
   .page--home .home-intro h1 {
-    font-family: 'Bricolage Grotesque', var(--font-display);
+    font-family: 'Poppins', var(--font-display);
     font-size: 2.1rem;
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -6424,7 +6424,7 @@
 
 /* "Nälkä? Hoidetaan." samaan tyyliin kuin työpöydän herossa (13.11.2026). */
 .page--home .home-intro h1 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -6896,7 +6896,7 @@
    sivulla (Bricolage Grotesque), pienempänä (käyttäjän pyyntö 9.12.2026). */
 @media (max-width: 780px) {
   .page--home .category-row .restaurant-card__heading h3 {
-    font-family: 'Bricolage Grotesque', var(--font-display) !important;
+    font-family: 'Poppins', var(--font-display) !important;
     font-size: 0.92rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em !important;
@@ -6992,7 +6992,7 @@
     text-overflow: clip !important;
     max-width: none !important;
     /* Bidropin otsikkofontti (käyttäjä 14.12.2026: vaihda fontti). */
-    font-family: 'Bricolage Grotesque', var(--font-display), sans-serif !important;
+    font-family: 'Poppins', var(--font-display), sans-serif !important;
     font-size: 0.8rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
@@ -7019,7 +7019,7 @@
   border-radius: 999px;
   background: var(--delivo-orange, #e3262f);
   color: #fff;
-  font: 800 0.68rem/14px Nunito, Inter, sans-serif !important;
+  font: 800 0.68rem/14px 'DM Sans', 'DM Sans', sans-serif !important;
   text-align: center;
 }
 
@@ -7295,4 +7295,80 @@ html body .page .home-address .home-address__value * {
   top: 0;
   z-index: 3;
   background: #fff;
+}
+
+/* Bidropin oma julistemainos ensimmäisen rivin jälkeen (22.12.2026). */
+.home-poster {
+  margin: 4px 0 26px;
+}
+
+.home-poster__link {
+  display: block;
+  max-width: 440px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.home-poster__link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-poster__label {
+  display: block;
+  margin-top: 6px;
+  color: #8a8c87;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+}
+
+/* Mainos nyt leveä banneri (2,4:1): saa olla leveämpi työpöydällä. */
+.home-poster__link {
+  max-width: 760px;
+}
+
+/* Bannerikaruselli: seuraava banneri pilkottaa reunassa (22.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-picks--banners .promo-carousel__track {
+    gap: 10px !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__slide {
+    flex: 0 0 88% !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__card {
+    height: auto !important;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--home .home-picks--banners .promo-carousel__slide:only-child {
+    flex-basis: 100% !important;
+  }
+}
+
+/* Bannerit puhelimen koko leveydeltä reunasta reunaan (käyttäjä 22.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-picks--banners {
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__track {
+    gap: 0 !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__slide {
+    flex-basis: 100% !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__card {
+    border-radius: 0 !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__below {
+    padding-left: 16px;
+  }
 }

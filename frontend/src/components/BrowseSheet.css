@@ -2,7 +2,7 @@
    liukusäätimen täytössä ja kahvassa. */
 .browse-sheet h2 {
   margin: 0 0 6px;
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   font-size: 1.3rem;
 }
 

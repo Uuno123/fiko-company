@@ -1380,7 +1380,7 @@ a.past-order__summary {
 
 /* Asetussivujen otsikot brändin tapaan punaisella pisteellä (10.12.2026). */
 .settings-page__head h1 {
-  font-family: 'Bricolage Grotesque', var(--font-display);
+  font-family: 'Poppins', var(--font-display);
   letter-spacing: -0.03em;
 }
 
@@ -1397,7 +1397,7 @@ a.past-order__summary {
 }
 
 .settings-section__head h2 {
-  font-family: 'Bricolage Grotesque', var(--font-display) !important;
+  font-family: 'Poppins', var(--font-display) !important;
   font-size: 1.1rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em;

@@ -688,7 +688,6 @@ function Home() {
                 type="search"
                 aria-label="Hae Bidropista"
                 placeholder="Hae Bidropista"
-                autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -865,18 +864,21 @@ function Home() {
               </button>
               {/* Käynnissä olevan tilauksen aikana kello avaa seurannan (kartta ja
                   kuljettajat, ActiveOrderBubble); muuten tilauslista. */}
-              <Link
-                to="/omat-tilaukset"
-                className="home-mobile-icon home-mobile-bell"
-                aria-label="Tilaukset ja ilmoitukset"
-                onClick={(e) => {
-                  if (!document.querySelector('.header-order-clock')) return
-                  e.preventDefault()
-                  window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
-                }}
-              >
-                <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
-              </Link>
+              {/* Kello vain kirjautuneille (käyttäjä 22.12.2026). */}
+              {isAuthenticated && (
+                <Link
+                  to="/omat-tilaukset"
+                  className="home-mobile-icon home-mobile-bell"
+                  aria-label="Tilaukset ja ilmoitukset"
+                  onClick={(e) => {
+                    if (!document.querySelector('.header-order-clock')) return
+                    e.preventDefault()
+                    window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
+                  }}
+                >
+                  <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
+                </Link>
+                )}
               <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
                 <CartIcon size={21} />
                 {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
@@ -983,7 +985,7 @@ function Home() {
               silloin rivit, mainokset ja otsikko piilotetaan (Home.css). */}
           {status === 'ready' && (
             <HomeDesktopGrid
-              promoItems={PROMO_ITEMS}
+              promoItems={[]}
               // Tarjousosiot (Kovimmat tarjoukset, Ilmaiset kuljetukset) samoihin
               // kohtiin kuin puhelimella (käyttäjän pyyntö 10.11.2026).
               groups={visibleCategoryGroups.flatMap(({ category, title, seeAll, items }, groupIndex) => [
@@ -1134,13 +1136,7 @@ function Home() {
                         </div>
                       </section>
 
-                      {/* Bannerit toisen ravintolarivin jälkeen (käyttäjän pyyntö 9.12.2026):
-                          ei sivun alussa kuten Woltilla, mutta kuvat mukana. */}
-                      {groupIndex === 1 && activeCategory === ALL && (
-                        <section className="home-picks">
-                          <PromoCarousel items={PROMO_ITEMS} ariaLabel="Nostot" />
-                        </section>
-                      )}
+                      {/* Kaikki bannerit poistettu toistaiseksi (käyttäjä 22.12.2026). */}
 
                       {/* Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026). */}
 
