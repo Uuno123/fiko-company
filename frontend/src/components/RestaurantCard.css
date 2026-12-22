@@ -835,3 +835,541 @@
 .page--home .restaurant-card--bidrop .restaurant-card__meta--bidrop {
   font-weight: 300 !important;
 }
+
+/* Tarjouslappu (käyttäjän pyyntö 22.12.2026: parempi punainen pilleri).
+   Iso prosentti Bricolagella, ohut vaalea viiva ja ehto pienemmällä.
+   Pyöristetty suorakaide pillerin sijaan ja hento varjo kuvan päällä.
+   Vahva valitsin, koska vanhoja tarjouspillerisääntöjä on monessa tiedostossa. */
+html body .page .restaurant-card .restaurant-card__offer.restaurant-card__offer {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 5px 9px 5px 8px !important;
+  border-radius: 8px !important;
+  background: #e3262f !important;
+  color: #fff !important;
+  box-shadow: 0 3px 10px rgba(20, 21, 15, 0.22) !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+}
+
+html body .page .restaurant-card .restaurant-card__offer-amount {
+  flex-shrink: 0;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+html body .page .restaurant-card .restaurant-card__offer-detail {
+  padding-left: 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.95;
+}
+
+/* Tietorivi (toimitusmaksu · aika) mustana ja arvostelujen määrä arvion
+   perässä (käyttäjän pyyntö 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  color: #14150f !important;
+  font-weight: 500 !important;
+}
+
+.restaurant-card--bidrop .restaurant-card__score-count {
+  margin-left: 1px;
+  color: #14150f;
+  font-weight: 500;
+}
+
+/* Kortin rivit mallikuvan mukaan (22.12.2026): nimi, toimitusmaksu,
+   sitten arvio (määrä) · aika. Sydän piiloon. */
+html body .page .restaurant-card--bidrop .restaurant-card__fav {
+  display: none !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--rating {
+  margin-top: 1px !important;
+}
+
+.restaurant-card--bidrop .restaurant-card__rating-line {
+  font-weight: 600;
+}
+
+.restaurant-card--bidrop .restaurant-card__rating-star {
+  margin-left: 1px;
+}
+
+.restaurant-card--bidrop .restaurant-card__rating-count {
+  margin-left: 3px;
+  font-weight: 500;
+}
+
+/* Alarivit selvästi normaalipaksuina (käyttäjä 22.12.2026: "paksuja tai siis
+   normaaleja"): hieman isompi koko ja ilman ohentavaa antialiasointia. */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-size: 0.84rem !important;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+}
+
+/* Työpöydällä vanha sääntö ohensi rivien sisäiset tekstit (300): kaikki
+   periytyvät nyt rivin painosta, arvio hieman paksumpana. */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop * {
+  font-weight: inherit !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-weight: 600 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count {
+  font-weight: 500 !important;
+}
+
+/* Alarivit harmaina, paino säilyy normaalina (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop * {
+  color: #6b6d68 !important;
+}
+
+/* Tähti punaisena harmaan rivin keskellä (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  color: #e3262f !important;
+}
+
+/* Arvio nimen perässä: musta numero, punainen tähti, harmaa määrä (22.12.2026). */
+.restaurant-card--bidrop .restaurant-card__score--count {
+  gap: 0;
+  font: 600 0.82rem/1 Inter, sans-serif;
+  color: #14150f;
+}
+
+.restaurant-card--bidrop .restaurant-card__score--count .restaurant-card__rating-star {
+  margin-left: 1px;
+  color: #e3262f;
+}
+
+.restaurant-card--bidrop .restaurant-card__score--count .restaurant-card__rating-count {
+  margin-left: 3px;
+  color: #6b6d68;
+  font-weight: 500;
+}
+
+/* Tarjousnauha kuvan alareunassa koko leveydeltä, pienellä paddingilla
+   (käyttäjän mallikuva 22.12.2026). Korvaa kuvan kulman tarjouslapun. */
+.restaurant-card__media {
+  position: relative;
+  overflow: hidden;
+}
+
+.restaurant-card__offer-strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  overflow: hidden;
+  padding: 4px 10px;
+  background: #e3262f;
+  color: #fff;
+  font: 700 0.76rem/1.25 Inter, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .page .restaurant-card .restaurant-card__offer.restaurant-card__offer {
+  display: none !important;
+}
+
+/* Nauha toimitusmaksurivin alla eikä kuvan päällä (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  position: static;
+  display: block;
+  align-self: stretch;
+  margin-top: 6px;
+  border-radius: 4px;
+}
+
+/* Nauha tekstin levyisenä lappuna kuten mallikuvassa, vähän paddingia
+   reunoilla (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+/* Ohuempi fontti tarjouslapussa (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  font-weight: 500;
+}
+
+/* Mallikuvan fonttia muistuttava (Uber Move -tyylinen) DM Sans tarjouslappuun
+   (käyttäjä 22.12.2026: "fontti ei ole sama"). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  font-family: 'DM Sans', Inter, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Mallikuvan lappu on Helvetica/Arial-tyylistä lihavoitua (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Pienempi teksti tarjouslapussa (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__body .restaurant-card__offer-strip {
+  padding: 3px 5px;
+  font-size: 0.68rem;
+}
+
+/* Tarjouslappu kuvan vasempaan yläkulmaan (käyttäjä 22.12.2026). */
+.restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
+  position: absolute;
+  top: 8px;
+  right: auto;
+  bottom: auto;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 3px 5px;
+  border-radius: 3px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Kortti käyttäjän mallikortin mukaan (22.12.2026): nimi tavallisella
+   lihavoidulla fontilla, harmaat rivit tiiviisti: toimitusmaksu, sitten
+   arvio (määrä) · aika. */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  margin-top: 1px !important;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+  font-size: 0.84rem !important;
+  font-weight: 400 !important;
+  line-height: 1.3 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-weight: 400 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line > :first-child,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count {
+  font-weight: 400 !important;
+}
+
+/* Mallikortin mitat (käyttäjä 22.12.2026): kortti 270 px leveä, kuva 128 px
+   korkea, kirjainväli normaali. */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop * {
+  letter-spacing: normal !important;
+}
+
+html body .page--home .category-row__scroll > .restaurant-card--bidrop {
+  flex: 0 0 270px !important;
+  width: 270px !important;
+  max-width: 270px !important;
+  min-width: 270px !important;
+}
+
+html body .page--home .category-row__scroll > .restaurant-card--bidrop .restaurant-card__media {
+  height: 128px !important;
+  aspect-ratio: auto !important;
+}
+
+
+
+
+/* Nimi alkuperäisellä fontilla, hieman isompana ja tiiviimpänä
+   (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  font-size: 1rem !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Arvostelun tähti mustana (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  color: #14150f !important;
+}
+
+/* Arvosana (4,9) tummana, määrä jää harmaaksi (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  color: #14150f !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count {
+  color: #6b6d68 !important;
+}
+
+/* Arvosana paksumpana ja tähti numeron kokoisena (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-weight: 600 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  display: inline-block;
+  margin-left: 1px;
+  font-size: 1.12em;
+  line-height: 1;
+  vertical-align: -0.04em;
+}
+
+/* Tähti takaisin Bidropin punaoranssiksi, koko säilyy (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  color: #e3262f !important;
+}
+
+/* Isompi tähti (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 1.3em;
+  vertical-align: -0.1em;
+}
+
+/* Kortti käyttäjän mallin mukaan (22.12.2026): nimi Poppins + punainen piste,
+   toimitusmaksu DM Sans, arvosana Open Sans, määrä DM Sans, ei aikaa. */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #111 !important;
+}
+
+.restaurant-card--bidrop .restaurant-card__name-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #e3262f;
+  vertical-align: 0.05em;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: #7a7c77 !important;
+  margin-top: 2px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop * {
+  color: inherit;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-family: 'Open Sans', sans-serif !important;
+  font-weight: 700 !important;
+  color: #111 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  margin-left: 6px;
+  color: #e3262f !important;
+  font-size: 1.25em;
+  vertical-align: -0.08em;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count {
+  margin-left: 6px;
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+  color: #7a7c77 !important;
+}
+
+/* Tarjouslappu mallin mukaan: pyöreämmät kulmat, väljempi, Poppins. */
+.restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* Tähti lähemmäs arvosanaa (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  margin-left: 2px;
+}
+
+/* Toimitusmaksu ja arvostelujen määrä samalla fontilla ja paksuudella
+   (DM Sans 500) (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-weight: 500 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count {
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+}
+
+/* Työpöydällä toinen sääntö pyöristi lapun 12 px:iin: sama 6 px kaikkialla
+   (käyttäjä 22.12.2026). */
+html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
+  border-radius: 6px !important;
+}
+
+/* Punainen piste näkyy aina: pitkä nimi lyhenee pisteen edestä (22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  display: flex !important;
+  align-items: center;
+  min-width: 0;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.restaurant-card--bidrop .restaurant-card__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-card--bidrop .restaurant-card__name-dot {
+  flex-shrink: 0;
+  margin-top: 0.3em;
+}
+
+/* Toimitusaika samalla tyylillä kuin arvostelujen määrä; nimi hieman
+   pienempi (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  margin-left: 4px;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  color: #7a7c77 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  font-size: 0.94rem !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  margin-left: 0;
+}
+
+/* Piste lähemmäs nimen viimeistä kirjainta (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  gap: 0 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__name-dot {
+  margin-left: 3px !important;
+}
+
+/* Piste aivan kirjaimen viereen ja toimitusmaksu lähemmäs nimeä
+   (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__name-dot {
+  margin-left: 2px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  line-height: 1.2 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading {
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading + .restaurant-card__meta--bidrop {
+  margin-top: -1px !important;
+}
+
+/* Arviorivi lähemmäs toimitusmaksua (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop.restaurant-card__meta--third {
+  margin-top: -2px !important;
+}
+
+/* Arvosana pikselin pienempänä (käyttäjä 22.12.2026). Tähti ja määrä
+   pysyvät ennallaan. */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-size: 13px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 17.5px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 16.5px !important;
+}
+
+/* Arvostelujen määrä ja aika pikselin pienempinä, pysyvät samankokoisina
+   (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  font-size: 13px !important;
+}
+
+/* Kuva 3 px korkeammaksi, leveys pysyy (128 -> 131 px) (käyttäjä 22.12.2026). */
+html body .page--home .category-row__scroll > .restaurant-card--bidrop .restaurant-card__media {
+  height: 133px !important;
+}
+
+/* Kortin alarivit 2 px suuremmiksi (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-size: 16px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line {
+  font-size: 15px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  font-size: 15px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 18.5px !important;
+}
+
+/* Alarivit 1 px pienemmiksi (yhteensä +1 px alkuperäisestä) (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-size: 15px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  font-size: 14px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 17.5px !important;
+}
+
+/* Rivivälit mallikuvan mukaan: tasaiset, tiiviit välit nimen,
+   toimitusmaksun ja arvion välillä (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  line-height: 1.25 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading + .restaurant-card__meta--bidrop,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop.restaurant-card__meta--third {
+  margin-top: 2px !important;
+  line-height: 1.2 !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__heading + .restaurant-card__meta--bidrop {
+  margin-top: 1px !important;
+}
+
+/* Tarjouslappu lähemmäs kuvan vasenta reunaa (käyttäjä 22.12.2026). */
+html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
+  left: 6px !important;
+  top: 8px !important;
+}
