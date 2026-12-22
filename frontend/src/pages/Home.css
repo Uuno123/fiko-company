@@ -7080,3 +7080,17 @@ html body .page--home .category-row > .category-row__header {
 html body .page--home .category-rows > .category-row {
   padding-bottom: 17px !important;
 }
+
+/* Kokeilu (käyttäjä 22.12.2026): osoite samoilla fonteilla kuin kortit -
+   "Tuodaan heti" DM Sans harmaana, osoite Poppins. */
+html body .page .home-address .home-address__label {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+}
+
+html body .page .home-address .home-address__value,
+html body .page .home-address .home-address__value * {
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
