@@ -9,6 +9,8 @@ import ReviewPrompt from './components/ReviewPrompt.jsx'
 import CookieConsent from './components/CookieConsent.jsx'
 import AddressGate from './components/AddressGate.jsx'
 import BottomSheet from './components/BottomSheet.jsx'
+import AuthFullscreen from './components/AuthFullscreen.jsx'
+import { useIsMobile } from './lib/useIsMobile.js'
 import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
 import Landing from './pages/Landing.jsx'
@@ -76,6 +78,8 @@ function AppRoutes() {
   const navigate = useNavigate()
   const isAuth = AUTH_PATHS.includes(location.pathname)
   const isSheet = isAuth
+  // Puhelimella koko näyttö, työpöydällä keskitetty ikkuna (22.12.2026).
+  const isPhone = useIsMobile('(max-width: 639px)')
   const [lastPage, setLastPage] = useState(isAuth ? null : location)
   if (!isAuth && lastPage !== location) setLastPage(location)
   const overPage = isSheet && lastPage != null && !location.state?.overHome && window.history.state?.idx > 0
@@ -149,7 +153,8 @@ function AppRoutes() {
           />
         </Route>
       </Routes>
-      {isSheet && (
+      {isSheet && isPhone && <AuthFullscreen onClose={closeSheet}>{authContent}</AuthFullscreen>}
+      {isSheet && !isPhone && (
         <BottomSheet onClose={closeSheet} labelledBy="auth-title">
           {/* Logo vain työpöydän ponnahdusikkunassa (index.css). */}
           <div className="auth-sheet-logo">

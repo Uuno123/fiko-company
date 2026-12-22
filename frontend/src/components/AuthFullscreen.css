@@ -1,0 +1,71 @@
+.auth-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  animation: auth-fullscreen-in 0.18s ease-out;
+}
+
+@keyframes auth-fullscreen-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.auth-fullscreen__bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: env(safe-area-inset-top, 0) 8px 0;
+}
+
+.auth-fullscreen__back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #111;
+  cursor: pointer;
+}
+
+.auth-fullscreen__body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0));
+}
+
+/* Ei korttia: lomake suoraan valkoiselle pohjalle koko leveydelle. */
+html body .auth-fullscreen .auth-card {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 8px 0 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .auth-fullscreen .auth-form,
+html body .auth-fullscreen .auth-field,
+html body .auth-fullscreen .auth-field input,
+html body .auth-fullscreen .auth-submit {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+html body .auth-fullscreen .auth-card > *:not(.auth-logo):not(.delivo-logo) {
+  max-width: none !important;
+}
+
+/* Ei nuolta: tilaa ylälaitaan logon yläpuolelle. */
+.auth-fullscreen__body {
+  padding-top: calc(48px + env(safe-area-inset-top, 0));
+}

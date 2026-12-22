@@ -424,3 +424,212 @@
   color: #111;
   text-decoration: underline;
 }
+
+/* Salasanavaihe (käyttäjä 22.12.2026): otsikko + harmaa sähköposti. */
+.auth-pw-head {
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+.auth-pw-head h1 {
+  margin-bottom: 6px !important;
+}
+
+.auth-pw-head__email {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: #6f716c;
+  font-size: 15px;
+  word-break: break-all;
+}
+
+.auth-pw-head__change {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-pw-input {
+  position: relative;
+}
+
+.auth-pw-input input {
+  width: 100%;
+  padding-right: 48px !important;
+}
+
+.auth-pw-input__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #7a7c77;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+/* Salasanavaihe v2 (22.12.2026, "huijaussivun fiilis" pois): ei isoa logoa,
+   vasemmalle tasattu otsikko ja tilirivi alkukirjaimella kuten tutuissa
+   palveluissa. */
+html body .auth-pw-head {
+  margin: 8px 0 24px;
+  text-align: left;
+}
+
+html body .auth-pw-head h1 {
+  margin: 0 0 16px !important;
+  text-align: left !important;
+  font-size: 26px !important;
+}
+
+html body .auth-pw-head__email {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 12px;
+  background: #f3f3f1;
+  color: #111;
+  font-size: 15px;
+  font-weight: 500;
+  word-break: normal;
+}
+
+.auth-pw-head__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auth-pw-head__address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .auth-pw-head__change {
+  flex-shrink: 0;
+  color: #6f716c;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-submit--reveal {
+  animation: auth-submit-reveal 0.18s ease-out;
+}
+
+@keyframes auth-submit-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Kirjautumisen 1. vaihe tutun mallin mukaan (käyttäjän kuva 22.12.2026):
+   pidempi otsikko, vasemmalle tasattu johdanto, vähemmän pyöreät napit
+   ikoni vasemmassa reunassa, ohut reunaviiva Google-napissa. */
+html body .auth-card h1#auth-title {
+  font-size: 22px !important;
+  line-height: 1.25 !important;
+  text-align: center !important;
+}
+
+html body .auth-intro {
+  margin: 4px 0 22px;
+  color: #111;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+html body .auth-card .oauth-btn {
+  position: relative;
+  justify-content: center;
+  height: 52px !important;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+}
+
+html body .auth-card .oauth-btn:not(.oauth-btn--apple):not(.oauth-btn--facebook) {
+  border: 2px solid #d6d4cf !important;
+  background: #fbf8f5 !important;
+}
+
+html body .auth-card .oauth-btn__icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+html body .auth-card .auth-divider {
+  margin: 14px 0 12px !important;
+  color: #111 !important;
+  font-size: 13px !important;
+}
+
+html body .auth-card .auth-field label {
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+html body .auth-card .auth-field input {
+  height: 48px;
+  border: 2px solid #d6d4cf !important;
+  border-radius: 12px !important;
+}
+
+html body .auth-card .auth-field input:focus {
+  border-color: #111 !important;
+}
+
+html body .auth-card .auth-submit {
+  border-radius: 12px !important;
+}
+
+html body .auth-card .auth-legal strong {
+  color: #111;
+  font-weight: 600;
+}
+
+/* Somenapit lähemmäs toisiaan ja korkeammiksi (käyttäjä 22.12.2026). */
+html body .auth-card .oauth-btn {
+  height: 56px !important;
+}
+
+html body .auth-card .oauth-btn + .oauth-btn,
+html body .auth-card > div:has(> .oauth-btn) + div:has(> .oauth-btn),
+html body .auth-card > .oauth-btn + div:has(> .oauth-btn),
+html body .auth-card > div:has(> .oauth-btn) + .oauth-btn {
+  margin-top: -6px !important;
+}
+
+/* Johdantoteksti poistettu: väli otsikon ja nappien väliin. */
+html body .auth-card h1#auth-title {
+  margin-bottom: 22px !important;
+}

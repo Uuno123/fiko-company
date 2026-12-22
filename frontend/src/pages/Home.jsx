@@ -90,7 +90,7 @@ const THEME_ROWS = [
     title: 'Uskalla kokkeilla',
     compare: byNameHash,
     seeAll: 'Lähelläsi',
-    exclude: ["McDonald's Kuopio Tehtaankatu"],
+    exclude: ["McDonald's Kuopio Tehdaskatu"],
     first: 'Hesburger Kuopio Puijonkatu',
   },
   // Lisää teemarivejä (käyttäjän pyyntö 3.11.2026). categories: rivillä vain
@@ -672,17 +672,23 @@ function Home() {
       {/* Mobiilin koko ruudun hakunäkymä. Ehdotukset tulevat samasta
           SearchSuggest-komponentista kuin headerin pudotusvalikossa. */}
       {searchOpen && (
-        <div className="home-search-overlay">
+        <div className="home-search-overlay home-search-overlay--v2">
           <div className="home-search-overlay__bar">
             <div className="home-search">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="2.2" />
-                <path d="m17.5 17.5-4-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
+              {/* Takaisin-nuoli kentän sisällä (käyttäjän mallikuva 22.12.2026). */}
+              <button
+                type="button"
+                className="home-search-overlay__back"
+                aria-label="Sulje haku"
+                onClick={() => setSearchOpen(false)}
+              >
+                <ArrowLeft size={24} strokeWidth={2.4} aria-hidden="true" />
+              </button>
               <input
                 type="search"
                 aria-label="Hae Bidropista"
-                placeholder="Mitä tekis mieli?"
+                placeholder="Hae Bidropista"
+                autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -717,11 +723,28 @@ function Home() {
           {searchQuery.trim() ? (
             <SearchSuggest query={searchQuery} variant="fullscreen" onNavigate={() => setSearchOpen(false)} />
           ) : (
-            <SearchStart
-              restaurants={allRowRestaurants}
-              categories={[...new Set([...popularSearches, ...searchCategories])].slice(0, 8)}
-              onNavigate={() => setSearchOpen(false)}
-            />
+            // Suosituimmat luokat listana ikoneineen (käyttäjän mallikuva 22.12.2026).
+            <div className="home-search-cats">
+              <p className="home-search-cats__title">Mitä tekis mieli?</p>
+              <ul>
+                {FLAT_CATEGORY_TILES.map((tile) => (
+                  <li key={tile.label}>
+                    <Link to={tile.href} className="home-search-cats__row" onClick={() => setSearchOpen(false)}>
+                      <img src={tile.icon} alt="" aria-hidden="true" />
+                      <span>{tile.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* Vaakarivi ravintoloita kategorioiden alla (käyttäjä 22.12.2026). */}
+              <div className="home-search-rail">
+                {allRowRestaurants.slice(0, 10).map((restaurant) => (
+                  <div key={restaurant.id ?? restaurant.name} className="home-search-rail__item" onClick={() => setSearchOpen(false)}>
+                    <RestaurantCard restaurant={restaurant} />
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       )}

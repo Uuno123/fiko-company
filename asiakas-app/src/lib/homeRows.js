@@ -40,7 +40,7 @@ const THEME_ROWS = [
     title: 'Uskalla kokkeilla',
     compare: byNameHash,
     seeAll: 'Lähelläsi',
-    exclude: ["McDonald's Kuopio Tehtaankatu"],
+    exclude: ["McDonald's Kuopio Tehdaskatu"],
     first: 'Hesburger Kuopio Puijonkatu',
   },
   {
