@@ -1373,3 +1373,39 @@ html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer
   left: 6px !important;
   top: 8px !important;
 }
+
+/* Kortit hieman kapeammiksi ja matalammiksi (270x133 -> 250x123)
+   (käyttäjä 22.12.2026). */
+html body .page--home .category-row__scroll > .restaurant-card--bidrop {
+  flex: 0 0 250px !important;
+  width: 250px !important;
+  max-width: 250px !important;
+  min-width: 250px !important;
+}
+
+html body .page--home .category-row__scroll > .restaurant-card--bidrop .restaurant-card__media {
+  height: 123px !important;
+}
+
+/* Tekstit 1 px pienemmiksi kapeampiin kortteihin (käyttäjä 22.12.2026). */
+html body .page .restaurant-card--bidrop .restaurant-card__heading h3 {
+  font-size: 14px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop {
+  font-size: 14px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-line,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-count,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__eta-text {
+  font-size: 13px !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaurant-card__rating-star {
+  font-size: 16.5px !important;
+}
+
+html body .page .restaurant-card .restaurant-card__media .restaurant-card__offer-strip {
+  font-size: 11px !important;
+}
