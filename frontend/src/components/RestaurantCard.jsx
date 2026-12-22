@@ -98,6 +98,14 @@ function RestaurantCard({
 
         {/* Pyöreä tarra nostoriveillä kuvan päällä; tavallisilla riveillä tarjous
             on kortin alaosassa tietorivin alla (käyttäjän pyyntö 3.11.2026). */}
+        {/* Tarjouslappu kuvan vasemmassa yläkulmassa (käyttäjä 22.12.2026). */}
+        {BIDROP_CARD && badge && badgeStyle !== 'sticker' && (
+          <span className="restaurant-card__offer-strip">
+            {/* Sama sanamuoto kaikissa (käyttäjä 22.12.2026). */}
+            {`${String(badge.value).replace(/[^0-9]/g, '')}% säästöä valituista tuotteista`}
+          </span>
+        )}
+
         {badge && badgeStyle === 'sticker' && (
           <span className={`offer-badge offer-badge--${badgeStyle} offer-badge--${badge.tone}`}>
             <strong>{badge.value}</strong>
@@ -108,13 +116,12 @@ function RestaurantCard({
 
       <div className="restaurant-card__body">
         <div className="restaurant-card__heading">
-          <h3>{name}</h3>
-          {BIDROP_CARD && rating != null && (
-            <span className="restaurant-card__score" aria-label={`Arvio ${formatStars(rating)}`}>
-              {formatStars(rating)}
-              <ScoreSmiley rating={rating} size={12} />
-            </span>
-          )}
+          <h3>
+            <span className="restaurant-card__name-text">{name}</span>
+            {/* Punainen piste nimen perässä (käyttäjän malli 22.12.2026). */}
+            {BIDROP_CARD && <span className="restaurant-card__name-dot" aria-hidden="true" />}
+          </h3>
+          {/* Arvio omalla rivillään (käyttäjän mallikortti 22.12.2026). */}
           {/* Maksettu näkyvyys merkitään aina (lib/ranking.js). */}
           {sponsored && <span className="restaurant-card__sponsored">Sponsoroitu</span>}
           {/* Sydän nimen vieressä Uber Eatsin tapaan (29.10.2026, aiemmin kuvan
@@ -137,20 +144,32 @@ function RestaurantCard({
             )}
         </div>
 
+        {/* Toinen rivi: toimitusmaksu · aika (arvio nimen perässä, 22.12.2026). */}
         {BIDROP_CARD ? (
-          <div className="restaurant-card__meta restaurant-card__meta--bidrop">
-            {/* Sanat Toimitusmaksu ja alk. säilyvät (käyttäjä 11.12.2026). */}
+          <div className="restaurant-card__meta restaurant-card__meta--bidrop restaurant-card__meta--rating">
             {freeDelivery ? (
-              <span>
-                Toimitusmaksu <span className="restaurant-card__free">{formatPrice(0)}</span>
-              </span>
+              <span>Toimitusmaksu {formatPrice(0)}</span>
             ) : (
               <span title="Kuljettajat tarjoavat hintaa, sinä valitset">
                 Toimitusmaksu alk. {formatPrice(DELIVERY_BID.minCents)}
               </span>
             )}
-            {/* Toimitusaika tietoriville kuvan päältä (käyttäjä 11.12.2026). */}
-            {etaRange && <span className="restaurant-card__eta"> · {etaRange}</span>}
+          </div>
+        ) : null}
+        {/* Kolmas rivi: 4,2★ (230+) · 10 min (käyttäjän mallikortti 22.12.2026). */}
+        {BIDROP_CARD ? (
+          <div className="restaurant-card__meta restaurant-card__meta--bidrop restaurant-card__meta--rating restaurant-card__meta--third">
+            {rating != null && (
+              <span className="restaurant-card__rating-line">
+                {formatStars(rating)}
+                <span className="restaurant-card__rating-star" aria-hidden="true">★</span>
+                <span className="restaurant-card__rating-count">({roundedReviewCount(reviewCountFor(restaurant))})</span>
+              </span>
+            )}
+            {/* Toimitusaika takaisin arvion perään (käyttäjä 22.12.2026). */}
+            {etaRange && (
+              <span className="restaurant-card__eta-text">{rating != null ? ' · ' : ''}{etaRange}</span>
+            )}
           </div>
         ) : (
         <div className="restaurant-card__meta">
@@ -172,12 +191,28 @@ function RestaurantCard({
             {/* Pidempi kuvaus kortin alaosan pillerissä (käyttäjän pyyntö 3.11.2026),
                 edessä prosentti-ikoni. */}
             {/* Ilman ikonia vaaleansinisenä pillerinä (käyttäjän mallikuva 8.11.2026). */}
-            <span>{badge.text}</span>
+            {/* Tarjouslappu (22.12.2026): iso prosentti, ohut viiva, ehto pienellä. */}
+            {badge.amount ? (
+              <>
+                <strong className="restaurant-card__offer-amount">{badge.amount}</strong>
+                <span className="restaurant-card__offer-detail">{badge.detail}</span>
+              </>
+            ) : (
+              <span>{badge.text}</span>
+            )}
           </span>
         )}
       </div>
     </Wrapper>
   )
+}
+
+// Arvostelujen määrä pyöristettynä alaspäin kymmeniin ja plussalla, esim.
+// 493 -> "490+" (käyttäjä 22.12.2026: "4,9 (120+)"). Alle 10 tarkkana.
+function roundedReviewCount(count) {
+  const n = Number(count) || 0
+  if (n < 10) return String(n)
+  return `${Math.floor(n / 10) * 10}+`
 }
 
 export default RestaurantCard

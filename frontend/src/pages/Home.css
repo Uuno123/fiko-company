@@ -7068,3 +7068,15 @@
     color: var(--delivo-orange) !important;
   }
 }
+
+/* Rivin otsikon ja korttien väli 3 px suuremmaksi (10 -> 13 px)
+   (käyttäjä 22.12.2026). */
+html body .page--home .category-row > .category-row__header {
+  margin-bottom: 13px !important;
+}
+
+/* Korttien alarivin ja erotinviivan väli 3 px suuremmaksi (20 -> 23 px)
+   (käyttäjän kuva 22.12.2026). */
+html body .page--home .category-rows > .category-row {
+  padding-bottom: 17px !important;
+}

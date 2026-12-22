@@ -11,13 +11,13 @@
 // pickup = vihreä (nouto).
 export const OFFER_BADGES = [
   // SUURTILAUS: 30 %, enintään 7 €.
-  { value: '−30%', note: 'max 7 €', text: '−30 % tilauksesta (max 7 €)', tone: 'orange', variant: 'hot' },
+  { value: '−30%', note: 'max 7 €', text: '−30 % tilauksesta (max 7 €)', amount: '−30 %', detail: 'tilauksesta · max 7 €', tone: 'orange', variant: 'hot' },
   // BIDROP10
-  { value: '−10%', note: 'tilauksesta', text: '−10 % tilauksesta', tone: 'orange', variant: 'soft' },
+  { value: '−10%', note: 'tilauksesta', text: '−10 % tilauksesta', amount: '−10 %', detail: 'tilauksesta', tone: 'orange', variant: 'soft' },
   // TERVETULOA: 40 % ensimmäisestä tilauksesta, enintään 10 €.
-  { value: '−40%', note: 'eka tilaus', text: '−40 % eka tilaus (max 10 €)', tone: 'black', variant: 'new' },
+  { value: '−40%', note: 'eka tilaus', text: '−40 % eka tilaus (max 10 €)', amount: '−40 %', detail: 'eka tilaus · max 10 €', tone: 'black', variant: 'new' },
   // NOUTO15: 15 % noutotilauksista.
-  { value: '−15%', note: 'noudosta', text: '−15 % noudosta (max 5 €)', tone: 'black', variant: 'pickup' },
+  { value: '−15%', note: 'noudosta', text: '−15 % noudosta (max 5 €)', amount: '−15 %', detail: 'noudosta · max 5 €', tone: 'black', variant: 'pickup' },
 ]
 
 // Sama ravintola saa aina saman merkin. Jokaisella ravintolalla on tarjous
@@ -28,6 +28,7 @@ export function offerBadge(restaurant) {
   const key = String(restaurant.id ?? restaurant.name ?? '')
   let hash = 0
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  // Tarjous taas kaikilla ravintoloilla (käyttäjä 22.12.2026: "kaikkiin kortteihin").
   if (restaurant.category === 'Burgerit') return OFFER_BADGES[0]
-  return OFFER_BADGES[hash % OFFER_BADGES.length]
+  return OFFER_BADGES[Math.floor(hash / 5) % OFFER_BADGES.length]
 }
