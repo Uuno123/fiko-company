@@ -135,10 +135,10 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const percent = badge ? String(badge.value).replace(/[^0-9]/g, '') : ''
   // Kortti käyttäjän mallikuvan mukaan (23.12.2026): nimi, toimitusmaksu,
   // arvio · aika.
-  const fee = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
+  const fee = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(CHEAPEST_COURIER_CENTS)}`
   const metaLabel = (pickup
     ? [distance ? `Nouto, ${distance}` : "Nouto", eta]
-    : [eta && `Toimitusaika ${eta}`, freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(DELIVERY_BID.minCents)}`])
+    : [eta && `Toimitusaika ${eta}`, freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(CHEAPEST_COURIER_CENTS)}`])
     .filter(Boolean)
     .join(', ')
   const closed = isOpen === false
@@ -328,26 +328,38 @@ function allSortsFor(pickup, origin) {
 // ENNEN JULKAISUA vaihdettava oikeaan tietoon tai osio piilotettava: keksityt
 // tiedot olisivat kuluttajalain kannalta harhaanjohtavia.
 const DEMO_COURIERS = [
-  { name: 'Mikko', reviews: 128, photo: '/demo-couriers/mikko.jpg', price: '2,90 €', rating: '4,9', vehicle: 'Pyörä', deliveries: 412, since: '2025' },
-  { name: 'Sara', reviews: 96, photo: '/demo-couriers/sara.jpg', price: '3,40 €', rating: '4,8', vehicle: 'Auto', deliveries: 268, since: '2026' },
-  { name: 'Ville', reviews: 54, photo: '/demo-couriers/ville.jpg', price: '2,50 €', rating: '4,7', vehicle: 'Mopo', deliveries: 157, since: '2026' },
-  { name: 'Aino', reviews: 31, photo: '/demo-couriers/aino.jpg', price: '3,90 €', rating: '5,0', vehicle: 'Auto', deliveries: 89, since: '2026' },
-  { name: 'Jere', reviews: 117, photo: '/demo-couriers/jere.jpg', price: '2,20 €', rating: '4,6', vehicle: 'Pyörä', deliveries: 334, since: '2025' },
-  { name: 'Emma', reviews: 72, photo: '/demo-couriers/emma.jpg', price: '3,20 €', rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
-]
+  { name: 'Mikko', reviews: 128, photo: '/demo-couriers/mikko.jpg', priceCents: 290, rating: '4,9', vehicle: 'Pyörä', deliveries: 412, since: '2025' },
+  { name: 'Sara', reviews: 96, photo: '/demo-couriers/sara.jpg', priceCents: 340, rating: '4,8', vehicle: 'Auto', deliveries: 268, since: '2026' },
+  { name: 'Ville', reviews: 54, photo: '/demo-couriers/ville.jpg', priceCents: 250, rating: '4,7', vehicle: 'Mopo', deliveries: 157, since: '2026' },
+  { name: 'Aino', reviews: 31, photo: '/demo-couriers/aino.jpg', priceCents: 390, rating: '5,0', vehicle: 'Auto', deliveries: 89, since: '2026' },
+  { name: 'Jere', reviews: 117, photo: '/demo-couriers/jere.jpg', priceCents: 220, rating: '4,6', vehicle: 'Pyörä', deliveries: 334, since: '2025' },
+  { name: 'Emma', reviews: 72, photo: '/demo-couriers/emma.jpg', priceCents: 320, rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
+].map((courier) => ({ ...courier, price: formatPrice(courier.priceCents) }))
 
-// Kuljettajat kuvalaatikkoina (käyttäjä 23.12.2026): pyöristetty neliökuva,
-// nimi, hinta ja arvio kuvan päällä alareunassa.
+// Ravintolakortin "Kuljettajat alk." = halvimman saatavilla olevan kuljettajan
+// hinta (DEMO: yllä oleva lista; oikeassa datassa aktiivisten kuljettajien hinnat).
+const CHEAPEST_COURIER_CENTS = DEMO_COURIERS.length
+  ? Math.min(...DEMO_COURIERS.map((courier) => courier.priceCents))
+  : DELIVERY_BID.minCents
+
+// Kuljettajakortti (23.12.2026): neliökuva ilman tekstiä, nimi, hinta ja
+// arvio kuvan alla. Kuvan puuttuessa nimikirjain harmaalla pohjalla.
 function CourierCard({ courier, onOpen }) {
+  const [broken, setBroken] = useState(false)
+  const showPhoto = courier.photo && !broken
   return (
-    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.reviews} arvostelua, ${courier.vehicle}`}>
-      <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" />
-      <span className="hf-courier__text">
-        <span className="hf-courier__name">{courier.name}</span>
-        <span className="hf-courier__price">alk. {courier.price}</span>
-        <span className="hf-courier__meta">
-          {courier.rating} ★ ({courier.reviews}) · {courier.vehicle}
-        </span>
+    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.vehicle}`}>
+      <span className="hf-courier__media">
+        {showPhoto ? (
+          <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" onError={() => setBroken(true)} />
+        ) : (
+          <span className="hf-courier__initial" aria-hidden="true">{courier.name.charAt(0)}</span>
+        )}
+      </span>
+      <span className="hf-courier__name">{courier.name}</span>
+      <span className="hf-courier__price">alk. {courier.price}</span>
+      <span className="hf-courier__meta">
+        {courier.rating} ★ · {courier.vehicle}
       </span>
     </button>
   )
