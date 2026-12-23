@@ -1046,26 +1046,34 @@ html body .hf-banner .hf-banner__shade {
   display: none;
 }
 
-/* Kuljettajat kuvalaatikkoina (käyttäjä 23.12.2026): pyöristetty neliökuva,
-   teksti kuvan päällä tumman liukuvärin varassa. */
+/* Kuljettajakortti (23.12.2026): 144 px neliökuva ravintolakortin pyöristyksellä,
+   teksti kuvan alla samoin tyylein kuin ravintolakortissa. */
 .hf-row--couriers .hf-row__track > .hf-courier {
   flex: 0 0 144px;
   width: 144px;
 }
 
 .hf-courier {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--hf-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hf-courier__media {
   position: relative;
   display: block;
   overflow: hidden;
   aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 20px;
+  border-radius: var(--hf-radius);
   background: var(--hf-soft);
-  color: #fff;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 
 .hf-courier__photo {
@@ -1074,15 +1082,8 @@ html body .hf-banner .hf-banner__shade {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.hf-courier::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 78%) 0%, rgb(0 0 0 / 0%) 60%);
-  pointer-events: none;
+  object-position: center 25%;
+  transition: transform 0.35s ease;
 }
 
 @media (hover: hover) {
@@ -1091,40 +1092,56 @@ html body .hf-banner .hf-banner__shade {
   }
 }
 
-.hf-courier__text {
+/* Hillitty tummennus kuvan päällä (käyttäjä 23.12.2026), ei tekstiä. */
+.hf-courier__media::after {
+  content: '';
   position: absolute;
-  right: 10px;
-  bottom: 9px;
-  left: 10px;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 38%) 0%, rgb(0 0 0 / 0%) 55%), rgb(0 0 0 / 6%);
+  pointer-events: none;
 }
 
+.hf-courier__initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--hf-muted);
+  font-size: 44px;
+  font-weight: 700;
+}
+
+/* Rivit kuin ravintolakortissa: nimi = .hf-card__name, harmaa = .hf-card__rating. */
 .hf-courier__name,
 .hf-courier__price,
 .hf-courier__meta {
   overflow: hidden;
+  line-height: 20px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .hf-courier__name {
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 18px;
+  margin-top: var(--hf-card-name-gap);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .hf-courier__price {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 18px;
 }
 
 .hf-courier__meta {
-  color: rgb(255 255 255 / 82%);
-  font-size: 12px;
-  line-height: 16px;
+  color: var(--hf-muted);
+  font-size: 14px;
+}
+
+/* Ei erotinviivaa kuljettajaosion yläpuolella, väli edelliseen 32 px (--hf-section). */
+.hf > .hf-group > section.hf-row--couriers {
+  padding-top: 0;
+  border-top: 0;
 }
 
 @media (min-width: 781px) {
