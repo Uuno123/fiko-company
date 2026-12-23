@@ -831,14 +831,7 @@ function Home() {
                   </li>
                 ))}
               </ul>
-              {/* Vaakarivi ravintoloita kategorioiden alla (käyttäjä 22.12.2026). */}
-              <div className="home-search-rail">
-                {allRowRestaurants.slice(0, 10).map((restaurant) => (
-                  <div key={restaurant.id ?? restaurant.name} className="home-search-rail__item" onClick={() => setSearchOpen(false)}>
-                    <RestaurantCard restaurant={restaurant} />
-                  </div>
-                ))}
-              </div>
+              {/* Ravintolakorttien vaakarivi poistettu hakunäkymästä (käyttäjä 23.12.2026). */}
             </div>
           )}
         </div>
@@ -999,7 +992,7 @@ function Home() {
                     4.11.2026), esim. "Metsurintie 5, 70150 Kuopio". */}
                 <span>
                   {orderMode === 'pickup'
-                    ? `Noudan läheltä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
+                    ? `Lähellä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
                     : deliveryAddress
                       ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
                       : 'Lisää toimitusosoite'}
