@@ -273,12 +273,8 @@ function LocationModal({ mode = 'change', onClose }) {
 
             {/* Uusi ulkoasu (käyttäjä 22.12.2026, vanha oli liian matala):
                 hakukenttä heti ylhäällä ja sijaintirivi pyöreällä ikonilla ja
-                selitteellä. Kenttä avaa osoitehaun. */}
-            <button type="button" className="location-modal__fake-field" onClick={() => openSearch()}>
-              <Search size={19} strokeWidth={2.3} aria-hidden="true" />
-              <span>Hae katuosoitetta</span>
-            </button>
-
+                selitteellä. 23.12.2026: hakukenttä poistettu, haku avautuu
+                "Lisää uusi osoite" -rivistä. */}
             <div className="location-modal__actions location-modal__actions--v2">
               <button type="button" className="location-modal__action-v2" onClick={useMyLocation} disabled={locating}>
                 <span className="location-modal__action-icon" aria-hidden="true">

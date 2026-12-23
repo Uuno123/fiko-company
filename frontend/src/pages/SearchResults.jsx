@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Bike, Coins, Leaf, Percent, ShoppingBag, Sparkles, Star, Store, LayoutGrid, MapPin } from 'lucide-react'
+import { BadgePercent, Clock, LayoutGrid, MapPin, Sparkle, Star, Truck } from 'lucide-react'
 import { SlidersHorizontal } from 'lucide-react'
-import { saveOrderMode } from '../lib/orderMode.js'
+import { useOrderMode } from '../lib/orderMode.js'
 import MainHeader from '../components/MainHeader.jsx'
 import Footer from '../components/Footer.jsx'
-import RestaurantCard from '../components/RestaurantCard.jsx'
+import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
+import { restaurantDistanceKm as distanceKm } from '../lib/distance.js'
+import { SERVICE_AREA } from '../lib/deliveryAddress.js'
 import Skeleton from '../components/Skeleton.jsx'
 import { allFillerRestaurants, dealsFillerRestaurants, isDealsQuery, searchFillerRestaurants } from '../lib/categories.js'
 import { getRestaurants } from '../lib/api.js'
@@ -32,8 +34,7 @@ const SORT_OPTIONS = [
 // otsikon alla ravintoloiden määrä ja pienet harmaat napit.
 // 22.12.2026: lisätty 7 suodatinta (nopea, auki nyt, kasvis, halvin toimitus,
 // nouto, uudet, edullinen) ja uusi ulkoasu: pienet ikonit + alleviivaus.
-const VEG_RE = /vega|kasvis|salaat|intia|thai|falafel|poke|bowl|sushi/i
-const BUDGET_CATEGORIES = ['Pizzat', 'Burgerit', 'Kebab', 'Wingsit', 'Kotiruoka']
+// 23.12.2026: kasvis ja edullinen poistettu (käyttäjä).
 const NEW_DAYS = 90
 function idHash(r) {
   let h = 0
@@ -44,25 +45,17 @@ function isNewRestaurant(r) {
   if (r.created_at) return Date.now() - new Date(r.created_at).getTime() < NEW_DAYS * 86400000
   return idHash(r) % 6 === 0
 }
-function isBudget(r) {
-  const items = r.menu_items
-  if (Array.isArray(items) && items.length > 0) {
-    const avg = items.reduce((sum, i) => sum + (i.price_cents ?? 0), 0) / items.length
-    return avg < 1000
-  }
-  return BUDGET_CATEGORIES.includes(r.category)
-}
+// Kuvakkeet yhtenäisinä ja asiallisina (käyttäjä 23.12.2026). Nouto ei ole enää
+// suodatin: se valitaan Toimitus/Nouto-valinnasta (headerissa ja osoiterivillä).
+// deliveryOnly: piilossa noudossa.
 const LIST_FILTERS = [
   { key: 'all', label: 'Kaikki', Icon: LayoutGrid },
-  { key: 'deals', label: 'Tarjoukset', Icon: Percent, test: (r) => Boolean(offerBadge(r)) },
-  { key: 'open', label: 'Auki nyt', Icon: Store, test: (r) => r.is_open !== false },
-  { key: 'free', label: 'Ilmainen kuljetus', Icon: Bike, test: (r) => Boolean(r.free_delivery) },
-  { key: 'veg', label: 'Kasvis', Icon: Leaf, test: (r) => VEG_RE.test(`${r.category ?? ''} ${r.name ?? ''}`) },
-  { key: 'pickup', label: 'Nouto', Icon: ShoppingBag },
+  { key: 'deals', label: 'Tarjoukset', Icon: BadgePercent, test: (r) => Boolean(offerBadge(r)) },
+  { key: 'open', label: 'Auki nyt', Icon: Clock, test: (r) => r.is_open !== false },
+  { key: 'free', label: 'Ilmainen kuljetus', Icon: Truck, test: (r) => Boolean(r.free_delivery), deliveryOnly: true },
   { key: 'near', label: 'Lähelläni', Icon: MapPin, needsAddress: true },
   { key: 'top', label: 'Paras arvio', Icon: Star },
-  { key: 'new', label: 'Uudet', Icon: Sparkles, test: isNewRestaurant },
-  { key: 'budget', label: 'Edullinen €', Icon: Coins, test: isBudget },
+  { key: 'new', label: 'Uudet', Icon: Sparkle, test: isNewRestaurant },
 ]
 
 const RESULT_LIMIT = 20
@@ -104,6 +97,13 @@ function SearchResults() {
   }, [])
   const navigate = useNavigate()
   const deliveryAddress = useDeliveryAddress()
+  // Toimitus/Nouto (käyttäjä 23.12.2026): noudossa kortit näyttävät etäisyyden ja
+  // valmistumisajan, lähin ensin, eikä ilmaista kuljetusta.
+  const [orderMode] = useOrderMode()
+  const pickup = orderMode === 'pickup'
+  const pickupOrigin = deliveryAddress
+    ? { lat: deliveryAddress.lat, lng: deliveryAddress.lng }
+    : { lat: SERVICE_AREA.lat, lng: SERVICE_AREA.lng }
   const { popularity } = useRankingSignals()
   // Järjestykseen tarvittavat kentät, joita hakufunktiot eivät palauta
   // (sponsorointi, ikä, aukioloajat, sijainti) - id -> rivi.
@@ -230,12 +230,19 @@ function SearchResults() {
 
   // Listasivun suodatinnappi rajaa ja järjestää näytettävät ravintolat.
   const shownRestaurants = useMemo(() => {
-    const f = LIST_FILTERS.find((x) => x.key === listFilter)
+    const f = LIST_FILTERS.find((x) => x.key === listFilter && !(pickup && x.deliveryOnly))
     let list = f?.test ? sortedRestaurants.filter(f.test) : sortedRestaurants
+    if (pickup && (!f || f.key === 'all')) {
+      list = [...list].sort((a, b) => (distanceKm(a, pickupOrigin) ?? 99) - (distanceKm(b, pickupOrigin) ?? 99))
+    }
     if (f?.key === 'top') list = [...list].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
     if (f?.key === 'near') list = [...list].sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity))
     return list
-  }, [sortedRestaurants, listFilter])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sortedRestaurants, listFilter, pickup, deliveryAddress])
+
+  // Noudossa piilotettu välilehti (Ilmainen kuljetus) ei jää valituksi.
+  const activeListFilter = LIST_FILTERS.some((f) => f.key === listFilter && !(pickup && f.deliveryOnly)) ? listFilter : 'all'
 
   return (
     <div className="page page--search">
@@ -313,19 +320,15 @@ function SearchResults() {
                 {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
               </p>
               <div className="list-filters list-filters--tabs" role="group" aria-label="Suodata ravintoloita">
-                {LIST_FILTERS.filter((f) => !f.needsAddress || deliveryAddress).map((f) => (
+                {LIST_FILTERS.filter((f) => (!f.needsAddress || deliveryAddress) && !(pickup && f.deliveryOnly)).map((f) => (
                   <button
                     key={f.key}
                     type="button"
-                    className={`list-filter list-filter--tab${listFilter === f.key ? ' is-active' : ''}`}
-                    aria-pressed={listFilter === f.key}
-                    onClick={() => {
-                      // Nouto vaihtaa myös tilaustavan noudoksi (kassa aloittaa sillä).
-                      if (f.key === 'pickup') saveOrderMode('pickup')
-                      setListFilter(f.key)
-                    }}
+                    className={`list-filter list-filter--tab${activeListFilter === f.key ? ' is-active' : ''}`}
+                    aria-pressed={activeListFilter === f.key}
+                    onClick={() => setListFilter(f.key)}
                   >
-                    <f.Icon size={16} strokeWidth={2.1} aria-hidden="true" />
+                    <f.Icon size={16} strokeWidth={1.9} aria-hidden="true" />
                     {f.label}
                   </button>
                 ))}
@@ -400,11 +403,16 @@ function SearchResults() {
               )}
             </div>
 
-            <div className="search-results__restaurant-grid">
-              {shownRestaurants.map((r) => (
-                <RestaurantCard key={r.id} restaurant={r} disabled={r.isPlaceholder} />
-              ))}
-            </div>
+            {/* Samat kortit kuin etusivulla (käyttäjä 23.12.2026). */}
+            <PickupContext.Provider value={{ pickup, origin: pickupOrigin }}>
+              <div className="hf search-results__feed">
+                <div className="hf-all__grid">
+                  {shownRestaurants.map((r) => (
+                    <FeedCard key={r.id} restaurant={r} />
+                  ))}
+                </div>
+              </div>
+            </PickupContext.Provider>
           </section>
         )}
       </main>

@@ -1,4 +1,5 @@
 import { DELIVERY_BID } from './deliveryTime.js'
+import { CHEAPEST_COURIER_CENTS } from './demoCouriers.js'
 
 // Kuljetusmaksu ei ole enää kiinteä: kuljettajat tarjoavat hinnan tilauksen
 // jälkeen ja asiakas valitsee (migraatio 0058). Korteissa ja ravintolasivulla
@@ -8,7 +9,8 @@ export const DELIVERY_PRICE_RANGE = `${euros(DELIVERY_BID.minCents)}–${euros(D
 // Lyhyt muoto hakutuloksiin: "alk. 1,99 €" (käyttäjän pyyntö 8.12.2026).
 // Premium-kuljetus (8.12.2026): kiinteä lisämaksu kuljettajalle, sama kuin backendissä.
 export const PREMIUM_FEE_CENTS = 199
-export const DELIVERY_PRICE_FROM = `alk. ${euros(DELIVERY_BID.minCents)} €`
+// 23.12.2026: halvimman saatavilla olevan kuljettajan hinta (lib/demoCouriers.js).
+export const DELIVERY_PRICE_FROM = `alk. ${euros(CHEAPEST_COURIER_CENTS)} €`
 // Asiakkaan palvelumaksu tilausta kohden - sama kuin Cart.jsx ja backendin payments.js.
 export const SERVICE_FEE_CENTS = 49
 

@@ -2393,3 +2393,335 @@ html body .site-header .header-address-pill__chevron {
     grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr) !important;
   }
 }
+
+/* Ravintolasivun pyöreät napit samankokoisiksi kuin etusivulla (käyttäjä 23.12.2026):
+   34 -> 40 px, kuvake 19 px. */
+html body .site-header--overlay :is(.site-header__back, .cart-menu__trigger, .site-header__round-btn) {
+  width: 40px;
+  height: 40px;
+}
+
+html body .site-header--overlay :is(.site-header__back, .cart-menu__trigger, .site-header__round-btn) svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Vieritettynä kaikki napit etusivun harmaalla (#ececec), kuvan päällä valkoiset. */
+html body .site-header--overlay:not(.site-header--transparent) :is(.site-header__back, .cart-menu__trigger, .site-header__round-btn) {
+  border-color: transparent;
+  background: #ececec;
+  box-shadow: none;
+}
+
+/* Ostoskoripaneeli, uusi ilme (käyttäjä 23.12.2026): ei korttilaatikkoa eikä
+   varjoa, otsikko punaisella pisteellä, isot tuotekuvat, kuljettajarivi ja
+   musta kassanappi summalla. */
+html body .cart-drawer--v2 {
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: #111;
+}
+
+html body .cart-drawer--v2 .cart-drawer__header {
+  align-items: flex-start;
+  padding: 22px 20px 14px;
+  border-bottom: 0;
+}
+
+.cart-drawer--v2 .cart-drawer__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html body .cart-drawer--v2 .cart-drawer__title {
+  color: rgb(42 27 18);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+html body .cart-drawer--v2 .cart-drawer__title::after {
+  content: '.';
+  color: #e3262f;
+}
+
+.cart-drawer--v2 .cart-drawer__count {
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+html body .cart-drawer--v2 .cart-drawer__close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #ececec;
+  color: #111;
+}
+
+html body .cart-drawer--v2 .cart-drawer__body {
+  padding: 4px 20px 20px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card + .cart-drawer-card {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #ececec;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__header {
+  padding: 0 0 6px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__avatar {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ececec;
+  border-radius: 50%;
+  background: #fff;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__meta {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__remove {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #6b6b6b;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__items {
+  margin: 0;
+  padding: 0;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border: 0;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item + .cart-drawer-card__item {
+  border-top: 1px solid #f1f1f0;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-media {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f3f3f2;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-options {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+.cart-drawer--v2 .cart-drawer-card__item-end {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-price {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-qty {
+  color: #6b6b6b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Bidropin oma rivi: kuljettajat tarjoavat hinnan. */
+.cart-drawer--v2 .cart-drawer-card__courier {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f6f6f5;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.cart-drawer--v2 .cart-drawer-card__courier svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cart-drawer--v2 .cart-drawer-card__courier strong {
+  font-weight: 700;
+}
+
+.cart-drawer--v2 .cart-drawer-card__courier small {
+  display: block;
+  color: #6b6b6b;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__checkout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  padding: 0 20px;
+  border-radius: 14px;
+  background: #111;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__add {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #111;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  html body .cart-drawer--v2 .cart-drawer-card__checkout:hover {
+    background: #2a2a2a;
+  }
+
+  html body .cart-drawer--v2 .cart-drawer-card__add:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+html body .cart-drawer--v2 .cart-drawer__footer {
+  padding: 12px 20px 18px;
+  border-top: 1px solid #ececec;
+}
+
+html body .cart-drawer--v2 .cart-drawer__clear {
+  color: #6b6b6b;
+  font-size: 13px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__checkout {
+  flex: none;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item-media img {
+  object-fit: cover;
+}
+
+/* Määränvalitsin tuotteen hinnan alla: − 1 + (yhdellä roskakori). */
+.cart-drawer--v2 .cart-drawer-card__stepper {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: #f3f3f2;
+}
+
+.cart-drawer--v2 .cart-drawer-card__stepper button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #111;
+  cursor: pointer;
+}
+
+.cart-drawer--v2 .cart-drawer-card__stepper > span {
+  min-width: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .cart-drawer--v2 .cart-drawer-card__stepper button:hover {
+    background: #e6e6e4;
+  }
+}
+
+/* Lisää väliä otsikon ja ravintolan väliin. */
+html body .cart-drawer--v2 .cart-drawer__header {
+  padding-bottom: 22px;
+}
+
+html body .cart-drawer--v2 .cart-drawer__body {
+  padding-top: 8px;
+}
+
+/* Väliä "Lisää tuotteita" -linkkiin ja tuoteriveihin (käyttäjä 23.12.2026). */
+html body .cart-drawer--v2 .cart-drawer-card__footer {
+  gap: 10px;
+}
+
+html body .cart-drawer--v2 .cart-drawer-card__item {
+  padding: 14px 0;
+}
