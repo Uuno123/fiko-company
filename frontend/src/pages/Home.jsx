@@ -16,6 +16,7 @@ import Footer from '../components/Footer.jsx'
 import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
+import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
 import { posterFor } from '../components/PosterCard.jsx'
@@ -256,6 +257,13 @@ function avoidRepeatedStarts(groups) {
 // alaosassa ravintolarivien jälkeen, suorakulmaiset diat. Takaisin vaihtamalla
 // SHOW_HOME_ADS = true.
 const SHOW_HOME_ADS = false
+
+// Uusi etusivun sisältö (HomeFeed, 23.12.2026). Takaisin vanhaan: false.
+const NEW_HOME_FEED = true
+
+// Etusivulla vain header ja kategoriat (käyttäjä 23.12.2026: rakennetaan
+// sisältö alusta). Sisältö ja footer takaisin: true.
+const SHOW_HOME_CONTENT = false
 
 // KOKEILU 3.11.2026 (käyttäjän pyyntö): kategoriakuvakkeet pois etusivulta.
 // Takaisin: SHOW_HOME_CATEGORIES = true.
@@ -689,6 +697,31 @@ function Home() {
     scroller.scrollBy({ left: direction * step * 2, behavior: 'smooth' })
   }
 
+  // Uuden etusivun rivit: kategoriarivit ja Ilmaiset kuljetukset -julisterivi
+  // samassa kohdassa kuin ennen.
+  const feedGroups = visibleCategoryGroups.flatMap(({ category, title, seeAll, items }, groupIndex) => [
+    {
+      key: category,
+      title: title ?? ROW_TITLES[category] ?? category,
+      seeAllTo:
+        seeAll || category === NEARBY_ROW
+          ? rowPageHref(seeAll ?? 'Lähelläsi', title ?? ROW_TITLES[category] ?? category)
+          : `/kategoria/${categorySlug(category)}`,
+      items,
+    },
+    ...(groupIndex === freeDeliveryAfterIndex && freeDeliveryItems.length > 0
+      ? [
+          {
+            key: 'free-delivery-row',
+            title: 'Ilmaiset kuljetukset',
+            seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
+            items: freeDeliveryItems,
+            posters: true,
+          },
+        ]
+      : []),
+  ])
+
   // Ensikäynnin osoitenäkymä (WelcomeAddress) poistettu 13.12.2026: yleissivu (/) hoitaa osoitteen.
   return (
     <div className={`page page--home${isAuthenticated ? '' : ' is-guest'}`}>
@@ -1001,6 +1034,35 @@ function Home() {
             </button>
           </div>
 
+          {!SHOW_HOME_CONTENT ? (
+            // Rakennetaan etusivu osio kerrallaan (23.12.2026): nyt bannerit.
+            <HomeFeed
+              status={status}
+              errorMessage={errorMessage}
+              // Rivit tässä järjestyksessä (käyttäjä 23.12.2026).
+              groups={['Suosikit', 'free-delivery-row', 'Nopeat', 'Maailma']
+                .map((key) => feedGroups.find((group) => group.key === key))
+                .filter(Boolean)}
+              banners={AD_BANNERS}
+              showBanners={activeCategory === ALL}
+              showHero={false}
+              bannersFirst
+              allRestaurants={allRowRestaurants}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          ) : NEW_HOME_FEED ? (
+            <HomeFeed
+              status={status}
+              errorMessage={errorMessage}
+              groups={feedGroups}
+              banners={AD_BANNERS}
+              showBanners={activeCategory === ALL}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          ) : (
+          <>
           {/* Työpöydällä teksti kategorioiden jälkeen (käyttäjän pyyntö 29.10.2026). */}
           <div className="home-intro">
             {/* Sama otsikko kuin työpöydän herossa tervehdyksen tilalla
@@ -1272,10 +1334,12 @@ function Home() {
               </div>
             </div>
           )}
+          </>
+          )}
         </div>
       </main>
 
-      <Footer />
+      {SHOW_HOME_CONTENT && <Footer />}
     </div>
   )
 }

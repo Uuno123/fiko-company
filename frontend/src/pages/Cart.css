@@ -2196,7 +2196,7 @@ label.checkout-group__row:focus-within {
 
 .page--cart .order-done.order-done--bids h1.order-bids__title {
   margin: 14px 0 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.55rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -2275,7 +2275,7 @@ label.checkout-group__row:focus-within {
 }
 
 .page--cart .order-done--bids .bid-panel__head h3 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.05rem;
   font-weight: 700;
 }
@@ -4144,7 +4144,7 @@ label.checkout-group__row:focus-within {
 /* --- Otsikot ja yläosa --- */
 .page--cart .checkout-section__head h2,
 .page--cart .checkout-summary > h2 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.2rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.015em;
@@ -4480,7 +4480,7 @@ label.checkout-group__row:focus-within {
 }
 
 .page--cart .checkout-summary__total strong {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
 }
 
 /* --- Maksunappi: kortilla brändin punainen; Google/Apple Pay mustina --- */
@@ -4842,7 +4842,7 @@ label.checkout-group__row:focus-within {
 .empty-cart__title {
   margin: 0;
   color: #111;
-  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 1.9rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -4966,4 +4966,18 @@ label.checkout-group__row:focus-within {
   font-weight: 600;
   opacity: 1 !important;
   cursor: default;
+}
+
+/* Tuotekuva täyttää ruudun rajattuna (käyttäjä 23.12.2026). */
+html body .page--cart .checkout-item__media img {
+  object-fit: cover !important;
+  padding: 0 !important;
+}
+
+/* Ei harmaata taustaa painetulle riville: kaikki rivit samannäköisiä
+   (käyttäjä 23.12.2026). */
+html body .page--cart button.checkout-group__row:hover,
+html body .page--cart label.checkout-group__row:focus-within,
+html body .page--cart .checkout-group__row:focus-within {
+  background: transparent !important;
 }

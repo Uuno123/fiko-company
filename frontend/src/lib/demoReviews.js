@@ -39,6 +39,17 @@ export function pseudoReviewCount(id) {
 
 export function reviewCountFor(restaurant) {
   if (!restaurant) return 0
-  if (restaurant.review_count > 0) return restaurant.review_count
+  // Alle 10 oikeaa arviota näyttää demossa laihalta: silloin keksitty pysyvä
+  // luku, esim. McDonald's 157 -> "150+" (käyttäjä 23.12.2026).
+  if (restaurant.review_count >= 10) return restaurant.review_count
   return pseudoReviewCount(restaurant.id ?? restaurant.name)
+}
+
+// Arvostelujen määrä pyöristettynä alaspäin kymmeniin ja plussalla, esim.
+// 493 -> "490+". Alle 10 tarkkana. Sama kortissa ja ravintolasivulla
+// (käyttäjä 23.12.2026: määrät eivät täsmänneet).
+export function roundedReviewCount(count) {
+  const n = Number(count) || 0
+  if (n < 10) return String(n)
+  return `${Math.floor(n / 10) * 10}+`
 }

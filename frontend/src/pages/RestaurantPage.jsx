@@ -4,7 +4,6 @@ import { Bike, ChevronRight, Clock, Heart, Plus, Search, X } from 'lucide-react'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
-import { categorySlug } from '../lib/categories.js'
 import Header from '../components/Header.jsx'
 import MainHeader from '../components/MainHeader.jsx'
 import Footer from '../components/Footer.jsx'
@@ -20,7 +19,7 @@ import { DELIVERY_PRICE_FROM, formatEta } from '../lib/delivery.js'
 import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
-import { getDemoReviews, pseudoReviewCount } from '../lib/demoReviews.js'
+import { getDemoReviews, reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { getTodayHours, formatHoursRange } from '../lib/openingHours.js'
 import {
   getOptionGroups,
@@ -275,11 +274,9 @@ function RestaurantPage() {
   const demoReviews = restaurant ? getDemoReviews(restaurant.id) : []
   const reviewTotal = restaurant?.review_count ?? 0
   const shownRating = demoReviews.length > 0 || reviewTotal > 0 ? (restaurant?.rating ?? null) : null
-  const reviewCountLabel =
-    demoReviews.length > 0
-      ? `${pseudoReviewCount(restaurant.id)}+ arviota`
-      : `${reviewTotal} ${reviewTotal === 1 ? 'arvio' : 'arviota'}`
-  const reviewCountShort = demoReviews.length > 0 ? `${pseudoReviewCount(restaurant.id)}+` : String(reviewTotal)
+  // Sama määrä kuin etusivun kortissa (käyttäjä 23.12.2026).
+  const reviewCountShort = restaurant ? roundedReviewCount(reviewCountFor(restaurant)) : '0'
+  const reviewCountLabel = `${reviewCountShort} ${reviewCountShort === '1' ? 'arvio' : 'arviota'}`
   // Ennen ensimmäistä vieritystä korostetaan ensimmäinen osio.
   const shownCategory = activeCategory ?? groupedMenu[0]?.[0] ?? null
   // Ketjun logo puhelimen yläosan pyöreään logoon (lib/brandLogos.js).
@@ -554,13 +551,12 @@ function RestaurantPage() {
                 </span>
                 <h1 className="restaurant-mhead__name">
                   {restaurant.name}
-                  <span className="restaurant-mhead__dot">.</span>
+                  {/* Piste nimen perästä poistettu (käyttäjä 23.12.2026). */}
                 </h1>
                 <p className="restaurant-mhead__meta">
-                  <button
-                    type="button"
+                  {/* Arvostelut eivät aukea (käyttäjä 23.12.2026): vain arvosana ja määrä. */}
+                  <span
                     className="restaurant-mhead__rating"
-                    onClick={() => setReviewsOpen(true)}
                     aria-label={
                       shownRating != null
                         ? `Arvostelut: ${formatStars(shownRating)} / 5, ${reviewCountLabel}`
@@ -576,8 +572,7 @@ function RestaurantPage() {
                     ) : (
                       <span>Ei vielä arvioita</span>
                     )}
-                    <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
-                  </button>
+                  </span>
                 </p>
                 {(restaurant.address || distance) && (
                   <p className="restaurant-mhead__address">
@@ -592,19 +587,7 @@ function RestaurantPage() {
                     {hoursStatus.text && <span>· {hoursStatus.text}</span>}
                   </p>
                 )}
-                {/* Linkki saman ketjun muihin ravintoloihin tai saman kategorian
-                    ravintoloihin (käyttäjän pyyntö 30.10.2026). */}
-                {brand ? (
-                  <Link className="restaurant-mhead__more" to={`/haku?q=${encodeURIComponent(brand.search ?? brand.name)}&rivi=${encodeURIComponent(`${brand.name}-ravintolat`)}`}>
-                    Katso muut {brand.name}-ravintolat
-                    <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
-                  </Link>
-                ) : restaurant.category ? (
-                  <Link className="restaurant-mhead__more" to={`/kategoria/${categorySlug(restaurant.category)}`}>
-                    Katso vastaavat ravintolat
-                    <ChevronRight size={14} strokeWidth={2.4} aria-hidden="true" />
-                  </Link>
-                ) : null}
+                {/* "Katso muut ...-ravintolat" -linkki poistettu (käyttäjä 23.12.2026). */}
                 {/* Toimitusaika ja kuljetus yhtenä hillittynä rivinä (käyttäjän pyyntö
                     30.10.2026: ei Uber-laatikkoa eikä reittiviivaa). */}
                 <p className="restaurant-mhead__delivery">

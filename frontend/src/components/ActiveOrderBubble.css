@@ -269,7 +269,7 @@
 
 .order-picker__title {
   margin: 0 0 10px;
-  font-family: 'Poppins', 'DM Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 1.25rem;
   font-weight: 700;
   color: #111;

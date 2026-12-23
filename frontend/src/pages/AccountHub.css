@@ -148,7 +148,7 @@
 }
 
 .hub-profile__name {
-  font-family: 'Poppins', var(--font-display) !important;
+  font-family: var(--font-body) !important;
   font-size: 1.6rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.025em;

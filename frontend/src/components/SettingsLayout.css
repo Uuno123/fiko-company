@@ -237,7 +237,7 @@
 }
 
 .account-side__name {
-  font-family: 'Poppins', var(--font-display) !important;
+  font-family: var(--font-body) !important;
   font-size: 1.45rem !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em;
@@ -274,7 +274,7 @@
 
 /* Puhelimen yläpalkin otsikko brändin fontilla. */
 .settings-topbar__title {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-weight: 700;
   letter-spacing: -0.01em;
 }

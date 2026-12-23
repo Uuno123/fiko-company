@@ -75,7 +75,7 @@
 
 .promo-carousel__title {
   margin: 6px 0 0;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 24px;
   line-height: 28px;
   font-weight: 800;
@@ -131,7 +131,7 @@
 
 .promo-carousel__vtitle {
   margin: 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(20px, 7.4cqw, 31px);
   font-weight: 800;
   line-height: 1.02;
@@ -157,7 +157,7 @@
   border-radius: 999px;
   background: #14150f;
   color: #ffffff;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(12.5px, 3.4cqw, 15px);
   font-weight: 700;
 }
@@ -268,7 +268,7 @@ html body .promo-carousel__slide--banner .promo-carousel__card:has(.promo-split)
 .promo-split__title {
   margin: 0;
   color: #fff;
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.2;
@@ -310,13 +310,13 @@ html body .promo-split__title {
 
 /* Bannerin tekstit uusilla fonteilla (käyttäjä 23.12.2026). */
 html body .promo-carousel .promo-carousel__title {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
 
 html body .promo-carousel .promo-carousel__label {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
 }
 

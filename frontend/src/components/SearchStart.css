@@ -15,7 +15,7 @@
 
 .search-start__head h3 {
   margin: 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -104,7 +104,7 @@
 .search-start__rank {
   flex-shrink: 0;
   width: 26px;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.7rem;
   font-weight: 800;
   line-height: 1;

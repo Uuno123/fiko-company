@@ -5,7 +5,6 @@ import { listPageHref } from '../lib/listPage.js'
 import {
   Bike,
   Building2,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -1224,29 +1223,7 @@ function Cart() {
                     (käyttäjän pyyntö 10.12.2026). Työpöydällä piilossa (Cart.css). */}
                 {/* Vie aina suoraan ravintolan sivulle (käyttäjä: "ei toimi", 10.12.2026);
                     logo nimen vieressä. */}
-                {/* Vaiheet ravintolarivin tilalla (käyttäjän pyyntö 10.12.2026, kokeilu):
-                    takaisin-nuoli ravintolaan ja kolme vaihetta, nykyinen punaisella. */}
-                <div className="checkout-steps">
-                  <ol className="checkout-steps__list">
-                    <li className="is-done">
-                      {/* Valmis vaihe vie takaisin ravintolaan (nuoli poistettu 10.12.2026). */}
-                      <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-steps__link">
-                        <span className="checkout-steps__dot" aria-hidden="true">
-                          <Check size={12} strokeWidth={3} />
-                        </span>
-                        Ruoat
-                      </Link>
-                    </li>
-                    <li className="is-current" aria-current="step">
-                      <span className="checkout-steps__dot" aria-hidden="true">2</span>
-                      Kassa
-                    </li>
-                    <li>
-                      <span className="checkout-steps__dot" aria-hidden="true">3</span>
-                      Seuranta
-                    </li>
-                  </ol>
-                </div>
+                {/* Vaihepalkki (Ruoat – Kassa – Seuranta) poistettu (käyttäjä 23.12.2026). */}
                 <h1>Kassa</h1>
                 {/* Ravintola vain pienenä rivinä (käyttäjä: ei saa näkyä isolla). */}
                 <p className="checkout-from">
