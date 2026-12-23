@@ -7372,3 +7372,134 @@ html body .page .home-address .home-address__value * {
     padding-left: 16px;
   }
 }
+
+/* Kokeilu (käyttäjä 23.12.2026): yläpalkin osoite Bricolagella kuten kortit. */
+html body .home-address__value,
+html body .home-address__value * {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+html body .home-address__label {
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+}
+
+html body .page .home-address .home-address__value,
+html body .page .home-address .home-address__value * {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+html body .page .home-address .home-address__label {
+  font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+}
+
+/* Bannerit eivät enää reunasta reunaan (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows > .home-picks.home-picks--banners {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  html body .page--home .home-picks--banners .promo-carousel__below {
+    padding-left: 0 !important;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__card {
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Useampi jaettu banneri: seuraava pilkottaa reunassa. */
+@media (max-width: 780px) {
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__track {
+    gap: 10px !important;
+  }
+
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__slide {
+    flex: 0 0 90% !important;
+  }
+
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__slide:only-child {
+    flex-basis: 100% !important;
+  }
+}
+
+/* Vain yksi banneri kerrallaan näkyvissä (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__slide {
+    flex: 0 0 100% !important;
+  }
+}
+
+/* Vanhan mallin bannerit (kuva + teksti) uusilla kuvilla (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows .home-picks--banners .promo-carousel__slide:not(.promo-carousel__slide--banner) .promo-carousel__card {
+    height: 200px !important;
+    aspect-ratio: auto !important;
+  }
+}
+
+/* Vähemmän tyhjää tilaa bannerin ympärillä (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows > .home-picks.home-picks--banners {
+    margin-top: 0 !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  html body .page--home .category-rows > .home-picks.home-picks--banners + .category-row {
+    margin-top: 0 !important;
+    padding-top: 14px !important;
+  }
+
+  html body .page--home .category-rows > .category-row:has(+ .home-picks--banners) {
+    padding-bottom: 10px !important;
+  }
+}
+
+/* Julisterivi: valkoinen tausta, ei vaaleanpunaista paneelia (käyttäjä 23.12.2026). */
+html body .page--home .category-row.category-row--posters {
+  background: transparent !important;
+}
+
+html body .page--home .category-row--posters::before,
+html body .page--home .category-row--posters::after {
+  display: none !important;
+}
+
+html body .page--home .category-row--posters .category-row__scroll {
+  gap: 12px !important;
+}
+
+/* Ilmaiset kuljetukset -otsikko kuten muut otsikot (käyttäjä 23.12.2026). */
+html body .page--home .category-row--posters .category-row__title {
+  color: rgb(42 27 18) !important;
+}
+
+html body .page--home .category-row--posters .category-row__title {
+  -webkit-text-fill-color: rgb(42 27 18) !important;
+}
+
+/* Julisterivin välit kuten muilla riveillä (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows .category-row.category-row--posters {
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
+    padding-top: 18px !important;
+    padding-bottom: 17px !important;
+  }
+
+  html body .page--home .category-rows .category-row--posters .category-row__scroll {
+    padding-top: 0 !important;
+  }
+
+  html body .page--home .category-rows .category-row--posters + .category-row {
+    margin-top: 6px !important;
+  }
+}

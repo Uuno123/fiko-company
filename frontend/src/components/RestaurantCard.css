@@ -1419,3 +1419,75 @@ html body .fee-free-red {
 html body .restaurant-card__name-dot {
   display: none !important;
 }
+
+/* Kokeilu (käyttäjä 23.12.2026): korttien tiedot samalla Bricolagella kuin
+   isot otsikot. */
+html body .page .restaurant-card--bidrop .restaurant-card__name,
+html body .page .restaurant-card--bidrop .restaurant-card__name *,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop * {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__name-text {
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__name-text {
+  font-weight: 600 !important;
+}
+
+/* Tiivis kortti (käyttäjän speksi 23.12.2026). */
+html body .page .restaurant-card.restaurant-card--bidrop .restaurant-card__media .restaurant-card__offer-strip {
+  top: 8px !important;
+  left: 8px !important;
+  right: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  padding: 4px 8px !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  margin-top: 1px;
+  overflow: hidden;
+  color: #5c5e59 !important;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact > span {
+  flex-shrink: 0;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__compact-sep {
+  white-space: pre;
+}
+
+/* 0,00 € ei enää punaisella (käyttäjä 23.12.2026). */
+html body .fee-free-red,
+html body .search-suggest-fee .fee-free-red {
+  color: inherit !important;
+}
+
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact * {
+  font-weight: 600 !important;
+}
+
+/* Paino takaisin kuten edellisessä kortissa (500). */
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact,
+html body .page .restaurant-card--bidrop .restaurant-card__meta--compact * {
+  font-weight: 500 !important;
+}

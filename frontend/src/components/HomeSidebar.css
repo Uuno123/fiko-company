@@ -267,3 +267,14 @@
   padding-top: 10px;
   border-top: 1px solid #f0f0ee !important;
 }
+
+/* Sivupalkin vierityspalkki piiloon, vieritys toimii (käyttäjä 23.12.2026). */
+html body .home-sidebar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html body .home-sidebar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+}

@@ -755,3 +755,10 @@
 html body .hgrid-row__scroll {
   overflow-y: hidden !important;
 }
+
+/* Kolme banneria rinnakkain kaikilla työpöytäleveyksillä (käyttäjä 23.12.2026). */
+@media (min-width: 781px) {
+  html body .page--home .hgrid-hero__promo .promo-carousel__slide {
+    flex-basis: 33.3333% !important;
+  }
+}

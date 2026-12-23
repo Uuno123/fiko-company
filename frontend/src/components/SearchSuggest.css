@@ -1071,3 +1071,7 @@ html body .search-suggest-item__meta .search-suggest-meta__star {
 html body .search-suggest-fee .fee-free-red {
   color: #e3262f !important;
 }
+
+html body .search-suggest-fee .fee-free-red {
+  color: inherit !important;
+}

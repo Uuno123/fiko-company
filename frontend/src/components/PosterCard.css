@@ -1,0 +1,111 @@
+/* Ilmaiset kuljetukset -julistekortit (käyttäjä 23.12.2026). */
+.poster-card {
+  display: flex;
+  flex: 0 0 168px;
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+.poster-card__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1414 / 2000;
+  border-radius: 12px;
+  background: #f1f1ef;
+}
+
+.poster-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+
+.poster-card:hover .poster-card__media img {
+  transform: scale(1.03);
+}
+
+.poster-card__name {
+  overflow: hidden;
+  margin-top: 8px;
+  color: #1c1d1a;
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.poster-card__meta {
+  overflow: hidden;
+  margin-top: 2px;
+  color: #5c5e59;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Desktopissa isommat julisteet. */
+.hgrid-row--posters .hgrid-row__scroll .poster-card {
+  flex-basis: 210px;
+}
+
+/* Leveämmät julisteet puhelimella (käyttäjä 23.12.2026). */
+html body .category-row--posters .category-row__scroll .poster-card {
+  flex: 0 0 220px;
+}
+
+.poster-card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 72%) 0%, rgb(0 0 0 / 35%) 30%, rgb(0 0 0 / 0%) 55%);
+  pointer-events: none;
+}
+
+.poster-card__price {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.poster-card__price small {
+  margin-bottom: 2px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.92;
+}
+
+.poster-card__price {
+  right: 14px;
+}
+
+.poster-card__price strong {
+  overflow: hidden;
+  margin-bottom: 6px;
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
