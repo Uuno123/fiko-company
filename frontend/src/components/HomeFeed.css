@@ -1,0 +1,838 @@
+/* Etusivun sisältö (uusi ulkoasu 23.12.2026). Kaikki mitat ja värit
+   muuttujina .hf-juuressa: säädöt tehdään tähän yhteen kohtaan. */
+
+.hf {
+  --hf-ink: #111;
+  --hf-heading: rgb(42 27 18);
+  --hf-muted: #6b6b6b;
+  --hf-soft: #f3f3f2;
+  --hf-skeleton: #ececea;
+  --hf-red: #e3262f;
+  --hf-radius: 12px;
+  --hf-gutter: 16px;
+  --hf-gap: 12px;
+  --hf-section: 40px;
+  --hf-card-width: 260px;
+  --hf-card-ratio: 2 / 1;
+  --hf-poster-width: 220px;
+  --hf-banner-height: 200px;
+  --hf-title-size: 21px;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  color: var(--hf-ink);
+}
+
+@media (min-width: 781px) {
+  .hf {
+    --hf-gutter: 0px;
+    --hf-gap: 16px;
+    --hf-section: 48px;
+    --hf-card-width: calc((100% - 3 * var(--hf-gap)) / 4.15);
+    --hf-card-ratio: 2.15 / 1;
+    --hf-poster-width: calc((100% - 4 * var(--hf-gap)) / 5.15);
+    --hf-banner-height: 220px;
+    --hf-title-size: 26px;
+  }
+}
+
+/* Työpöydän otsikko */
+.hf-hero {
+  display: none;
+}
+
+@media (min-width: 781px) {
+  .hf-hero {
+    display: block;
+    margin: 8px 0 28px;
+  }
+}
+
+.hf-hero__title {
+  margin: 0;
+  color: var(--hf-ink);
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.hf-hero__title span {
+  color: var(--hf-red);
+}
+
+.hf-hero__lead {
+  margin: 12px 0 0;
+  color: #4a4a48;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* Rivit */
+.hf-row {
+  min-width: 0;
+  margin-bottom: var(--hf-section);
+}
+
+.hf-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.hf-row__title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--hf-heading);
+  font-size: var(--hf-title-size);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hf-row__title::after {
+  content: '.';
+  color: var(--hf-red);
+}
+
+.hf-row__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.hf-row__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hf-ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.hf-row__all-text {
+  display: none;
+}
+
+.hf-row__all-icon,
+.hf-round {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--hf-soft);
+  color: var(--hf-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.hf-row__nav {
+  display: none;
+}
+
+.hf-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .hf-round:not(:disabled):hover,
+  .hf-row__all:hover .hf-row__all-icon {
+    background: #e8e8e6;
+  }
+}
+
+@media (min-width: 781px) {
+  .hf-row__all-text {
+    display: inline;
+  }
+
+  .hf-row__all-icon {
+    display: none;
+  }
+
+  .hf-row__all {
+    margin-right: 8px;
+  }
+
+  .hf-row__all:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hf-row__nav {
+    display: grid;
+  }
+}
+
+/* Vaakarivi: puhelimella reunasta reunaan, kortti kerrallaan kohdalleen. */
+.hf-row__track {
+  display: flex;
+  gap: var(--hf-gap);
+  margin: 0 calc(-1 * var(--hf-gutter));
+  padding: 0 var(--hf-gutter) 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--hf-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.hf-row__track::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-row__track > * {
+  scroll-snap-align: start;
+}
+
+/* Ravintolakortti */
+.hf-card {
+  display: flex;
+  flex: 0 0 var(--hf-card-width);
+  flex-direction: column;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.hf-card__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--hf-card-ratio);
+  border-radius: var(--hf-radius);
+  background: var(--hf-soft);
+}
+
+.hf-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.35s ease;
+}
+
+.hf-card__media img.is-loaded {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .hf-card:hover .hf-card__media img {
+    transform: scale(1.04);
+  }
+}
+
+.hf-card__offer {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--hf-red);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.hf-card__closed {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(17 17 17 / 82%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hf-card.is-closed .hf-card__media img.is-loaded {
+  opacity: 0.6;
+  filter: grayscale(35%);
+}
+
+.hf-card__fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 92%);
+  color: var(--hf-ink);
+  cursor: pointer;
+}
+
+.hf-card__fav.is-active {
+  color: var(--hf-red);
+}
+
+/* Sydän vain työpöydällä: hiiren alla tai kun ravintola on suosikki. */
+@media (min-width: 781px) and (hover: hover) {
+  .hf-card:hover .hf-card__fav,
+  .hf-card:focus-within .hf-card__fav,
+  .hf-card__fav.is-active {
+    display: grid;
+  }
+}
+
+.hf-card__name {
+  overflow: hidden;
+  margin: 15px 0 0;
+  color: var(--hf-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hf-card__meta,
+.hf-card__rating {
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--hf-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hf-card__rating {
+  display: flex;
+  align-items: center;
+  margin-top: 0;
+}
+
+.hf-card__score {
+  color: var(--hf-ink);
+  font-weight: 500;
+}
+
+.hf-card__star {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: 3px;
+  color: var(--hf-ink);
+}
+
+.hf-card__count {
+  margin-left: 4px;
+}
+
+/* Julisterivi (PosterCard) */
+.hf-row--posters .hf-row__track > .poster-card {
+  flex: 0 0 var(--hf-poster-width);
+}
+
+/* Bannerit: puhelimella yksi kerrallaan ensimmäisen rivin jälkeen,
+   työpöydällä kolme rinnakkain otsikon alla. */
+.hf-banners {
+  min-width: 0;
+  margin-bottom: var(--hf-section);
+}
+
+.hf-banners--top {
+  display: none;
+}
+
+@media (min-width: 781px) {
+  .hf-banners--top {
+    display: block;
+  }
+
+  .hf-banners--inline {
+    display: none;
+  }
+}
+
+.hf-banners__track {
+  display: flex;
+  gap: var(--hf-gap);
+  margin: 0 calc(-1 * var(--hf-gutter));
+  padding: 0 var(--hf-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--hf-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.hf-banners__track::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-banner {
+  position: relative;
+  display: block;
+  flex: 0 0 100%;
+  overflow: hidden;
+  height: var(--hf-banner-height);
+  border-radius: var(--hf-radius);
+  background: var(--hf-soft);
+  color: #fff;
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 781px) {
+  .hf-banner {
+    flex-basis: calc((100% - 2 * var(--hf-gap)) / 3);
+  }
+}
+
+.hf-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+@media (hover: hover) {
+  .hf-banner:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.hf-banner__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 68%) 0%, rgb(0 0 0 / 30%) 40%, rgb(0 0 0 / 0%) 70%);
+}
+
+.hf-banner__text {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hf-banner__label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hf-banner__title {
+  overflow: hidden;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hf-banner__desc {
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hf-banner__sponsored {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.hf-banners__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.hf-banners__dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d6d6d4;
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.hf-banners__dots button.is-active {
+  width: 18px;
+  background: var(--hf-ink);
+}
+
+@media (min-width: 781px) {
+  .hf-banners__dots {
+    display: none;
+  }
+}
+
+/* Tilat */
+.hf-state {
+  margin: 24px 0;
+  color: var(--hf-muted);
+  font-size: 15px;
+}
+
+.hf-state--error {
+  color: var(--hf-red);
+}
+
+.hf-skeleton__block,
+.hf-skeleton__bar {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--hf-skeleton) 0%, #f6f6f5 50%, var(--hf-skeleton) 100%);
+  background-size: 200% 100%;
+  animation: hf-shimmer 1.2s ease-in-out infinite;
+}
+
+.hf-skeleton__block {
+  border-radius: var(--hf-radius);
+}
+
+.hf-skeleton__bar--title {
+  width: 180px;
+  height: 22px;
+}
+
+.hf-skeleton__bar--name {
+  width: 70%;
+  height: 16px;
+  margin-top: 15px;
+}
+
+.hf-skeleton__bar--meta {
+  width: 50%;
+  height: 14px;
+  margin-top: 8px;
+}
+
+@keyframes hf-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Näppäimistökäyttö */
+.hf a:focus-visible,
+.hf button:focus-visible {
+  outline: 2px solid var(--hf-ink);
+  outline-offset: 3px;
+  border-radius: var(--hf-radius);
+}
+
+.hf .hf-round:focus-visible,
+.hf-banners__dots button:focus-visible {
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hf *,
+  .hf *::before,
+  .hf *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Bannerit eivät jatku reunoille: naapuria ei näy (käyttäjä 23.12.2026). */
+.hf-banners__track {
+  margin: 0;
+  padding: 0;
+  scroll-padding-inline: 0;
+}
+
+/* Bannerit heti kategorioiden alla kaikilla leveyksillä. */
+.hf-banners--first {
+  display: block;
+  margin-top: 8px;
+}
+
+/* Bannerin teksti pienemmäksi, ei vie kuvaa (käyttäjä 23.12.2026). */
+.hf-banner__shade {
+  background: linear-gradient(to top, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 18%) 32%, rgb(0 0 0 / 0%) 55%);
+}
+
+.hf-banner__text {
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+}
+
+.hf-banner__label {
+  margin-bottom: 2px;
+  font-size: 10px;
+}
+
+.hf-banner__title {
+  font-size: 20px;
+}
+
+.hf-banner__desc {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.hf-banner__sponsored {
+  margin-top: 1px;
+  font-size: 11px;
+}
+
+@media (min-width: 781px) {
+  .hf-banner__title {
+    font-size: 22px;
+  }
+
+  .hf-banner__desc {
+    font-size: 14px;
+  }
+}
+
+/* Bannerin teksti välikokoon (käyttäjä 23.12.2026: liian pienet). */
+.hf-banner__label {
+  font-size: 11px;
+}
+
+.hf-banner__title {
+  font-size: 24px;
+}
+
+.hf-banner__desc {
+  font-size: 14px;
+}
+
+@media (min-width: 781px) {
+  .hf-banner__title {
+    font-size: 25px;
+  }
+
+  .hf-banner__desc {
+    font-size: 15px;
+  }
+}
+
+/* Bannerin tekstin välit ja koot Woltin mallikuvan mukaan (käyttäjä 23.12.2026). */
+.hf-banner__text {
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+}
+
+.hf-banner__label {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.hf-banner__title {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.hf-banner__desc {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+@media (min-width: 781px) {
+  .hf-banner__title {
+    font-size: 24px;
+  }
+
+  .hf-banner__desc {
+    font-size: 15px;
+  }
+}
+
+/* Toinen vertailu Woltin kuvaan (käyttäjä 23.12.2026): pienempi otsikko,
+   enemmän väliä ylätekstin ja otsikon väliin. */
+.hf-banner__label {
+  margin-bottom: 10px;
+  font-size: 11px;
+}
+
+.hf-banner__title,
+html body .hf-banner__title {
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.hf-banner__desc {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+@media (min-width: 781px) {
+  .hf-banner__title,
+  html body .hf-banner__title {
+    font-size: 22px;
+  }
+}
+
+/* Kategorioiden ja bannerin väli 24 px (8 px:n ruudukko). */
+@media (max-width: 780px) {
+  .hf-banners--first {
+    margin-top: 6px;
+  }
+}
+
+/* Kortti mallikuvan mukaan (käyttäjä 23.12.2026). */
+.hf-card__name {
+  font-weight: 600;
+}
+
+.hf-card__rating {
+  margin-top: 2px;
+}
+
+.hf-card__eta {
+  white-space: pre;
+}
+
+/* Kaikki ravintolat -lista (käyttäjä 23.12.2026) */
+.hf-all {
+  min-width: 0;
+  margin-bottom: var(--hf-section);
+}
+
+.hf-all .hf-row__head {
+  justify-content: flex-start;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.hf-all__count {
+  color: var(--hf-muted);
+  font-size: 14px;
+}
+
+.hf-all__sorts {
+  display: flex;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--hf-gutter)) 20px;
+  padding: 0 var(--hf-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hf-all__sorts::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-chip {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hf-soft);
+  color: var(--hf-ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hf-chip.is-active {
+  background: var(--hf-ink);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .hf-chip:not(.is-active):hover {
+    background: #e8e8e6;
+  }
+}
+
+.hf-all__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px var(--hf-gap);
+}
+
+.hf-all__grid .hf-card {
+  flex: none;
+  width: auto;
+}
+
+@media (min-width: 600px) {
+  .hf-all__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .hf-all__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px var(--hf-gap);
+  }
+}
+
+@media (min-width: 1280px) {
+  .hf-all__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hf-all__more {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: 48px;
+  margin: 32px auto 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hf-soft);
+  color: var(--hf-ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .hf-all__more:hover {
+    background: #e8e8e6;
+  }
+}

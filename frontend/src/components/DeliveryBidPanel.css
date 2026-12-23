@@ -690,7 +690,7 @@
   grid-row: 1;
   justify-self: end;
   align-self: end;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.15rem !important;
   font-weight: 700;
   color: var(--delivo-black);

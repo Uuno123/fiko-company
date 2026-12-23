@@ -44,8 +44,28 @@
      lukee tätä, jottei väliin jää rakoa. */
   --site-header-height: 66px;
 
-  --font-display: 'Poppins', system-ui, sans-serif;
+  /* TYPOGRAFIA (käyttäjän päätös 23.12.2026) - Bidropin kaksi fonttia:
+     Bricolage Grotesque otsikoihin, DM Sans kaikkeen muuhun. Muita fontteja ei
+     ladata (index.html), paitsi kumppanipaneelin omat (Space Grotesk, Inter).
+     Uudet sivut käyttävät näitä muuttujia:
+
+     Käyttö                         Fontti      Koko                Paino
+     Iso otsikko                    display     40-48 px            800
+     Osion otsikko                  display     21 px / 26 px työp. 700
+     Ravintolan / tuotteen nimi     body        16 px               500
+     Leipäteksti, kuvaukset         body        15 px               400
+     Pieni harmaa tieto             body        14 px               400
+     Napit                          body        15-16 px            600 */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+  --text-hero: 48px;
+  --text-section: 21px;
+  --text-section-desktop: 26px;
+  --text-name: 16px;
+  --text-body: 15px;
+  --text-small: 14px;
+  --text-button: 15px;
 
   color-scheme: light;
 }
@@ -269,6 +289,21 @@ html body :is(h1, h2, h3, .category-row__title, .promo-carousel__title) {
 /* Isot rivi- ja sivuotsikot takaisin Bricolagelle (käyttäjä 23.12.2026),
    esim. "Kuopiolaisten suosikit". Muu teksti pysyy Poppins/DM Sans. */
 html body :is(.category-row__title, .hgrid-row__head h2, .hgrid-hero__text h1, .home-intro h1, .search-results__title-row h1, .landing-hero__title, .landing-h2) {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   letter-spacing: -0.02em !important;
+}
+
+/* Yksi fontti koko asiakassivustolla (käyttäjä 23.12.2026): Bricolage
+   Grotesque. :is(#root, body) antaa id-tason painon, joten tämä voittaa
+   vanhat fonttisäännöt. Kumppanien hallintapaneeli (.pd) pitää omansa. */
+html :is(#root, body) *:not(.pd, .pd *) {
+  font-family: 'DM Sans', system-ui, sans-serif !important;
+}
+
+/* Otsikkofontti (käyttäjän ohje 23.12.2026): otsikot sekä yläpalkki,
+   osoiterivi, kategoriakuvakkeet ja bannerit, joita ei muuteta. Muu teksti
+   yllä olevalla leipätekstifontilla (DM Sans). Ravintolakorttien nimet ovat
+   leipätekstiä. */
+html :is(#root, body) :is(h1, h2, h3, h4, .site-header, .site-header *, .home-mobile-top, .home-mobile-top *, .home-cats, .home-cats *, .home-sidebar, .home-sidebar *, .promo-carousel, .promo-carousel *, .poster-card *, .hf-banner *):not(.pd, .pd *):not(.restaurant-card *, .hf-card *) {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif !important;
 }

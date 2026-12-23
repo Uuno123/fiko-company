@@ -23,8 +23,12 @@ export async function getRestaurantById(id) {
   const demo = getDemoRestaurant(id)
   if (!demo) return request(`/api/restaurants/${id}`)
   if (!supabase) return demo
-  const { data } = await supabase.from('restaurants').select('is_open, opening_hours').eq('id', id).maybeSingle()
-  return data ? { ...demo, is_open: data.is_open, opening_hours: data.opening_hours } : demo
+  // review_count myös tietokannasta, jotta määrä on sama kuin etusivun kortissa
+  // (käyttäjä 23.12.2026).
+  const { data } = await supabase.from('restaurants').select('is_open, opening_hours, review_count').eq('id', id).maybeSingle()
+  return data
+    ? { ...demo, is_open: data.is_open, opening_hours: data.opening_hours, review_count: data.review_count ?? demo.review_count }
+    : demo
 }
 
 // Kirjautuneen asiakkaan token mukaan: backend tarkistaa sillä ensimmäisen

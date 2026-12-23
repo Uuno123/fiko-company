@@ -866,7 +866,7 @@
    nimi Bricolage Grotesque, ruokalaji ja tiedot Inter 300 tummanharmaana,
    ei ylimääräistä väliä ruokalajin ja toimitusmaksun välissä. */
 .search-suggest-restaurant-card__name {
-  font-family: 'Poppins', var(--font-display) !important;
+  font-family: var(--font-body) !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em !important;
 }
@@ -941,7 +941,7 @@ html body .search-suggest-restaurant-card__badge {
   background: #e3262f !important;
   color: #fff !important;
   box-shadow: none !important;
-  font-family: 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   line-height: 1.2 !important;
@@ -959,7 +959,7 @@ html body .search-suggest-restaurant-card__name {
   min-width: 0;
   overflow: visible !important;
   color: #111 !important;
-  font-family: 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
   letter-spacing: -0.02em !important;
@@ -1004,7 +1004,7 @@ html body .search-suggest-restaurant-card__meta .search-suggest-meta__second {
 
 .search-suggest-meta__score {
   color: #111;
-  font-family: 'Open Sans', sans-serif;
+  font-family: var(--font-body);
   font-weight: 700;
 }
 
@@ -1033,7 +1033,7 @@ html body .search-suggest-restaurant-card .search-suggest-restaurant-card__name 
 /* Arvosana tummana ja paksuna (käyttäjä 22.12.2026). */
 html body .search-suggest-restaurant-card__meta .search-suggest-meta__score {
   color: #111 !important;
-  font-family: 'Open Sans', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 700 !important;
 }
 
@@ -1056,7 +1056,7 @@ html body .search-suggest-item__meta .search-suggest-meta__second {
 
 html body .search-suggest-item__meta .search-suggest-meta__score {
   color: #111 !important;
-  font-family: 'Open Sans', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 700 !important;
 }
 

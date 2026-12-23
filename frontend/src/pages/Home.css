@@ -2504,7 +2504,7 @@
 /* Persoonallisempi fontti etusivun riviotsikoille (käyttäjän pyyntö
    3.11.2026): Bricolage Grotesque (Google Fonts, ilmainen). */
 .page--home .category-row__title {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -2565,7 +2565,7 @@
 /* Persoonallisempi yläosa (käyttäjän pyyntö 3.11.2026): osoite riviotsikoiden
    fontilla, Toimitus/Nouto-napissa ikoni ja valintapaneelissa selitykset. */
 .home-address__value {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   letter-spacing: -0.01em;
 }
 
@@ -2587,7 +2587,7 @@
 }
 
 .order-mode-sheet h2 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.2rem;
 }
 
@@ -2703,7 +2703,7 @@
 
 .app-sheet h2 {
   margin: 4px 0 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.2rem;
 }
 
@@ -2898,7 +2898,7 @@
 
 .promo-card__text h3 {
   margin: 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
@@ -3107,7 +3107,7 @@
 
 .promo-card__copy h3 {
   margin: 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.05;
@@ -3184,13 +3184,13 @@
 /* Tarjouskortin otsikko ja nappi Plus Jakarta Sansilla (käyttäjän pyyntö
    4.11.2026: kokeile eri fonttia; lähimpänä mallikuvan lihavaa sansia). */
 .promo-card__copy h3 {
-  font-family: 'Poppins', var(--font-body, sans-serif);
+  font-family: var(--font-body);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .promo-card__cta {
-  font-family: 'Poppins', var(--font-body, sans-serif);
+  font-family: var(--font-body);
   font-weight: 700;
 }
 
@@ -3269,7 +3269,7 @@
 }
 
 .promo-card__copy h3 {
-  font-family: 'Poppins', var(--font-body, sans-serif);
+  font-family: var(--font-body);
   font-size: 1.06rem;
   font-weight: 800;
   line-height: 1.2;
@@ -3289,7 +3289,7 @@
   margin-top: 12px;
   padding: 8px 16px;
   background: #1c140d;
-  font-family: 'Poppins', var(--font-body, sans-serif);
+  font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -3325,14 +3325,14 @@
 }
 
 .promo-card__copy h3 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.12rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .promo-card__cta {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-weight: 600;
 }
 
@@ -3531,7 +3531,7 @@
 }
 
 .promo-card--ad .promo-card__copy h3 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.18rem;
   font-weight: 700;
   line-height: 1.15;
@@ -4453,7 +4453,7 @@
 
 .cat-sheet h2 {
   margin: 0 0 14px;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.25rem;
 }
 
@@ -4497,7 +4497,7 @@
 }
 
 .cat-sheet__all {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 700;
 }
@@ -4597,7 +4597,7 @@
 
 .browse-sheet h2 {
   margin: 0 0 16px;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.3rem;
 }
 
@@ -6262,7 +6262,7 @@
 /* Tervehdysotsikko */
 @media (min-width: 781px) {
   .page--home .home-intro h1 {
-    font-family: 'Poppins', var(--font-display);
+    font-family: var(--font-body);
     font-size: 2.1rem;
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -6424,7 +6424,7 @@
 
 /* "Nälkä? Hoidetaan." samaan tyyliin kuin työpöydän herossa (13.11.2026). */
 .page--home .home-intro h1 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -6896,7 +6896,7 @@
    sivulla (Bricolage Grotesque), pienempänä (käyttäjän pyyntö 9.12.2026). */
 @media (max-width: 780px) {
   .page--home .category-row .restaurant-card__heading h3 {
-    font-family: 'Poppins', var(--font-display) !important;
+    font-family: var(--font-body) !important;
     font-size: 0.92rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em !important;
@@ -6992,7 +6992,7 @@
     text-overflow: clip !important;
     max-width: none !important;
     /* Bidropin otsikkofontti (käyttäjä 14.12.2026: vaihda fontti). */
-    font-family: 'Poppins', var(--font-display), sans-serif !important;
+    font-family: var(--font-body) !important;
     font-size: 0.8rem !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
@@ -7090,7 +7090,7 @@ html body .page .home-address .home-address__label {
 
 html body .page .home-address .home-address__value,
 html body .page .home-address .home-address__value * {
-  font-family: 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
   letter-spacing: -0.01em !important;
 }
@@ -7173,7 +7173,7 @@ html body .page .home-address .home-address__value * {
   margin-left: 4px;
   border-bottom: 1px solid #ececea;
   color: #14150f;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
@@ -7207,7 +7207,7 @@ html body .page .home-address .home-address__value * {
 .home-search-overlay--v2 .home-search-cats__title--row {
   margin-top: 26px;
   color: #14150f;
-  font-family: 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 600;
 }
@@ -7376,7 +7376,7 @@ html body .page .home-address .home-address__value * {
 /* Kokeilu (käyttäjä 23.12.2026): yläpalkin osoite Bricolagella kuten kortit. */
 html body .home-address__value,
 html body .home-address__value * {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
 }
 
@@ -7387,7 +7387,7 @@ html body .home-address__label {
 
 html body .page .home-address .home-address__value,
 html body .page .home-address .home-address__value * {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
 }
 
@@ -7502,4 +7502,126 @@ html body .page--home .category-row--posters .category-row__title {
   html body .page--home .category-rows .category-row--posters + .category-row {
     margin-top: 6px !important;
   }
+}
+
+/* Bannerin ylä- ja alapuolelta viivat pois mobiilissa (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .category-rows > .home-picks.home-picks--banners,
+  html body .page--home .category-rows > .home-picks.home-picks--banners + .category-row {
+    border-top: 0 !important;
+  }
+
+  html body .page--home .category-rows > .home-picks.home-picks--banners::before,
+  html body .page--home .category-rows > .home-picks.home-picks--banners::after,
+  html body .page--home .category-rows > .home-picks.home-picks--banners + .category-row::before {
+    display: none !important;
+  }
+}
+
+/* Korttien väli 12 px ja 40 px tyhjää korttirivin alla (käyttäjän ohje 23.12.2026). */
+html body .page--home .category-row__scroll,
+html body .page--home .hgrid-row__scroll {
+  column-gap: 12px !important;
+  gap: 12px !important;
+}
+
+@media (max-width: 780px) {
+  html body .page--home .category-rows > .category-row {
+    padding-bottom: 38px !important;
+  }
+}
+
+@media (min-width: 781px) {
+  html body .page--home .hgrid-row .hgrid-row__scroll {
+    margin-bottom: 10px !important;
+  }
+}
+
+/* 40 px myös bannerin edellä olevan rivin alla: rivin 30 + bannerin 10. */
+@media (max-width: 780px) {
+  html body .page--home .category-rows > .category-row:has(+ .home-picks--banners) {
+    padding-bottom: 30px !important;
+  }
+}
+
+@media (min-width: 781px) {
+  html body .page--home .hgrid-row .hgrid-row__scroll {
+    margin-bottom: 0 !important;
+  }
+
+  html body .page--home .hgrid-row:not(:last-child) {
+    padding-bottom: 40px !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+@media (min-width: 781px) {
+  html body .page--home .hgrid-row:not(:last-child) {
+    padding-bottom: 10px !important;
+  }
+}
+
+/* Pienemmät kategoriakuvat mobiilissa: 58 -> 48 px (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-cats .home-cat-tile {
+    width: 60px !important;
+    min-width: 60px !important;
+    flex-basis: 60px !important;
+  }
+
+  html body .page--home .home-cats .home-cat-tile__art,
+  html body .page--home .home-cats .home-cat-tile__art img {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+/* Aina 5 kategoriaa näkyvissä leveydestä riippumatta (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-cats .home-cat-tile {
+    width: calc((100vw - 32px - 4 * 14px) / 5) !important;
+    min-width: calc((100vw - 32px - 4 * 14px) / 5) !important;
+    flex-basis: calc((100vw - 32px - 4 * 14px) / 5) !important;
+  }
+}
+
+/* Kategoriakuvien koko kertoimella (lib/flatCategories.js scale), 48 px pohja. */
+@media (max-width: 780px) {
+  html body .page--home .home-cats .home-cat-tile__art {
+    display: grid !important;
+    place-items: center !important;
+    overflow: visible !important;
+  }
+
+  html body .page--home .home-cats .home-cat-tile__art img {
+    width: calc(var(--tile-scale, 1) * 48px) !important;
+    height: calc(var(--tile-scale, 1) * 48px) !important;
+    max-width: none !important;
+  }
+}
+
+/* Header ja osoiterivi yhtenä yläpalkkina: headerin alaviiva pois
+   (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .site-header {
+    border-bottom: 0 !important;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page.page--home .site-header.site-header:not(.site-header--dark):not(.site-header--overlay) {
+    border-bottom: 0 !important;
+  }
+}
+
+/* Kategoriakuvien varjot pois (käyttäjä 23.12.2026). */
+html body .page--home .home-cats .home-cat-tile__art::before,
+html body .page--home .home-cats .home-cat-tile__art::after {
+  display: none !important;
+}
+
+html body .page--home .home-cats .home-cat-tile__art,
+html body .page--home .home-cats .home-cat-tile__art img {
+  box-shadow: none !important;
+  filter: none !important;
 }

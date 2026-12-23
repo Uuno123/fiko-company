@@ -35,7 +35,7 @@
   overflow: hidden;
   margin-top: 8px;
   color: #1c1d1a;
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.25;
@@ -78,7 +78,7 @@ html body .category-row--posters .category-row__scroll .poster-card {
   display: flex;
   flex-direction: column;
   color: #fff;
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 38px;
   font-weight: 800;
   line-height: 1;
@@ -101,7 +101,7 @@ html body .category-row--posters .category-row__scroll .poster-card {
 .poster-card__price strong {
   overflow: hidden;
   margin-bottom: 6px;
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-family: var(--font-body);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.15;

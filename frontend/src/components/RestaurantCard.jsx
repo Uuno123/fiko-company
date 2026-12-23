@@ -7,7 +7,7 @@ import { DELIVERY_BID } from '../lib/deliveryTime.js'
 import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { offerBadge } from '../lib/offers.js'
-import { reviewCountFor } from '../lib/demoReviews.js'
+import { reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import './RestaurantCard.css'
 
 // Tarjousmerkit ja niiden sääntö: lib/offers.js (jaettu ravintolasivun kanssa).
@@ -152,14 +152,16 @@ function RestaurantCard({
         {/* Toinen rivi: toimitusmaksu · aika (arvio nimen perässä, 22.12.2026). */}
         {BIDROP_CARD && COMPACT_CARD ? (
           (() => {
-            const priceText = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
+            // "Toimitus 0 €" / "Toimitus 1,99 €" (käyttäjän ohje 23.12.2026);
+            // ruudunlukija kuulee edelleen "alkaen".
+            const priceText = freeDelivery ? '0 €' : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
             const priceLabel = freeDelivery ? `toimitusmaksu ${formatPrice(0)}` : `toimitusmaksu alkaen ${formatPrice(DELIVERY_BID.minCents)}`
             const label = [etaRange && `Toimitusaika ${etaRange}`, priceLabel].filter(Boolean).join(', ')
             return (
               <div className="restaurant-card__meta restaurant-card__meta--compact" aria-label={label.charAt(0).toUpperCase() + label.slice(1)}>
                 {etaRange && <span aria-hidden="true">{etaRange}</span>}
                 {etaRange && <span className="restaurant-card__compact-sep" aria-hidden="true"> · </span>}
-                <span aria-hidden="true">Toimitusmaksu <span className={freeDelivery ? 'fee-free-red' : undefined}>{priceText}</span></span>
+                <span aria-hidden="true">Toimitusmaksu {priceText}</span>
               </div>
             )
           })()
@@ -180,7 +182,10 @@ function RestaurantCard({
             {rating != null && (
               <span className="restaurant-card__rating-line">
                 {formatStars(rating)}
-                <span className="restaurant-card__rating-star" aria-hidden="true">★</span>
+                {/* SVG-tähti: fonteissa ei ole ★-merkkiä, joten se tuli varafontista. */}
+                <svg className="restaurant-card__rating-star" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                  <path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.8-4.84 4.6 1.24 6.6L12 17.4l-5.9 3.2 1.24-6.6L2.5 9.4l6.56-.8z" />
+                </svg>
                 <span className="restaurant-card__rating-count">({roundedReviewCount(reviewCountFor(restaurant))})</span>
               </span>
             )}
@@ -223,14 +228,6 @@ function RestaurantCard({
       </div>
     </Wrapper>
   )
-}
-
-// Arvostelujen määrä pyöristettynä alaspäin kymmeniin ja plussalla, esim.
-// 493 -> "490+" (käyttäjä 22.12.2026: "4,9 (120+)"). Alle 10 tarkkana.
-function roundedReviewCount(count) {
-  const n = Number(count) || 0
-  if (n < 10) return String(n)
-  return `${Math.floor(n / 10) * 10}+`
 }
 
 export default RestaurantCard

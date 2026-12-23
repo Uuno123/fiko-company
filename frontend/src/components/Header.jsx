@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import CartIcon from './CartIcon.jsx'
@@ -176,9 +177,8 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
               aria-label="Takaisin"
               onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/ravintolat'))}
             >
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="m12 5-5 5 5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              {/* Sama nuoli kuin ruokalistan haussa (käyttäjä 23.12.2026). */}
+              <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
             </button>
           ) : (
             <Link to="/ravintolat" className="site-header__logo" aria-label="Bidrop etusivulle">
@@ -197,7 +197,7 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
               >
                 {/* Kuten puhelimen etusivulla (käyttäjän pyyntö 29.10.2026): ei
                     ikonia, pieni harmaa otsikko ja osoite nuolen kanssa. */}
-                <span className="city-select__label">{deliveryAddress ? 'Tuodaan heti' : 'Toimitusosoite'}</span>
+                <span className="city-select__label">Tuodaan heti</span>
                 <span className="city-select__row">
                   {/* Pieni oranssi neula kuten puhelimen etusivulla (29.10.2026). */}
                   <svg className="city-select__pin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -210,7 +210,7 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
                     />
                     <circle cx="12" cy="10" r="3" stroke="currentColor" strokeWidth="2.4" />
                   </svg>
-                  <span className="city-select__value">{deliveryAddress?.label ?? 'Lisää osoite'}</span>
+                  <span className="city-select__value">{deliveryAddress?.label ?? 'Lisää toimitusosoite'}</span>
                   <svg className="city-select__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                     <path
                       d="m6 8 4 4 4-4"
@@ -247,13 +247,13 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
                 </span>
                 <span className="header-address-pill__text">
                   {/* Sama sanoitus kuin puhelimella (käyttäjän pyyntö 18.11.2026). */}
-                  <span className="header-address-pill__label">{deliveryAddress ? 'Tuodaan heti' : 'Toimitusosoite'}</span>
+                  <span className="header-address-pill__label">Tuodaan heti</span>
                   <span className="header-address-pill__value">
                     {deliveryAddress
                       ? // Työpöydällä katu ja kaupunki ilman postinumeroa, esim. "Metsurintie 27 A 7, Kuopio"
                         // (käyttäjän pyyntö 6.12.2026); postinumeron kanssa ei mahtunut hakukentän viereen.
                         formatDisplayAddress(deliveryAddress.full)?.replace(/,?\s*\d{5}\s+/, ', ') || deliveryAddress.label
-                      : 'Lisää osoite'}
+                      : 'Lisää toimitusosoite'}
                   </span>
                 </span>
                 <svg className="header-address-pill__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">

@@ -541,7 +541,7 @@
 }
 
 .tracking__bids .bid-panel__head h3 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.02rem;
   font-weight: 700;
 }
@@ -862,7 +862,7 @@
 }
 
 .bid-panel--fresh .bid-panel__offer-text strong {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.05rem;
   font-weight: 700;
 }
@@ -977,7 +977,7 @@
   width: 4.2ch;
   border: none;
   background: none;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.35rem;
   font-weight: 700;
   text-align: right;
@@ -985,7 +985,7 @@
 }
 
 :is(.tracking, .order-radar) .bid-panel--fresh .bid-stepper__value span {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--delivo-black);
@@ -1232,7 +1232,7 @@
 }
 
 .tracking__eta strong {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 2.4rem;
   font-weight: 800;
   line-height: 1;
@@ -1247,7 +1247,7 @@
 
 .tracking--clean .tracking__headline {
   margin: 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.3rem;
   font-weight: 700;
   text-align: left;
@@ -1401,7 +1401,7 @@
 }
 
 .tracking__ring-row .order-countdown-ring__number {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 2.6rem;
   font-weight: 800;
   text-shadow: 0 1px 0 #fff, 0 2px 4px rgba(20, 21, 15, 0.12);
@@ -1525,7 +1525,7 @@
 
 .bid-radar__title {
   margin: 4px 0 0;
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.5rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -1784,7 +1784,7 @@
 }
 
 .tracking .tracking__total span:last-child {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.15rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -2039,7 +2039,7 @@
 
 :is(.tracking, .order-radar) .bid-panel--fresh .bid-offer-apple .bid-stepper__value input,
 :is(.tracking, .order-radar) .bid-panel--fresh .bid-offer-apple .bid-stepper__value span {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.5rem !important;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -2078,7 +2078,7 @@
    oranssilla pisteellä, oranssi €-merkki, ohut oranssi haarukkapalkki ja
    Tarjoa-napissa oranssi pisara. */
 :is(.tracking, .order-radar) .bid-panel--fresh .bid-offer-apple .bid-panel__offer-head strong {
-  font-family: 'Poppins', var(--font-display) !important;
+  font-family: var(--font-body) !important;
   font-size: 1rem !important;
   font-weight: 700;
   letter-spacing: -0.01em;

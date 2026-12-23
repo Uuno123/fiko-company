@@ -1960,7 +1960,7 @@
 .restaurant-mhead__name,
 .featured-items__title,
 .menu-section__title {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   letter-spacing: -0.02em;
 }
 
@@ -2333,7 +2333,7 @@
 
   .restaurant-mhead__name {
     margin: 10px 0 0;
-    font-family: 'Poppins', var(--font-display);
+    font-family: var(--font-body);
     font-size: 27px;
     font-weight: 700;
     line-height: 31px;
@@ -2426,4 +2426,10 @@
   .featured-items {
     padding-top: 14px;
   }
+}
+
+/* Arvosana ei ole enää painike (käyttäjä 23.12.2026). */
+html body .restaurant-mhead__rating {
+  cursor: default !important;
+  pointer-events: none;
 }

@@ -435,7 +435,7 @@ button.location-modal__option:hover {
 }
 
 .location-modal__title {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 36px;
@@ -884,7 +884,7 @@ html body .location-modal__actions--v2 {
 /* Osoiteikkuna samoilla fonteilla kuin kortit (käyttäjä 23.12.2026):
    otsikko ja nimirivit Bricolage, pienet harmaat selitteet DM Sans 500. */
 html body .location-modal .location-modal__title {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 700 !important;
   letter-spacing: -0.02em !important;
 }
@@ -895,7 +895,7 @@ html body .location-modal .location-modal__pick,
 html body .location-modal .location-modal__fake-field span,
 html body .location-modal .location-modal__field input,
 html body .location-modal .location-modal__results strong {
-  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-family: var(--font-body) !important;
   font-weight: 600 !important;
   letter-spacing: -0.005em;
 }

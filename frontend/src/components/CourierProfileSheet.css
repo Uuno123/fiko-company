@@ -241,7 +241,7 @@
 }
 
 .courier-profile__head h2 {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.35rem;
   font-weight: 700;
 }
@@ -309,7 +309,7 @@
 }
 
 .courier-profile__footer strong {
-  font-family: 'Poppins', var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.3rem;
   font-weight: 700;
   color: var(--delivo-black);
