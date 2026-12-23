@@ -19,7 +19,8 @@ import { restaurantThumb } from '../lib/brandLogos.js'
 // flatUntilScroll: ei varjoa ennen kuin sivua vieritetään (hakutulokset).
 // cartAlways: ostoskorinappi näkyy myös tyhjänä (vie ostoskorisivulle).
 // onMenu: hamburger logon vasemmalla puolella puhelimella (etusivu 8.11.2026).
-function Header({ search, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, onMenu }) {
+// orderMode + onOrderModeChange: Toimitus/Nouto-valinta työpöydän hakukentässä (etusivu, 23.12.2026).
+function Header({ search, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, onMenu, orderMode, onOrderModeChange }) {
   const location = useLocation()
   const navigate = useNavigate()
   const deliveryAddress = useDeliveryAddress()
@@ -269,6 +270,25 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
             <div className={`search-field-bar${showAddress ? " search-field-bar--combo" : ""}`} onClick={() => searchInputRef.current?.focus()}>
               {/* Uusi header (käyttäjä 23.12.2026, Uber-tyyli): osoite ja haku
                   samassa isossa kentässä keskellä. Vain työpöydällä (Header.css). */}
+              {showAddress && onOrderModeChange && (
+                <span className="hdr-combo__mode" role="radiogroup" aria-label="Tilaustapa" onClick={(e) => e.stopPropagation()}>
+                  {[
+                    ["delivery", "Toimitus"],
+                    ["pickup", "Nouto"],
+                  ].map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={orderMode === value}
+                      className={`hdr-combo__mode-opt${orderMode === value ? " is-active" : ""}`}
+                      onClick={() => onOrderModeChange(value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </span>
+              )}
               {showAddress && (
                 <>
                   <button
