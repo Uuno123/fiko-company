@@ -720,7 +720,7 @@ html body .hf-banner__title {
 
 /* Kortti mallikuvan mukaan (käyttäjä 23.12.2026). */
 .hf-card__name {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .hf-card__rating {
@@ -834,5 +834,382 @@ html body .hf-banner__title {
 @media (hover: hover) {
   .hf-all__more:hover {
     background: #e8e8e6;
+  }
+}
+
+/* Bannerit ensimmäisen ravintolarivin alla kaikilla leveyksillä
+   (käyttäjä 23.12.2026: kategoriat ylimmäksi, banneri rivien väliin). */
+.hf-banners--after {
+  display: block;
+}
+
+/* 2. Bannerin tummennus alhaalta: rgba(0,0,0,.8) -> läpinäkyvä, alin 65 % (käyttäjä 23.12.2026). */
+html body .hf-banner .hf-banner__shade {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.8) 0%, rgb(0 0 0 / 0) 65%);
+}
+
+/* Ilmainen toimitus korostettuna (käyttäjä 23.12.2026). */
+.hf-card__meta .hf-card__free {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+/* "Sinä päätät toimituksen hinnan" -esimerkki (käyttäjä 23.12.2026): yksi harmaa
+   kortti, kolme kuljettajariviä, ei ikoneita eikä liukuvärejä. */
+.hf-price__card {
+  box-sizing: border-box;
+  max-height: 220px;
+  padding: 12px 16px 12px;
+  overflow: hidden;
+  border-radius: var(--hf-radius);
+  background: #f4f4f4;
+}
+
+.hf-price__label {
+  margin: 0 0 4px;
+  color: var(--hf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.hf-price__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hf-price__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+}
+
+.hf-price__avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #dcdcdc;
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hf-price__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hf-price__who {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hf-price__name {
+  color: #1a1a1a;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hf-price__time {
+  color: var(--hf-muted);
+  font-size: 14px;
+}
+
+.hf-price__time::before {
+  content: "· ";
+}
+
+.hf-price__amount {
+  flex-shrink: 0;
+  color: #1a1a1a;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hf-price__link {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1a1a1a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Aktiiviset kuljettajat (käyttäjä 23.12.2026): kuvat vaakarivissä, nimet alla,
+   ja tila yhdellä rivillä. Vihreä piste = ajossa nyt. */
+.hf-couriers__list {
+  display: flex;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--hf-gutter));
+  padding: 0 var(--hf-gutter);
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.hf-couriers__list::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-couriers__item {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 56px;
+}
+
+.hf-couriers__avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #f4f4f4;
+  color: #1a1a1a;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.hf-couriers__name {
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hf-couriers__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: var(--hf-muted);
+  font-size: 14px;
+}
+
+.hf-couriers__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+
+/* Ilmainen toimitus vihreällä, ei mustalla (käyttäjä 23.12.2026). */
+.hf-card__meta .hf-card__free {
+  color: #1f8a4c;
+}
+
+/* Ei vihreää (käyttäjä 23.12.2026): ilmainen toimitus tarjousten punaisella,
+   kuljettajarivin tilapiste pois. */
+.hf-card__meta .hf-card__free {
+  color: var(--hf-red);
+}
+
+.hf-couriers__dot {
+  display: none;
+}
+
+/* Kuljettajat ja hinnat (käyttäjä 23.12.2026): pienet vaakakortit, 150 px,
+   valkoinen, ohut reunus, sama pyöristys kuin ravintolakorteissa. */
+.hf-row--couriers .hf-row__track > .hf-courier {
+  flex: 0 0 150px;
+  width: 150px;
+}
+
+.hf-courier {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: var(--hf-radius);
+  background: #fff;
+  color: #1a1a1a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hf-courier:active {
+  background: #fafafa;
+}
+
+.hf-courier__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.hf-courier__photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f4f4f4;
+}
+
+.hf-courier__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hf-courier__price {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hf-courier__meta {
+  color: var(--hf-muted);
+  font-size: 13px;
+}
+
+/* Kuljettajan profiili alhaalta. */
+.hf-courier-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 4px 8px;
+  text-align: center;
+}
+
+.hf-courier-sheet__photo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hf-courier-sheet h2 {
+  margin: 12px 0 2px;
+  color: #1a1a1a;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.hf-courier-sheet__meta {
+  margin: 0;
+  color: var(--hf-muted);
+  font-size: 14px;
+}
+
+.hf-courier-sheet__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0;
+}
+
+.hf-courier-sheet__facts div {
+  padding: 12px;
+  border-radius: var(--hf-radius);
+  background: #f4f4f4;
+}
+
+.hf-courier-sheet__facts dt {
+  color: var(--hf-muted);
+  font-size: 13px;
+}
+
+.hf-courier-sheet__facts dd {
+  margin: 2px 0 0;
+  color: #1a1a1a;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hf-courier-sheet__choose {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Nuolinappi samannäköiseksi kuin muiden osioiden linkkinuoli. */
+button.hf-row__all {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Kiinnittyvä kategoriapalkki Kaikki ravintolat -listan yläosassa
+   (käyttäjä 23.12.2026): pienet harmaat pillerit kuvakkeen kanssa. */
+.hf-stickycats {
+  position: sticky;
+  z-index: 20;
+  margin: 0 calc(-1 * var(--hf-gutter)) 16px;
+  padding: 10px 0;
+  background: #fff;
+  border-bottom: 1px solid #efefef;
+}
+
+.hf-stickycats__track {
+  display: flex;
+  gap: 8px;
+  padding: 0 var(--hf-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hf-stickycats__track::-webkit-scrollbar {
+  display: none;
+}
+
+.hf-stickycats__pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: #f3f3f2;
+  color: #1a1a1a;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hf-stickycats__pill img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (min-width: 781px) {
+  .hf-stickycats {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .hf-stickycats__track {
+    padding: 0;
   }
 }

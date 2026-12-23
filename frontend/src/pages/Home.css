@@ -7625,3 +7625,519 @@ html body .page--home .home-cats .home-cat-tile__art img {
   box-shadow: none !important;
   filter: none !important;
 }
+
+/* Sijaintineula aina näkyvissä puhelimen osoiterivillä (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    display: inline-block !important;
+    flex-shrink: 0;
+    width: 16px !important;
+    height: 16px;
+    margin-right: 0 !important;
+    opacity: 1 !important;
+    color: var(--delivo-black, #111) !important;
+  }
+}
+
+/* UUSI HEADER puhelimella (käyttäjä 23.12.2026): osoite omalla rivillään ja
+   iso hakukenttä sen alla; suurennuslasi-ikoni pois. */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top .home-search-sticky {
+    display: block !important;
+    margin: 10px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--home .home-sticky-top .home-search-sticky .home-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 6px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f3f3 !important;
+  }
+
+  html body .page--home .home-sticky-top .home-search-sticky .home-search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    color: #111;
+  }
+
+  html body .page--home .home-mobile-actions .home-mobile-icon[aria-label="Hae"] {
+    display: none !important;
+  }
+}
+
+/* Ilman sivupalkkia (käyttäjä 23.12.2026): sisältö koko leveydelle, reunat
+   samassa linjassa headerin logon ja napin kanssa. */
+@media (min-width: 781px) {
+  html body .page.page--home .home-content {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+  }
+
+  html body .page.page--home .site-footer {
+    margin-left: 0 !important;
+  }
+}
+
+/* "Tuodaan heti" -otsikko pois osoitteen yläpuolelta (käyttäjä 23.12.2026). */
+html body .home-address .home-address__label {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PUHELIMEN HEADER Woltin tapaan (käyttäjän mallikuva 23.12.2026):
+   rivi 1: ☰ + logo, oikealla pyöreät harmaat napit (haku, tili, kori);
+   rivi 2: sijaintineula vaaleassa ympyrässä + osoite + nuoli.
+   Iso hakukenttä, Kirjaudu-teksti ja osoiterivin ikonit pois.
+   ========================================================================== */
+.hm-actions {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  html body .page--home .site-header .hm-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hm-btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ececec;
+    color: #111;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .hm-btn:active {
+    background: #dedede;
+  }
+
+  .hm-btn--avatar {
+    background: #fbe3e4;
+    color: #c41d26;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .hm-btn__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    place-items: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* Vanhat yläpalkin osat pois puhelimella. */
+  html body .page--home .site-header :is(.site-header__auth, .auth-login-btn, .account-menu, .cart-menu, .header-order-slot) {
+    display: none !important;
+  }
+
+  html body .page--home .home-mobile-actions,
+  html body .page--home .home-sticky-top .home-search-sticky {
+    display: none !important;
+  }
+
+  /* Osoite: neula vaaleassa ympyrässä. */
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    box-sizing: border-box;
+    width: 40px !important;
+    height: 40px;
+    margin-right: 12px !important;
+    padding: 11px;
+    border-radius: 50%;
+    background: #fbe3e4;
+    color: #d9222b !important;
+  }
+
+  html body .page--home .home-address .home-address__value {
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--home .home-address .home-address__value > span {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: #111 !important;
+  }
+}
+
+/* Punaiset sävyt pois neulasta ja nimikirjaimista (käyttäjä 23.12.2026):
+   samat harmaat ympyrät kuin muissa napeissa, musta ikoni. */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    background: #ececec !important;
+    color: #111 !important;
+  }
+
+  html body .page--home .site-header .hm-btn--avatar {
+    background: #ececec;
+    color: #111;
+  }
+}
+
+/* Osoite lähemmäs neulaa (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    margin-right: 2px !important;
+  }
+}
+
+/* Osoite pienemmäksi ja Toimitus/Nouto-valinta oikeaan reunaan (käyttäjä 23.12.2026). */
+.hm-mode {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  html body .page--home .home-address .home-address__value > span {
+    font-size: 14.5px !important;
+  }
+
+  html body .page--home .home-sticky-top .home-mobile-top {
+    align-items: center;
+    gap: 10px;
+  }
+
+  html body .page--home .home-mobile-top .home-address {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  html body .page--home .home-mobile-top .home-address__value > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  html body .page--home .home-mobile-top .hm-mode {
+    display: flex;
+    flex-shrink: 0;
+    padding: 3px;
+    border-radius: 999px;
+    background: #ececec;
+  }
+
+  .hm-mode__opt {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #6b6b6b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hm-mode__opt.is-active {
+    background: #fff;
+    color: #111;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+}
+
+/* Toimitus/Nouto yhtenä nappina. */
+@media (max-width: 780px) {
+  html body .page--home .home-mobile-top .hm-mode {
+    align-items: center;
+    gap: 4px;
+    height: 36px;
+    padding: 0 12px 0 14px;
+    border: 0;
+    color: #111;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  html body .page--home .home-mobile-top .hm-mode:active {
+    background: #dedede;
+  }
+}
+
+/* Toimitus/Nouto-valintapaneeli (käyttäjä 23.12.2026). */
+.mode-sheet {
+  padding: 4px 4px 8px;
+}
+
+.mode-sheet h2 {
+  margin: 0 0 12px;
+  color: #111;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.mode-sheet__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.mode-sheet__opt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid #eee;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mode-sheet__opt:last-child {
+  border-bottom: 0;
+}
+
+.mode-sheet__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mode-sheet__label {
+  color: #111;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.mode-sheet__note {
+  color: #6b6b6b;
+  font-size: 14px;
+}
+
+.mode-sheet__radio {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #c8c8c8;
+  border-radius: 50%;
+}
+
+.mode-sheet__opt.is-active .mode-sheet__radio {
+  border: 7px solid #111;
+}
+
+/* Profiilinappi täysin mustaksi, valkoinen nimikirjain tai ikoni (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .site-header .hm-btn:is(.hm-btn--avatar, [aria-label="Kirjaudu"]) {
+    background: #111;
+    color: #fff;
+  }
+}
+
+/* Kiinnitetty (vieritetty) osoiterivi samanlaiseksi kuin ylhäällä
+   (käyttäjä 23.12.2026): ei "Tuodaan heti" -tekstiä, neula aina näkyvissä. */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top.is-stuck .home-address .home-address__label {
+    display: none !important;
+  }
+
+  html body .page--home .home-sticky-top.is-stuck .home-address__stuck-pin,
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    display: inline-block !important;
+    width: 40px !important;
+    height: 40px !important;
+    opacity: 1 !important;
+    margin-right: 2px !important;
+  }
+
+  html body .page--home .home-sticky-top.is-stuck .home-address .home-address__value,
+  html body .page--home .home-sticky-top.is-stuck .home-address .home-address__value > span {
+    font-size: 14.5px !important;
+  }
+}
+
+/* Kategoriat näkyviin myös tietokoneella sivupalkin poistuttua (käyttäjä 23.12.2026). */
+@media (min-width: 781px) {
+  html body .page.page--home .home-cats-wrap:not([hidden]) {
+    display: block !important;
+    margin: 0 0 8px;
+  }
+}
+
+/* Kirjautumattoman käyttäjäikoni harmaaksi kuten muut napit (käyttäjä 23.12.2026).
+   Kirjautuneen nimikirjaimet pysyvät mustassa ympyrässä. */
+@media (max-width: 780px) {
+  html body .page--home .site-header .hm-btn[aria-label="Kirjaudu"] {
+    background: #ececec;
+    color: #111;
+  }
+}
+
+/* ==========================================================================
+   Etusivun 6 korjausta (käyttäjä 23.12.2026). Varmuuskopio ennen muutoksia:
+   scratchpad/backup-before-6fixes.
+   ========================================================================== */
+
+/* 1. Hintalupaus osoiterivin alla: yksi tiivis rivi, enintään 44 px. */
+.hm-price-note {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  html body .page--home .hm-price-note {
+    display: block;
+    box-sizing: border-box;
+    max-height: 44px;
+    margin: 0;
+    padding: 12px 16px 0;
+    overflow: hidden;
+    color: #6b6b6b;
+    font-size: 13.5px;
+    line-height: 20px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .hm-price-note__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #111;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+}
+
+.how-sheet {
+  padding: 4px 4px 8px;
+}
+
+.how-sheet h2 {
+  margin: 0 0 14px;
+  color: #111;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.how-sheet__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding-left: 20px;
+  color: #6b6b6b;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.how-sheet__steps strong {
+  display: block;
+  color: #111;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.how-sheet__ok {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 4. Kategoriarivi: noin 5,5 ruutua näkyvissä, seuraava pilkistää. */
+@media (max-width: 780px) {
+  html body .page--home .home-cats .home-cat-tile {
+    width: calc((100vw - 16px - 5 * 14px) / 5.5) !important;
+    min-width: calc((100vw - 16px - 5 * 14px) / 5.5) !important;
+    flex-basis: calc((100vw - 16px - 5 * 14px) / 5.5) !important;
+  }
+}
+
+/* 5. 40 px kategoriarivin ja seuraavan otsikon väliin (mitattu: oli 23 px). */
+@media (max-width: 780px) {
+  html body .page--home .home-cats-wrap {
+    margin-bottom: 15px !important;
+  }
+}
+
+/* Hintarivi: linkki ei saa katketa (rivitys sallittu, enintään 2 riviä = 44 px),
+   ja väli osoiteriviin pienemmäksi. */
+@media (max-width: 780px) {
+  html body .page--home .hm-price-note {
+    margin: -8px 0 6px;
+    padding: 0 16px;
+    font-size: 13px;
+    white-space: normal;
+    text-overflow: clip;
+  }
+}
+
+/* Hintarivi: samaan linjaan logon ja otsikoiden kanssa, tummempi ja isompi,
+   12 px yläpuolelle ja 16 px kategoriakuvakkeisiin (käyttäjä 23.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .hm-price-note {
+    max-height: none;
+    margin: 0;
+    padding: 12px 16px 16px;
+    color: #1a1a1a;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 21px;
+  }
+}
+
+/* Mitattu korjaus: sivun reunus tulee jo säiliöstä (16 px), ja säiliön 20 px
+   väli kumotaan, jotta yläpuolelle jää tasan 12 px ja kuvakkeisiin 16 px. */
+@media (max-width: 780px) {
+  html body .page--home .hm-price-note {
+    margin-top: -20px;
+    padding: 12px 0 12px;
+  }
+}
+
+/* 20 px headerin viivasta kategoriariviin hintarivin poistuttua (mitattu: oli 4 px). */
+@media (max-width: 780px) {
+  html body .page--home .home-cats-wrap {
+    margin-top: -2px !important;
+  }
+}
+
+/* Footer samaan linjaan sisällön kanssa työpöydällä (40 px). */
+@media (min-width: 781px) {
+  html body .page.page--home .site-footer__inner {
+    padding-left: 40px !important;
+    padding-right: 40px !important;
+  }
+}

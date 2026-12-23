@@ -100,7 +100,7 @@ function CategoryPage() {
       {/* Työpöydällä sama header kuin etusivulla (logo, osoite, haku, tili, kori).
           Mobiilissa kevyt topbar - CSS näyttää oikean, sama tapa kuin SearchResults.jsx:ssä. */}
       <MainHeader
-        search={{ value: searchValue, onChange: setSearchValue, placeholder: 'Hae ravintoloita...' }}
+        search={{ value: searchValue, onChange: setSearchValue, placeholder: 'Hae Bidropista...' }}
       />
 
       {/* Puhelimen yläpalkki (käyttäjän pyyntö 29.10.2026: siistimpi, ei tilin

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone, User } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import SearchStart from '../components/SearchStart.jsx'
@@ -40,6 +40,7 @@ import {
 import { useFavorites } from '../lib/useFavorites.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { ORDER_MODES, getOrderMode, saveOrderMode } from '../lib/orderMode.js'
 import {
   isInServiceArea,
   openAddressPicker,
@@ -145,12 +146,13 @@ const AD_BANNERS = [
     description: 'Korealaista katuruokaa · 15–25 min',
     sponsored: true,
   },
+  // Hesburgerin banneri poistettu ja tilalle Maido (käyttäjä 23.12.2026).
   {
-    id: 'hesburger',
-    image: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd',
-    alt: 'Hesburger',
-    title: 'Hesburger',
-    description: 'Burgerit ja ateriat · 15–25 min',
+    id: 'maido',
+    image: 'https://imageproxy.wolt.com/assets/6968c27738b41bac5ad3f942',
+    alt: 'Maido Restaurant',
+    title: 'Maido',
+    description: 'Sushia ja japanilaista · 20–30 min',
     sponsored: true,
   },
 ]
@@ -192,7 +194,7 @@ const PROMO_ITEMS = [
 
 // Hakupalkissa yksi selkeä teksti (käyttäjän pyyntö 4.11.2026, aiemmin
 // vaihtuva vihje).
-const SEARCH_PLACEHOLDER = 'Hae ravintoloita ja ruokia'
+const SEARCH_PLACEHOLDER = 'Hae Bidropista'
 
 // Tasainen mutta sekoitettu järjestys "Kokeile jotain uutta" -riville.
 function nameHash(name) {
@@ -268,6 +270,10 @@ const SHOW_HOME_CONTENT = false
 // KOKEILU 3.11.2026 (käyttäjän pyyntö): kategoriakuvakkeet pois etusivulta.
 // Takaisin: SHOW_HOME_CATEGORIES = true.
 const SHOW_HOME_CATEGORIES = true
+
+// Työpöydän vasen sivupalkki (Koti, Selaa kaikkia, kategoriat). Poistettu
+// käyttäjän pyynnöstä 23.12.2026 uuden headerin myötä. Takaisin: true.
+const SHOW_HOME_SIDEBAR = false
 // Uusi flätti kuvakesarja (käyttäjän pyyntö 11.12.2026): aluksi vain pizza,
 // lisää kategorioita sitä mukaa kun kuvakkeita tulee.
 // Kategorioiden määrä etusivulla ja haun kategorialistassa.
@@ -353,6 +359,12 @@ function Home() {
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   const deliveryAddress = useDeliveryAddress()
   const { customer, isAuthenticated } = useAuth()
+  // Nimikirjaimet puhelimen headerin tilinappiin (sama logiikka kuin AccountMenu).
+  const customerInitials = (() => {
+    const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    return (parts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
+  })()
   // Kirjautuneen tiliin tallennettu osoite toimitusosoitteeksi, jos selaimessa
   // ei vielä ole osoitetta (esim. kirjautuminen ensikäynnin näkymästä).
   useEffect(() => {
@@ -372,6 +384,10 @@ function Home() {
   // Muilta sivuilta tultaessa (puhelimen hakukuvake, 11.12.2026) koko ruudun
   // haku aukeaa suoraan: navigate('/', { state: { openSearch: true } }).
   const location = useLocation()
+  // Toimitus/Nouto-valinta osoiterivillä (käyttäjä 23.12.2026); kassa muistaa saman.
+  const [orderMode, setOrderMode] = useState(getOrderMode)
+  const [modeSheetOpen, setModeSheetOpen] = useState(false)
+  const [howSheetOpen, setHowSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(() => Boolean(location.state?.openSearch))
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
   // "Avaa sovellus" -napin paneeli (käyttäjän pyyntö 3.11.2026).
@@ -813,7 +829,7 @@ function Home() {
       )}
 
       <Header
-        search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae ravintoloita...' }}
+        search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae Bidropista...' }}
         showAddress
         // Ostoskori aina näkyvissä kirjautuneelle (käyttäjän pyyntö 3.11.2026).
         // Kirjautumattomalle vain, kun korissa on tuotteita.
@@ -825,6 +841,26 @@ function Home() {
         onMenu={() => setMenuOpen(true)}
         actions={
           <>
+            {/* Puhelimen headerin pyöreät napit Woltin tapaan (käyttäjän mallikuva
+                23.12.2026): haku, tili ja ostoskori. Vain puhelimella (Home.css). */}
+            <div className="hm-actions">
+              <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
+                <Search size={19} strokeWidth={2.3} aria-hidden="true" />
+              </button>
+              {isAuthenticated ? (
+                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
+                  {customerInitials}
+                </Link>
+              ) : (
+                <Link to="/login" state={{ from: '/ravintolat' }} className="hm-btn" aria-label="Kirjaudu">
+                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
+                </Link>
+              )}
+              <Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+                <CartIcon size={19} />
+                {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
+              </Link>
+            </div>
             <button
               type="button"
               className="home-header-search"
@@ -858,7 +894,7 @@ function Home() {
           sivun suora lapsi eikä .home-contentin sisällä, jotta sticky pysyy koko sivun. */}
 
       {/* Työpöydän navigaatiosivupalkki (6.11.2026), puhelimella piilossa. */}
-      <HomeSidebar />
+      {SHOW_HOME_SIDEBAR && <HomeSidebar />}
       <main className="home-content">
         <div className="home-main">
           {menuOpen && <MobileMenu
@@ -866,6 +902,38 @@ function Home() {
               onOpenApp={() => setAppSheetOpen(true)}
               onOpenSearch={() => (window.matchMedia('(min-width: 781px)').matches ? setDesktopSearchOpen(true) : setSearchOpen(true))}
             />}
+
+          {modeSheetOpen && (
+            <BottomSheet compact onClose={() => setModeSheetOpen(false)} labelledBy="mode-sheet-title">
+              {(close) => (
+                <div className="mode-sheet">
+                  <h2 id="mode-sheet-title">Miten haluat tilata?</h2>
+                  <div className="mode-sheet__list" role="radiogroup" aria-labelledby="mode-sheet-title">
+                    {ORDER_MODES.map((mode) => (
+                      <button
+                        key={mode.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={orderMode === mode.value}
+                        className={`mode-sheet__opt${orderMode === mode.value ? " is-active" : ""}`}
+                        onClick={() => {
+                          setOrderMode(mode.value)
+                          saveOrderMode(mode.value)
+                          close()
+                        }}
+                      >
+                        <span className="mode-sheet__text">
+                          <span className="mode-sheet__label">{mode.label}</span>
+                          <span className="mode-sheet__note">{mode.note}</span>
+                        </span>
+                        <span className="mode-sheet__radio" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </BottomSheet>
+          )}
 
           {appSheetOpen && (
             <BottomSheet compact onClose={() => setAppSheetOpen(false)} labelledBy="app-sheet-title">
@@ -919,6 +987,18 @@ function Home() {
                 </span>
                 <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
               </span>
+            </button>
+            {/* Toimitus/Nouto osoiterivin oikeassa reunassa (käyttäjä 23.12.2026). */}
+            {/* Yksi nappi: näkyy valittu tapa, painallus avaa alhaalta valintapaneelin (käyttäjä 23.12.2026). */}
+            <button
+              type="button"
+              className="hm-mode"
+              aria-label={`Tilaustapa: ${orderMode === "pickup" ? "Nouto" : "Toimitus"}. Vaihda`}
+              aria-haspopup="dialog"
+              onClick={() => setModeSheetOpen(true)}
+            >
+              {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
+              <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
             </button>
             {/* Haku, ilmoitukset ja ostoskori osoitteen oikealla (mallikuva 8.11.2026).
                 Kellon piste näkyy, kun tilaus on käynnissä (Home.css :has). */}
@@ -989,6 +1069,26 @@ function Home() {
           </div>
           </div>
 
+          {/* Hintalupaus osoiterivin alla (käyttäjä 23.12.2026): yksi tiivis rivi,
+              ei korttia eikä ikonia. Linkki avaa lyhyen ohjeen alhaalta. */}
+          {/* Rivi poistettu 23.12.2026: tilalla HomeFeedin "Sinä päätät toimituksen hinnan" -osio. */}
+
+          {howSheetOpen && (
+            <BottomSheet compact onClose={() => setHowSheetOpen(false)} labelledBy="how-sheet-title">
+              {(close) => (
+                <div className="how-sheet">
+                  <h2 id="how-sheet-title">Näin toimitushinta sovitaan</h2>
+                  <ol className="how-sheet__steps">
+                    <li><strong>Tee tilaus</strong> Valitse ruoat ja lähetä tilaus normaalisti.</li>
+                    <li><strong>Kuljettajat tarjoavat</strong> Lähellä olevat kuljettajat ehdottavat hintaa, 1,99–7,99 €.</li>
+                    <li><strong>Sinä päätät</strong> Hyväksy tarjous tai ehdota omaa hintaa.</li>
+                  </ol>
+                  <button type="button" className="how-sheet__ok" onClick={close}>Selvä</button>
+                </div>
+              )}
+            </BottomSheet>
+          )}
+
           {/* Suodatinpainikkeen valintasivu (käyttäjän pyyntö 7.11.2026): valmiit
               ehdotukset (pikavalinnat ja kategoriat), joista valinta tekee haun. */}
           {browseOpen && (
@@ -1046,7 +1146,8 @@ function Home() {
               banners={AD_BANNERS}
               showBanners={activeCategory === ALL}
               showHero={false}
-              bannersFirst
+              bannersAfterFirstRow
+          showActiveCouriers
               allRestaurants={allRowRestaurants}
               favoriteIds={favoriteIds}
               onToggleFavorite={toggleFavorite}
@@ -1339,7 +1440,8 @@ function Home() {
         </div>
       </main>
 
-      {SHOW_HOME_CONTENT && <Footer />}
+      {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
+      <Footer />
     </div>
   )
 }
