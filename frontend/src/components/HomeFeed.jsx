@@ -59,12 +59,19 @@ function useScroller() {
 }
 
 // arrowScrolls: ei Näytä kaikki -sivua; puhelimen nuolinappi vierittää riviä.
-function FeedRow({ title, seeAllTo, variant, arrowScrolls = false, children }) {
+function FeedRow({ title, subtitle, seeAllTo, variant, arrowScrolls = false, children }) {
   const scroller = useScroller()
   return (
     <section className={`hf-row${variant ? ` hf-row--${variant}` : ''}`} aria-label={title}>
       <div className="hf-row__head">
-        <h2 className="hf-row__title">{title}</h2>
+        {subtitle ? (
+          <div className="hf-row__titles">
+            <h2 className="hf-row__title">{title}</h2>
+            <p className="hf-row__sub">{subtitle}</p>
+          </div>
+        ) : (
+          <h2 className="hf-row__title">{title}</h2>
+        )}
         <div className="hf-row__actions">
           {seeAllTo && (
             <Link to={seeAllTo} className="hf-row__all" aria-label={`Näytä kaikki: ${title}`}>
@@ -321,24 +328,26 @@ function allSortsFor(pickup, origin) {
 // ENNEN JULKAISUA vaihdettava oikeaan tietoon tai osio piilotettava: keksityt
 // tiedot olisivat kuluttajalain kannalta harhaanjohtavia.
 const DEMO_COURIERS = [
-  { name: 'Mikko', photo: '/demo-couriers/mikko.jpg', price: '2,90 €', rating: '4,9', vehicle: 'Pyörä', deliveries: 412, since: '2025' },
-  { name: 'Sara', photo: '/demo-couriers/sara.jpg', price: '3,40 €', rating: '4,8', vehicle: 'Auto', deliveries: 268, since: '2026' },
-  { name: 'Ville', photo: '/demo-couriers/ville.jpg', price: '2,50 €', rating: '4,7', vehicle: 'Mopo', deliveries: 157, since: '2026' },
-  { name: 'Aino', photo: '/demo-couriers/aino.jpg', price: '3,90 €', rating: '5,0', vehicle: 'Auto', deliveries: 89, since: '2026' },
-  { name: 'Jere', photo: '/demo-couriers/jere.jpg', price: '2,20 €', rating: '4,6', vehicle: 'Pyörä', deliveries: 334, since: '2025' },
-  { name: 'Emma', photo: '/demo-couriers/emma.jpg', price: '3,20 €', rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
+  { name: 'Mikko', reviews: 128, photo: '/demo-couriers/mikko.jpg', price: '2,90 €', rating: '4,9', vehicle: 'Pyörä', deliveries: 412, since: '2025' },
+  { name: 'Sara', reviews: 96, photo: '/demo-couriers/sara.jpg', price: '3,40 €', rating: '4,8', vehicle: 'Auto', deliveries: 268, since: '2026' },
+  { name: 'Ville', reviews: 54, photo: '/demo-couriers/ville.jpg', price: '2,50 €', rating: '4,7', vehicle: 'Mopo', deliveries: 157, since: '2026' },
+  { name: 'Aino', reviews: 31, photo: '/demo-couriers/aino.jpg', price: '3,90 €', rating: '5,0', vehicle: 'Auto', deliveries: 89, since: '2026' },
+  { name: 'Jere', reviews: 117, photo: '/demo-couriers/jere.jpg', price: '2,20 €', rating: '4,6', vehicle: 'Pyörä', deliveries: 334, since: '2025' },
+  { name: 'Emma', reviews: 72, photo: '/demo-couriers/emma.jpg', price: '3,20 €', rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
 ]
 
+// Kuljettajat kuvalaatikkoina (käyttäjä 23.12.2026): pyöristetty neliökuva,
+// nimi, hinta ja arvio kuvan päällä alareunassa.
 function CourierCard({ courier, onOpen }) {
   return (
-    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.vehicle}`}>
-      <span className="hf-courier__top">
-        <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" />
+    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.reviews} arvostelua, ${courier.vehicle}`}>
+      <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" />
+      <span className="hf-courier__text">
         <span className="hf-courier__name">{courier.name}</span>
-      </span>
-      <span className="hf-courier__price">alk. {courier.price}</span>
-      <span className="hf-courier__meta">
-        {courier.rating} ★ · {courier.vehicle}
+        <span className="hf-courier__price">alk. {courier.price}</span>
+        <span className="hf-courier__meta">
+          {courier.rating} ★ ({courier.reviews}) · {courier.vehicle}
+        </span>
       </span>
     </button>
   )
@@ -377,7 +386,7 @@ function CouriersRow() {
   const [open, setOpen] = useState(null)
   return (
     <>
-      <FeedRow title="Kuljettajat ja hinnat" variant="couriers" arrowScrolls>
+      <FeedRow title="Kuljettajat ja hinnat" subtitle="Valitse kuljettaja ja hinta itse" variant="couriers" arrowScrolls>
         {DEMO_COURIERS.map((courier) => (
           <CourierCard key={courier.name} courier={courier} onOpen={setOpen} />
         ))}
