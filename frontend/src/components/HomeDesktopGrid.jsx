@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import PromoCarousel from './PromoCarousel.jsx'
 import RestaurantCard from './RestaurantCard.jsx'
+import PosterCard from './PosterCard.jsx'
 import './HomeDesktopGrid.css'
 
 // Työpöydän etusivu Uber Eatsin mallikuvan asettelulla (käyttäjän pyyntö
@@ -11,7 +12,7 @@ import './HomeDesktopGrid.css'
 // leveillä näytöillä (HomeDesktopGrid.css).
 // Otsikkorivi mallikuvan tapaan (10.11.2026): iso otsikko, "Näytä kaikki",
 // nuolet ja neljä korttia rinnakkain vieritettävänä.
-function GridRow({ title, seeAllTo, items, deal, hot, favoriteIds, onToggleFavorite }) {
+function GridRow({ title, seeAllTo, items, deal, hot, posters, favoriteIds, onToggleFavorite }) {
   const scrollRef = useRef(null)
 
   function scroll(direction) {
@@ -22,7 +23,7 @@ function GridRow({ title, seeAllTo, items, deal, hot, favoriteIds, onToggleFavor
 
   return (
     // deal: tarjousosio persikkapaneelina Bidrop-logolla kuten puhelimella.
-    <section className={`hgrid-row${deal ? ' hgrid-row--deal' : ''}${hot ? ' hgrid-row--hot' : ''}`}>
+    <section className={`hgrid-row${deal ? ' hgrid-row--deal' : ''}${hot ? ' hgrid-row--hot' : ''}${posters ? ' hgrid-row--posters' : ''}`}>
       <div className="hgrid-row__head">
         <div className="hgrid-row__title">
           <h2>{title}</h2>
@@ -42,7 +43,9 @@ function GridRow({ title, seeAllTo, items, deal, hot, favoriteIds, onToggleFavor
         </div>
       </div>
       <div className="hgrid-row__scroll" ref={scrollRef}>
-        {items.map((r) => (
+        {items.map((r) => posters ? (
+          <PosterCard key={r.id} restaurant={r} disabled={r.isPlaceholder} />
+        ) : (
           // Sama ravintolakortti kuin puhelimella (käyttäjän pyyntö 10.11.2026).
           <RestaurantCard
             key={r.id}
@@ -86,6 +89,7 @@ export default function HomeDesktopGrid({ groups = [], promoItems = [], favorite
               key={group.key}
               title={group.title}
               deal={group.deal}
+              posters={group.posters}
               hot={group.key === 'deals-row'}
               seeAllTo={group.seeAllTo}
               items={group.items}

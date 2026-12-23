@@ -17,6 +17,9 @@ import './RestaurantCard.css'
 // toimitusmaksu ("Toimitusmaksu alk. 1,99 €").
 // Vanha kortti takaisin: BIDROP_CARD = false.
 const BIDROP_CARD = true
+// Tiivis kortti (käyttäjän speksi 23.12.2026): lyhyt alennuslappu "−30 % valituista"
+// ja aika + hinta samalla rivillä. Vanha takaisin: COMPACT_CARD = false.
+const COMPACT_CARD = true
 
 function RestaurantCard({
   restaurant,
@@ -99,10 +102,12 @@ function RestaurantCard({
         {/* Pyöreä tarra nostoriveillä kuvan päällä; tavallisilla riveillä tarjous
             on kortin alaosassa tietorivin alla (käyttäjän pyyntö 3.11.2026). */}
         {/* Tarjouslappu kuvan vasemmassa yläkulmassa (käyttäjä 22.12.2026). */}
-        {BIDROP_CARD && badge && badgeStyle !== 'sticker' && (
+        {BIDROP_CARD && badge && badgeStyle !== 'sticker' && /\d/.test(String(badge.value)) && (
           <span className="restaurant-card__offer-strip">
             {/* Sama sanamuoto kaikissa (käyttäjä 22.12.2026). */}
-            {`${String(badge.value).replace(/[^0-9]/g, '')}% säästöä valituista tuotteista`}
+            {COMPACT_CARD
+              ? `−${String(badge.value).replace(/[^0-9]/g, '')} % valituista`
+              : `${String(badge.value).replace(/[^0-9]/g, '')}% säästöä valituista tuotteista`}
           </span>
         )}
 
@@ -145,7 +150,20 @@ function RestaurantCard({
         </div>
 
         {/* Toinen rivi: toimitusmaksu · aika (arvio nimen perässä, 22.12.2026). */}
-        {BIDROP_CARD ? (
+        {BIDROP_CARD && COMPACT_CARD ? (
+          (() => {
+            const priceText = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
+            const priceLabel = freeDelivery ? `toimitusmaksu ${formatPrice(0)}` : `toimitusmaksu alkaen ${formatPrice(DELIVERY_BID.minCents)}`
+            const label = [etaRange && `Toimitusaika ${etaRange}`, priceLabel].filter(Boolean).join(', ')
+            return (
+              <div className="restaurant-card__meta restaurant-card__meta--compact" aria-label={label.charAt(0).toUpperCase() + label.slice(1)}>
+                {etaRange && <span aria-hidden="true">{etaRange}</span>}
+                {etaRange && <span className="restaurant-card__compact-sep" aria-hidden="true"> · </span>}
+                <span aria-hidden="true">Toimitusmaksu <span className={freeDelivery ? 'fee-free-red' : undefined}>{priceText}</span></span>
+              </div>
+            )
+          })()
+        ) : BIDROP_CARD ? (
           <div className="restaurant-card__meta restaurant-card__meta--bidrop restaurant-card__meta--rating">
             {freeDelivery ? (
               <span>Toimitusmaksu <span className="fee-free-red">{formatPrice(0)}</span></span>
@@ -167,7 +185,7 @@ function RestaurantCard({
               </span>
             )}
             {/* Toimitusaika takaisin arvion perään (käyttäjä 22.12.2026). */}
-            {etaRange && (
+            {etaRange && !COMPACT_CARD && (
               <span className="restaurant-card__eta-text">{rating != null ? ' · ' : ''}{etaRange}</span>
             )}
           </div>

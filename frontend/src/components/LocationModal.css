@@ -880,3 +880,35 @@ html body .location-modal__actions--v2 {
   color: #7a7c77;
   font-size: 14px;
 }
+
+/* Osoiteikkuna samoilla fonteilla kuin kortit (käyttäjä 23.12.2026):
+   otsikko ja nimirivit Bricolage, pienet harmaat selitteet DM Sans 500. */
+html body .location-modal .location-modal__title {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+html body .location-modal .location-modal__saved-text strong,
+html body .location-modal .location-modal__action-text strong,
+html body .location-modal .location-modal__pick,
+html body .location-modal .location-modal__fake-field span,
+html body .location-modal .location-modal__field input,
+html body .location-modal .location-modal__results strong {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em;
+}
+
+html body .location-modal .location-modal__fake-field span,
+html body .location-modal .location-modal__field input {
+  font-weight: 500 !important;
+}
+
+html body .location-modal .location-modal__saved-text > span,
+html body .location-modal .location-modal__action-text > span,
+html body .location-modal .location-modal__results button span span {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+  color: #5c5e59 !important;
+}

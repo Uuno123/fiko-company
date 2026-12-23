@@ -241,3 +241,87 @@ html body .promo-carousel__slide--banner .promo-carousel__card {
   font-family: 'DM Sans', sans-serif;
   font-size: 12px;
 }
+
+/* Jaettu banneri (käyttäjän malli 23.12.2026). */
+html body .promo-carousel__slide--banner .promo-carousel__card:has(.promo-split) {
+  aspect-ratio: 2.35 / 1;
+  border-radius: 12px !important;
+  background: #000;
+}
+
+.promo-split {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.promo-split__text {
+  display: flex;
+  flex: 0 0 56%;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px 16px 14px;
+  color: #fff;
+}
+
+.promo-split__title {
+  margin: 0;
+  color: #fff;
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.promo-split__title span {
+  display: block;
+}
+
+.promo-split__cta {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.promo-split__media {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.promo-split__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html body .promo-split__title {
+  font-size: 16px;
+}
+
+/* Bannerin tekstit uusilla fonteilla (käyttäjä 23.12.2026). */
+html body .promo-carousel .promo-carousel__title {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+
+html body .promo-carousel .promo-carousel__label {
+  font-family: 'Bricolage Grotesque', 'Poppins', sans-serif !important;
+  font-weight: 600 !important;
+}
+
+html body .promo-carousel .promo-carousel__desc,
+html body .promo-carousel .promo-carousel__sponsored {
+  font-family: 'DM Sans', sans-serif !important;
+  font-weight: 500 !important;
+}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import RestaurantCard from './RestaurantCard.jsx'
+import PosterCard from './PosterCard.jsx'
 import './DealsRow.css'
 
 // Etusivun "Kovimmat tarjoukset" -rivi (käyttäjän pyyntö 24.10.2026): Bidropin
@@ -37,7 +38,7 @@ function DealsRow({
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const timer = setInterval(() => {
       if (pausedRef.current || document.hidden) return
-      const card = scroller.querySelector('.restaurant-card')
+      const card = scroller.querySelector('.restaurant-card, .poster-card')
       if (!card) return
       const gap = parseFloat(getComputedStyle(scroller).columnGap) || 16
       const step = card.getBoundingClientRect().width + gap
@@ -59,9 +60,10 @@ function DealsRow({
   // Kovimmat tarjoukset paneelina (käyttäjän mallikuva 4.11.2026): tarjous
   // pillerinä kortin alaosassa ja leveä nappi paneelin alareunassa.
   const isHot = rowId === 'deals-row'
+  const isPosters = rowId === 'free-delivery-row'
   return (
     <section
-      className={`category-row category-row--deals${rowId === 'deals-row' ? ' category-row--hot' : ''}${rowId === 'free-delivery-row' ? ' category-row--warm' : ''}`}
+      className={isPosters ? 'category-row category-row--posters' : `category-row category-row--deals${rowId === 'deals-row' ? ' category-row--hot' : ''}`}
       aria-labelledby={`${rowId}-title`}
     >
       <div className="category-row__header">
@@ -124,7 +126,9 @@ function DealsRow({
         onFocus={pause}
         onBlur={resume}
       >
-        {items.map((restaurant) => (
+        {items.map((restaurant) => isPosters ? (
+          <PosterCard key={restaurant.id} restaurant={restaurant} disabled={restaurant.isPlaceholder} />
+        ) : (
           <RestaurantCard
             key={restaurant.id}
             restaurant={restaurant}

@@ -54,7 +54,22 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
           // näkyvissä, teksti vasemmalla tummana ilman varjostusta.
           // Valmis bannerikuva reunasta reunaan (käyttäjä 22.12.2026): ei
           // tummennusta eikä sivuston tekstejä, kaikki teksti on kuvassa.
-          const content = item.banner ? (
+          // Jaettu banneri (käyttäjän malli 23.12.2026): vasemmalla värillinen
+          // paneeli otsikolla ja napilla, oikealla kuva.
+          const content = item.split ? (
+            <div className="promo-split" style={{ background: item.panel ?? '#000' }}>
+              <div className="promo-split__text">
+                <h3 className="promo-split__title">
+                  {item.title}
+                  {item.subtitle && <span>{item.subtitle}</span>}
+                </h3>
+                {item.cta && <span className="promo-split__cta">{item.cta}</span>}
+              </div>
+              <div className="promo-split__media" style={{ background: item.mediaBg ?? 'transparent' }}>
+                <img src={item.split} alt={item.alt ?? ''} loading="lazy" style={item.imagePosition ? { objectPosition: item.imagePosition } : undefined} />
+              </div>
+            </div>
+          ) : item.banner ? (
             <img className="promo-carousel__img promo-carousel__img--banner" src={item.banner} alt={item.alt ?? ''} loading="lazy" />
           ) : item.video || item.adImage ? (
             <>
@@ -102,7 +117,7 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
             </>
           )
           return (
-            <div className={`promo-carousel__slide${item.light ? ' promo-carousel__slide--light' : ''}${item.banner ? ' promo-carousel__slide--banner' : ''}`} key={item.id}>
+            <div className={`promo-carousel__slide${item.light ? ' promo-carousel__slide--light' : ''}${item.banner || item.split ? ' promo-carousel__slide--banner' : ''}`} key={item.id}>
               {/* Ilman hrefiä kortti ei ole linkki (mainostetut ravintolat eivät
                   vielä ole palvelussa, käyttäjän pyyntö 10.11.2026). */}
               {!item.href ? (
@@ -116,7 +131,7 @@ export default function PromoCarousel({ items = [], ariaLabel = 'Nostot' }) {
                   {content}
                 </a>
               )}
-              {item.banner && item.sponsored && <span className="promo-carousel__below">Sponsoroitu</span>}
+              {(item.banner || item.split) && item.sponsored && <span className="promo-carousel__below">Sponsoroitu</span>}
             </div>
           )
         })}

@@ -18,6 +18,7 @@ import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
+import { posterFor } from '../components/PosterCard.jsx'
 import DealsCountdown from '../components/DealsCountdown.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import SearchSuggest from '../components/SearchSuggest.jsx'
@@ -125,6 +126,34 @@ const THEME_ROW_COUNT = 15
 // Etusivun promokaruselli (PromoCarousel, käyttäjän speksi 8.11.2026).
 // Kuvina alkuperäiset ravintolakuvat (käyttäjän pyyntö 8.11.2026) - vain
 // suunnittelua varten, lupa ravintoloilta ennen julkaisua. Mainokset: sponsored.
+// Bannerit: 1800 × 1000 px JPG public-kansioon ja rivi tähän listaan.
+const AD_BANNERS = [
+  {
+    id: 'chitir-chicken',
+    image: '/chitir-chicken-banneri.jpg',
+    alt: 'Chitir Chicken',
+    title: 'Chitir Chicken',
+    description: 'Burgeriateria −35 % · 12,90 €',
+    sponsored: true,
+  },
+  {
+    id: 'kickin-korean',
+    image: 'https://imageproxy.wolt.com/assets/6928177df7880d70c7d25991',
+    alt: 'Kickin Korean',
+    title: 'Kickin Korean',
+    description: 'Korealaista katuruokaa · 15–25 min',
+    sponsored: true,
+  },
+  {
+    id: 'hesburger',
+    image: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd',
+    alt: 'Hesburger',
+    title: 'Hesburger',
+    description: 'Burgerit ja ateriat · 15–25 min',
+    sponsored: true,
+  },
+]
+
 const PROMO_ITEMS = [
   {
     id: 'subway',
@@ -541,6 +570,8 @@ function Home() {
     .filter((r, index, all) => all.findIndex((other) => other.name === r.name) === index)
     .slice(0, 10)
     .map(({ sponsored: _sponsored, ...r }) => r)
+    // Omalla julisteella olevat ensin (käyttäjä 23.12.2026).
+    .sort((x, y) => (posterFor(y.name) ? 1 : 0) - (posterFor(x.name) ? 1 : 0))
   const freeDeliveryAfterIndex =
     activeCategory === ALL && freeDeliveryItems.length > 0
       ? Math.min((dealsAfterIndex < 0 ? 0 : dealsAfterIndex) + FREE_DELIVERY_ROWS_AFTER, visibleCategoryGroups.length - 1)
@@ -985,7 +1016,7 @@ function Home() {
               silloin rivit, mainokset ja otsikko piilotetaan (Home.css). */}
           {status === 'ready' && (
             <HomeDesktopGrid
-              promoItems={[]}
+              promoItems={AD_BANNERS}
               // Tarjousosiot (Kovimmat tarjoukset, Ilmaiset kuljetukset) samoihin
               // kohtiin kuin puhelimella (käyttäjän pyyntö 10.11.2026).
               groups={visibleCategoryGroups.flatMap(({ category, title, seeAll, items }, groupIndex) => [
@@ -1006,7 +1037,7 @@ function Home() {
                         title: 'Ilmaiset kuljetukset',
                         seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
                         items: freeDeliveryItems,
-                        deal: true,
+                        posters: true,
                       },
                     ]
                   : []),
@@ -1136,7 +1167,13 @@ function Home() {
                         </div>
                       </section>
 
-                      {/* Kaikki bannerit poistettu toistaiseksi (käyttäjä 22.12.2026). */}
+                      {/* Bannerikaruselli ensimmäisen rivin jälkeen (käyttäjä 23.12.2026):
+                          valmiit kuvat reunasta reunaan, ei tummennusta eikä tekstejä. */}
+                      {groupIndex === 0 && activeCategory === ALL && AD_BANNERS.length > 0 && (
+                        <section className="home-picks home-picks--banners">
+                          <PromoCarousel items={AD_BANNERS} ariaLabel="Mainokset" />
+                        </section>
+                      )}
 
                       {/* Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026). */}
 
