@@ -6,18 +6,15 @@ import { listPageHref } from './listPage.js'
 // scale: kuvat tasattu näkyvän pinta-alan mukaan (käyttäjä 23.12.2026):
 // täyteläiset pienemmiksi, ohuet isommiksi.
 const TILES = [
-  { label: 'Pizzat', icon: '/category-pizza-flat-3.webp', category: 'Kebab & Pizza', scale: 1.05 },
-  // scale: täyteläinen kuva pienemmäksi, jotta näyttää yhtä isolta kuin muut.
-  { label: 'Burgerit', icon: '/category-burger-flat-2.webp', category: 'Burgerit', scale: 0.8 },
-  { label: 'Siivet', icon: '/category-chicken-flat-2.webp', category: 'Wingsit', scale: 1 },
-  // Aasia poistettu (käyttäjä 23.12.2026).
-  // Sushilla ei omaa kategoriaa: listasivu haulla 'sushi'.
-  { label: 'Sushit', icon: '/category-sushi-flat-2.webp', to: '/haku?q=sushi&rivi=Sushit', scale: 0.92 },
-  { label: 'Pastat', icon: '/category-italian-flat-2.webp', category: 'Italialainen', scale: 1.15 },
-  { label: 'Burritot', icon: '/category-mexican-flat-2.webp', category: 'Tacot', scale: 0.95 },
-  { label: 'Vartaat', icon: '/category-greek-flat-3.webp', category: 'Kreikkalainen', scale: 1.15 },
-  // Rivin lopussa, ettei leveä nimi tee isoa väliä ensimmäiseen näkymään (14.12.2026).
-  { label: 'Ilmainen kuljetus', icon: '/category-free-delivery-flat.webp', to: listPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'), scale: 1.05 },
+  // Järjestys käyttäjän ohjeen mukaan (23.12.2026). Aasia, Vartaat ja Ilmainen
+  // kuljetus poistettu samana päivänä; scale: kuvan koon hienosäätö.
+  { label: 'Pizzat', icon: '/category-pizza-flat-4.webp', category: 'Kebab & Pizza', scale: 1 },
+  { label: 'Burgerit', icon: '/category-burger-flat-4.webp', category: 'Burgerit', scale: 1 },
+  { label: 'Kebab', icon: '/category-kebab-flat-4.webp', to: '/haku?q=kebab&rivi=Kebab', scale: 1 },
+  { label: 'Sushit', icon: '/category-sushi-flat-4.webp', to: '/haku?q=sushi&rivi=Sushit', scale: 1 },
+  { label: 'Pastat', icon: '/category-pasta-flat-4.webp', category: 'Italialainen', scale: 1 },
+  { label: 'Siivet', icon: '/category-chicken-flat-4.webp', category: 'Wingsit', scale: 1 },
+  { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot', scale: 1 },
 ]
 
 export const FLAT_CATEGORY_TILES = TILES.map((tile) => ({

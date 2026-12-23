@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
+import BottomSheet from './BottomSheet.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
 import { DELIVERY_BID } from '../lib/deliveryTime.js'
@@ -9,6 +10,7 @@ import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { offerBadge } from '../lib/offers.js'
 import { reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import './HomeFeed.css'
 
 // Etusivun sisältö headerin ja kategorioiden alla (uusi ulkoasu 23.12.2026).
@@ -51,7 +53,8 @@ function useScroller() {
   return { ref, edges, update, scrollByPage }
 }
 
-function FeedRow({ title, seeAllTo, variant, children }) {
+// arrowScrolls: ei Näytä kaikki -sivua; puhelimen nuolinappi vierittää riviä.
+function FeedRow({ title, seeAllTo, variant, arrowScrolls = false, children }) {
   const scroller = useScroller()
   return (
     <section className={`hf-row${variant ? ` hf-row--${variant}` : ''}`} aria-label={title}>
@@ -65,6 +68,13 @@ function FeedRow({ title, seeAllTo, variant, children }) {
                 <ArrowRight size={18} strokeWidth={2.2} />
               </span>
             </Link>
+          )}
+          {!seeAllTo && arrowScrolls && (
+            <button type="button" className="hf-row__all" aria-label={`${title}: seuraavat`} onClick={() => scroller.scrollByPage(1)}>
+              <span className="hf-row__all-icon" aria-hidden="true">
+                <ArrowRight size={18} strokeWidth={2.2} />
+              </span>
+            </button>
           )}
           <button
             type="button"
@@ -111,10 +121,10 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const percent = badge ? String(badge.value).replace(/[^0-9]/g, '') : ''
   // Kortti käyttäjän mallikuvan mukaan (23.12.2026): nimi, toimitusmaksu,
   // arvio · aika.
-  const fee = freeDelivery ? '0 €' : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
+  const fee = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
   const metaLabel = [
     eta && `Toimitusaika ${eta}`,
-    freeDelivery ? 'toimitusmaksu 0 €' : `toimitusmaksu alkaen ${formatPrice(DELIVERY_BID.minCents)}`,
+    freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(DELIVERY_BID.minCents)}`,
   ]
     .filter(Boolean)
     .join(', ')
@@ -161,7 +171,13 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
       </div>
       <h3 className="hf-card__name">{name}</h3>
       <p className="hf-card__meta" aria-label={metaLabel}>
-        <span aria-hidden="true">Toimitusmaksu {fee}</span>
+        {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
+        {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}
+        {freeDelivery ? (
+          <span className="hf-card__free" aria-hidden="true">Ilmainen toimitus</span>
+        ) : (
+          <span aria-hidden="true">Kuljettajat {fee}</span>
+        )}
       </p>
       {(rating != null || eta) && (
         <p className="hf-card__rating">
@@ -173,6 +189,7 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
               <svg className="hf-card__star" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.8-4.84 4.6 1.24 6.6L12 17.4l-5.9 3.2 1.24-6.6L2.5 9.4l6.56-.8z" />
               </svg>
+              <span className="hf-card__count" aria-hidden="true">({roundedReviewCount(reviewCountFor(restaurant))})</span>
             </>
           )}
           {eta && <span className="hf-card__eta">{rating != null ? ' · ' : ''}{eta}</span>}
@@ -182,7 +199,16 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   )
 }
 
-function FeedBanners({ items, placement }) {
+// Bannerin linkki suoraan ravintolan sivulle (käyttäjä 23.12.2026): ravintola
+// haetaan nimellä listasta; jos sitä ei löydy, haku nimellä kuten ennen.
+function bannerHref(item, restaurants) {
+  if (item.href) return item.href
+  const title = item.title.toLowerCase()
+  const match = restaurants.find((r) => !r.isPlaceholder && r.id && r.name?.toLowerCase().startsWith(title))
+  return match ? `/ravintola/${match.id}` : `/haku?q=${encodeURIComponent(item.title)}`
+}
+
+function FeedBanners({ items, placement, restaurants = [] }) {
   const scroller = useScroller()
   const indexRef = useRef(0)
   const pausedRef = useRef(false)
@@ -235,13 +261,13 @@ function FeedBanners({ items, placement }) {
         {items.map((item) => (
           <Link
             key={item.id}
-            to={item.href ?? `/haku?q=${encodeURIComponent(item.title)}`}
+            to={bannerHref(item, restaurants)}
             className="hf-banner"
           >
             <img src={item.image} alt={item.alt ?? ''} loading="lazy" decoding="async" />
             <span className="hf-banner__shade" aria-hidden="true" />
             <span className="hf-banner__text">
-              <span className="hf-banner__label">Ravintola</span>
+              {/* RAVINTOLA-merkintä poistettu (käyttäjä 23.12.2026). */}
               <strong className="hf-banner__title">{item.title}</strong>
               {item.description && <span className="hf-banner__desc">{item.description}</span>}
               {/* Sponsoroitu-teksti poistettu (käyttäjä 23.12.2026). */}
@@ -271,6 +297,113 @@ const ALL_SORTS = [
 ]
 const ALL_PAGE = 12
 
+// Kuljettajat ja hinnat (käyttäjä 23.12.2026). DEMO: kuvitteelliset kuljettajat,
+// hinnat ja kuvat (public/demo-couriers, randomuser.me) vain ulkoasua varten.
+// ENNEN JULKAISUA vaihdettava oikeaan tietoon tai osio piilotettava: keksityt
+// tiedot olisivat kuluttajalain kannalta harhaanjohtavia.
+const DEMO_COURIERS = [
+  { name: 'Mikko', photo: '/demo-couriers/mikko.jpg', price: '2,90 €', rating: '4,9', vehicle: 'Pyörä', deliveries: 412, since: '2025' },
+  { name: 'Sara', photo: '/demo-couriers/sara.jpg', price: '3,40 €', rating: '4,8', vehicle: 'Auto', deliveries: 268, since: '2026' },
+  { name: 'Ville', photo: '/demo-couriers/ville.jpg', price: '2,50 €', rating: '4,7', vehicle: 'Mopo', deliveries: 157, since: '2026' },
+  { name: 'Aino', photo: '/demo-couriers/aino.jpg', price: '3,90 €', rating: '5,0', vehicle: 'Auto', deliveries: 89, since: '2026' },
+  { name: 'Jere', photo: '/demo-couriers/jere.jpg', price: '2,20 €', rating: '4,6', vehicle: 'Pyörä', deliveries: 334, since: '2025' },
+  { name: 'Emma', photo: '/demo-couriers/emma.jpg', price: '3,20 €', rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
+]
+
+function CourierCard({ courier, onOpen }) {
+  return (
+    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.vehicle}`}>
+      <span className="hf-courier__top">
+        <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" />
+        <span className="hf-courier__name">{courier.name}</span>
+      </span>
+      <span className="hf-courier__price">alk. {courier.price}</span>
+      <span className="hf-courier__meta">
+        {courier.rating} ★ · {courier.vehicle}
+      </span>
+    </button>
+  )
+}
+
+function CourierSheet({ courier, onClose }) {
+  return (
+    <BottomSheet compact onClose={onClose} labelledBy="hf-courier-sheet-title">
+      {(close) => (
+        <div className="hf-courier-sheet">
+          <img className="hf-courier-sheet__photo" src={courier.photo} alt="" />
+          <h2 id="hf-courier-sheet-title">{courier.name}</h2>
+          <p className="hf-courier-sheet__meta">
+            {courier.rating} ★ · {courier.vehicle} · {courier.deliveries} toimitusta
+          </p>
+          <dl className="hf-courier-sheet__facts">
+            <div>
+              <dt>Toimitus alkaen</dt>
+              <dd>{courier.price}</dd>
+            </div>
+            <div>
+              <dt>Bidropissa</dt>
+              <dd>vuodesta {courier.since}</dd>
+            </div>
+          </dl>
+          <button type="button" className="hf-courier-sheet__choose" onClick={close}>
+            Valitse kuljettajaksi
+          </button>
+        </div>
+      )}
+    </BottomSheet>
+  )
+}
+
+function CouriersRow() {
+  const [open, setOpen] = useState(null)
+  return (
+    <>
+      <FeedRow title="Kuljettajat ja hinnat" variant="couriers" arrowScrolls>
+        {DEMO_COURIERS.map((courier) => (
+          <CourierCard key={courier.name} courier={courier} onOpen={setOpen} />
+        ))}
+      </FeedRow>
+      {open && <CourierSheet courier={open} onClose={() => setOpen(null)} />}
+    </>
+  )
+}
+
+// Kategoriat kiinnittyvät yläreunaan, kun Kaikki ravintolat -lista on näkyvissä
+// (käyttäjä 23.12.2026). Palkki on listan sisällä position: sticky, joten se
+// pysyy ylhäällä vain listan alueella. top = kiinnittyvän yläosan korkeus:
+// puhelimella osoiterivi (.home-sticky-top), työpöydällä header.
+function useStickyOffset() {
+  const [offset, setOffset] = useState(0)
+  useEffect(() => {
+    const measure = () => {
+      const mobileTop = document.querySelector(".home-sticky-top")
+      const header = document.querySelector(".site-header")
+      const el = mobileTop && mobileTop.offsetParent !== null && getComputedStyle(mobileTop).position === "sticky" ? mobileTop : header
+      setOffset(el ? el.offsetHeight : 0)
+    }
+    measure()
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [])
+  return offset
+}
+
+function StickyCategories() {
+  const top = useStickyOffset()
+  return (
+    <nav className="hf-stickycats" style={{ top }} aria-label="Kategoriat">
+      <div className="hf-stickycats__track">
+        {FLAT_CATEGORY_TILES.map((tile) => (
+          <Link key={tile.label} to={tile.href} className="hf-stickycats__pill">
+            <img src={tile.icon} alt="" aria-hidden="true" />
+            {tile.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
   const [sortId, setSortId] = useState(ALL_SORTS[0].id)
   const [shown, setShown] = useState(ALL_PAGE)
@@ -285,6 +418,7 @@ function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
 
   return (
     <section className="hf-all" aria-labelledby="hf-all-title">
+      <StickyCategories />
       <div className="hf-row__head">
         <h2 className="hf-row__title" id="hf-all-title">
           Kaikki ravintolat
@@ -363,6 +497,9 @@ function HomeFeed({
   showBanners = true,
   showHero = true,
   bannersFirst = false,
+  // bannersAfterFirstRow: bannerit ensimmäisen rivin alla kaikilla leveyksillä (23.12.2026).
+  bannersAfterFirstRow = false,
+  showActiveCouriers = false,
   allRestaurants = [],
 }) {
   const visibleGroups = groups.filter((group) => group.items.length > 0)
@@ -380,7 +517,7 @@ function HomeFeed({
       )}
 
       {/* Työpöydällä bannerit otsikon alla, puhelimella ensimmäisen rivin jälkeen. */}
-      <FeedBanners items={bannerItems} placement={bannersFirst ? 'first' : 'top'} />
+      {!bannersAfterFirstRow && <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersFirst ? 'first' : 'top'} />}
 
       {status === 'loading' && groups.length > 0 && <FeedSkeleton />}
 
@@ -405,7 +542,10 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && !bannersFirst && <FeedBanners items={bannerItems} placement="inline" />}
+            {groupIndex === 0 && showActiveCouriers && <CouriersRow />}
+            {groupIndex === 0 && !bannersFirst && (
+              <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
+            )}
           </div>
         ))}
 

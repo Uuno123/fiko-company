@@ -154,7 +154,7 @@ function RestaurantCard({
           (() => {
             // "Toimitus 0 €" / "Toimitus 1,99 €" (käyttäjän ohje 23.12.2026);
             // ruudunlukija kuulee edelleen "alkaen".
-            const priceText = freeDelivery ? '0 €' : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
+            const priceText = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
             const priceLabel = freeDelivery ? `toimitusmaksu ${formatPrice(0)}` : `toimitusmaksu alkaen ${formatPrice(DELIVERY_BID.minCents)}`
             const label = [etaRange && `Toimitusaika ${etaRange}`, priceLabel].filter(Boolean).join(', ')
             return (

@@ -90,7 +90,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   return (
     <div className={`page--home main-header${isAuthenticated ? '' : ' is-guest'}`} style={{ display: 'contents' }}>
       <Header
-        search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae ravintoloita...' }}
+        search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae Bidropista...' }}
         flatUntilScroll={flatUntilScroll}
         showAddress
         cartAlways

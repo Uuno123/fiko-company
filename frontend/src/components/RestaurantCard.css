@@ -1559,3 +1559,8 @@ html body .page .restaurant-card.restaurant-card--bidrop .restaurant-card__meta-
   color: #6b6b6b !important;
   font-weight: 400 !important;
 }
+
+/* Ravintolan nimi lihavoituna (käyttäjä 23.12.2026), sama kuin etusivun korteissa. */
+html body .page .restaurant-card--bidrop :is(.restaurant-card__name, .restaurant-card__name-text) {
+  font-weight: 700 !important;
+}
