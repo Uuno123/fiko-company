@@ -8085,10 +8085,10 @@ html body .home-address .home-address__label {
   }
 }
 
-/* 5. 40 px kategoriarivin ja seuraavan otsikon väliin (mitattu: oli 23 px). */
+/* 5. 28 px kategoriarivin ja seuraavan otsikon väliin (oli 40 px). */
 @media (max-width: 780px) {
   html body .page--home .home-cats-wrap {
-    margin-bottom: 15px !important;
+    margin-bottom: 1px !important;
   }
 }
 

@@ -11,12 +11,15 @@
   --hf-radius: 12px;
   --hf-gutter: 16px;
   --hf-gap: 12px;
-  --hf-section: 40px;
-  --hf-card-width: 260px;
+  --hf-section: 32px;
+  --hf-card-width: 244px;
   --hf-card-ratio: 2 / 1;
+  --hf-card-media-height: 128px;
+  --hf-card-name-gap: 10px;
   --hf-poster-width: 220px;
   --hf-banner-height: 200px;
-  --hf-title-size: 21px;
+  --hf-title-size: 19px;
+  --hf-title-weight: 800;
 
   display: flex;
   flex-direction: column;
@@ -35,6 +38,24 @@
     --hf-poster-width: calc((100% - 4 * var(--hf-gap)) / 5.15);
     --hf-banner-height: 220px;
     --hf-title-size: 26px;
+    --hf-title-weight: 700;
+    --hf-card-name-gap: 15px;
+  }
+}
+
+/* Puhelin: vaakarivien korttikuva kiinteän korkuinen (244 × 128). */
+@media (max-width: 780px) {
+  .hf-row__track > .hf-card .hf-card__media {
+    height: var(--hf-card-media-height);
+    aspect-ratio: auto;
+  }
+
+  /* Nuolinapin kosketusalue 44 px, näkyvä ympyrä ennallaan 36 px. */
+  .hf-row__all {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: -4px;
   }
 }
 
@@ -89,7 +110,7 @@
   margin: 0;
   color: var(--hf-heading);
   font-size: var(--hf-title-size);
-  font-weight: 700;
+  font-weight: var(--hf-title-weight);
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -299,7 +320,7 @@
 
 .hf-card__name {
   overflow: hidden;
-  margin: 15px 0 0;
+  margin: var(--hf-card-name-gap) 0 0;
   color: var(--hf-ink);
   font-size: 16px;
   font-weight: 500;
@@ -720,7 +741,8 @@ html body .hf-banner__title {
 
 /* Kortti mallikuvan mukaan (käyttäjä 23.12.2026). */
 .hf-card__name {
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .hf-card__rating {
@@ -1024,62 +1046,92 @@ html body .hf-banner .hf-banner__shade {
   display: none;
 }
 
-/* Kuljettajat ja hinnat (käyttäjä 23.12.2026): pienet vaakakortit, 150 px,
-   valkoinen, ohut reunus, sama pyöristys kuin ravintolakorteissa. */
+/* Kuljettajat kuvalaatikkoina (käyttäjä 23.12.2026): pyöristetty neliökuva,
+   teksti kuvan päällä tumman liukuvärin varassa. */
 .hf-row--couriers .hf-row__track > .hf-courier {
-  flex: 0 0 150px;
-  width: 150px;
+  flex: 0 0 144px;
+  width: 144px;
 }
 
 .hf-courier {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 12px;
-  border: 1px solid #e8e8e8;
-  border-radius: var(--hf-radius);
-  background: #fff;
-  color: #1a1a1a;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--hf-soft);
+  color: #fff;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.hf-courier:active {
-  background: #fafafa;
-}
-
-.hf-courier__top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
 .hf-courier__photo {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  background: #f4f4f4;
+  transition: transform 0.3s ease;
+}
+
+.hf-courier::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 78%) 0%, rgb(0 0 0 / 0%) 60%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .hf-courier:hover .hf-courier__photo {
+    transform: scale(1.04);
+  }
+}
+
+.hf-courier__text {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.hf-courier__name,
+.hf-courier__price,
+.hf-courier__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .hf-courier__name {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 18px;
 }
 
 .hf-courier__price {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
 }
 
 .hf-courier__meta {
-  color: var(--hf-muted);
-  font-size: 13px;
+  color: rgb(255 255 255 / 82%);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (min-width: 781px) {
+  .hf-row--couriers .hf-row__track > .hf-courier {
+    flex-basis: 176px;
+    width: 176px;
+  }
 }
 
 /* Kuljettajan profiili alhaalta. */
@@ -1212,4 +1264,63 @@ button.hf-row__all {
   .hf-stickycats__track {
     padding: 0;
   }
+}
+
+@media (max-width: 780px) {
+  /* Pillereiden kosketusalue 44 px: näkymätön laajennus ylös ja alas,
+     rivin vierityslaatikko saa tilan omalla täytteellä (asettelu ennallaan). */
+  .hf-all__sorts,
+  .hf-stickycats__track {
+    margin-top: -4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .hf-all__sorts {
+    margin-bottom: 16px;
+  }
+
+  .hf-stickycats__track {
+    margin-bottom: -4px;
+  }
+
+  .hf-chip,
+  .hf-stickycats__pill {
+    position: relative;
+  }
+
+  .hf-chip::before,
+  .hf-stickycats__pill::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+}
+
+/* Osion alaotsikko (käyttäjä 23.12.2026). */
+.hf-row__titles {
+  min-width: 0;
+}
+
+.hf-row__sub {
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--hf-muted);
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Ohuet erotinviivat osioiden väliin (käyttäjä 23.12.2026): viiva osion
+   yläreunassa, ei ensimmäisellä osiolla. */
+.hf > .hf-group > section,
+.hf > .hf-all {
+  padding-top: calc(var(--hf-section) - 4px);
+  border-top: 1px solid #ececec;
+}
+
+.hf > .hf-group:first-child > section:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
