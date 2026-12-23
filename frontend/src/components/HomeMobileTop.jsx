@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, ChevronDown, Search } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
@@ -6,6 +7,8 @@ import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
+import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
+import BottomSheet from './BottomSheet.jsx'
 
 // Puhelimen osoiterivi headerin alla: osoite vasemmalla, haku, kello ja
 // ostoskori oikealla. Sama kuin etusivulla; hakusivulla myös (käyttäjän
@@ -14,6 +17,9 @@ export default function HomeMobileTop({ onSearch }) {
   const cart = useCart()
   const { isAuthenticated } = useAuth()
   const deliveryAddress = useDeliveryAddress()
+  // Toimitus/Nouto kuten etusivulla (käyttäjä 23.12.2026): sama tallennettu valinta.
+  const [orderMode, changeOrderMode] = useOrderMode()
+  const [modeSheetOpen, setModeSheetOpen] = useState(false)
 
   return (
     <div className="home-mobile-top">
@@ -34,11 +40,55 @@ export default function HomeMobileTop({ onSearch }) {
             <circle cx="12" cy="10" r="3" fill="#fff" />
           </svg>
           <span>
-            {deliveryAddress ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label : 'Lisää toimitusosoite'}
+            {orderMode === 'pickup'
+              ? `Lähellä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
+              : deliveryAddress
+                ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
+                : 'Lisää toimitusosoite'}
           </span>
           <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
         </span>
       </button>
+      <button
+        type="button"
+        className="hm-mode"
+        aria-label={`Tilaustapa: ${orderMode === 'pickup' ? 'Nouto' : 'Toimitus'}. Vaihda`}
+        aria-haspopup="dialog"
+        onClick={() => setModeSheetOpen(true)}
+      >
+        {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
+        <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
+      </button>
+      {modeSheetOpen && (
+        <BottomSheet compact onClose={() => setModeSheetOpen(false)} labelledBy="mode-sheet-title">
+          {(close) => (
+            <div className="mode-sheet">
+              <h2 id="mode-sheet-title">Miten haluat tilata?</h2>
+              <div className="mode-sheet__list" role="radiogroup" aria-labelledby="mode-sheet-title">
+                {ORDER_MODES.map((mode) => (
+                  <button
+                    key={mode.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={orderMode === mode.value}
+                    className={`mode-sheet__opt${orderMode === mode.value ? ' is-active' : ''}`}
+                    onClick={() => {
+                      changeOrderMode(mode.value)
+                      close()
+                    }}
+                  >
+                    <span className="mode-sheet__text">
+                      <span className="mode-sheet__label">{mode.label}</span>
+                      <span className="mode-sheet__note">{mode.note}</span>
+                    </span>
+                    <span className="mode-sheet__radio" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </BottomSheet>
+      )}
       <div className="home-mobile-actions">
         <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={onSearch}>
           <Search size={21} strokeWidth={2.2} aria-hidden="true" />

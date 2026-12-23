@@ -912,3 +912,29 @@ html body .location-modal .location-modal__results button span span {
   font-weight: 500 !important;
   color: #5c5e59 !important;
 }
+
+/* Punaiset osat mustiksi (käyttäjä 23.12.2026): sijaintineula, muokkaus ja Valitse. */
+html body .location-modal .location-modal__pin {
+  background: #111;
+  color: #fff;
+}
+
+html body .location-modal .location-modal__edit {
+  background: #f2f2f0;
+  color: #111;
+}
+
+html body .location-modal .location-modal__pick {
+  background: #111;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  html body .location-modal .location-modal__edit:hover {
+    background: #e8e8e6;
+  }
+
+  html body .location-modal .location-modal__pick:not(:disabled):hover {
+    background: #333;
+  }
+}

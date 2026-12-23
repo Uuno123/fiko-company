@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Search, Smartphone } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
+import { Search, Smartphone, User } from 'lucide-react'
+import CartIcon from './CartIcon.jsx'
 import Header from './Header.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import BottomSheet from './BottomSheet.jsx'
@@ -8,6 +10,7 @@ import HomeMobileTop from './HomeMobileTop.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatPrice } from '../lib/format.js'
+import { useOrderMode } from '../lib/orderMode.js'
 
 // Täsmälleen sama header kuin etusivulla (käyttäjän pyyntö 13.11.2026):
 // kaikilla sivuilla paitsi ostoskorissa ja kassalla. Etusivun headerin tyylit
@@ -21,7 +24,15 @@ const COMPACT_QUERY = '(max-width: 780px)'
 // alwaysHome: myös puhelimella etusivun header (hakusivu, käyttäjän pyyntö 10.12.2026).
 export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true }) {
   const cart = useCart()
-  const { isAuthenticated } = useAuth()
+  // Ostoskorisivulla ei ostoskorinappia (käyttäjä 24.12.2026).
+  const onCartPage = useLocation().pathname.startsWith('/ostoskori')
+  const { customer, isAuthenticated } = useAuth()
+  const [orderMode, changeOrderMode] = useOrderMode()
+  const customerInitials = (() => {
+    const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    return (parts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
+  })()
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [appSheetOpen, setAppSheetOpen] = useState(false)
@@ -93,10 +104,32 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
         search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae Bidropista...' }}
         flatUntilScroll={flatUntilScroll}
         showAddress
+        orderMode={orderMode}
+        onOrderModeChange={changeOrderMode}
         cartAlways
+        hideCart={onCartPage}
         onMenu={() => setMenuOpen(true)}
         actions={
           <>
+            {/* Puhelimen pyöreät napit kuten etusivulla (käyttäjä 23.12.2026). */}
+            <div className="hm-actions">
+              <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
+                <Search size={19} strokeWidth={2.3} aria-hidden="true" />
+              </button>
+              {isAuthenticated ? (
+                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
+                  {customerInitials}
+                </Link>
+              ) : (
+                <Link to="/login" className="hm-btn" aria-label="Kirjaudu">
+                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
+                </Link>
+              )}
+              {!onCartPage && (<Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+                <CartIcon size={19} />
+                {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
+              </Link>)}
+            </div>
             <button
               type="button"
               className="home-header-search"

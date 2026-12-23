@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Bike, ChevronRight, Clock, Heart, Plus, Search, X } from 'lucide-react'
+import { ChevronRight, Clock, Heart, Plus, Search, Truck, X } from 'lucide-react'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
@@ -136,7 +136,8 @@ function OfferCountdown({ endsAt }) {
   )
 }
 
-function DealPrice({ item, className }) {
+// showTimer: ajastin pois Suosituimmat-rivistä (käyttäjä 23.12.2026).
+function DealPrice({ item, className, showTimer = true }) {
   const percent = dealPercent(item.id)
   // Ravintolan oma tarjous (0072): normaali hinta yliviivattuna, ei ajastinta.
   const was = item.original_price_cents
@@ -147,7 +148,7 @@ function DealPrice({ item, className }) {
         <span className="deal-price__now">{formatPrice(item.price_cents)}</span>
         <s className="deal-price__was">{formatPrice(was)}</s>
         <span className="deal-price__tag">−{Math.round((1 - item.price_cents / was) * 100)} %</span>
-        {item.offer_ends_at && <OfferCountdown endsAt={item.offer_ends_at} />}
+        {showTimer && item.offer_ends_at && <OfferCountdown endsAt={item.offer_ends_at} />}
       </span>
     )
   }
@@ -157,7 +158,7 @@ function DealPrice({ item, className }) {
       <span className="deal-price__now">{formatPrice(dealPriceCents(item))}</span>
       <s className="deal-price__was">{formatPrice(item.price_cents)}</s>
       <span className="deal-price__tag">−{percent} %</span>
-      <DealCountdown />
+      {showTimer && <DealCountdown />}
     </span>
   )
 }
@@ -598,9 +599,9 @@ function RestaurantPage() {
                     </span>
                   )}
                   <span className={restaurant.free_delivery ? 'is-free' : undefined}>
-                    <Bike size={15} strokeWidth={2.2} aria-hidden="true" />
-                    {/* Sama hintatarjous-sanamuoto kuin etusivun korteissa (4.11.2026). */}
-                    {restaurant.free_delivery ? 'Ilmainen kuljetus' : `Toimitusmaksu ${DELIVERY_PRICE_FROM}`}
+                    <Truck size={15} strokeWidth={2} aria-hidden="true" />
+                    {/* Sama sanamuoto kuin etusivun korteissa (23.12.2026). */}
+                    {restaurant.free_delivery ? 'Ilmainen toimitus' : `Kuljettajat ${DELIVERY_PRICE_FROM}`}
                   </span>
                 </p>
               </div>
@@ -660,7 +661,7 @@ function RestaurantPage() {
                             </span>
                           </span>
                           <span className="featured-item__name">{item.name}</span>
-                          <DealPrice item={item} className="featured-item__price" />
+                          <DealPrice item={item} className="featured-item__price" showTimer={false} />
                         </button>
                       ))}
                     </div>

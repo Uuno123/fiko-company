@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, Trash2, Truck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import CartIcon from './CartIcon.jsx'
@@ -13,6 +13,8 @@ import { supabase } from '../lib/supabaseClient.js'
 import { formatDisplayAddress } from '../lib/format.js'
 import './Header.css'
 import { restaurantThumb } from '../lib/brandLogos.js'
+import { DELIVERY_PRICE_FROM } from '../lib/delivery.js'
+import { useCart } from '../lib/CartContext.jsx'
 
 // showAddress: toimitusosoite logon vieressä (selaussivut). Osoiteikkuna itse
 // on AddressGatessa, jotta sama ikkuna aukeaa myös ensikäynnillä.
@@ -20,7 +22,9 @@ import { restaurantThumb } from '../lib/brandLogos.js'
 // cartAlways: ostoskorinappi näkyy myös tyhjänä (vie ostoskorisivulle).
 // onMenu: hamburger logon vasemmalla puolella puhelimella (etusivu 8.11.2026).
 // orderMode + onOrderModeChange: Toimitus/Nouto-valinta työpöydän hakukentässä (etusivu, 23.12.2026).
-function Header({ search, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, onMenu, orderMode, onOrderModeChange }) {
+function Header({ search, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, hideCart, onMenu, orderMode, onOrderModeChange }) {
+  // Määrän muutos ja yksittäisen tuotteen poisto paneelissa (käyttäjä 23.12.2026).
+  const { setQuantity } = useCart()
   const location = useLocation()
   const navigate = useNavigate()
   const deliveryAddress = useDeliveryAddress()
@@ -380,14 +384,14 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
           <div id="header-order-slot" className="header-order-slot" />
           {/* Tyhjä kori: työpöydällä aina pillerinä (sama header kaikilla sivuilla,
               6.11.2026), puhelimella vain kun cartAlways (Header.css). */}
-          {!(cart && cart.count > 0) && (
+          {!hideCart && !(cart && cart.count > 0) && (
             <div className={`cart-menu cart-menu--empty${cartAlways ? ' is-always' : ''}`}>
               <Link to="/ostoskori" className="cart-menu__trigger" aria-label="Ostoskori">
                 <CartIcon />
               </Link>
             </div>
           )}
-          {cart && cart.count > 0 && (
+          {!hideCart && cart && cart.count > 0 && (
             <div className="cart-menu" ref={cartRef}>
               <button
                 type="button"
@@ -405,9 +409,16 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
               {isCartOpen && (
                 <>
                   <div className="cart-drawer-backdrop" onClick={() => setIsCartOpen(false)} />
-                  <aside className="cart-drawer" role="dialog" aria-label="Ostoskori">
+                  <aside className="cart-drawer cart-drawer--v2" role="dialog" aria-label="Ostoskori">
+                    {/* Uusi ilme (käyttäjä 23.12.2026): ei korttilaatikkoa, Bidropin
+                        otsikkotyyli, kuljettajarivi ja yksi kassanappi summalla. */}
                     <div className="cart-drawer__header">
-                      <span className="cart-drawer__title">Ostoskorisi</span>
+                      <span className="cart-drawer__heading">
+                        <span className="cart-drawer__title">Ostoskorisi</span>
+                        <span className="cart-drawer__count">
+                          {cart.count} {cart.count === 1 ? 'tuote' : 'tuotetta'}
+                        </span>
+                      </span>
                       <button
                         type="button"
                         className="cart-drawer__close"
@@ -481,43 +492,69 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
                                     )}
                                   </div>
                                   <div className="cart-drawer-card__item-info">
-                                    <span className="cart-drawer-card__item-name">
-                                      <span className="cart-drawer-card__item-qty">{line.quantity}×</span>{' '}
-                                      {line.item.name}
-                                    </span>
+                                    <span className="cart-drawer-card__item-name">{line.item.name}</span>
                                     {line.selectedOptions?.length > 0 && (
                                       <span className="cart-drawer-card__item-options">
                                         {line.selectedOptions.map((o) => o.name).join(', ')}
                                       </span>
                                     )}
                                   </div>
-                                  <span className="cart-drawer-card__item-price">
-                                    {cart.formatPrice(line.quantity * (line.unitPriceCents ?? line.item.price_cents))}
+                                  <span className="cart-drawer-card__item-end">
+                                    <span className="cart-drawer-card__item-price">
+                                      {cart.formatPrice(line.quantity * (line.unitPriceCents ?? line.item.price_cents))}
+                                    </span>
+                                    <span className="cart-drawer-card__stepper">
+                                      <button
+                                        type="button"
+                                        aria-label={line.quantity === 1 ? `Poista ${line.item.name}` : `Vähennä: ${line.item.name}`}
+                                        onClick={() => setQuantity(group.restaurantId, line.item.id, line.quantity - 1, line.optionsKey ?? null)}
+                                      >
+                                        {line.quantity === 1 ? (
+                                          <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
+                                        ) : (
+                                          <Minus size={15} strokeWidth={2.2} aria-hidden="true" />
+                                        )}
+                                      </button>
+                                      <span aria-live="polite">{line.quantity}</span>
+                                      <button
+                                        type="button"
+                                        aria-label={`Lisää: ${line.item.name}`}
+                                        onClick={() => setQuantity(group.restaurantId, line.item.id, line.quantity + 1, line.optionsKey ?? null)}
+                                      >
+                                        <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
+                                      </button>
+                                    </span>
                                   </span>
                                 </li>
                               ))}
                             </ul>
 
-                            <div className="cart-drawer-card__footer">
-                              <span className="cart-drawer-card__subtotal">
-                                Välisumma: {cart.formatPrice(groupTotalCents)}
+                            <div className="cart-drawer-card__courier">
+                              <Truck size={17} strokeWidth={2} aria-hidden="true" />
+                              {/* Hinta neuvotellaan (käyttäjä 23.12.2026): kuljettaja ehdottaa,
+                                  asiakas hyväksyy tai tekee vastatarjouksen. Tarjoukset vasta maksun jälkeen. */}
+                              <span>
+                                <strong>Toimitushinnasta sovitaan maksun jälkeen</strong>
+                                <small>Kuljettajat tekevät tarjouksia (alk. {DELIVERY_PRICE_FROM.replace('alk. ', '')}). Hyväksy tai tee vastatarjous.</small>
                               </span>
-                              <div className="cart-drawer-card__actions">
-                                <Link
-                                  to={`/ravintola/${group.restaurantId}`}
-                                  className="cart-drawer-card__add"
-                                  onClick={() => setIsCartOpen(false)}
-                                >
-                                  Lisää tuotteita
-                                </Link>
-                                <Link
-                                  to="/ostoskori"
-                                  className="cart-drawer-card__checkout"
-                                  onClick={() => setIsCartOpen(false)}
-                                >
-                                  Siirry kassalle
-                                </Link>
-                              </div>
+                            </div>
+
+                            <div className="cart-drawer-card__footer">
+                              <Link
+                                to="/ostoskori"
+                                className="cart-drawer-card__checkout"
+                                onClick={() => setIsCartOpen(false)}
+                              >
+                                <span>Siirry kassalle</span>
+                                <span>{cart.formatPrice(groupTotalCents)}</span>
+                              </Link>
+                              <Link
+                                to={`/ravintola/${group.restaurantId}`}
+                                className="cart-drawer-card__add"
+                                onClick={() => setIsCartOpen(false)}
+                              >
+                                Lisää tuotteita
+                              </Link>
                             </div>
                           </div>
                         )
@@ -525,10 +562,12 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
                     </div>
 
                     <div className="cart-drawer__footer">
-                      <div className="cart-drawer__total">
-                        <span>Yhteensä</span>
-                        <span>{cart.formatPrice(cart.totalCents)}</span>
-                      </div>
+                      {cart.groups.length > 1 && (
+                        <div className="cart-drawer__total">
+                          <span>Yhteensä</span>
+                          <span>{cart.formatPrice(cart.totalCents)}</span>
+                        </div>
+                      )}
                       <button
                         type="button"
                         className="cart-drawer__clear"

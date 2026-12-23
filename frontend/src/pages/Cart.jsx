@@ -3,8 +3,9 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { listPageHref } from '../lib/listPage.js'
 import {
-  Bike,
+  ArrowLeft,
   Building2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -18,6 +19,7 @@ import {
   Store,
   Tag,
   Trash2,
+  Truck,
   User,
   UtensilsCrossed,
   X,
@@ -595,6 +597,8 @@ function Cart() {
   const [quickPayMethod, setQuickPayMethod] = useState('visa')
   const [payListOpen, setPayListOpen] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
+  // Kassa v3: ravintolan tuotteet avautuvat rivistä (käyttäjän Uber-malli 24.12.2026).
+  const [itemsOpen, setItemsOpen] = useState(false)
   // Noutoaika: 'asap' = heti kun valmis, muuten kellonaika "18.30".
   const [pickupTime, setPickupTime] = useState('asap')
   const [pickupOpen, setPickupOpen] = useState(false)
@@ -1192,8 +1196,22 @@ function Cart() {
             toimitus riveinä (ikoni + nuoli), tilaus ja yhteenveto. Työpöydällä
             yhteenveto ja maksu oikealla, puhelimella maksunappi kiinni alareunassa. */}
         {step === 'review' && cart.count > 0 && activeGroup && (
-          <div className="checkout">
+          // Kassa v3 (käyttäjä 24.12.2026): kaikki valkoista, ei kortteja (checkout--v3, Cart.css loppu).
+          <div className="checkout checkout--v2 checkout--v3">
             <div className="checkout__main">
+              {/* Puhelimen yläpalkki: takaisin ja keskitetty "Kassa" (v3, 24.12.2026). */}
+              <div className="checkout-topbar3">
+                <button
+                  type="button"
+                  className="checkout-topbar3__back"
+                  aria-label="Takaisin"
+                  onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`))}
+                >
+                  <ArrowLeft size={22} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+                <span className="checkout-topbar3__title">Kassa</span>
+                <span className="checkout-topbar3__spacer" aria-hidden="true" />
+              </div>
               <header className="checkout__head">
                 {cart.groups.length > 1 && (
                   <>
@@ -1284,7 +1302,7 @@ function Cart() {
                     className={`delivery-method__option${delivery.method === 'delivery' ? ' delivery-method__option--active' : ''}`}
                     onClick={() => setDelivery((d) => ({ ...d, method: 'delivery' }))}
                   >
-                    <Bike className="delivery-method__icon" size={22} strokeWidth={1.9} aria-hidden="true" />
+                    <Truck className="delivery-method__icon" size={22} strokeWidth={1.9} aria-hidden="true" />
                     <span className="delivery-method__text">
                       Kotiinkuljetus
                       <small>Kuljettajat tarjoavat hinnan</small>
@@ -1340,76 +1358,7 @@ function Cart() {
                 )}
               </section>
 
-              <section className="checkout-section">
-                <div className="checkout-section__head">
-                  <h2>Tilauksen tuotteet</h2>
-                  <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-add">
-                    <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-                    Lisää
-                  </Link>
-                </div>
-
-                {/* Tuoterivit (käyttäjän mallikuva 8.12.2026): kuva, nimi, valinnat
-                    omilla riveillään ja hinta; oikealla määrä, josta aukeaa vaihtaja. */}
-                <ul className="checkout-items">
-                  {activeGroup.lines.map((line) => {
-                    const key = line.item.id + (line.optionsKey ?? '')
-                    return (
-                      <li className="checkout-item" key={key}>
-                        <div className="checkout-item__media">
-                          {line.item.image_url ? (
-                            <img src={line.item.image_url} alt="" />
-                          ) : (
-                            <UtensilsCrossed size={20} strokeWidth={1.6} aria-hidden="true" />
-                          )}
-                        </div>
-                        <div className="checkout-item__info">
-                          <span className="checkout-item__name">{line.item.name}</span>
-                          {line.selectedOptions?.map((o) => (
-                            <span className="checkout-item__option" key={o.optionId ?? o.name}>
-                              {o.groupName ? `${o.groupName}: ` : ''}
-                              {o.name}
-                            </span>
-                          ))}
-                          <span className="checkout-item__price">{formatPrice(lineUnitPriceCents(line) * line.quantity)}</span>
-                        </div>
-                        {/* Oma määränvalitsin aina näkyvissä (käyttäjä: ei numeroruutua, 8.12.2026). */}
-                        <div className="quantity-stepper quantity-stepper--sm checkout-item__stepper">
-                          <button
-                            type="button"
-                            aria-label={
-                              line.quantity === 1
-                                ? `Poista ${line.item.name} korista`
-                                : `Vähennä tuotteen ${line.item.name} määrää`
-                            }
-                            onClick={() =>
-                              cart.setQuantity(activeGroup.restaurantId, line.item.id, line.quantity - 1, line.optionsKey)
-                            }
-                          >
-                            {line.quantity === 1 ? (
-                              <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
-                            ) : (
-                              <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
-                            )}
-                          </button>
-                          <span>{line.quantity}</span>
-                          <button
-                            type="button"
-                            aria-label={`Lisää tuotteen ${line.item.name} määrää`}
-                            onClick={() =>
-                              cart.setQuantity(activeGroup.restaurantId, line.item.id, line.quantity + 1, line.optionsKey)
-                            }
-                          >
-                            <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-
-              <section className="checkout-section">
+              <section className="checkout-section checkout-details">
                 <div className="checkout-section__head">
                   <h2>{delivery.method === 'delivery' ? 'Toimitustiedot' : 'Nouto'}</h2>
                 </div>
@@ -1481,6 +1430,13 @@ function Cart() {
                       </div>
                     </div>
                     {detailsErrors.address && <span className="payment-field__error">{detailsErrors.address}</span>}
+                    {/* Arvioitu toimitusaika omalla rivillään (v3, Uber-malli 24.12.2026). */}
+                    <div className="checkout-eta">
+                      <strong>Toimitusaika</strong>
+                      <span>
+                        n. {(activeRestaurant?.pickup_estimate_minutes ?? 15) + 10}–{(activeRestaurant?.pickup_estimate_minutes ?? 15) + 20} min
+                      </span>
+                    </div>
                     {addressModalOpen && (
                       <AddressPickerModal
                         title="Toimitusosoite"
@@ -1640,6 +1596,100 @@ function Cart() {
                 )}
               </section>
 
+              {/* Ravintola yhtenä rivinä, tuotteet aukeavat sen alle (v3, Uber-malli 24.12.2026). */}
+              <section className="checkout-section checkout-resto">
+                <button
+                  type="button"
+                  className="checkout-resto__row"
+                  aria-expanded={itemsOpen}
+                  onClick={() => setItemsOpen((o) => !o)}
+                >
+                  <span className="checkout-resto__logo" aria-hidden="true">
+                    {restaurantLogo ? (
+                      <img
+                        src={restaurantLogo.src}
+                        alt=""
+                        className={restaurantLogo.logo ? 'brand-thumb-logo' : undefined}
+                        style={restaurantLogo.style}
+                      />
+                    ) : (
+                      activeGroup.restaurantName?.trim().charAt(0).toUpperCase() || '?'
+                    )}
+                  </span>
+                  <span className="checkout-resto__text">
+                    <strong>{activeGroup.restaurantName}</strong>
+                    <small>
+                      {groupCount(activeGroup)} {groupCount(activeGroup) === 1 ? 'tuote' : 'tuotetta'} · {formatPrice(activeSubtotal)}
+                    </small>
+                  </span>
+                  <ChevronDown className="checkout-resto__chevron" size={20} strokeWidth={2} aria-hidden="true" />
+                </button>
+                {itemsOpen && (
+                  <>
+                    <ul className="checkout-items">
+                      {activeGroup.lines.map((line) => {
+                        const key = line.item.id + (line.optionsKey ?? '')
+                        return (
+                          <li className="checkout-item" key={key}>
+                            <div className="checkout-item__media">
+                              {line.item.image_url ? (
+                                <img src={line.item.image_url} alt="" />
+                              ) : (
+                                <UtensilsCrossed size={20} strokeWidth={1.6} aria-hidden="true" />
+                              )}
+                            </div>
+                            <div className="checkout-item__info">
+                              <span className="checkout-item__name">{line.item.name}</span>
+                              {line.selectedOptions?.map((o) => (
+                                <span className="checkout-item__option" key={o.optionId ?? o.name}>
+                                  {o.groupName ? `${o.groupName}: ` : ''}
+                                  {o.name}
+                                </span>
+                              ))}
+                              <span className="checkout-item__price">{formatPrice(lineUnitPriceCents(line) * line.quantity)}</span>
+                            </div>
+                            {/* Oma määränvalitsin aina näkyvissä (käyttäjä: ei numeroruutua, 8.12.2026). */}
+                            <div className="quantity-stepper quantity-stepper--sm checkout-item__stepper">
+                              <button
+                                type="button"
+                                aria-label={
+                                  line.quantity === 1
+                                    ? `Poista ${line.item.name} korista`
+                                    : `Vähennä tuotteen ${line.item.name} määrää`
+                                }
+                                onClick={() =>
+                                  cart.setQuantity(activeGroup.restaurantId, line.item.id, line.quantity - 1, line.optionsKey)
+                                }
+                              >
+                                {line.quantity === 1 ? (
+                                  <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
+                                ) : (
+                                  <Minus size={14} strokeWidth={2.2} aria-hidden="true" />
+                                )}
+                              </button>
+                              <span>{line.quantity}</span>
+                              <button
+                                type="button"
+                                aria-label={`Lisää tuotteen ${line.item.name} määrää`}
+                                onClick={() =>
+                                  cart.setQuantity(activeGroup.restaurantId, line.item.id, line.quantity + 1, line.optionsKey)
+                                }
+                              >
+                                <Plus size={14} strokeWidth={2.2} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    <Link to={`/ravintola/${activeGroup.restaurantId}`} className="checkout-resto__add">
+                      <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                      Lisää tuotteita
+                    </Link>
+                  </>
+                )}
+              </section>
+
               {/* Yhteystiedot piiloon (käyttäjän pyyntö 8.12.2026): nimi ja puhelin tulevat
                   tililtä. Osio näkyy vain, jos jompikumpi puuttuu tai on virheellinen. */}
               {(!delivery.name?.trim() || !delivery.phone?.trim() || detailsErrors.name || detailsErrors.phone) && (
@@ -1696,7 +1746,7 @@ function Cart() {
                   valitun alla veloitettava summa, ja koodikenttä suoraan näkyvissä. */}
               <section className="checkout-section checkout-paysection">
                 <div className="checkout-section__head">
-                  <h2>Maksutapa</h2>
+                  <h2>Maksu</h2>
                 </div>
                 {/* Maksutavat verkkokauppojen tapaan (käyttäjän pyyntö 10.12.2026):
                     kaikki vaihtoehdot näkyvissä valintapalloineen ja logoineen,
@@ -1769,8 +1819,9 @@ function Cart() {
                   </div>
                 ) : (
                   <button type="button" className="paylist__promo" onClick={() => setPromoOpen(true)}>
-                    <Tag size={16} strokeWidth={1.9} aria-hidden="true" />
-                    Lisää alennus- tai lahjakorttikoodi
+                    <Tag size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <span>Lisää tarjouskoodi</span>
+                    <ChevronRight className="paylist__promo-chevron" size={18} strokeWidth={1.8} aria-hidden="true" />
                   </button>
                 )}
                 {promoError && <span className="promo-code__error">{promoError}</span>}
@@ -1817,6 +1868,17 @@ function Cart() {
                   <small>
                     {promo.code} · {promo.label}
                   </small>
+                </div>
+              )}
+
+              {/* Toimitushinta neuvotellaan maksun jälkeen (käyttäjä 23.12.2026). */}
+              {isDeliveryOrder && (
+                <div className="checkout-bidnote">
+                  <Truck size={18} strokeWidth={2} aria-hidden="true" />
+                  <span>
+                    <strong>Toimitushinnasta sovitaan maksun jälkeen</strong>
+                    <small>Kuljettajat tekevät tarjouksia ({DELIVERY_PRICE_RANGE}). Hyväksy tai tee vastatarjous.</small>
+                  </span>
                 </div>
               )}
 
