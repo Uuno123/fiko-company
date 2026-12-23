@@ -48,6 +48,7 @@ import {
   useDeliveryAddress,
   withDistance,
 } from '../lib/deliveryAddress.js'
+import { SERVICE_AREA } from '../lib/deliveryAddress.js'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { BRAND_LOGOS } from '../lib/brandLogos.js'
@@ -387,6 +388,21 @@ function Home() {
   // Toimitus/Nouto-valinta osoiterivillä (käyttäjä 23.12.2026); kassa muistaa saman.
   const [orderMode, setOrderMode] = useState(getOrderMode)
   const [modeSheetOpen, setModeSheetOpen] = useState(false)
+  const [modeToast, setModeToast] = useState(null)
+  // Tilaustavan vaihto: tallennus, kassa muistaa, ja hetken näkyvä vahvistus.
+  const changeOrderMode = (mode) => {
+    if (mode === orderMode) return
+    setOrderMode(mode)
+    saveOrderMode(mode)
+    setModeToast(mode === "pickup" ? "Nouto valittu – ei toimitusmaksua" : "Toimitus valittu")
+  }
+  useEffect(() => {
+    if (!modeToast) return undefined
+    const timer = setTimeout(() => setModeToast(null), 2600)
+    return () => clearTimeout(timer)
+  }, [modeToast])
+  // Noudon etäisyydet osoitteesta tai, jos sitä ei ole, Kuopion keskustasta.
+  const pickupOrigin = deliveryAddress ? { lat: deliveryAddress.lat, lng: deliveryAddress.lng } : { lat: SERVICE_AREA.lat, lng: SERVICE_AREA.lng }
   const [howSheetOpen, setHowSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(() => Boolean(location.state?.openSearch))
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
@@ -831,6 +847,8 @@ function Home() {
       <Header
         search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae Bidropista...' }}
         showAddress
+        orderMode={orderMode}
+        onOrderModeChange={changeOrderMode}
         // Ostoskori aina näkyvissä kirjautuneelle (käyttäjän pyyntö 3.11.2026).
         // Kirjautumattomalle vain, kun korissa on tuotteita.
         // Työpöydällä kori-pilleri aina (mallikuva 6.11.2026); puhelimella
@@ -917,8 +935,7 @@ function Home() {
                         aria-checked={orderMode === mode.value}
                         className={`mode-sheet__opt${orderMode === mode.value ? " is-active" : ""}`}
                         onClick={() => {
-                          setOrderMode(mode.value)
-                          saveOrderMode(mode.value)
+                          changeOrderMode(mode.value)
                           close()
                         }}
                       >
@@ -981,9 +998,11 @@ function Home() {
                 {/* Koko osoite postinumeron ja kaupungin kanssa (käyttäjän pyyntö
                     4.11.2026), esim. "Metsurintie 5, 70150 Kuopio". */}
                 <span>
-                  {deliveryAddress
-                    ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
-                    : 'Lisää toimitusosoite'}
+                  {orderMode === 'pickup'
+                    ? `Noudan läheltä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
+                    : deliveryAddress
+                      ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
+                      : 'Lisää toimitusosoite'}
                 </span>
                 <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
               </span>
@@ -1148,6 +1167,8 @@ function Home() {
               showHero={false}
               bannersAfterFirstRow
           showActiveCouriers
+          orderMode={orderMode}
+          pickupOrigin={pickupOrigin}
               allRestaurants={allRowRestaurants}
               favoriteIds={favoriteIds}
               onToggleFavorite={toggleFavorite}
@@ -1439,6 +1460,13 @@ function Home() {
           )}
         </div>
       </main>
+
+      {/* Vahvistus tilaustavan vaihdosta (käyttäjä 23.12.2026). */}
+      {modeToast && (
+        <div className="hm-toast" role="status">
+          {modeToast}
+        </div>
+      )}
 
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
       <Footer />

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
@@ -11,6 +11,11 @@ import { formatStars } from '../lib/score.js'
 import { offerBadge } from '../lib/offers.js'
 import { reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { formatDistance, restaurantDistanceKm } from '../lib/distance.js'
+
+// Noutotila (käyttäjä 23.12.2026): kortit näyttävät etäisyyden ja valmistusajan
+// toimitustiedon sijaan. origin = osoite, josta etäisyydet lasketaan.
+const PickupContext = createContext({ pickup: false, origin: null })
 import './HomeFeed.css'
 
 // Etusivun sisältö headerin ja kategorioiden alla (uusi ulkoasu 23.12.2026).
@@ -115,17 +120,18 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
     isPlaceholder,
   } = restaurant
   const [loaded, setLoaded] = useState(false)
+  const { pickup, origin } = useContext(PickupContext)
+  const distance = pickup ? formatDistance(restaurantDistanceKm(restaurant, origin)) : null
 
-  const eta = formatEta(minutes)
+  const eta = pickup ? (minutes ? `Valmis ${minutes} min` : null) : formatEta(minutes)
   const badge = offerBadge(restaurant)
   const percent = badge ? String(badge.value).replace(/[^0-9]/g, '') : ''
   // Kortti käyttäjän mallikuvan mukaan (23.12.2026): nimi, toimitusmaksu,
   // arvio · aika.
   const fee = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(DELIVERY_BID.minCents)}`
-  const metaLabel = [
-    eta && `Toimitusaika ${eta}`,
-    freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(DELIVERY_BID.minCents)}`,
-  ]
+  const metaLabel = (pickup
+    ? [distance ? `Nouto, ${distance}` : "Nouto", eta]
+    : [eta && `Toimitusaika ${eta}`, freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(DELIVERY_BID.minCents)}`])
     .filter(Boolean)
     .join(', ')
   const closed = isOpen === false
@@ -173,7 +179,9 @@ function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
       <p className="hf-card__meta" aria-label={metaLabel}>
         {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
         {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}
-        {freeDelivery ? (
+        {pickup ? (
+          <span aria-hidden="true">{distance ? `Nouto · ${distance}` : "Nouto"}</span>
+        ) : freeDelivery ? (
           <span className="hf-card__free" aria-hidden="true">Ilmainen toimitus</span>
         ) : (
           <span aria-hidden="true">Kuljettajat {fee}</span>
@@ -297,6 +305,17 @@ const ALL_SORTS = [
 ]
 const ALL_PAGE = 12
 
+// Noudossa lähin ensin, eikä ilmaista toimitusta (ei koske noutoa).
+function allSortsFor(pickup, origin) {
+  if (!pickup) return ALL_SORTS
+  const near = {
+    id: "near",
+    label: "Lähimmät",
+    compare: (a, b) => (restaurantDistanceKm(a, origin) ?? 99) - (restaurantDistanceKm(b, origin) ?? 99),
+  }
+  return [near, ...ALL_SORTS.filter((s) => s.id !== "free")]
+}
+
 // Kuljettajat ja hinnat (käyttäjä 23.12.2026). DEMO: kuvitteelliset kuljettajat,
 // hinnat ja kuvat (public/demo-couriers, randomuser.me) vain ulkoasua varten.
 // ENNEN JULKAISUA vaihdettava oikeaan tietoon tai osio piilotettava: keksityt
@@ -405,10 +424,12 @@ function StickyCategories() {
 }
 
 function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
-  const [sortId, setSortId] = useState(ALL_SORTS[0].id)
+  const { pickup, origin } = useContext(PickupContext)
+  const sorts = allSortsFor(pickup, origin)
+  const [sortId, setSortId] = useState(sorts[0].id)
   const [shown, setShown] = useState(ALL_PAGE)
   const sorted = useMemo(() => {
-    const sort = ALL_SORTS.find((s) => s.id === sortId) ?? ALL_SORTS[0]
+    const sort = sorts.find((s) => s.id === sortId) ?? sorts[0]
     return [...restaurants].sort(
       (a, b) => Number(a.is_open === false) - Number(b.is_open === false) || sort.compare(a, b),
     )
@@ -428,7 +449,7 @@ function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
         </span>
       </div>
       <div className="hf-all__sorts" role="group" aria-label="Lajittele ravintolat">
-        {ALL_SORTS.map((sort) => (
+        {sorts.map((sort) => (
           <button
             key={sort.id}
             type="button"
@@ -501,11 +522,28 @@ function HomeFeed({
   bannersAfterFirstRow = false,
   showActiveCouriers = false,
   allRestaurants = [],
+  // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
+  orderMode = "delivery",
+  pickupOrigin = null,
 }) {
-  const visibleGroups = groups.filter((group) => group.items.length > 0)
+  const pickup = orderMode === "pickup"
+  const pickupValue = useMemo(() => ({ pickup, origin: pickupOrigin }), [pickup, pickupOrigin])
+  // Noudossa toimitusosiot pois ja ensimmäiseksi lähimmät ravintolat.
+  const modeGroups = useMemo(() => {
+    if (!pickup) return groups
+    const nearest = allRestaurants
+      .filter((r) => r.is_open !== false)
+      .map((r) => ({ r, km: restaurantDistanceKm(r, pickupOrigin) ?? 99 }))
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 12)
+      .map(({ r }) => r)
+    return [{ key: "nearest", title: "Lähimmät ravintolat", items: nearest }, ...groups.filter((g) => !g.posters && g.key !== "free-delivery-row")]
+  }, [pickup, groups, allRestaurants, pickupOrigin])
+  const visibleGroups = modeGroups.filter((group) => group.items.length > 0)
   const bannerItems = showBanners ? banners : []
 
   return (
+    <PickupContext.Provider value={pickupValue}>
     <div className="hf">
       {showHero && (
       <div className="hf-hero">
@@ -542,7 +580,7 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && showActiveCouriers && <CouriersRow />}
+            {groupIndex === 0 && showActiveCouriers && !pickup && <CouriersRow />}
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}
@@ -550,9 +588,10 @@ function HomeFeed({
         ))}
 
       {status === 'ready' && (
-        <AllRestaurants restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+        <AllRestaurants key={orderMode} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
       )}
     </div>
+    </PickupContext.Provider>
   )
 }
 

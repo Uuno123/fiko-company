@@ -2349,3 +2349,47 @@ html body .site-header .header-address-pill__chevron {
   align-self: center !important;
   margin-top: 0 !important;
 }
+
+/* Toimitus/Nouto työpöydän hakukentässä (käyttäjä 23.12.2026). */
+.hdr-combo__mode {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  html body .site-header .search-field-bar--combo .hdr-combo__mode {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-right: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: #e4e4e4;
+  }
+
+  .hdr-combo__mode-opt {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #6b6b6b;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .hdr-combo__mode-opt.is-active {
+    background: #fff;
+    color: #111;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  }
+
+  html body header.site-header.site-header > .site-header__inner > .site-header__center {
+    max-width: 720px !important;
+  }
+}
+
+@media (min-width: 1200px) {
+  html body header.site-header.site-header > .site-header__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr) !important;
+  }
+}

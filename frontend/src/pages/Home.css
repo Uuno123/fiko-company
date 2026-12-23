@@ -8141,3 +8141,28 @@ html body .home-address .home-address__label {
     padding-right: 40px !important;
   }
 }
+
+/* Tilaustavan vaihdon vahvistus alareunassa (käyttäjä 23.12.2026). */
+.hm-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 300;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+  animation: hm-toast-in 0.25s ease;
+}
+
+@keyframes hm-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
