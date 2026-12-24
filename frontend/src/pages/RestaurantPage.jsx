@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ChevronRight, Clock, Heart, Plus, Search, Truck, X } from 'lucide-react'
+import { ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, Truck, X } from 'lucide-react'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
@@ -29,7 +29,8 @@ import {
   computeTotalDeltaCents,
   buildSelectedOptionsPayload,
 } from '../lib/menuOptions.js'
-import { dealPercent, dealPriceCents, formatCountdown, msUntilDealsEnd } from '../lib/dailyDeals.js'
+import { dealPriceCents } from '../lib/dailyDeals.js'
+import DealPrice from '../components/DealPrice.jsx'
 import './RestaurantPage.css'
 
 // TILAPÄINEN: sama id:t kuin supabase/migrations/0039_remove_burger_talli_placeholder_items.sql -
@@ -67,6 +68,12 @@ function groupByCategory(items) {
   })
 }
 
+// Yläpalkin nimi yhdelle riville (käyttäjä 25.12.2026): keskeltä pois "Kuopio",
+// esim. "McDonald's Kuopio Tehdaskatu" -> "McDonald's Tehdaskatu".
+function headerName(name) {
+  return (name ?? '').replace(/ Kuopio (?=\S)/, ' ')
+}
+
 function categoryId(category) {
   return 'menu-' + category.toLowerCase().replace(/\s+/g, '-')
 }
@@ -85,6 +92,31 @@ const SECTION_OFFSET_PX = 136
 // Sama raja kuin RestaurantPage.css:n Wolt-tyylisellä mobiiliasettelulla (780px).
 const COMPACT_QUERY = '(max-width: 780px)'
 
+// Ruokalistan näkymä puhelimella (käyttäjä 24.12.2026): leveä kortti ja neliöt
+// (oletus), pelkät neliökortit tai kaikki vaakariveinä. Valinta muistetaan.
+const MENU_VIEWS = [
+  { id: 'mixed', label: 'Tavallinen näkymä', Icon: LayoutPanelTop },
+  { id: 'cards', label: 'Pelkät kortit', Icon: LayoutGrid },
+  { id: 'rows', label: 'Vaakarivit', Icon: Rows3 },
+]
+const MENU_VIEW_KEY = 'delivo-menu-view'
+
+function readMenuView() {
+  try {
+    const saved = localStorage.getItem(MENU_VIEW_KEY)
+    return MENU_VIEWS.some((view) => view.id === saved) ? saved : 'mixed'
+  } catch {
+    return 'mixed'
+  }
+}
+
+// Leveä kortti: vaakariveissä kaikki, tavallisessa osion ensimmäinen ja viimeinen,
+// jos se jäisi yksin riville.
+function isWideCard(view, index, count) {
+  if (view === 'rows') return true
+  return view === 'mixed' && (index === 0 || (index === count - 1 && index % 2 === 1))
+}
+
 function useCompactLayout() {
   const [compact, setCompact] = useState(() => window.matchMedia(COMPACT_QUERY).matches)
   useEffect(() => {
@@ -94,73 +126,6 @@ function useCompactLayout() {
     return () => mql.removeEventListener('change', update)
   }, [])
   return compact
-}
-
-// Aika päivän tarjousten loppuun (keskiyö Suomen aikaa), päivittyy sekunnin välein.
-function useDealsCountdown() {
-  const [ms, setMs] = useState(() => msUntilDealsEnd())
-  useEffect(() => {
-    const timer = setInterval(() => setMs(msUntilDealsEnd()), 1000)
-    return () => clearInterval(timer)
-  }, [])
-  return ms
-}
-
-// Tuotteen hinta päivän tarjouksella (lib/dailyDeals.js, 4.11.2026): alennettu
-// hinta, yliviivattu vanha hinta, prosenttimerkki ja ajastin tuotteessa itsessään
-// (käyttäjän pyyntö: ajastin tuotteeseen, ei erillistä palkkia). Ilman tarjousta
-// pelkkä hinta.
-function DealCountdown() {
-  const ms = useDealsCountdown()
-  return (
-    <span className="deal-price__timer" role="timer" aria-label={`Tarjous päättyy ${formatCountdown(ms)}`}>
-      <Clock size={12} strokeWidth={2.6} aria-hidden="true" />
-      {formatCountdown(ms)}
-    </span>
-  )
-}
-
-// Ravintolan oman tarjouksen ajastin (0072): aikaa offer_ends_at-hetkeen.
-function OfferCountdown({ endsAt }) {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
-  const ms = Math.max(0, new Date(endsAt).getTime() - now)
-  return (
-    <span className="deal-price__timer" role="timer" aria-label={`Tarjous päättyy ${formatCountdown(ms)}`}>
-      <Clock size={12} strokeWidth={2.6} aria-hidden="true" />
-      {formatCountdown(ms)}
-    </span>
-  )
-}
-
-// showTimer: ajastin pois Suosituimmat-rivistä (käyttäjä 23.12.2026).
-function DealPrice({ item, className, showTimer = true }) {
-  const percent = dealPercent(item.id)
-  // Ravintolan oma tarjous (0072): normaali hinta yliviivattuna, ei ajastinta.
-  const was = item.original_price_cents
-  const offerLive = !item.offer_ends_at || new Date(item.offer_ends_at) > new Date()
-  if (!percent && was > item.price_cents && offerLive) {
-    return (
-      <span className={`${className} deal-price`}>
-        <span className="deal-price__now">{formatPrice(item.price_cents)}</span>
-        <s className="deal-price__was">{formatPrice(was)}</s>
-        <span className="deal-price__tag">−{Math.round((1 - item.price_cents / was) * 100)} %</span>
-        {showTimer && item.offer_ends_at && <OfferCountdown endsAt={item.offer_ends_at} />}
-      </span>
-    )
-  }
-  if (!percent) return <span className={className}>{formatPrice(item.price_cents)}</span>
-  return (
-    <span className={`${className} deal-price`}>
-      <span className="deal-price__now">{formatPrice(dealPriceCents(item))}</span>
-      <s className="deal-price__was">{formatPrice(item.price_cents)}</s>
-      <span className="deal-price__tag">−{percent} %</span>
-      {showTimer && <DealCountdown />}
-    </span>
-  )
 }
 
 function RestaurantPage() {
@@ -296,6 +261,28 @@ function RestaurantPage() {
     setTabsOverflow((current) => (current.left === left && current.right === right ? current : { left, right }))
   }, [])
   const menuCategoryCount = groupedMenu.length
+  // Ravintolan nimi yläpalkkiin, kun iso nimi on vierinyt sen alle (käyttäjä 25.12.2026).
+  const nameRef = useRef(null)
+  const [nameHidden, setNameHidden] = useState(false)
+  useEffect(() => {
+    const el = nameRef.current
+    if (!el || !compactLayout) return undefined
+    const observer = new IntersectionObserver(
+      ([entry]) => setNameHidden(!entry.isIntersecting && entry.boundingClientRect.top < 60),
+      { rootMargin: '-56px 0px 0px 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [compactLayout, restaurant?.id])
+  const [menuView, setMenuView] = useState(readMenuView)
+  function changeMenuView(next) {
+    setMenuView(next)
+    try {
+      localStorage.setItem(MENU_VIEW_KEY, next)
+    } catch {
+      // Selain voi estää tallennuksen: valinta toimii silti tällä sivulla.
+    }
+  }
   // Valitun kategorian alle liukuva musta viiva (käyttäjän valinta 30.10.2026):
   // sijainti mitataan aktiivisesta napista, viiva vierii rivin mukana.
   const [tabIndicator, setTabIndicator] = useState(null)
@@ -480,6 +467,7 @@ function RestaurantPage() {
           // kuten muillakin sivuilla (käyttäjän pyyntö 28.10.2026) - logo vie
           // etusivulle, ja selaimen oma takaisin-nappi riittää.
           back={compactLayout}
+          title={nameHidden ? headerName(restaurant?.name) : ''}
           showAddress
           variant={compactLayout ? 'overlay' : undefined}
           // Kapealla näytöllä sydän ja haku headerissa tilivalikon tilalla (Woltin
@@ -550,10 +538,11 @@ function RestaurantPage() {
                     restaurant.name?.[0]
                   )}
                 </span>
-                <h1 className="restaurant-mhead__name">
+                <h1 className="restaurant-mhead__name" ref={nameRef}>
                   {restaurant.name}
                   {/* Piste nimen perästä poistettu (käyttäjä 23.12.2026). */}
                 </h1>
+                {!compactLayout && (
                 <p className="restaurant-mhead__meta">
                   {/* Arvostelut eivät aukea (käyttäjä 23.12.2026): vain arvosana ja määrä. */}
                   <span
@@ -575,6 +564,7 @@ function RestaurantPage() {
                     )}
                   </span>
                 </p>
+                )}
                 {(restaurant.address || distance) && (
                   <p className="restaurant-mhead__address">
                     {[restaurant.address && formatDisplayAddress(restaurant.address), distance]
@@ -591,6 +581,36 @@ function RestaurantPage() {
                 {/* "Katso muut ...-ravintolat" -linkki poistettu (käyttäjä 23.12.2026). */}
                 {/* Toimitusaika ja kuljetus yhtenä hillittynä rivinä (käyttäjän pyyntö
                     30.10.2026: ei Uber-laatikkoa eikä reittiviivaa). */}
+                {/* Puhelimella kolme tietoa vierekkäin (24.12.2026), työpöydällä rivinä. */}
+                {compactLayout ? (
+                  <dl className="restaurant-stats">
+                    <div>
+                      <dt>{shownRating != null ? reviewCountLabel : 'Arviot'}</dt>
+                      <dd>
+                        {shownRating != null ? (
+                          <>
+                            {formatStars(shownRating)}
+                            <ScoreSmiley rating={shownRating} size={14} />
+                          </>
+                        ) : (
+                          'Uusi'
+                        )}
+                      </dd>
+                    </div>
+                    {etaRange && (
+                      <div>
+                        <dt>Toimitusaika</dt>
+                        <dd>{etaRange}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>{restaurant.free_delivery ? 'Toimitus' : 'Kuljettajat'}</dt>
+                      <dd className={restaurant.free_delivery ? 'is-free' : undefined}>
+                        {restaurant.free_delivery ? 'Ilmainen' : DELIVERY_PRICE_FROM}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
                 <p className="restaurant-mhead__delivery">
                   {etaRange && (
                     <span>
@@ -604,6 +624,7 @@ function RestaurantPage() {
                     {restaurant.free_delivery ? 'Ilmainen toimitus' : `Kuljettajat ${DELIVERY_PRICE_FROM}`}
                   </span>
                 </p>
+                )}
               </div>
 
               {/* Työpöytä: hakukenttä ja sydän tietojen tasolla oikealla
@@ -661,7 +682,7 @@ function RestaurantPage() {
                             </span>
                           </span>
                           <span className="featured-item__name">{item.name}</span>
-                          <DealPrice item={item} className="featured-item__price" showTimer={false} />
+                          <DealPrice item={item} className="featured-item__price" />
                         </button>
                       ))}
                     </div>
@@ -720,16 +741,34 @@ function RestaurantPage() {
                   )}
                 </div>
 
-                <div className="menu">
+                <div className={`menu menu--${menuView}`}>
                   {groupedMenu.length === 0 && (
                     <p className="menu-search-empty">Ei tuotteita haulle "{menuQuery.trim()}".</p>
                   )}
-                  {groupedMenu.map(([category, items]) => (
+                  {groupedMenu.map(([category, items], sectionIndex) => (
                     <section className="menu-section" id={categoryId(category)} data-category={category} key={category}>
-                      <h2 className="menu-section__title">{category}</h2>
+                      <div className="menu-section__head">
+                        <h2 className="menu-section__title">{category}</h2>
+                        {sectionIndex === 0 && compactLayout && (
+                          <div className="menu-views" role="group" aria-label="Ruokalistan näkymä">
+                            {MENU_VIEWS.map(({ id: viewId, label, Icon }) => (
+                              <button
+                                type="button"
+                                key={viewId}
+                                className="menu-views__btn"
+                                aria-label={label}
+                                aria-pressed={menuView === viewId}
+                                onClick={() => changeMenuView(viewId)}
+                              >
+                                <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                       <ul className="menu-grid">
-                        {items.map((item) => (
-                          <li key={item.id}>
+                        {items.map((item, itemIndex) => (
+                          <li key={item.id} className={isWideCard(menuView, itemIndex, items.length) ? 'is-wide' : undefined}>
                             <div
                               className={`menu-card${item.is_available === false ? ' menu-card--unavailable' : ''}`}
                               role="button"

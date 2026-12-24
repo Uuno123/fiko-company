@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { BadgePercent, Clock, LayoutGrid, MapPin, Sparkle, Star, Truck } from 'lucide-react'
 import { SlidersHorizontal } from 'lucide-react'
 import { useOrderMode } from '../lib/orderMode.js'
 import MainHeader from '../components/MainHeader.jsx'
@@ -49,13 +48,13 @@ function isNewRestaurant(r) {
 // suodatin: se valitaan Toimitus/Nouto-valinnasta (headerissa ja osoiterivillä).
 // deliveryOnly: piilossa noudossa.
 const LIST_FILTERS = [
-  { key: 'all', label: 'Kaikki', Icon: LayoutGrid },
-  { key: 'deals', label: 'Tarjoukset', Icon: BadgePercent, test: (r) => Boolean(offerBadge(r)) },
-  { key: 'open', label: 'Auki nyt', Icon: Clock, test: (r) => r.is_open !== false },
-  { key: 'free', label: 'Ilmainen kuljetus', Icon: Truck, test: (r) => Boolean(r.free_delivery), deliveryOnly: true },
-  { key: 'near', label: 'Lähelläni', Icon: MapPin, needsAddress: true },
-  { key: 'top', label: 'Paras arvio', Icon: Star },
-  { key: 'new', label: 'Uudet', Icon: Sparkle, test: isNewRestaurant },
+  { key: 'all', label: 'Kaikki' },
+  { key: 'deals', label: 'Tarjoukset', test: (r) => Boolean(offerBadge(r)) },
+  { key: 'open', label: 'Auki nyt', test: (r) => r.is_open !== false },
+  { key: 'free', label: 'Ilmainen kuljetus', test: (r) => Boolean(r.free_delivery), deliveryOnly: true },
+  { key: 'near', label: 'Lähelläni', needsAddress: true },
+  { key: 'top', label: 'Paras arvio' },
+  { key: 'new', label: 'Uudet', test: isNewRestaurant },
 ]
 
 const RESULT_LIMIT = 20
@@ -319,16 +318,15 @@ function SearchResults() {
               <p className="list-count">
                 {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
               </p>
-              <div className="list-filters list-filters--tabs" role="group" aria-label="Suodata ravintoloita">
+              <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
                 {LIST_FILTERS.filter((f) => (!f.needsAddress || deliveryAddress) && !(pickup && f.deliveryOnly)).map((f) => (
                   <button
                     key={f.key}
                     type="button"
-                    className={`list-filter list-filter--tab${activeListFilter === f.key ? ' is-active' : ''}`}
+                    className={`list-filter${activeListFilter === f.key ? ' is-active' : ''}`}
                     aria-pressed={activeListFilter === f.key}
                     onClick={() => setListFilter(f.key)}
                   >
-                    <f.Icon size={16} strokeWidth={1.9} aria-hidden="true" />
                     {f.label}
                   </button>
                 ))}

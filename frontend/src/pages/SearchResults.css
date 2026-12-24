@@ -661,10 +661,11 @@
   color: #6c7066;
 }
 
+/* Samat pillerit kuin etusivun Kaikki ravintolat -listassa (käyttäjä 24.12.2026). */
 .list-filters {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 14px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -675,15 +676,15 @@
 
 .list-filter {
   flex: none;
-  height: 36px;
-  padding: 0 15px;
+  height: 40px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 18px;
-  background: #f1f1ef;
-  color: #14150f;
+  border-radius: 20px;
+  background: #f3f3f2;
+  color: #111;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s;
 }
@@ -693,8 +694,18 @@
 }
 
 .list-filter.is-active {
-  background: #14150f;
-  color: #ffffff;
+  background: #111;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Puhelimella rivi vierii näytön reunaan asti (sivun reunaväli 20 px). */
+@media (max-width: 780px) {
+  .list-filters {
+    margin-right: -20px;
+    margin-left: -20px;
+    padding: 0 20px;
+  }
 }
 
 /* Header kuten etusivulla (käyttäjä 17.12.2026): logo ja napit vierivät pois,
@@ -730,47 +741,23 @@
   }
 }
 
-/* Suodattimet uudella ulkoasulla (käyttäjä 22.12.2026): ei harmaita
-   pillereitä, vaan kevyt välilehtirivi - pieni ikoni + teksti, harmaa,
-   valittu musta ja alleviivattu. Rivin alla ohut viiva. */
-html body .list-filters--tabs {
-  gap: 22px !important;
-  margin-top: 6px;
-  padding: 0 0 0 !important;
-  border-bottom: 1px solid #ececea;
-}
+/* Puhelin (käyttäjä 24.12.2026): vuorotellen yksi tavallinen kortti ja kaksi
+   neliötä. Yksin jäävä viimeinen kortti on tavallinen, ettei viereen jää aukkoa. */
+@media (max-width: 599px) {
+  .search-results__feed .hf-all__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-html body .list-filter--tab {
-  display: inline-flex !important;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  height: auto !important;
-  padding: 10px 0 12px !important;
-  border: none !important;
-  border-bottom: 2px solid transparent !important;
-  border-radius: 0 !important;
-  margin-bottom: -1px;
-  background: transparent !important;
-  color: #7a7c77 !important;
-  font-family: 'DM Sans', sans-serif !important;
-  font-size: 14px !important;
-  font-weight: 500 !important;
-  white-space: nowrap;
-  box-shadow: none !important;
-}
+  .search-results__feed .hf-card:is(:nth-child(3n + 1), :nth-child(3n + 2):last-child) {
+    grid-column: 1 / -1;
+  }
 
-html body .list-filter--tab:hover {
-  color: #111 !important;
-  background: transparent !important;
-}
+  .search-results__feed .hf-card:not(:nth-child(3n + 1), :nth-child(3n + 2):last-child) .hf-card__media {
+    aspect-ratio: 1;
+  }
 
-html body .list-filter--tab.is-active {
-  border-bottom-color: #111 !important;
-  color: #111 !important;
-  font-weight: 600 !important;
-}
-
-html body .list-filter--tab svg {
-  flex-shrink: 0;
+  .search-results__feed .hf-card:not(:nth-child(3n + 1), :nth-child(3n + 2):last-child) .hf-card__name {
+    margin-top: 8px;
+    font-size: 15px;
+  }
 }

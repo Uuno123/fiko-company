@@ -1075,3 +1075,84 @@ html body .search-suggest-fee .fee-free-red {
 html body .search-suggest-fee .fee-free-red {
   color: inherit !important;
 }
+
+/* Ravintolat etusivun korteilla neliöinä (käyttäjä 24.12.2026). */
+.search-suggest-cards {
+  --hf-card-width: 156px;
+  --hf-card-name-gap: 8px;
+}
+
+.search-suggest-cards .hf-card__media {
+  aspect-ratio: 1;
+}
+
+.search-suggest-cards .hf-card__name {
+  font-size: 15px;
+}
+
+.search-suggest-cards .search-suggest-restaurants--grid .hf-card {
+  width: auto;
+}
+
+.search-suggest-cards .search-suggest-hrow {
+  padding-inline: 0;
+}
+
+/* Tuotteet laatikkoina ja niiden alla ravintolat isoina kortteina (käyttäjä 24.12.2026). */
+.search-suggest-section > .search-suggest-items-wrap .search-suggest-hrow {
+  padding-inline: 0;
+}
+
+.search-suggest-product {
+  display: flex;
+  flex: 0 0 156px;
+  flex-direction: column;
+  width: 156px;
+  min-width: 0;
+  color: #111;
+  font-size: 14px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.search-suggest-product__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  border-radius: 12px;
+}
+
+.search-suggest-product__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.search-suggest-product__name,
+.search-suggest-product__shop {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search-suggest-product__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.search-suggest-product__shop {
+  color: #6f6f6c;
+}
+
+.search-suggest-large {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 24px 16px;
+}
+
+.search-suggest-large .hf-card {
+  width: 100%;
+}

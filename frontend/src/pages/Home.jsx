@@ -20,7 +20,6 @@ import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
 import { posterFor } from '../components/PosterCard.jsx'
-import DealsCountdown from '../components/DealsCountdown.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import SearchSuggest from '../components/SearchSuggest.jsx'
 import { getRestaurants } from '../lib/api.js'
@@ -280,8 +279,6 @@ const SHOW_HOME_SIDEBAR = false
 // Kategorioiden määrä etusivulla ja haun kategorialistassa.
 const HOME_CATEGORY_COUNT = 8
 
-// Tarjousajastin headerin alla (DealsCountdown), pois 3.11.2026 käyttäjän pyynnöstä.
-const SHOW_DEALS_COUNTDOWN = false
 const HOME_ADS = [
   {
     id: 'kuva-burgerit',
@@ -897,9 +894,6 @@ function Home() {
         }
       />
 
-      {/* Tarjousten ajastin headerin alla (käyttäjän pyyntö 2.11.2026), pois
-          käytöstä 3.11.2026 - takaisin: SHOW_DEALS_COUNTDOWN = true. */}
-      {SHOW_DEALS_COUNTDOWN && <DealsCountdown />}
 
       {/* Työpöydän kategoriat teksteinä headerin alla, kiinni vieritettäessä. Tämä on
           sivun suora lapsi eikä .home-contentin sisällä, jotta sticky pysyy koko sivun. */}

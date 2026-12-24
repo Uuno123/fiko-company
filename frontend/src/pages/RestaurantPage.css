@@ -2078,46 +2078,6 @@
   line-height: 1.5;
 }
 
-.deals-timer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 18px 0 4px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: #fdeced;
-  color: #c41d26;
-  font-size: 0.86rem;
-}
-
-.deals-timer__label {
-  font-weight: 700;
-}
-
-.deals-timer__time {
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-/* Ajastin tuotteessa itsessään (käyttäjän pyyntö 4.11.2026), erillinen palkki pois. */
-.deal-price__timer {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  gap: 3px;
-  padding: 1px 7px 1px 5px;
-  border-radius: 999px;
-  background: #fdeced;
-  color: #c41d26;
-  font-family: 'DM Sans', var(--font-body, sans-serif);
-  font-size: 0.66rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.5;
-}
-
 /* Ruokalistan välilehdet asiallisemmalla fontilla (käyttäjän pyyntö
    9.11.2026): Inter pyöreän Nuniton tilalle. */
 .restaurant-menu-tabs__btn,
@@ -2548,4 +2508,363 @@ html body .menu-grid .menu-card .menu-card__description {
 
 html body .menu-grid .menu-card .menu-card__price {
   font-size: 16px;
+}
+
+/* Samaa sarjaa etusivun ja haun kanssa (käyttäjä 24.12.2026, "vapaat kädet"):
+   puhelimella ruokalista leveänä korttina ja neliöinä, osiot pillereinä.
+   Ei harmaita kortteja (käyttäjä 24.12.2026). */
+html body .featured-items .featured-item__media,
+html body .menu-grid .menu-card .menu-card__media {
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+}
+
+html body .featured-items .featured-item__add {
+  right: 8px;
+  bottom: 8px;
+}
+
+@media (max-width: 780px) {
+  html body .featured-items .featured-item {
+    flex-basis: 156px;
+    width: 156px;
+  }
+
+  html body .featured-items .featured-item__media {
+    width: 156px;
+    height: 156px;
+  }
+
+  /* Osiot pillereinä kuten kategoriasivun suodattimet. */
+  html body .restaurant-menu-tabs {
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 0;
+  }
+
+  html body .restaurant-menu-tabs .restaurant-menu-tabs__btn {
+    flex: none;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 20px;
+    background: #f3f3f2;
+    color: #111;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  html body .restaurant-menu-tabs .restaurant-menu-tabs__btn--active {
+    background: #111;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  html body .restaurant-menu-tabs__indicator,
+  html body .restaurant-menu-tabs .restaurant-menu-tabs__btn::after {
+    display: none;
+  }
+
+  /* Neliöt kahdessa sarakkeessa. */
+  html body .menu-section .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+    padding-top: 12px;
+  }
+
+  html body .menu-section .menu-grid > li {
+    min-width: 0;
+    border: 0;
+  }
+
+  html body .menu-section .menu-grid .menu-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    height: 100%;
+    padding: 0;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__media-wrap {
+    order: 0;
+    align-self: stretch;
+    width: 100%;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__media {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__add {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__info {
+    order: 1;
+    gap: 3px;
+    padding: 0;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  html body .menu-section .menu-grid .menu-card .menu-card__price {
+    font-size: 14.5px;
+  }
+
+  html body .menu-section .menu-grid .menu-card :is(.menu-card__description, .menu-card__tag-list) {
+    display: none;
+  }
+
+  /* Osion ensimmäinen leveänä; viimeinen myös, jos se jäisi yksin riville. */
+  html body .menu-section .menu-grid > li.is-wide {
+    grid-column: 1 / -1;
+  }
+
+  html body .menu-section .menu-grid > li.is-wide .menu-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    background: none;
+  }
+
+  html body .menu-section .menu-grid > li.is-wide .menu-card__media-wrap {
+    flex: 0 0 46%;
+    order: 1;
+    width: 46%;
+  }
+
+  html body .menu-section .menu-grid > li.is-wide .menu-card__info {
+    flex: 1;
+    order: 0;
+    min-width: 0;
+  }
+
+  html body .menu-section .menu-grid > li.is-wide .menu-card__name {
+    font-size: 17px;
+    -webkit-line-clamp: 3;
+  }
+
+  html body .menu-section .menu-grid > li.is-wide .menu-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 14px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .menu-section .menu-grid {
+    padding-top: 0;
+  }
+}
+
+/* Puhelimen yläosa uusiksi (käyttäjä 24.12.2026): kuva, pyöristys ja pyöreä logo
+   kuten ennen, nimen alla aukiolo ja kolme tietoa vierekkäin. */
+@media (max-width: 780px) {
+  html body .restaurant-info .restaurant-mhead__name {
+    max-width: none;
+    font-size: 28px;
+    line-height: 1.12;
+  }
+
+  html body .restaurant-info .restaurant-mhead__hours {
+    order: 1;
+    margin: 10px 0 0;
+    font-size: 15px;
+  }
+
+  html body .restaurant-info .restaurant-mhead__address {
+    order: 2;
+    margin: 3px 0 0;
+    font-size: 15px;
+  }
+
+  html body .restaurant-info .restaurant-stats {
+    order: 3;
+    align-self: stretch;
+  }
+
+  html body .restaurant-info .restaurant-mhead::after {
+    order: 4;
+  }
+
+  .restaurant-stats {
+    display: flex;
+    margin: 20px 0 0;
+  }
+
+  .restaurant-stats > div {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column-reverse;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .restaurant-stats > div + div {
+    padding-left: 16px;
+    border-left: 1px solid #ececea;
+  }
+
+  .restaurant-stats dd {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: #111;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .restaurant-stats dd.is-free {
+    color: #e3262f;
+  }
+
+  .restaurant-stats dd .rating-star path {
+    fill: #111;
+  }
+
+  .restaurant-stats dt {
+    color: #6b6b6b;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+/* Näkymän vaihto ensimmäisen osion otsikkorivillä (käyttäjä 24.12.2026). */
+.menu-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.menu-views {
+  display: flex;
+  flex: none;
+  margin: -8px -10px -8px 0;
+}
+
+.menu-views__btn {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b0b0ac;
+  cursor: pointer;
+  place-items: center;
+}
+
+.menu-views__btn[aria-pressed='true'] {
+  color: #111;
+}
+
+/* Vaakariveissä pienempi kuva, jotta riveistä tulee tiiviitä. */
+@media (max-width: 780px) {
+  html body .menu--rows .menu-section .menu-grid {
+    row-gap: 14px;
+  }
+
+  html body .menu--rows .menu-section .menu-grid > li.is-wide .menu-card__media-wrap {
+    flex-basis: 124px;
+    width: 124px;
+  }
+
+  html body .menu--rows .menu-section .menu-grid > li.is-wide .menu-card__name {
+    font-size: 16px;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Vierekkäiset kortit samaan linjaan (vanha lista antoi reunimmaisille omat välit). */
+@media (max-width: 780px) {
+  html body .menu-section .menu-grid > li:is(:first-child, :last-child) .menu-card {
+    padding: 0;
+  }
+}
+
+/* Tuote koko näytölle puhelimella (käyttäjä 25.12.2026): kuva ylhäällä isona,
+   määrä ja lisäysnappi kiinni alareunassa myös pitkillä lisävalinnoilla. */
+@media (max-width: 780px) {
+  html body .item-modal__backdrop {
+    padding: 0;
+    background: #fff;
+  }
+
+  html body .item-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    overscroll-behavior: contain;
+  }
+
+  html body .item-modal__media {
+    flex: none;
+  }
+
+  html body .item-modal__media img {
+    width: 100%;
+    height: auto;
+    max-height: 52vh;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  html body .item-modal__close {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 24px;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+  }
+
+  html body .item-modal__body {
+    flex: 1 0 auto;
+    padding: 16px 16px 0;
+  }
+
+  html body .item-modal__body h2 {
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  html body .item-modal__actions {
+    position: sticky;
+    bottom: 0;
+    margin: auto -16px 0;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+  }
+
+  html body .item-modal__add {
+    height: 52px;
+    border-radius: 999px;
+  }
 }

@@ -16,8 +16,6 @@ import { CHEAPEST_COURIER_CENTS, DEMO_COURIERS } from '../lib/demoCouriers.js'
 // Noutotila (käyttäjä 23.12.2026): kortit näyttävät etäisyyden ja valmistusajan
 // toimitustiedon sijaan. origin = osoite, josta etäisyydet lasketaan.
 export const PickupContext = createContext({ pickup: false, origin: null })
-// Kuljettajaosion vaihto etusivudemoissa (24.12.2026); null = oma CouriersRow.
-export const CouriersSlot = createContext(null)
 import './HomeFeed.css'
 
 // Etusivun sisältö headerin ja kategorioiden alla (uusi ulkoasu 23.12.2026).
@@ -327,30 +325,31 @@ function allSortsFor(pickup, origin) {
 }
 
 
-// Kuljettajakortti (23.12.2026): neliökuva ilman tekstiä, nimi, hinta ja
-// arvio kuvan alla. Kuvan puuttuessa nimikirjain harmaalla pohjalla.
-function CourierCard({ courier, onOpen }) {
-  const [broken, setBroken] = useState(false)
-  const showPhoto = courier.photo && !broken
+// Kuljettaja lyhyenä hintaneuvotteluna (käyttäjä 24.12.2026): tarjous,
+// vastatarjous, kaupat. Hinnat ovat esimerkkejä, oikeat tarjoukset tulevat
+// vasta maksun jälkeen.
+function CourierTalk({ courier, onOpen }) {
   return (
-    <button type="button" className="hf-courier" onClick={() => onOpen(courier)} aria-label={`${courier.name}, alkaen ${courier.price}, arvio ${courier.rating}, ${courier.vehicle}`}>
-      <span className="hf-courier__media">
-        {showPhoto ? (
-          <img className="hf-courier__photo" src={courier.photo} alt="" loading="lazy" onError={() => setBroken(true)} />
-        ) : (
-          <span className="hf-courier__initial" aria-hidden="true">{courier.name.charAt(0)}</span>
-        )}
+    <button type="button" className="hf-talk" onClick={() => onOpen(courier)}>
+      <span className="hf-talk__who">
+        <img src={courier.photo} alt="" loading="lazy" />
+        <strong>{courier.name}</strong>
+        <small>
+          {courier.rating} ★ ({courier.reviews})
+        </small>
       </span>
-      <span className="hf-courier__name">{courier.name}</span>
-      <span className="hf-courier__price">alk. {courier.price}</span>
-      <span className="hf-courier__meta">
-        {courier.rating} ★ · {courier.vehicle}
+      <span className="hf-talk__lines">
+        <span>Tuon {formatPrice(courier.priceCents + 80)}</span>
+        <span className="hf-talk__me">Kävisikö {formatPrice(courier.priceCents - 20)}?</span>
+        <span>
+          <b>{courier.price}</b> ja kaupat
+        </span>
       </span>
     </button>
   )
 }
 
-export function CourierSheet({ courier, onClose }) {
+function CourierSheet({ courier, onClose }) {
   return (
     <BottomSheet compact onClose={onClose} labelledBy="hf-courier-sheet-title">
       {(close) => (
@@ -383,9 +382,9 @@ function CouriersRow() {
   const [open, setOpen] = useState(null)
   return (
     <>
-      <FeedRow title="Kuljettajat ja hinnat" subtitle="Valitse kuljettaja ja hinta itse" variant="couriers" arrowScrolls>
+      <FeedRow title="Sovi hinta kuljettajan kanssa" subtitle="Esimerkkejä. Tarjoukset tulevat maksun jälkeen." variant="couriers">
         {DEMO_COURIERS.map((courier) => (
-          <CourierCard key={courier.name} courier={courier} onOpen={setOpen} />
+          <CourierTalk key={courier.name} courier={courier} onOpen={setOpen} />
         ))}
       </FeedRow>
       {open && <CourierSheet courier={open} onClose={() => setOpen(null)} />}
@@ -532,7 +531,6 @@ function HomeFeed({
   orderMode = "delivery",
   pickupOrigin = null,
 }) {
-  const Couriers = useContext(CouriersSlot) ?? CouriersRow
   const pickup = orderMode === "pickup"
   const pickupValue = useMemo(() => ({ pickup, origin: pickupOrigin }), [pickup, pickupOrigin])
   // Noudossa toimitusosiot pois ja ensimmäiseksi lähimmät ravintolat.
@@ -587,7 +585,7 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && showActiveCouriers && !pickup && <Couriers />}
+            {groupIndex === 0 && showActiveCouriers && !pickup && <CouriersRow />}
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}

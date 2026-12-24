@@ -2725,3 +2725,33 @@ html body .cart-drawer--v2 .cart-drawer-card__footer {
 html body .cart-drawer--v2 .cart-drawer-card__item {
   padding: 14px 0;
 }
+
+/* Ravintolan nimi nuolen vieressä vieritettäessä (käyttäjä 25.12.2026). */
+.site-header__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.site-header__title.is-visible {
+  opacity: 1;
+}
+
+html body .site-header__inner:has(.site-header__title) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 5px;
+}
+
+html body .site-header__left:has(.site-header__title) {
+  flex-wrap: nowrap;
+  gap: 10px;
+}
