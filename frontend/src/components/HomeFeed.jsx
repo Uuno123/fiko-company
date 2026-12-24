@@ -16,6 +16,8 @@ import { CHEAPEST_COURIER_CENTS, DEMO_COURIERS } from '../lib/demoCouriers.js'
 // Noutotila (käyttäjä 23.12.2026): kortit näyttävät etäisyyden ja valmistusajan
 // toimitustiedon sijaan. origin = osoite, josta etäisyydet lasketaan.
 export const PickupContext = createContext({ pickup: false, origin: null })
+// Kuljettajaosion vaihto etusivudemoissa (24.12.2026); null = oma CouriersRow.
+export const CouriersSlot = createContext(null)
 import './HomeFeed.css'
 
 // Etusivun sisältö headerin ja kategorioiden alla (uusi ulkoasu 23.12.2026).
@@ -348,7 +350,7 @@ function CourierCard({ courier, onOpen }) {
   )
 }
 
-function CourierSheet({ courier, onClose }) {
+export function CourierSheet({ courier, onClose }) {
   return (
     <BottomSheet compact onClose={onClose} labelledBy="hf-courier-sheet-title">
       {(close) => (
@@ -530,6 +532,7 @@ function HomeFeed({
   orderMode = "delivery",
   pickupOrigin = null,
 }) {
+  const Couriers = useContext(CouriersSlot) ?? CouriersRow
   const pickup = orderMode === "pickup"
   const pickupValue = useMemo(() => ({ pickup, origin: pickupOrigin }), [pickup, pickupOrigin])
   // Noudossa toimitusosiot pois ja ensimmäiseksi lähimmät ravintolat.
@@ -584,7 +587,7 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && showActiveCouriers && !pickup && <CouriersRow />}
+            {groupIndex === 0 && showActiveCouriers && !pickup && <Couriers />}
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}
