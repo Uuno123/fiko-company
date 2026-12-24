@@ -1,0 +1,82 @@
+.hd-nav { display: flex; justify-content: center; gap: 4px; padding: 16px; background: #fff; font-size: 14px; }
+.hd-nav a { padding: 12px 10px; color: #6b6b6b; text-decoration: none; }
+.hd-nav [aria-current] { color: #111; font-weight: 700; }
+
+@media (max-width: 780px) {
+  /* Demo 1: ravintolan ja kuljettajan tiedot kuvan päällä, kuten julisteissa. */
+  .hd--1 .hf .hf-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 184px; padding: 0 14px 12px; overflow: hidden; border-radius: var(--hf-radius); }
+  .hd--1 .hf .hf-all__grid .hf-card { height: 214px; }
+  .hd--1 .hf .hf-card .hf-card__media { position: absolute; inset: 0; height: auto; aspect-ratio: auto; }
+  .hd--1 .hf .hf-card__media::after { content: ''; position: absolute; inset: 25% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / 82%)); pointer-events: none; }
+  .hd--1 .hf .hf-card > :not(.hf-card__media) { position: relative; }
+  .hd--1 .hf .hf-card__name { margin-top: 0; font-size: 17px; font-weight: 700; }
+  .hd--1 .hf .hf-card :is(.hf-card__name, .hf-card__meta, .hf-card__free, .hf-card__rating, .hf-card__score, .hf-card__star, .hf-card__count, .hf-card__eta) { color: #fff; }
+  .hd--1 .hf .hf-courier { position: relative; justify-content: flex-end; height: 184px; padding: 0 12px 12px; overflow: hidden; border-radius: var(--hf-radius); }
+  .hd--1 .hf .hf-courier__media { position: absolute; inset: 0; aspect-ratio: auto; }
+  .hd--1 .hf .hf-courier__media::after { background: linear-gradient(transparent 30%, rgb(0 0 0 / 82%)); }
+  .hd--1 .hf .hf-courier > :not(.hf-courier__media) { position: relative; margin-top: 0; color: #fff; }
+
+  /* Demo 2: joka toinen osio pienillä korteilla, joka toinen nykyisillä
+     (käyttäjä 24.12.2026). Suosikit pieni, Kuljettajat aina pienenä, Ilmaiset
+     pieni, Tulloo vauhilla nykyinen, Maailma pieni, Kaikki nykyinen.
+     Noudossa kuljettajia ja julisteita ei ole, joten rivit vuorottelevat. */
+  .hd--2 .hf { --hf-poster-width: 156px; }
+  .hd--2 .hf .poster-card__price { font-size: 30px; }
+  .hd--2 .hf .hf-row--couriers .hf-row__track > .hf-courier { flex-basis: 112px; width: 112px; }
+  .hd--2 .hf:has(.hf-row--posters) > .hf-group:is(:nth-child(1), :nth-child(4)) > .hf-row:not(.hf-row--couriers),
+  .hd--2 .hf:not(:has(.hf-row--posters)) > .hf-group:nth-child(odd) > .hf-row:not(.hf-row--couriers) { --hf-card-width: 156px; --hf-card-media-height: 156px; --hf-card-name-gap: 8px; }
+  .hd--2 .hf:has(.hf-row--posters) > .hf-group:is(:nth-child(1), :nth-child(4)) > .hf-row:not(.hf-row--couriers) .hf-card__name,
+  .hd--2 .hf:not(:has(.hf-row--posters)) > .hf-group:nth-child(odd) > .hf-row:not(.hf-row--couriers) .hf-card__name { font-size: 15px; }
+
+  /* Demo 3: isot kuvat, yksi ravintola kerrallaan; kuljettajat vaakakortteina. */
+  .hd--3 .hf { --hf-card-width: 304px; --hf-card-media-height: 190px; --hf-poster-width: 250px; --hf-radius: 16px; }
+  .hd--3 .hf .hf-all__grid .hf-card__media { aspect-ratio: 16 / 10; }
+  .hd--3 .hf .hf-card__name { font-size: 18px; font-weight: 700; }
+  .hd--3 .hf .hf-row--couriers .hf-row__track > .hf-courier { display: grid; flex-basis: 214px; grid-template-columns: 92px 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 12px; width: 214px; height: 108px; }
+  .hd--3 .hf .hf-courier__media { grid-row: 1 / -1; width: 92px; height: 108px; aspect-ratio: auto; }
+  .hd--3 .hf .hf-courier__name { align-self: end; margin-top: 0; }
+  .hd--3 .hf .hf-courier__meta { align-self: start; }
+  .hd--3 .hf .poster-card__media { border-radius: 16px; }
+}
+
+/* 2A: kuljettajat hintaneuvotteluina. */
+.hf .ct-track { gap: 24px; }
+.hf .ct { display: flex; flex: 0 0 278px; gap: 14px; padding: 0; border: 0; background: none; color: var(--hf-ink); font: inherit; text-align: left; cursor: pointer; }
+.ct__who { display: flex; flex: 0 0 92px; flex-direction: column; font-size: 15px; line-height: 20px; }
+.ct__who img { width: 92px; height: 92px; margin-bottom: 8px; border-radius: var(--hf-radius); object-fit: cover; object-position: center 25%; }
+.ct__who strong { font-weight: 600; }
+.ct__who small { color: var(--hf-muted); font-size: 13px; }
+.ct__talk { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 20px; }
+.ct__talk > span { padding: 7px 12px; border-radius: 14px 14px 14px 4px; background: var(--hf-soft); white-space: nowrap; }
+.ct__talk > .ct__me { align-self: flex-end; border-radius: 14px 14px 4px; background: var(--hf-ink); color: #fff; }
+
+/* 2B: yksi kuvanauha, valittu leveämpänä ja värillisenä. */
+.cs { display: flex; gap: 2px; height: 132px; overflow: hidden; border-radius: var(--hf-radius); }
+.cs button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: var(--hf-soft); cursor: pointer; transition: flex-grow 0.25s ease; }
+.cs [aria-pressed='true'] { flex-grow: 2.6; }
+.cs img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; filter: grayscale(1) brightness(0.8); transition: filter 0.25s ease; }
+.cs [aria-pressed='true'] img { filter: none; }
+.cs button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.cs-info { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.cs-info > span { display: flex; flex-direction: column; min-width: 0; }
+.cs-info strong { font-size: 16px; font-weight: 600; line-height: 22px; }
+.cs-info small { color: var(--hf-muted); font-size: 14px; line-height: 20px; }
+.cs-info button { flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--hf-soft); color: var(--hf-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cs button, .cs img { transition: none; } }
+
+/* 2C: ei kuvia, iso hinta, ohut pystyviiva välissä. */
+.hf .cp { gap: 0; }
+.hf .cp > button { display: flex; flex: none; flex-direction: column; padding: 2px 20px; border: 0; border-left: 1px solid #e4e4e2; background: none; color: var(--hf-ink); font: inherit; text-align: left; cursor: pointer; }
+.hf .cp > button:first-child { padding-left: 0; border-left: 0; }
+.cp__price { font-size: 28px; font-weight: 800; line-height: 34px; letter-spacing: -0.03em; }
+.cp__price small { font-size: 14px; font-weight: 500; letter-spacing: 0; }
+.cp strong { margin-top: 4px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.cp > button > small { color: var(--hf-muted); font-size: 14px; line-height: 20px; }
+
+/* 2D: pienet kuvat kahdessa rivissä. */
+.hf .cm { display: grid; grid-auto-columns: 152px; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 16px 12px; }
+.hf .cm > button { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--hf-ink); font: inherit; text-align: left; cursor: pointer; }
+.cm img { flex: none; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; object-position: center 25%; }
+.cm button > span { display: flex; flex-direction: column; font-size: 14px; line-height: 19px; white-space: nowrap; }
+.cm strong { font-size: 15px; font-weight: 600; }
+.cm small { color: var(--hf-muted); font-size: 13px; }
