@@ -57,30 +57,3 @@ export function dealPriceCents(item, date = new Date()) {
   if (!percent) return item.price_cents
   return Math.round((item.price_cents * (100 - percent)) / 100)
 }
-
-// Aikaa tarjousjakson loppuun (keskiyö Suomen aikaa) millisekunteina.
-export function msUntilDealsEnd(date = new Date()) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: TIME_ZONE,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hourCycle: 'h23',
-    })
-      .formatToParts(date)
-      .map((part) => [part.type, Number(part.value)]),
-  )
-  const elapsed = (parts.hour * 3600 + parts.minute * 60 + parts.second) * 1000 + date.getMilliseconds()
-  // Jakson ensimmäisenä päivänä loppuun on tämän päivän lisäksi koko huominen.
-  const extraDay = dayNumber(date) % 2 === 0 ? 24 * 3600 * 1000 : 0
-  return Math.max(0, 24 * 3600 * 1000 - elapsed + extraDay)
-}
-
-export function formatCountdown(ms) {
-  const total = Math.floor(ms / 1000)
-  const h = Math.floor(total / 3600)
-  const m = Math.floor((total % 3600) / 60)
-  const s = total % 60
-  return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':')
-}

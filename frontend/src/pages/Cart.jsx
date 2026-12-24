@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { listPageHref } from '../lib/listPage.js'
+import { allFillerRestaurants } from '../lib/categories.js'
 import {
   ArrowLeft,
   Building2,
@@ -29,6 +30,8 @@ import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-
 import AccountMenu from '../components/AccountMenu.jsx'
 import DelivoLogo from '../components/DelivoLogo.jsx'
 import MainHeader from '../components/MainHeader.jsx'
+import { HRow, ItemResultCard } from '../components/SearchSuggest.jsx'
+import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
 import AddressPickerModal from '../components/AddressPickerModal.jsx'
 import DeliveryAddressForm from '../components/DeliveryAddressForm.jsx'
@@ -508,17 +511,56 @@ function StripeCardSection({ clientSecret, cardName, setCardName, customerEmail,
   )
 }
 
-// Tyhjä ostoskori (uusi design 11.12.2026, käyttäjän valinta "Kategoriat"):
-// lyhyt otsikko ja samat flätit kategoriakuvakkeet kuin etusivulla, joista
-// pääsee suoraan valitsemaan. Alla nappi kaikkiin ravintoloihin.
+// Tyhjä ostoskori (24.12.2026): vasempaan reunaan tasattu, kategoriat yhtenä
+// rivinä kuten etusivulla, tuotteet laatikkoina kuten haussa (+ lisää koriin) ja
+// alla suosittuja ravintoloita: ensimmäinen koko
+// leveydellä, loput neliöinä. Esimerkkiravintolat täydentävät kuten etusivulla.
+const EMPTY_CART_PICKS = 5
+
 function EmptyCart() {
+  const [picks, setPicks] = useState(null)
+  const [items, setItems] = useState([])
+  const pickupValue = useMemo(() => ({ pickup: getOrderMode() === 'pickup', origin: getDeliveryAddress() }), [])
+
+  useEffect(() => {
+    let cancelled = false
+    getRestaurants()
+      .catch(() => [])
+      .then((data) => {
+        if (cancelled) return
+        // Auki olevat ensin, sitten arvion mukaan.
+        const byOpenAndRating = (a, b) =>
+          Number(b.is_open !== false) - Number(a.is_open !== false) || (b.rating ?? 0) - (a.rating ?? 0)
+        const real = [...(data ?? [])].sort(byOpenAndRating)
+        const names = real.map((r) => r.name?.toLowerCase() ?? '')
+        const fillers = allFillerRestaurants()
+          .filter((r) => r.image_url && !names.some((name) => name.startsWith(r.name.toLowerCase())))
+          .sort(byOpenAndRating)
+        setPicks([...real, ...fillers].slice(0, EMPTY_CART_PICKS))
+        const openIds = real.filter((r) => r.is_open !== false).slice(0, 6).map((r) => r.id)
+        if (openIds.length === 0) return
+        supabase
+          .from('menu_items')
+          .select('id, name, price_cents, image_url, restaurant_id, restaurants(name)')
+          .in('restaurant_id', openIds)
+          .not('image_url', 'is', null)
+          .limit(10)
+          .then(({ data: rows }) => {
+            if (!cancelled) setItems((rows ?? []).map((i) => ({ ...i, restaurant_name: i.restaurants?.name ?? '' })))
+          })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   return (
     <section className="empty-cart" aria-labelledby="empty-cart-title">
       <h1 id="empty-cart-title" className="empty-cart__title">
         Ostoskori on tyhjä<span className="empty-cart__dot">.</span>
       </h1>
       <p className="empty-cart__lead">Mitä tekisi mieli tänään?</p>
-      <nav className="empty-cart__grid" aria-label="Kategoriat">
+      <nav className="empty-cart__cats" aria-label="Kategoriat">
         {FLAT_CATEGORY_TILES.map((tile) => (
           <Link key={tile.label} to={tile.href} className="empty-cart__tile">
             <span className="empty-cart__art" aria-hidden="true">
@@ -528,6 +570,32 @@ function EmptyCart() {
           </Link>
         ))}
       </nav>
+      {items.length > 0 && (
+        <div className="empty-cart__items">
+          <h2 className="empty-cart__subtitle">
+            Lisää suoraan koriin<span className="empty-cart__dot">.</span>
+          </h2>
+          <HRow count={items.length}>
+            {items.map((item) => (
+              <ItemResultCard key={item.id} item={item} />
+            ))}
+          </HRow>
+        </div>
+      )}
+      {picks?.length !== 0 && (
+        <>
+          <h2 className="empty-cart__subtitle">
+            Suosittuja juuri nyt<span className="empty-cart__dot">.</span>
+          </h2>
+          <PickupContext.Provider value={pickupValue}>
+            <div className="hf empty-cart__picks">
+              {picks
+                ? picks.map((r) => <FeedCard key={r.id} restaurant={r} />)
+                : Array.from({ length: EMPTY_CART_PICKS }, (_, n) => <span key={n} className="empty-cart__skeleton" aria-hidden="true" />)}
+            </div>
+          </PickupContext.Provider>
+        </>
+      )}
       <Link to={listPageHref('Kaikki ravintolat', 'Kaikki ravintolat')} className="empty-cart__cta">
         Selaa ravintoloita
       </Link>

@@ -244,15 +244,9 @@ html body .page--home .category-row--hot .restaurant-card .restaurant-card__offe
   color: #fff !important;
 }
 
-/* Ravintolasivun tarjoushinnat ja ajastimet punaisiksi (käyttäjän pyyntö 10.12.2026). */
+/* Ravintolasivun tarjoushinnat punaisiksi (käyttäjän pyyntö 10.12.2026). */
 html body .deal-price__now {
   color: var(--offer-red) !important;
-}
-
-html body .deal-price__timer,
-html body .deals-timer {
-  background: #fdeced !important;
-  color: #c41d26 !important;
 }
 
 /* Tilin nimikirjainpallo brändin punaisella (10.12.2026), sama kuin headerissa. */

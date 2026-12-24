@@ -22,7 +22,8 @@ import { useCart } from '../lib/CartContext.jsx'
 // cartAlways: ostoskorinappi näkyy myös tyhjänä (vie ostoskorisivulle).
 // onMenu: hamburger logon vasemmalla puolella puhelimella (etusivu 8.11.2026).
 // orderMode + onOrderModeChange: Toimitus/Nouto-valinta työpöydän hakukentässä (etusivu, 23.12.2026).
-function Header({ search, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, hideCart, onMenu, orderMode, onOrderModeChange }) {
+// title: sivun nimi nuolen vieressä (ravintolasivu); tyhjä teksti = piilossa.
+function Header({ search, title, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, hideCart, onMenu, orderMode, onOrderModeChange }) {
   // Määrän muutos ja yksittäisen tuotteen poisto paneelissa (käyttäjä 23.12.2026).
   const { setQuantity } = useCart()
   const location = useLocation()
@@ -189,6 +190,11 @@ function Header({ search, showAddress, cart, variant, back, actions, hideAccount
             <Link to="/ravintolat" className="site-header__logo" aria-label="Bidrop etusivulle">
               <DelivoLogo />
             </Link>
+          )}
+          {title !== undefined && (
+            <span className={`site-header__title${title ? ' is-visible' : ''}`} aria-hidden="true">
+              {title}
+            </span>
           )}
 
           {showAddress && (

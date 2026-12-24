@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AuthProvider } from './lib/AuthContext.jsx'
 import { CartProvider } from './lib/CartContext.jsx'
@@ -39,9 +39,6 @@ import PreviewCart from './pages/__PreviewCart.jsx'
 import PreviewTracking from './pages/__PreviewTracking.jsx'
 import PreviewBids from './pages/__PreviewBids.jsx'
 import PreviewRegister from './pages/__PreviewRegister.jsx'
-
-// Etusivudemot /demo1, 2, 2a-2d ja 3 (24.12.2026): myös julkaistulla sivulla vertailua varten, poistetaan kun voittaja on valittu.
-const HomeDemo = lazy(() => import('./demos/HomeDemo.jsx'))
 
 // React Router ei nollaa vieritystä sivunvaihdossa - ilman tätä esim. ravintolan sivulle
 // PALATESSA (selaimen takaisin-painike tms.) sivu renderöityy edelliseen vieritysasentoon,
@@ -108,9 +105,8 @@ function AppRoutes() {
         {/* Yleissivu juuressa, ruoan tilaus /ravintolat (13.12.2026). */}
         <Route path="/" element={<Landing />} />
         <Route path="/ravintolat" element={<Home />} />
-        {['1', '2', '2a', '2b', '2c', '2d', '3'].map((n) => (
-            <Route key={n} path={`/demo${n}`} element={<Suspense fallback={null}><HomeDemo id={n} /></Suspense>} />
-          ))}
+        {/* Jaettu demolinkki: demo 2A on nyt etusivu (24.12.2026). */}
+        <Route path="/demo2a" element={<Navigate to="/ravintolat" replace />} />
         <Route path="/haku" element={<SearchResults />} />
         <Route path="/ravintola/:id" element={<RestaurantPage />} />
         <Route path="/kategoria/:slug" element={<CategoryRedirect />} />
