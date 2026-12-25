@@ -258,13 +258,6 @@ export function allFillerRestaurants() {
   return [...byName.values()]
 }
 
-// Haun tulokset Tarjoukset-sanalle: listan ravintolat täytepohjista tässä
-// järjestyksessä (esittelyravintola McDonald's on klikattava, muut eivät).
-export function dealsFillerRestaurants() {
-  const byName = new Map(allFillerRestaurants().map((r) => [r.name, r]))
-  return DEALS_RESTAURANTS.map((name) => byName.get(name)).filter(Boolean)
-}
-
 // Suodatinrivin "kaikki"-vaihtoehto. Jaettu, jotta kategoriarivi tunnistaa sen
 // ilman omaa merkkijonokopiota.
 export const ALL = 'Kaikki'

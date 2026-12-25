@@ -2,16 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
-import BottomSheet from './BottomSheet.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
 import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
+import { listPageHref } from '../lib/listPage.js'
 import { offerBadge } from '../lib/offers.js'
 import { reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { formatDistance, restaurantDistanceKm } from '../lib/distance.js'
-import { CHEAPEST_COURIER_CENTS, DEMO_COURIERS } from '../lib/demoCouriers.js'
+import { CHEAPEST_COURIER_CENTS } from '../lib/demoCouriers.js'
 
 // Noutotila (käyttäjä 23.12.2026): kortit näyttävät etäisyyden ja valmistusajan
 // toimitustiedon sijaan. origin = osoite, josta etäisyydet lasketaan.
@@ -325,70 +325,18 @@ function allSortsFor(pickup, origin) {
 }
 
 
-// Kuljettaja lyhyenä hintaneuvotteluna (käyttäjä 24.12.2026): tarjous,
-// vastatarjous, kaupat. Hinnat ovat esimerkkejä, oikeat tarjoukset tulevat
-// vasta maksun jälkeen.
-function CourierTalk({ courier, onOpen }) {
+// Ravintolat, joissa on tarjous (käyttäjä 25.12.2026: kuljettajarivin tilalle).
+// Ylimmän rivin ravintolat jätetään pois, jotta sama kortti ei toistu heti.
+function OffersRow({ restaurants, exclude }) {
+  const shown = new Set(exclude.map((r) => r.name))
+  const items = restaurants.filter((r) => r.is_open !== false && !shown.has(r.name) && offerBadge(r)).slice(0, 12)
+  if (items.length === 0) return null
   return (
-    <button type="button" className="hf-talk" onClick={() => onOpen(courier)}>
-      <span className="hf-talk__who">
-        <img src={courier.photo} alt="" loading="lazy" />
-        <strong>{courier.name}</strong>
-        <small>
-          {courier.rating} ★ ({courier.reviews})
-        </small>
-      </span>
-      <span className="hf-talk__lines">
-        <span>Tuon {formatPrice(courier.priceCents + 80)}</span>
-        <span className="hf-talk__me">Kävisikö {formatPrice(courier.priceCents - 20)}?</span>
-        <span>
-          <b>{courier.price}</b> ja kaupat
-        </span>
-      </span>
-    </button>
-  )
-}
-
-function CourierSheet({ courier, onClose }) {
-  return (
-    <BottomSheet compact onClose={onClose} labelledBy="hf-courier-sheet-title">
-      {(close) => (
-        <div className="hf-courier-sheet">
-          <img className="hf-courier-sheet__photo" src={courier.photo} alt="" />
-          <h2 id="hf-courier-sheet-title">{courier.name}</h2>
-          <p className="hf-courier-sheet__meta">
-            {courier.rating} ★ · {courier.vehicle} · {courier.deliveries} toimitusta
-          </p>
-          <dl className="hf-courier-sheet__facts">
-            <div>
-              <dt>Toimitus alkaen</dt>
-              <dd>{courier.price}</dd>
-            </div>
-            <div>
-              <dt>Bidropissa</dt>
-              <dd>vuodesta {courier.since}</dd>
-            </div>
-          </dl>
-          <button type="button" className="hf-courier-sheet__choose" onClick={close}>
-            Valitse kuljettajaksi
-          </button>
-        </div>
-      )}
-    </BottomSheet>
-  )
-}
-
-function CouriersRow() {
-  const [open, setOpen] = useState(null)
-  return (
-    <>
-      <FeedRow title="Sovi hinta kuljettajan kanssa" subtitle="Esimerkkejä. Tarjoukset tulevat maksun jälkeen." variant="couriers">
-        {DEMO_COURIERS.map((courier) => (
-          <CourierTalk key={courier.name} courier={courier} onOpen={setOpen} />
-        ))}
-      </FeedRow>
-      {open && <CourierSheet courier={open} onClose={() => setOpen(null)} />}
-    </>
+    <FeedRow title="Tarjoukset juuri nyt" seeAllTo={listPageHref('Tarjoukset', 'Tarjoukset juuri nyt')}>
+      {items.map((restaurant) => (
+        <FeedCard key={restaurant.id ?? restaurant.name} restaurant={restaurant} />
+      ))}
+    </FeedRow>
   )
 }
 
@@ -525,7 +473,7 @@ function HomeFeed({
   bannersFirst = false,
   // bannersAfterFirstRow: bannerit ensimmäisen rivin alla kaikilla leveyksillä (23.12.2026).
   bannersAfterFirstRow = false,
-  showActiveCouriers = false,
+  showOffers = false,
   allRestaurants = [],
   // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
   orderMode = "delivery",
@@ -585,7 +533,7 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && showActiveCouriers && !pickup && <CouriersRow />}
+            {groupIndex === 0 && showOffers && <OffersRow restaurants={allRestaurants} exclude={group.items} />}
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}

@@ -8166,3 +8166,112 @@ html body .home-address .home-address__label {
     transform: translate(-50%, 8px);
   }
 }
+
+/* Kokeilu (käyttäjä 25.12.2026): puhelimella logorivi pysyy ylhäällä, osoiterivi
+   ja kategoriakuvakkeet vierivät pois ja logorivin alle kiinnittyy pilleririvi. */
+.home-pills {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top {
+    position: sticky !important;
+    top: 56px !important;
+    z-index: 45;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+  }
+
+  /* Tiiviit rivit Woltin mitoilla (käyttäjä 25.12.2026): osoite 40 px, pillerit
+     32 px, eikä viivaa niiden välissä. */
+  html body .page--home .home-sticky-top {
+    padding-top: 4px !important;
+    padding-bottom: 0 !important;
+  }
+
+  html body .page--home .home-sticky-top .home-mobile-top {
+    padding-bottom: 10px !important;
+  }
+
+  .page--home:has(.home-pills.is-visible) .home-sticky-top .home-mobile-top {
+    border-bottom-color: transparent !important;
+  }
+
+  /* Osoiterivi ja pillerit liukuvat yhtä paljon ja samassa tahdissa. */
+  html.home-address-away body .page--home .home-sticky-top {
+    transform: translateY(-100%);
+  }
+
+  html body .page--home .site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 50;
+    background: #fff;
+  }
+
+  .home-pills {
+    position: fixed;
+    top: 56px;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    padding: 2px 16px 12px;
+    background: #fff;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.1);
+    overflow-x: auto;
+    scrollbar-width: none;
+    visibility: hidden;
+    transform: translateY(-100%);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0.28s;
+    will-change: transform;
+  }
+
+  .home-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home-pills.is-visible {
+    visibility: visible;
+    transform: translateY(var(--home-address-h, 0px));
+  }
+
+  html.home-address-away .home-pills.is-visible {
+    transform: none;
+  }
+
+  .home-pills__pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border-radius: 16px;
+    background: #f3f3f2;
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .home-pills__pill img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  /* Listan oma kategoriapalkki pois, koska pillerit ovat jo ylhäällä. */
+  html body .page--home .hf-stickycats {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pills,
+  html body .page--home .home-sticky-top {
+    transition: none;
+  }
+}
