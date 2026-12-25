@@ -972,151 +972,9 @@ html body .hf-banner .hf-banner__shade {
   cursor: pointer;
 }
 
-/* Aktiiviset kuljettajat (käyttäjä 23.12.2026): kuvat vaakarivissä, nimet alla,
-   ja tila yhdellä rivillä. Vihreä piste = ajossa nyt. */
-.hf-couriers__list {
-  display: flex;
-  gap: 16px;
-  margin: 0 calc(-1 * var(--hf-gutter));
-  padding: 0 var(--hf-gutter);
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-}
-
-.hf-couriers__list::-webkit-scrollbar {
-  display: none;
-}
-
-.hf-couriers__item {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 56px;
-}
-
-.hf-couriers__avatar {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #f4f4f4;
-  color: #1a1a1a;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.hf-couriers__name {
-  color: #1a1a1a;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.hf-couriers__status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0 0;
-  color: var(--hf-muted);
-  font-size: 14px;
-}
-
-.hf-couriers__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #1f9d55;
-}
-
-/* Ilmainen toimitus vihreällä, ei mustalla (käyttäjä 23.12.2026). */
-.hf-card__meta .hf-card__free {
-  color: #1f8a4c;
-}
-
-/* Ei vihreää (käyttäjä 23.12.2026): ilmainen toimitus tarjousten punaisella,
-   kuljettajarivin tilapiste pois. */
+/* Ei vihreää (käyttäjä 23.12.2026): ilmainen toimitus tarjousten punaisella. */
 .hf-card__meta .hf-card__free {
   color: var(--hf-red);
-}
-
-.hf-couriers__dot {
-  display: none;
-}
-
-/* Ei erotinviivaa kuljettajaosion yläpuolella, väli edelliseen 32 px (--hf-section). */
-.hf > .hf-group > section.hf-row--couriers {
-  padding-top: 0;
-  border-top: 0;
-}
-
-/* Kuljettajan profiili alhaalta. */
-.hf-courier-sheet {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 4px 4px 8px;
-  text-align: center;
-}
-
-.hf-courier-sheet__photo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.hf-courier-sheet h2 {
-  margin: 12px 0 2px;
-  color: #1a1a1a;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-.hf-courier-sheet__meta {
-  margin: 0;
-  color: var(--hf-muted);
-  font-size: 14px;
-}
-
-.hf-courier-sheet__facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: 100%;
-  margin: 20px 0;
-}
-
-.hf-courier-sheet__facts div {
-  padding: 12px;
-  border-radius: var(--hf-radius);
-  background: #f4f4f4;
-}
-
-.hf-courier-sheet__facts dt {
-  color: var(--hf-muted);
-  font-size: 13px;
-}
-
-.hf-courier-sheet__facts dd {
-  margin: 2px 0 0;
-  color: #1a1a1a;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.hf-courier-sheet__choose {
-  width: 100%;
-  height: 50px;
-  border: 0;
-  border-radius: 999px;
-  background: #111;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 /* Nuolinappi samannäköiseksi kuin muiden osioiden linkkinuoli. */
@@ -1243,9 +1101,8 @@ button.hf-row__all {
   border-top: 0;
 }
 
-/* Etusivu 2A (käyttäjä 24.12.2026): puhelimella joka toinen osio pienillä
-   neliökorteilla, joka toinen tavallisilla. Noudossa kuljettajia ja julisteita
-   ei ole, joten rivit vuorottelevat suoraan. */
+/* Etusivu 2A (käyttäjä 24.12.2026): puhelimella kaikki rivit pienillä
+   neliökorteilla (käyttäjä 25.12.2026; ennen joka toinen rivi oli leveä). */
 @media (max-width: 780px) {
   .hf {
     --hf-poster-width: 156px;
@@ -1255,85 +1112,14 @@ button.hf-row__all {
     font-size: 30px;
   }
 
-  .hf:has(.hf-row--posters) > .hf-group:is(:nth-child(1), :nth-child(4)) > .hf-row:not(.hf-row--couriers),
-  .hf:not(:has(.hf-row--posters)) > .hf-group:nth-child(odd) > .hf-row:not(.hf-row--couriers),
-  .hf-skeleton > .hf-row:nth-child(odd) {
+  .hf > .hf-group > .hf-row:not(.hf-row--posters),
+  .hf-skeleton > .hf-row {
     --hf-card-width: 156px;
     --hf-card-media-height: 156px;
     --hf-card-name-gap: 8px;
   }
 
-  .hf:has(.hf-row--posters) > .hf-group:is(:nth-child(1), :nth-child(4)) > .hf-row:not(.hf-row--couriers) .hf-card__name,
-  .hf:not(:has(.hf-row--posters)) > .hf-group:nth-child(odd) > .hf-row:not(.hf-row--couriers) .hf-card__name {
+  .hf > .hf-group > .hf-row:not(.hf-row--posters) .hf-card__name {
     font-size: 15px;
   }
-}
-
-/* Kuljettajat hintaneuvotteluina: kuva vasemmalla, keskustelu vieressä. */
-.hf-row--couriers .hf-row__track {
-  gap: 24px;
-}
-
-.hf-talk {
-  display: flex;
-  flex: 0 0 278px;
-  gap: 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--hf-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.hf-talk__who {
-  display: flex;
-  flex: 0 0 92px;
-  flex-direction: column;
-  font-size: 15px;
-  line-height: 20px;
-}
-
-.hf-talk__who img {
-  width: 92px;
-  height: 92px;
-  margin-bottom: 8px;
-  border-radius: var(--hf-radius);
-  background: var(--hf-soft);
-  object-fit: cover;
-  object-position: center 25%;
-}
-
-.hf-talk__who strong {
-  font-weight: 600;
-}
-
-.hf-talk__who small {
-  color: var(--hf-muted);
-  font-size: 13px;
-}
-
-.hf-talk__lines {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.hf-talk__lines > span {
-  padding: 7px 12px;
-  border-radius: 14px 14px 14px 4px;
-  background: var(--hf-soft);
-  white-space: nowrap;
-}
-
-.hf-talk__lines > .hf-talk__me {
-  align-self: flex-end;
-  border-radius: 14px 14px 4px;
-  background: var(--hf-ink);
-  color: #fff;
 }

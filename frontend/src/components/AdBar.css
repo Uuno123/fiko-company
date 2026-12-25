@@ -1,0 +1,468 @@
+/* Mainospalkki ja koko näytön mainos, vain puhelimella (käyttäjä 25.12.2026). */
+.ad-bar,
+.ad-full {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .ad-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.2s ease;
+    animation: ad-bar-in 0.25s ease;
+  }
+
+  /* Vedin kertoo, että palkin voi pyyhkäistä alas. */
+  .ad-bar::before {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 32px;
+    height: 4px;
+    margin-left: -16px;
+    border-radius: 2px;
+    background: #5a5651;
+    content: '';
+  }
+
+  .ad-bar__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: #b9b9b5;
+  }
+
+  .ad-bar__text strong {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .ad-bar__arrow {
+    display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #2b2b2b;
+    place-items: center;
+  }
+
+  /* Sivun loppu ja tilauspilleri eivät jää palkin alle. */
+  .page:has(.ad-bar) {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.ad-bar) .active-order-bubble {
+    margin-bottom: 68px;
+  }
+
+  .ad-full {
+    position: fixed;
+    inset: 0;
+    z-index: 960;
+    display: flex;
+    flex-direction: column;
+    background: #0f0c0a;
+    color: #fff;
+    overflow: hidden;
+    animation: ad-full-in 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .ad-full__close {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    z-index: 1;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .ad-full__title {
+    flex: none;
+    margin: 0;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 76px 0 16px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: clamp(27px, 8.2vw, 32px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .ad-chat {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ad-chat__head {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    margin: 0;
+    color: #a5a5a0;
+    font-size: 14px;
+  }
+
+  .ad-chat__head strong {
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ad-chat__log {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 14px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .ad-chat__row {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    max-width: 90%;
+    animation: ad-msg-in 0.2s ease;
+  }
+
+  .ad-chat__row--me {
+    flex-direction: row-reverse;
+    align-self: flex-end;
+  }
+
+  .ad-chat__avatar {
+    display: grid;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 0;
+    border: 0;
+    background: #2a2724;
+    color: #fff;
+    overflow: hidden;
+    place-items: center;
+  }
+
+  .ad-chat__avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Sovelluksen kuvakkeessa on leveät reunat: teksti täyttämään ympyrä. */
+  .ad-chat__avatar img[src*="app-icon"] {
+    transform: scale(1.18);
+  }
+
+  .ad-chat__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .ad-chat__row--me .ad-chat__content {
+    align-items: flex-end;
+  }
+
+  .ad-chat__name {
+    margin-bottom: 4px;
+    color: #a5a5a0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .ad-chat__msg {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .ad-chat__row--them .ad-chat__msg {
+    border-top-left-radius: 5px;
+    background: #2a2724;
+    color: #fff;
+  }
+
+  .ad-chat__row--me .ad-chat__msg {
+    border-top-right-radius: 5px;
+    background: #fff;
+    color: #111;
+  }
+
+  .ad-chat__row .ad-chat__typing {
+    display: flex;
+    gap: 5px;
+    padding: 16px 14px;
+  }
+
+  .ad-chat__typing i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a5a5a0;
+    animation: ad-typing 0.9s infinite alternate;
+  }
+
+  .ad-chat__typing i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .ad-chat__typing i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  .ad-chat__options {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .ad-chat__options button {
+    flex: none;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #5a5651;
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ad-chat__form {
+    position: relative;
+    flex: none;
+    margin-top: 10px;
+  }
+
+  .ad-chat__form input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 52px;
+    padding: 0 56px 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #2a2724;
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+  }
+
+  .ad-chat__form input::placeholder {
+    color: #a5a5a0;
+    opacity: 1;
+  }
+
+  .ad-chat__form input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 0;
+  }
+
+  .ad-chat__form button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .ad-chat__form button:disabled {
+    background: #4a4642;
+    color: #a5a5a0;
+  }
+
+  .ad-chat__end {
+    flex: none;
+  }
+
+  /* Nimi avaa profiilin: painettava alue on tekstiä korkeampi. */
+  .ad-chat__name--link {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: -8px 0 -4px;
+    padding: 8px 8px 8px 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .ad-chat__name--link svg:first-of-type {
+    margin-left: 4px;
+  }
+
+  .ad-profile {
+    padding-top: 16px;
+    border-top: 1px solid #3a3632;
+    animation: ad-msg-in 0.2s ease;
+  }
+
+  .ad-profile__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ad-profile__top img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .ad-profile__top strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .ad-profile__top span,
+  .ad-profile dt {
+    color: #a5a5a0;
+    font-size: 14px;
+  }
+
+  .ad-profile dl {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .ad-profile dd {
+    margin: 2px 0 0;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .ad-chat__sum {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid #3a3632;
+    color: #fff;
+    font-size: 17px;
+  }
+
+  .ad-chat__again {
+    width: 100%;
+    height: 44px;
+    margin-top: 4px;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ad-full__cta {
+    width: 100%;
+    height: 52px;
+    margin-top: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+@keyframes ad-bar-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ad-full-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ad-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ad-typing {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-bar,
+  .ad-full,
+  .ad-chat__row,
+  .ad-profile,
+  .ad-chat__typing i {
+    transition: none;
+    animation: none;
+  }
+}

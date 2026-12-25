@@ -8,7 +8,7 @@ import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { restaurantDistanceKm as distanceKm } from '../lib/distance.js'
 import { SERVICE_AREA } from '../lib/deliveryAddress.js'
 import Skeleton from '../components/Skeleton.jsx'
-import { allFillerRestaurants, dealsFillerRestaurants, isDealsQuery, searchFillerRestaurants } from '../lib/categories.js'
+import { allFillerRestaurants, isDealsQuery, searchFillerRestaurants } from '../lib/categories.js'
 import { getRestaurants } from '../lib/api.js'
 import { QUICK_FILTERS, quickFilterForQuery } from '../lib/quickFilters.js'
 import { restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
@@ -200,13 +200,13 @@ function SearchResults() {
     }
     const real = [...restaurants, ...fromItems].map((r) => ({ ...rankingDetails.get(r.id), ...r }))
     const realNames = new Set(real.map((r) => r.name?.toLowerCase()))
-    // Tarjoukset-laatikko (kategoriarivi) hakee sanalla "Tarjoukset": tulokset
-    // ovat etusivun Kovimmat tarjoukset -rivin ravintolat.
+    // Tarjoukset-laatikko (kategoriarivi) ja etusivun tarjousrivi hakevat sanalla
+    // "Tarjoukset": tuloksissa kaikki, joiden kortissa on tarjousmerkki.
     const fillers = (
       quickFilter
         ? allFillerRestaurants().filter(quickFilter.test)
         : isDealsQuery(query)
-          ? dealsFillerRestaurants()
+          ? allFillerRestaurants().filter((r) => offerBadge(r))
           : searchFillerRestaurants(query)
     ).filter((f) => !realNames.has(f.name.toLowerCase()))
     return [...real, ...fillers].map((r) => ({ ...r, distance_km: restaurantDistanceKm(r, deliveryAddress) }))
