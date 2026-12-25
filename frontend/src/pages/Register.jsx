@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import GoogleAuthButton from '../components/GoogleAuthButton.jsx'
-import AppleAuthButton from '../components/AppleAuthButton.jsx'
-import FacebookAuthButton from '../components/FacebookAuthButton.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { BirthDateField, CodeInput, PhoneField } from '../components/AuthInputs.jsx'
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient.js'
 import { translateAuthError } from '../lib/authErrors.js'
@@ -11,6 +8,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { forgetAuthRedirect, readAuthRedirect, rememberAuthRedirect } from '../lib/authRedirect.js'
 import { REGISTER_ADDRESS_PATH, ageFromBirthDate, hasSavedAddress } from '../lib/customerAddress.js'
 import DelivoLogo from '../components/DelivoLogo.jsx'
+import Login from './Login.jsx'
 import './AuthForm.css'
 
 // Rekisteröityminen alkaa AINA sähköpostin vahvistuksella (käyttäjän vaatimus):
@@ -22,6 +20,9 @@ import './AuthForm.css'
 //   2. vahvistettuna vasta nyt nimi, puhelin, syntymäaika ja salasana
 //   3. erillinen osoitesivu (RegisterAddress.jsx): asunnon tyyppi, tarkka osoite
 //      ja ohjeet kuljettajalle, kuten Woltissa (käyttäjän pyyntö 27.10.2026)
+// Sähköposti kysytään kirjautumisen kanssa yhteisellä sivulla (Login.jsx,
+// käyttäjä 25.12.2026), joka antaa osoitteen tänne location.statessa. Ilman
+// osoitetta ja istuntoa ohjataan sinne.
 // Tiliä ei siis voi täyttää valmiiksi ennen kuin sähköpostin omistus on todistettu.
 // Paluuosoite talletetaan selaimeen (lib/authRedirect.js), koska linkki avautuu
 // usein uuteen välilehteen. Myös Google-kirjautuminen palaa tälle sivulle: Google
@@ -59,7 +60,7 @@ function Register({ preview } = {}) {
   const location = useLocation()
   const { session, customer, status: authStatus, refreshCustomer } = useAuth()
 
-  const [email, setEmail] = useState(preview?.step === 'code' ? 'matti@example.com' : '')
+  const [email, setEmail] = useState(preview?.step === 'code' ? 'matti@example.com' : (location.state?.email ?? ''))
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [phone, setPhone] = useState('') // ilman +358-etuliitettä
@@ -115,9 +116,17 @@ function Register({ preview } = {}) {
     setBirth((current) => (current === EMPTY_BIRTH ? birthParts(customer.birth_date) : current))
   }, [customer])
 
-  // Lähettää koodin (ensimmäinen kerta lomakkeelta, uusi koodi napista).
-  async function sendCode(e) {
-    e?.preventDefault()
+  // Yhteiseltä sivulta tultaessa koodi lähtee heti, kerran.
+  const autoSentRef = useRef(false)
+  useEffect(() => {
+    if (preview || autoSentRef.current || authStatus === 'loading' || session || !email) return
+    autoSentRef.current = true
+    sendCode()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authStatus, session])
+
+  // Lähettää koodin (ensimmäinen kerta automaattisesti, uusi koodi napista).
+  async function sendCode() {
     setErrorMessage('')
     if (preview) {
       if (status === 'code-sent') setResendIn(RESEND_SECONDS)
@@ -168,9 +177,7 @@ function Register({ preview } = {}) {
   }
 
   function changeEmail() {
-    setErrorMessage('')
-    setCode('')
-    setStatus('idle')
+    if (!preview) navigate('/login', { replace: true, state: { ...location.state, email: email.trim() } })
   }
 
   async function completeProfile(e) {
@@ -246,6 +253,11 @@ function Register({ preview } = {}) {
   // Valmis tili ohjataan eteenpäin (efekti yllä) - ei välähdystä sähköpostilomakkeesta.
   if (authStatus === 'loading' || customerLoading || (session && detailsComplete)) {
     return null
+  }
+
+  if (!session && preview?.step !== 'code') {
+    if (preview) return <Login onCreate={preview.onNext} />
+    if (!email) return <Navigate to="/login" replace state={location.state} />
   }
 
   if (needsDetails) {
@@ -365,54 +377,35 @@ function Register({ preview } = {}) {
             </span>
           </div>
 
-          <button
-            type="submit"
-            className="auth-submit"
-            disabled={code.length !== CODE_LENGTH || status === 'verifying'}
-          >
-            {status === 'verifying' ? 'Tarkistetaan...' : 'Vahvista'}
-          </button>
+          {code.length === CODE_LENGTH && (
+            <button type="submit" className="auth-submit auth-submit--reveal" disabled={status === 'verifying'}>
+              {status === 'verifying' ? 'Tarkistetaan...' : 'Vahvista'}
+            </button>
+          )}
 
           <button type="button" className="auth-link-button" disabled={resendIn > 0} onClick={() => sendCode()}>
             {resendIn > 0 ? `Lähetä uusi koodi (${resendIn} s)` : 'Lähetä uusi koodi'}
           </button>
         </form>
       ) : (
-        <>
-          <GoogleAuthButton label="Rekisteröidy Googlella" returnTo={location.state?.from || '/ravintolat'} />
-          <AppleAuthButton label="Rekisteröidy Apple ID:llä" />
-          <FacebookAuthButton label="Rekisteröidy Facebookilla" />
-          <p className="auth-divider">tai jatka sähköpostilla</p>
-
-          <form className="auth-form" onSubmit={sendCode}>
-            {errorMessage && <p className="auth-error">{errorMessage}</p>}
-
-            <div className="auth-field">
-              <label htmlFor="email">Anna sähköpostiosoite</label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="esimerkki@osoite.fi"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-
-            <button type="submit" className="auth-submit" disabled={status === 'submitting'}>
-              {status === 'submitting' ? 'Lähetetään...' : 'Jatka'}
+        // Koodia lähetetään, tai lähetys epäonnistui.
+        <div className="auth-form">
+          {errorMessage && <p className="auth-error">{errorMessage}</p>}
+          <p className="auth-step-email">
+            {email.trim()}
+            <button type="button" className="auth-link-button" onClick={changeEmail}>
+              Vaihda
             </button>
-          </form>
-        </>
+          </p>
+          {errorMessage ? (
+            <button type="button" className="auth-create" disabled={status === 'submitting'} onClick={() => sendCode()}>
+              Yritä uudelleen
+            </button>
+          ) : (
+            <p className="auth-field__hint">Lähetetään koodia...</p>
+          )}
+        </div>
       )}
-
-      <p className="auth-footer">
-        Onko sinulla jo tili?{' '}
-        <Link to="/login" replace state={{ ...location.state, from: location.state?.from || '/ravintolat' }}>
-          Kirjaudu sisään
-        </Link>
-      </p>
 
       {/* Referenssikuvassa "tietosuojaseloste" on linkki, mutta sellaista sivua ei ole
               vielä olemassa - rikkinäisen linkin sijaan teksti on toistaiseksi pelkkää tekstiä. */}

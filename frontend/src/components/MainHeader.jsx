@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Search, Smartphone, User } from 'lucide-react'
+import { Search, Smartphone } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
 import Header from './Header.jsx'
 import MobileMenu from './MobileMenu.jsx'
@@ -25,7 +25,8 @@ const COMPACT_QUERY = '(max-width: 780px)'
 export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true }) {
   const cart = useCart()
   // Ostoskorisivulla ei ostoskorinappia (käyttäjä 24.12.2026).
-  const onCartPage = useLocation().pathname.startsWith('/ostoskori')
+  const location = useLocation()
+  const onCartPage = location.pathname.startsWith('/ostoskori')
   const { customer, isAuthenticated } = useAuth()
   const [orderMode, changeOrderMode] = useOrderMode()
   const customerInitials = (() => {
@@ -121,11 +122,11 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
                   {customerInitials}
                 </Link>
               ) : (
-                <Link to="/login" className="hm-btn" aria-label="Kirjaudu">
-                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
+                <Link to="/login" state={{ from: location.pathname + location.search }} className="hm-join">
+                  Liity
                 </Link>
               )}
-              {!onCartPage && (<Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+              {!onCartPage && (isAuthenticated || cart.count > 0) && (<Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
                 <CartIcon size={19} />
                 {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
               </Link>)}

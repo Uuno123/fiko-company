@@ -761,3 +761,17 @@
     font-size: 15px;
   }
 }
+
+/* Kiinnittynyt osoiterivi samankokoinen kuin etusivulla, ei hyppää
+   vieritettäessä (käyttäjä 25.12.2026). */
+@media (max-width: 560px) {
+  .page--search .main-header__mobile-top,
+  .page--search .main-header__mobile-top.is-scrolled {
+    padding-top: 12px !important;
+    padding-bottom: 0 !important;
+  }
+
+  .page--search .main-header__mobile-top .home-mobile-top {
+    padding-bottom: 8px !important;
+  }
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import GoogleAuthButton from '../components/GoogleAuthButton.jsx'
 import AppleAuthButton from '../components/AppleAuthButton.jsx'
@@ -12,8 +12,13 @@ import './AuthForm.css'
 // Kirjautumisen sisältö. App.jsx (AppRoutes) näyttää sen puhelimella alhaalta
 // liukuvassa paneelissa sen sivun päällä, jolta kirjautumaan lähdettiin, ja
 // työpöydällä omana sivunaan. onDone(osoite) kirjautumisen jälkeen.
-function Login({ onDone }) {
+// Kirjautuminen ja rekisteröityminen alkavat tältä samalta sivulta (käyttäjä
+// 25.12.2026): sähköpostin jälkeen annetaan salasana tai luodaan tili samalla
+// osoitteella (Register.jsx lähettää koodin). Sitä, onko osoitteella tili, ei
+// kerrota, jottei sivulta voi urkkia asiakkaita. onCreate: vain esikatselu.
+function Login({ onDone, onCreate }) {
   const location = useLocation()
+  const navigate = useNavigate()
   const redirectTo = location.state?.from || '/ravintolat'
 
   const [mode, setMode] = useState('login') // 'login' | 'forgot'
@@ -22,7 +27,7 @@ function Login({ onDone }) {
   // koska varmistusviestiä ei ole vielä rakennettu - kun se tulee, se korvaa
   // pelkästään tämän 'password'-askeleen.
   const [step, setStep] = useState('email') // 'email' | 'password'
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(location.state?.email ?? '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   // Jatka-nappi tulee näkyviin vasta, kun sähköposti on kirjoitettu kokonaan
@@ -35,6 +40,11 @@ function Login({ onDone }) {
     e.preventDefault()
     setErrorMessage('')
     setStep('password')
+  }
+
+  function createAccount() {
+    if (onCreate) onCreate()
+    else navigate('/register', { replace: true, state: { ...location.state, from: redirectTo, email: email.trim() } })
   }
 
   async function handleLogin(e) {
@@ -99,7 +109,7 @@ function Login({ onDone }) {
             // Salasanavaihe uusiksi (käyttäjä 22.12.2026): otsikko ja sähköposti
             // harmaana Vaihda-linkillä, ei somenappeja, viivoja eikä laatikoita.
             <div className="auth-pw-head">
-              <h1 id="auth-title">Tervetuloa takaisin</h1>
+              <h1 id="auth-title">Kirjaudu tai luo tili</h1>
               {/* Tili näkyy tuttuna tilirivinä (kuten Googlen kirjautumisessa):
                   käyttäjä näkee heti, millä tilillä on kirjautumassa. */}
               <p className="auth-pw-head__email">
@@ -184,8 +194,15 @@ function Login({ onDone }) {
                 Unohditko salasanan?
               </button>
 
-              <button type="submit" className="auth-submit" disabled={status === 'submitting'}>
-                {status === 'submitting' ? 'Kirjaudutaan...' : 'Kirjaudu sisään'}
+              {password && (
+                <button type="submit" className="auth-submit auth-submit--reveal" disabled={status === 'submitting'}>
+                  {status === 'submitting' ? 'Kirjaudutaan...' : 'Kirjaudu sisään'}
+                </button>
+              )}
+
+              <p className="auth-divider">tai jos olet uusi</p>
+              <button type="button" className="auth-create" onClick={createAccount}>
+                Luo tili
               </button>
             </form>
           )}

@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import SearchStart from '../components/SearchStart.jsx'
@@ -900,14 +900,17 @@ function Home() {
                   {customerInitials}
                 </Link>
               ) : (
-                <Link to="/login" state={{ from: '/ravintolat' }} className="hm-btn" aria-label="Kirjaudu">
-                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
+                <Link to="/login" state={{ from: '/ravintolat' }} className="hm-join">
+                  Liity
                 </Link>
               )}
-              <Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
-                <CartIcon size={19} />
-                {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
-              </Link>
+              {/* Kirjautumattomalle kori vasta, kun siinä on jotain (käyttäjä 25.12.2026). */}
+              {(isAuthenticated || cart.count > 0) && (
+                <Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+                  <CartIcon size={19} />
+                  {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
+                </Link>
+              )}
             </div>
             <button
               type="button"
