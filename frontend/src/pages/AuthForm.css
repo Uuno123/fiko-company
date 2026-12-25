@@ -633,3 +633,21 @@ html body .auth-card > div:has(> .oauth-btn) + .oauth-btn {
 html body .auth-card h1#auth-title {
   margin-bottom: 22px !important;
 }
+
+/* "Luo tili" yhteisellä kirjautumissivulla (käyttäjä 25.12.2026). */
+.auth-create {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: #ececec;
+  color: #111;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-create:hover {
+  background: #e2e2e0;
+}
