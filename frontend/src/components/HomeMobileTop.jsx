@@ -1,12 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Search } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
 import CartLink from './CartLink.jsx'
-import { OPEN_TRACKING_EVENT } from './ActiveOrderBubble.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
-import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
 import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
 import BottomSheet from './BottomSheet.jsx'
@@ -16,7 +14,6 @@ import BottomSheet from './BottomSheet.jsx'
 // pyyntö 10.12.2026 "osoite ja kaikki myös"). Tyylit Home.css:ssä.
 export default function HomeMobileTop({ onSearch }) {
   const cart = useCart()
-  const { isAuthenticated } = useAuth()
   const deliveryAddress = useDeliveryAddress()
   // Toimitus/Nouto kuten etusivulla (käyttäjä 23.12.2026): sama tallennettu valinta.
   const [orderMode, changeOrderMode] = useOrderMode()
@@ -94,21 +91,6 @@ export default function HomeMobileTop({ onSearch }) {
         <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={onSearch}>
           <Search size={21} strokeWidth={2.2} aria-hidden="true" />
         </button>
-        {/* Kello vain kirjautuneille (käyttäjä 22.12.2026). */}
-        {isAuthenticated && (
-          <Link
-            to="/omat-tilaukset"
-            className="home-mobile-icon home-mobile-bell"
-            aria-label="Tilaukset ja ilmoitukset"
-            onClick={(e) => {
-              if (!document.querySelector('.header-order-clock')) return
-              e.preventDefault()
-              window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
-            }}
-          >
-            <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
-          </Link>
-          )}
         <CartLink className="home-mobile-icon home-mobile-cart">
           <CartIcon size={21} />
           {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}

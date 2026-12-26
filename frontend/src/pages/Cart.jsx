@@ -4,7 +4,6 @@ import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { listPageHref } from '../lib/listPage.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import {
-  ArrowLeft,
   Building2,
   ChevronDown,
   ChevronLeft,
@@ -1381,7 +1380,7 @@ function Cart() {
           // Kassa v3 (käyttäjä 24.12.2026): kaikki valkoista, ei kortteja (checkout--v3, Cart.css loppu).
           <div className="checkout checkout--v2 checkout--v3">
             <div className="checkout__main">
-              {/* Puhelimen yläpalkki: takaisin ja keskitetty "Kassa" (v3, 24.12.2026). */}
+              {/* Puhelimen yläpalkki: otsikko ja ruksi samalla rivillä (käyttäjä 26.12.2026). */}
               <div className="checkout-topbar3">
                 <button
                   type="button"
@@ -1389,10 +1388,9 @@ function Cart() {
                   aria-label="Takaisin"
                   onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`))}
                 >
-                  <ArrowLeft size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <X size={20} strokeWidth={2.2} aria-hidden="true" />
                 </button>
-                <span className="checkout-topbar3__title">Kassa</span>
-                <span className="checkout-topbar3__spacer" aria-hidden="true" />
+                <h1 className="checkout-topbar3__title">Kassa</h1>
               </div>
               <header className="checkout__head">
                 {cart.groups.length > 1 && (
@@ -2073,8 +2071,9 @@ function Cart() {
                     setStep('review')
                   }}
                 >
-                  <ArrowLeft size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <X size={20} strokeWidth={2.2} aria-hidden="true" />
                 </button>
+                <h1 className="checkout-topbar3__title">Maksukortti</h1>
               </div>
               <h1 className="checkout-bigtitle">Maksukortti</h1>
 
@@ -2190,12 +2189,12 @@ function Cart() {
         {step === 'success' && order && order.status === 'awaiting_courier' && (
           // Kuljettajan valinta keskusteluna (käyttäjä 26.12.2026).
           <div className="order-radar--chat">
-            {/* Pieni harmaa nuoli vasemmassa yläkulmassa etusivulle (käyttäjä
+            {/* Pieni harmaa ruksi oikeassa yläkulmassa etusivulle (käyttäjä
                 12.12.2026: ei tietä etusivulle). Tilausta voi seurata etusivun
                 Seuraa tilausta -kuplasta. */}
             <Link to="/ravintolat" className="order-radar__home" aria-label="Etusivulle">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               </svg>
             </Link>
             <DeliveryBidChat

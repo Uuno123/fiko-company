@@ -39,12 +39,8 @@ function AccountHub() {
   }
 
   return (
-    <SettingsLayout title="Tili" variant="hub">
+    <SettingsLayout title="Tili" barTitle={`Hei${firstName ? ` ${firstName}` : ''}`} variant="hub">
       <Link to="/asetukset/tiedot" className="hub-hello">
-        <strong>
-          Hei{firstName ? ` ${firstName}` : ''}
-          <i>.</i>
-        </strong>
         {customer?.email && <span>{customer.email}</span>}
         {address && <span>{address}</span>}
       </Link>

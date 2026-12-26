@@ -4907,10 +4907,6 @@
 
   /* Ostoskori ja tilauskello siirtyvät osoiteriville. */
   .page--home .site-header .cart-menu,
-  .page--home .site-header .header-order-slot {
-    display: none !important;
-  }
-
   .page--home .home-search-sticky {
     display: none !important;
   }
@@ -4961,17 +4957,6 @@
 
   /* Kellon oranssi piste vain kun tilaus on käynnissä (ActiveOrderBubble
      piirtää silloin kellonsa headerin paikkaan). */
-  .page--home:has(.header-order-slot > *) .home-mobile-bell::after {
-    content: '';
-    position: absolute;
-    top: 6px;
-    right: 7px;
-    width: 8px;
-    height: 8px;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    background: var(--delivo-orange);
-  }
 }
 
 /* Mainosbanneri mallikuvan tapaan: RAVINTOLA, iso nimi, kuvaus, Sponsoroitu. */
@@ -7770,7 +7755,7 @@ html body .home-address .home-address__label {
   }
 
   /* Vanhat yläpalkin osat pois puhelimella. */
-  html body .page--home .site-header :is(.site-header__auth, .auth-login-btn, .account-menu, .cart-menu, .header-order-slot) {
+  html body .page--home .site-header :is(.site-header__auth, .auth-login-btn, .account-menu, .cart-menu) {
     display: none !important;
   }
 

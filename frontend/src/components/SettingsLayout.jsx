@@ -1,5 +1,5 @@
 import { Link, Navigate, NavLink, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Bell, CreditCard, Lock, LogOut, MessageCircle, ReceiptText, User } from 'lucide-react'
+import { Bell, CreditCard, Lock, LogOut, MessageCircle, ReceiptText, User, X } from 'lucide-react'
 import MainHeader from './MainHeader.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useIsMobile } from '../lib/useIsMobile.js'
@@ -17,9 +17,10 @@ const NAV = [
 // Mobiilissa navigaatio on tilisivu (variant="hub", pages/AccountHub.jsx):
 // alasivuilla ei ole pilleririviä, vaan yläpalkin nuoli vie takaisin tilisivulle.
 // Tilisivulta nuoli vie etusivulle. Työpöydällä sivupalkki kuten ennenkin.
-// ownHeading: sivulla on oma pääotsikko (tilausnäkymä), puhelimessa ei toista.
+// Puhelimessa otsikko on vasemmalla ja ruksi oikealla samalla rivillä (käyttäjä
+// 26.12.2026: ei nuolta). barTitle: yläpalkin oma otsikko.
 // backTo: puhelimen takaisin-nuolen kohde (esim. tilausnäkymästä tilauslistaan).
-function SettingsLayout({ title, description, children, variant, backTo, ownHeading = false }) {
+function SettingsLayout({ title, description, children, variant, backTo, barTitle }) {
   const { isAuthenticated, status, customer, signOut } = useAuth()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -54,9 +55,9 @@ function SettingsLayout({ title, description, children, variant, backTo, ownHead
             className="settings-topbar__back"
             aria-label={isHub ? 'Takaisin etusivulle' : 'Takaisin tilisivulle'}
           >
-            <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
+            <X size={20} strokeWidth={2.2} aria-hidden="true" />
           </Link>
-          {/* Yläpalkissa vain nuoli: iso otsikko on sivun sisällössä (26.12.2026). */}
+          <h1 className="settings-topbar__title">{barTitle ?? title}</h1>
         </div>
       ) : (
         <MainHeader />
@@ -100,7 +101,7 @@ function SettingsLayout({ title, description, children, variant, backTo, ownHead
 
         <main className="settings-page">
           {/* Tilisivulla otsikkona on tervehdys. */}
-          {title && !isHub && !(isMobile && ownHeading) && (
+          {title && !isMobile && (
             <header className="settings-page__head">
               <h1>{title}</h1>
               {description && <p>{description}</p>}
