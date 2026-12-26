@@ -33,11 +33,18 @@ export function hasSavedAddress(customer) {
 
 const trimmed = (value) => (typeof value === 'string' ? value.trim() : '')
 
-// Kassan "Porras ja asunto" -kenttä: esim. "A 12" tai toimiston nimi.
+// Porras ja asunto yhdellä rivillä: esim. "A 12" tai toimiston nimi.
 export function savedApartmentLine(customer) {
   const details = customer?.address_details ?? {}
   if (customer?.address_type === 'office') return trimmed(details.company)
   return [trimmed(details.staircase), trimmed(details.apartment)].filter(Boolean).join(' ')
+}
+
+// Kassan erilliset kentät: porras ja asunto (toimistolla yrityksen nimi).
+export function savedApartmentParts(customer) {
+  const details = customer?.address_details ?? {}
+  if (customer?.address_type === 'office') return { staircase: '', apartment: trimmed(details.company) }
+  return { staircase: trimmed(details.staircase), apartment: trimmed(details.apartment) }
 }
 
 // Kassan "Ohjeet"-kenttä: tyyppi, kerros, ovikoodi ja omat ohjeet yhdellä

@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Bell, Briefcase, ChevronRight, CreditCard, Handshake, LifeBuoy, ReceiptText, Search, Tag, UserRound } from 'lucide-react'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { listPageHref } from '../lib/listPage.js'
 import './MobileMenu.css'
 
 const LEAVE_MS = 240
@@ -35,10 +33,9 @@ const STORES = [
   },
 ]
 
-// Puhelimen hamburger-valikko etusivulla. Siisti sivupalkki käyttäjän
-// mallikuvan mukaan (9.11.2026): ylhäällä isot Liity- ja Kirjaudu sisään
-// -napit, alla pelkät tekstilinkit ilman ikoneita ja alareunassa
-// sovellusnosto. Kirjautuneelle tervehdys ja tilin linkit.
+// Puhelimen hamburger-valikko. Uusi ilme 26.12.2026 (käyttäjä: "elegantti
+// Bidrop-tyyli"): tervehdys punaisella pisteellä, isot tekstilinkit ilman
+// ikoneita ja laatikoita, alareunassa sovellus ja uloskirjautuminen.
 export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   const { isAuthenticated, customer, signOut } = useAuth()
   const location = useLocation()
@@ -63,140 +60,89 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   }, [])
 
   const firstName = customer?.name?.split(' ')[0]
-  // Kirjautuneen ikonilista (käyttäjän mallikuva 9.11.2026).
-  // Haku ensimmäisenä kirjautuneen valikossa (käyttäjän pyyntö 8.12.2026):
-  // avaa sivun oman hakunäkymän.
-  const accountLinks = [
-    ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku', icon: Search }] : []),
-    { to: '/omat-tilaukset', label: 'Tilaukset', icon: ReceiptText },
-    { to: '/asetukset/maksutavat', label: 'Maksutavat', icon: CreditCard },
-    { to: listPageHref('Tarjoukset', 'Tarjoukset'), label: 'Tarjoukset', icon: Tag },
-    { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset', icon: Bell },
-    { href: 'mailto:tuki@bidrop.fi', label: 'Ohje', icon: LifeBuoy },
-  ]
-  // Vain kolme linkkiä (käyttäjä 22.12.2026). Omia sivuja ei vielä ole,
-  // joten Yrityksille ja Kumppaneille avaavat sähköpostin aiheella.
-  const links = [
-    { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille', icon: Briefcase },
-    { href: 'mailto:tuki@bidrop.fi?subject=Kumppaniksi%20Bidropiin', label: 'Kumppaneille', icon: Handshake },
-    { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki', icon: LifeBuoy },
-  ]
+  // Haku avaa sivun oman hakunäkymän. Yrityksille ja Kumppaneille avaavat
+  // sähköpostin, koska omia sivuja ei vielä ole.
+  const links = isAuthenticated
+    ? [
+        ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku' }] : []),
+        { to: '/omat-tilaukset', label: 'Tilaukset' },
+        { to: '/asetukset/maksutavat', label: 'Maksutavat' },
+        { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
+        { href: 'mailto:tuki@bidrop.fi', label: 'Ohje' },
+      ]
+    : [
+        { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille' },
+        { href: 'mailto:tuki@bidrop.fi?subject=Kumppaniksi%20Bidropiin', label: 'Kumppaneille' },
+        { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki' },
+      ]
 
   return (
     <div className={`mobile-menu${leaving ? ' is-leaving' : ''}`}>
       <div className="mobile-menu__backdrop" onClick={close} />
-      <nav className="mobile-menu__panel mobile-menu__panel--v2" aria-label="Valikko">
+      <nav className="mobile-menu__panel" aria-label="Valikko">
         {isAuthenticated ? (
-          <>
-            {/* Profiili: pyöreä käyttäjäikoni, nimi ja Hallinnoi tiliä -linkki. */}
-            <Link to="/asetukset" className="mobile-menu__profile" onClick={close}>
-              <span className="mobile-menu__avatar" aria-hidden="true">
-                <UserRound size={30} strokeWidth={1.8} />
-              </span>
-              <span className="mobile-menu__profile-text">
-                <strong>{firstName || 'Oma tili'}</strong>
-                <span>Hallinnoi tiliä</span>
-              </span>
-            </Link>
-            <ul className="mobile-menu__list mobile-menu__list--account">
-              {accountLinks.map(({ to, href, action, label, icon: Icon }) => {
-                const content = (
-                  <>
-                    <Icon size={20} strokeWidth={2} aria-hidden="true" />
-                    {label}
-                  </>
-                )
-                return (
-                  <li key={label}>
-                    {action ? (
-                      <button
-                        type="button"
-                        className="mobile-menu__row mobile-menu__row--button"
-                        onClick={() => {
-                          close()
-                          action()
-                        }}
-                      >
-                        {content}
-                      </button>
-                    ) : href ? (
-                      <a href={href} className="mobile-menu__row" onClick={close}>
-                        {content}
-                      </a>
-                    ) : (
-                      <Link to={to} className="mobile-menu__row" onClick={close}>
-                        {content}
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-            <button
-              type="button"
-              className="mobile-menu__signout"
-              onClick={() => {
-                close()
-                signOut()
-              }}
-            >
-              Kirjaudu ulos
-            </button>
-          </>
+          <Link to="/asetukset" className="mobile-menu__hello" onClick={close}>
+            <strong>
+              Hei{firstName ? ` ${firstName}` : ''}
+              <i>.</i>
+            </strong>
+            <span>Hallinnoi tiliä</span>
+          </Link>
         ) : (
           <>
-            {/* Siistimpi yläosa (käyttäjän pyyntö 6.12.2026): pieni logo ilman
-                isoa logonappia, alla Kirjaudu ja Luo tili vierekkäin. */}
-            {/* Logo vie etusivulle (käyttäjä 11.12.2026). */}
-            {/* Logo poistettu valikosta (käyttäjä 22.12.2026). */}
-            {/* Liity ja Kirjaudu sisään allekkain koko leveydeltä (käyttäjän
-                mallikuva 22.12.2026). */}
-            <div className="mobile-menu__auth mobile-menu__auth--stack">
-              <Link to="/register" state={{ from: location.pathname }} className="mobile-menu__join" onClick={close}>
-                Liity
-              </Link>
-              <Link to="/login" state={{ from: location.pathname }} className="mobile-menu__login" onClick={close}>
-                Kirjaudu sisään
-              </Link>
-            </div>
+            <p className="mobile-menu__hello">
+              <strong>
+                Tervetuloa<i>.</i>
+              </strong>
+            </p>
+            {/* Kirjautuminen ja rekisteröityminen ovat samalla sivulla (26.12.2026). */}
+            <Link to="/login" state={{ from: location.pathname + location.search }} className="mobile-menu__join" onClick={close}>
+              Kirjaudu tai liity
+            </Link>
           </>
         )}
 
-        {/* Kirjautuneelle ei tekstilinkkejä (käyttäjän pyyntö 8.12.2026):
-            tilin ikonilista riittää. */}
-        {!isAuthenticated && (
-          <>
-            <ul className="mobile-menu__list mobile-menu__list--v2">
-              {links.map(({ to, href, label, icon: Icon }) => {
-                const content = (
-                  <>
-                    <span className="mobile-menu__icon" aria-hidden="true">
-                      <Icon size={19} strokeWidth={1.9} />
-                    </span>
-                    <span className="mobile-menu__label">{label}</span>
-                    <ChevronRight className="mobile-menu__chev" size={18} strokeWidth={2} aria-hidden="true" />
-                  </>
-                )
-                return (
-                  <li key={label}>
-                    {href ? (
-                      <a href={href} className="mobile-menu__link mobile-menu__link--v2" onClick={close}>
-                        {content}
-                      </a>
-                    ) : (
-                      <Link to={to} className="mobile-menu__link mobile-menu__link--v2" onClick={close}>
-                        {content}
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </>
+        <ul className="mobile-menu__list">
+          {links.map(({ to, href, action, label }) => (
+            <li key={label}>
+              {action ? (
+                <button
+                  type="button"
+                  className="mobile-menu__link"
+                  onClick={() => {
+                    close()
+                    action()
+                  }}
+                >
+                  {label}
+                </button>
+              ) : href ? (
+                <a href={href} className="mobile-menu__link" onClick={close}>
+                  {label}
+                </a>
+              ) : (
+                <Link to={to} className="mobile-menu__link" onClick={close}>
+                  {label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {isAuthenticated && (
+          <button
+            type="button"
+            className="mobile-menu__signout"
+            onClick={() => {
+              close()
+              signOut()
+            }}
+          >
+            Kirjaudu ulos
+          </button>
         )}
 
-        {/* Sovellusnosto alareunassa: oma kuvake, lyhyt teksti ja nappi, joka
-            avaa saman sovellusikkunan kuin "Avaa sovellus". */}
+        {/* Sovellus ei ole vielä kaupoissa: napit avaavat "tulossa pian" -ikkunan. */}
         <div className="mobile-menu__app">
           <div className="mobile-menu__app-row">
             <span className="mobile-menu__app-icon" aria-hidden="true">
@@ -204,11 +150,9 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
             </span>
             <p>
               <strong>Bidrop-sovellus</strong>
-              Tilaaminen on sovelluksessa vielä nopeampaa.
+              Tulossa pian
             </p>
           </div>
-          {/* Kauppanapit (käyttäjän pyyntö 9.11.2026). Sovellus ei ole vielä
-              kaupoissa, joten molemmat avaavat "tulossa pian" -ikkunan. */}
           {onOpenApp && (
             <div className="mobile-menu__stores">
               {STORES.map(({ id, label, sub, icon }) => (

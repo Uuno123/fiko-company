@@ -1,5 +1,5 @@
-/* Puhelimen hamburger-valikko (MobileMenu.jsx). Siisti sivupalkki
-   käyttäjän mallikuvan mukaan 9.11.2026. */
+/* Puhelimen hamburger-valikko (MobileMenu.jsx). Kirjoitettu uusiksi 26.12.2026:
+   isot tekstilinkit, punainen piste tervehdyksessä, ei ikoneita eikä laatikoita. */
 .mobile-menu {
   position: fixed;
   inset: 0;
@@ -9,7 +9,7 @@
 .mobile-menu__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(20, 21, 15, 0.45);
+  background: rgb(0 0 0 / 0.45);
   animation: mobile-menu-fade 0.24s ease both;
 }
 
@@ -20,11 +20,13 @@
   left: 0;
   display: flex;
   flex-direction: column;
-  width: min(86vw, 320px);
-  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  width: min(86vw, 330px);
+  padding: calc(32px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   background: #fff;
-  animation: mobile-menu-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  color: #111;
+  font-family: var(--font-body);
+  animation: mobile-menu-in 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .mobile-menu.is-leaving .mobile-menu__backdrop {
@@ -35,106 +37,87 @@
   animation: mobile-menu-out 0.24s ease both;
 }
 
-@keyframes mobile-menu-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes mobile-menu-in {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes mobile-menu-out {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* Isot napit ylhäällä: musta Liity, harmaa Kirjaudu sisään. */
-.mobile-menu__auth {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 26px;
-}
-
-.mobile-menu__join,
-.mobile-menu__login {
-  display: grid;
-  place-items: center;
-  height: 54px;
-  border-radius: 10px;
-  font-size: 1.02rem;
-  font-weight: 600;
+.mobile-menu__hello {
+  display: block;
+  margin: 0;
+  color: inherit;
   text-decoration: none;
 }
 
-.mobile-menu__join {
-  background: var(--delivo-black);
-  color: #fff;
-}
-
-.mobile-menu__login {
-  background: #f3f3f3;
-  color: var(--delivo-black);
-}
-
-.mobile-menu__hello {
-  margin: 4px 0 14px;
-  font-size: 1.3rem;
+.mobile-menu__hello strong {
+  display: block;
+  font-size: 32px;
   font-weight: 700;
-  color: var(--delivo-black);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
 
-/* Tekstilinkit ilman ikoneita. */
-.mobile-menu__list {
+.mobile-menu__hello i {
+  color: var(--delivo-orange);
+  font-style: normal;
+}
+
+.mobile-menu__hello span {
+  display: block;
+  margin-top: 10px;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.mobile-menu__join {
   display: grid;
-  gap: 4px;
-  margin: 0;
+  flex: none;
+  height: 50px;
+  margin-top: 20px;
+  border-radius: 25px;
+  background: #111;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  place-items: center;
+}
+
+.mobile-menu__list {
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.mobile-menu__list--account {
-  margin-bottom: 18px;
 }
 
 .mobile-menu__link {
   display: block;
   width: 100%;
-  padding: 10px 0;
-  border: none;
+  padding: 14px 0;
+  border: 0;
   background: none;
-  color: var(--delivo-black);
+  color: #111;
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 
-.mobile-menu__link--strong {
-  font-size: 1.02rem;
-  font-weight: 600;
+.mobile-menu__link:active {
+  opacity: 0.5;
 }
 
-.mobile-menu__link--muted {
-  color: var(--text-muted);
+.mobile-menu__signout {
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: #6b6d68;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
 }
 
-/* Sovellusnosto alareunassa. */
 .mobile-menu__app {
   margin-top: auto;
   padding-top: 28px;
@@ -143,38 +126,105 @@
 .mobile-menu__app-row {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .mobile-menu__app-icon {
+  display: grid;
   flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  background: #111;
+  color: #fff;
+  place-items: center;
+}
+
+.mobile-menu__app-icon .delivo-logo {
+  width: 34px;
+  height: auto;
 }
 
 .mobile-menu__app-row p {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
+  color: #6b6d68;
+  font-size: 14px;
   line-height: 1.35;
-  color: var(--delivo-black);
 }
 
-.mobile-menu__app-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 999px;
-  background: #f3f3f3;
-  color: var(--delivo-black);
-  font: inherit;
-  font-size: 0.88rem;
+.mobile-menu__app-row strong {
+  display: block;
+  color: #111;
+  font-size: 15px;
   font-weight: 600;
+}
+
+/* Kauppojen virallisten merkkien näköiset napit (käyttäjä 9.11.2026). */
+.mobile-menu__stores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mobile-menu__store {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+}
+
+.mobile-menu__store svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.mobile-menu__store span {
+  display: grid;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.mobile-menu__store small {
+  font-size: 9px;
+  font-weight: 400;
+}
+
+/* Tietokoneella valikossa ei sovellusosiota (käyttäjä 8.12.2026). */
+@media (min-width: 781px) {
+  .mobile-menu__app {
+    display: none;
+  }
+}
+
+@keyframes mobile-menu-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mobile-menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes mobile-menu-out {
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -182,673 +232,4 @@
   .mobile-menu__panel {
     animation-duration: 0.01ms !important;
   }
-}
-
-/* Sovelluskuvake: musta neliö, jossa valkoinen Bidrop-sanamerkki. */
-.mobile-menu__app-icon {
-  display: grid;
-  place-items: center;
-  background: var(--delivo-black);
-  color: #fff;
-}
-
-.mobile-menu__app-icon .delivo-logo {
-  width: 44px;
-  height: auto;
-}
-
-/* App Store- ja Google Play -napit vierekkäin (9.11.2026). */
-.mobile-menu__stores {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.mobile-menu__store {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 10px;
-  background: var(--delivo-black);
-  color: #fff;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.mobile-menu__store svg {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-
-.mobile-menu__store span {
-  display: grid;
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.mobile-menu__store small {
-  font-size: 0.62rem;
-  font-weight: 500;
-  opacity: 0.8;
-}
-
-/* Kauppojen virallisten merkkien näköiset napit (käyttäjän pyyntö 9.11.2026):
-   musta pohja, ohut harmaa reuna, pieni yläteksti ja iso kaupan nimi. */
-.mobile-menu__store {
-  height: 44px;
-  gap: 7px;
-  padding: 0 10px;
-  border: 1px solid #a6a6a6;
-  border-radius: 7px;
-  background: #000;
-}
-
-.mobile-menu__store svg {
-  width: 22px;
-  height: 22px;
-}
-
-.mobile-menu__store span {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.mobile-menu__store small {
-  font-size: 0.58rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  opacity: 1;
-}
-
-/* Pienemmät tekstilinkit (käyttäjän pyyntö 9.11.2026). */
-.mobile-menu__link {
-  padding: 9px 0;
-  font-size: 0.84rem;
-}
-
-.mobile-menu__link--strong {
-  font-size: 0.92rem;
-}
-
-/* Kirjautuneen valikko (käyttäjän mallikuva 9.11.2026): profiili ylhäällä,
-   ikonilista, harmaa Kirjaudu ulos, jakoviiva ja tekstilinkit. */
-.mobile-menu__profile {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 18px;
-  color: var(--delivo-black);
-  text-decoration: none;
-}
-
-.mobile-menu__avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #6b6b6b;
-  color: #fff;
-}
-
-.mobile-menu__profile-text {
-  display: grid;
-  gap: 2px;
-}
-
-.mobile-menu__profile-text strong {
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.mobile-menu__profile-text span {
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--delivo-orange);
-}
-
-.mobile-menu__list--account {
-  gap: 0;
-  margin-bottom: 6px;
-}
-
-.mobile-menu__row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 11px 0;
-  color: var(--delivo-black);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.mobile-menu__signout {
-  align-self: flex-start;
-  padding: 12px 0;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.mobile-menu__divider {
-  height: 1px;
-  margin: 8px -24px 14px;
-  background: #ececea;
-}
-
-/* Liity-napissa valkoinen Bidrop-logo ilman tekstiä (12.11.2026). */
-.mobile-menu__join {
-  color: #fff;
-}
-
-.mobile-menu__join-logo {
-  height: 22px;
-  width: auto;
-  color: #fff;
-}
-
-/* Siistimpi valikko (käyttäjän pyyntö 6.12.2026): pieni logo ylhäällä ilman
-   isoa logonappia, Kirjaudu ja Luo tili matalina nappeina vierekkäin, linkit
-   ohuin erottimin ja kauppanapit tasan paneelin levyisinä keskellä. */
-.mobile-menu__brand {
-  display: block;
-  width: auto;
-  height: 20px !important;
-  align-self: flex-start;
-  margin: 4px 0 22px !important;
-  color: var(--delivo-black);
-}
-
-.mobile-menu__auth {
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.mobile-menu__join,
-.mobile-menu__login {
-  height: 44px;
-  border-radius: 10px;
-  font-size: 0.92rem;
-}
-
-.mobile-menu__list:not(.mobile-menu__list--account) li + li .mobile-menu__link {
-  border-top: 1px solid #f0f0f0;
-}
-
-.mobile-menu__link {
-  padding: 13px 0;
-  font-size: 0.95rem;
-}
-
-.mobile-menu__app {
-  padding-top: 22px;
-  border-top: 1px solid #f0f0f0;
-}
-
-.mobile-menu__app-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-}
-
-.mobile-menu__app-icon .delivo-logo {
-  width: 34px;
-}
-
-.mobile-menu__app-row {
-  gap: 12px;
-}
-
-.mobile-menu__app-row p {
-  font-size: 0.88rem;
-}
-
-.mobile-menu__stores {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 14px;
-}
-
-.mobile-menu__store {
-  justify-content: center;
-  min-width: 0;
-  height: 42px;
-  padding: 0 8px;
-  gap: 6px;
-}
-
-.mobile-menu__store svg {
-  width: 17px;
-  height: 17px;
-}
-
-.mobile-menu__store span {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.78rem;
-}
-
-.mobile-menu__store small {
-  font-size: 0.56rem;
-}
-
-/* Tietokoneella valikossa ei sovellusosiota (käyttäjän pyyntö 8.12.2026). */
-@media (min-width: 781px) {
-  .mobile-menu__app {
-    display: none;
-  }
-}
-
-/* Kirjaudu ulos erotettuna tililinkeistä ohuella viivalla (käyttäjän pyyntö
-   8.12.2026): koko leveyden rivi samassa linjassa linkkien kanssa, ei irrallinen. */
-.mobile-menu__list--account {
-  margin-bottom: 0;
-}
-
-.mobile-menu__signout {
-  align-self: stretch;
-  margin-top: 8px;
-  padding: 14px 0;
-  border-top: 1px solid #f0f0f0;
-  text-align: left;
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  font-weight: 500;
-}
-
-.mobile-menu__signout:hover {
-  color: var(--delivo-black);
-}
-
-/* Haku-rivi on nappi, mutta näyttää samalta kuin muut tilin rivit (8.12.2026). */
-.mobile-menu__row--button {
-  width: 100%;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* Valikon profiilipallo punaisena nimikirjaimin (10.12.2026). */
-.mobile-menu__avatar {
-  background: var(--delivo-orange) !important;
-  color: #fff !important;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.mobile-menu__avatar {
-  background: var(--delivo-black) !important;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
-
-.mobile-menu__avatar {
-  background: linear-gradient(150deg, #ec3a42 0%, var(--delivo-orange) 45%, #c41d26 100%) !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 1px 2px rgba(196, 29, 38, 0.25);
-  font-family: var(--font-body);
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.mobile-menu__avatar {
-  font-family: 'DM Sans', var(--font-body, sans-serif);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-/* Logo linkkinä etusivulle (11.12.2026). */
-.mobile-menu__brand-link {
-  display: inline-flex;
-  align-self: flex-start;
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Hillitty harmaa pallo punaisen sijaan (käyttäjä 14.12.2026). */
-.mobile-menu__avatar {
-  background: var(--round-button-bg, #f1f2f4) !important;
-  color: var(--delivo-black) !important;
-  box-shadow: none !important;
-  font-family: var(--font-body);
-  font-size: 1.02rem;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-/* Musta henkilökuvake ilman taustaa (käyttäjä 14.12.2026). */
-.mobile-menu__avatar {
-  background: none !important;
-  color: var(--delivo-black) !important;
-}
-
-/* ===== Uusi valikko (käyttäjä 22.12.2026) =====
-   Korttien tyyli: Poppins-otsikot, DM Sans -tekstit, ohuet harmaat ikonit,
-   osioiden pienet otsikot, sulkunappi ja siisti sovellusnosto. */
-.mobile-menu .mobile-menu__panel--v2 {
-  padding: 22px 20px 20px !important;
-  font-family: 'DM Sans', 'DM Sans', sans-serif;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__close {
-  position: absolute;
-  top: 16px;
-  right: 14px;
-  z-index: 2;
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: none;
-  border-radius: 50%;
-  background: #f1f1ef;
-  color: #14150f;
-  cursor: pointer;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__brand-link {
-  align-self: flex-start;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__intro {
-  margin: 18px 0 0;
-  color: #6b6d68;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px !important;
-  margin-top: 14px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__join,
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__login {
-  display: grid !important;
-  height: 46px !important;
-  place-items: center;
-  border-radius: 12px !important;
-  font-family: var(--font-body) !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  text-decoration: none;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__join {
-  background: #14150f !important;
-  color: #fff !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__login {
-  background: #f1f1ef !important;
-  color: #14150f !important;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__section {
-  margin: 26px 0 4px;
-  color: #8a8c87;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__list--v2 {
-  margin: 0 !important;
-  padding: 0 !important;
-  list-style: none;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__list--v2 li + li .mobile-menu__link {
-  border-top: none !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__link--v2 {
-  display: flex !important;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 0 !important;
-  color: #14150f !important;
-  font-family: var(--font-body) !important;
-  font-size: 15px !important;
-  font-weight: 500 !important;
-  text-decoration: none;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 50%;
-  background: #f4f4f2;
-  color: #14150f;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__label {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__chev {
-  flex-shrink: 0;
-  color: #b4b5b1;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__link--v2:hover .mobile-menu__icon {
-  background: #ffe9ea;
-  color: #e3262f;
-}
-
-/* Sovellusnosto: vaalea laatikko, nimi lihavoituna. */
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__app {
-  margin-top: auto !important;
-  padding: 16px !important;
-  border-radius: 16px;
-  background: #f6f6f4;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__app-row p {
-  margin: 0 !important;
-  color: #6b6d68 !important;
-  font-size: 13px !important;
-  line-height: 1.35 !important;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__app-row p strong {
-  display: block;
-  color: #14150f;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* Linkit ilman osio-otsikkoa: väli napeista (22.12.2026). */
-.mobile-menu__panel--v2 .mobile-menu__auth + .mobile-menu__list--v2 {
-  margin-top: 22px !important;
-}
-
-/* Kauppanappien teksti mahtuu kokonaan (22.12.2026). */
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
-  font-size: 13px !important;
-  white-space: nowrap;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store {
-  padding-left: 10px !important;
-  padding-right: 10px !important;
-}
-
-/* Napit suoraan logon alle ilman johdantotekstiä (22.12.2026). */
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
-  margin-top: 26px !important;
-}
-
-/* Tervetulotarjous valikon keskellä (22.12.2026). */
-.mobile-menu__panel--v2 .mobile-menu__promo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 26px;
-  padding: 14px;
-  border-radius: 16px;
-  background: #fff0f0;
-  color: #14150f;
-  text-decoration: none;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__promo-badge {
-  display: grid;
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 14px;
-  background: #e3262f;
-  color: #fff;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__promo-text {
-  color: #6b6d68;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.mobile-menu__panel--v2 .mobile-menu__promo-text strong {
-  display: block;
-  margin-bottom: 2px;
-  color: #14150f;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
-  font-size: 12.5px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store {
-  gap: 6px !important;
-  padding-left: 8px !important;
-  padding-right: 8px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store svg {
-  width: 18px !important;
-  height: 18px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__store span {
-  font-size: 12px !important;
-  overflow: visible !important;
-}
-
-/* Logo samalle korkeudelle sulkunapin kanssa ja tasainen 18 px väli
-   napeille (käyttäjä 22.12.2026: "tyhjä tila on random"). */
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__brand-link {
-  display: flex !important;
-  height: 36px;
-  align-items: center;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__brand {
-  margin: 0 !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 {
-  padding-top: 16px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth {
-  margin-top: 18px !important;
-}
-
-/* Sulkunappi samalle linjalle logon kanssa. */
-.mobile-menu__panel--v2 .mobile-menu__close {
-  top: 10px;
-}
-
-/* Linkit suoraan logon alle, kun napit poistettiin (22.12.2026). */
-.mobile-menu__panel--v2 .mobile-menu__brand-link + .mobile-menu__list--v2 {
-  margin-top: 22px !important;
-}
-
-/* Harmaa erotinviiva logon ja linkkien väliin (käyttäjä 22.12.2026). */
-.mobile-menu__panel--v2 .mobile-menu__brand-link + .mobile-menu__list--v2 {
-  margin-top: 18px !important;
-  padding-top: 10px !important;
-  border-top: 1px solid #ececea;
-}
-
-/* Ilman logoa: linkit sulkunapin alle, harmaa viiva yläpuolella (22.12.2026). */
-.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type {
-  margin-top: 46px !important;
-  padding-top: 10px !important;
-  border-top: 1px solid #ececea;
-}
-
-/* Napit allekkain mallikuvan mukaan (22.12.2026): musta Liity, harmaa
-   Kirjaudu sisään, harmaa viiva ennen linkkejä. */
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack {
-  display: flex !important;
-  flex-direction: column;
-  gap: 8px !important;
-  margin-top: 6px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__join,
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__login {
-  height: 50px !important;
-  border-radius: 10px !important;
-  font-size: 15px !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack .mobile-menu__login {
-  font-weight: 500 !important;
-}
-
-.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type,
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack + .mobile-menu__list--v2 {
-  margin-top: 18px !important;
-  padding-top: 10px !important;
-  border-top: 1px solid #ececea;
-}
-
-/* Linkit lähemmäs nappeja, ei erotinviivaa (käyttäjä 22.12.2026). */
-.mobile-menu .mobile-menu__panel--v2 > .mobile-menu__list--v2:first-of-type,
-.mobile-menu .mobile-menu__panel--v2 .mobile-menu__auth--stack + .mobile-menu__list--v2 {
-  margin-top: 10px !important;
-  padding-top: 0 !important;
-  border-top: none !important;
 }

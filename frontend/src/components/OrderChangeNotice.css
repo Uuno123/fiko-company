@@ -21,7 +21,7 @@
 .order-change-notice {
   width: 100%;
   max-width: 420px;
-  padding: 26px 24px 20px;
+  padding: 32px 28px 28px;
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.3);
@@ -38,71 +38,70 @@
   }
 }
 
+/* Sama ilme kuin kassassa ja keskustelussa: iso otsikko punaisella pisteellä,
+   iso teksti, musta pilleri. */
 .order-change-notice__meta {
-  margin: 0 0 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #8a8a8a;
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #6b6d68;
 }
 
 .order-change-notice__title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-family: var(--font-body);
+  font-size: 32px;
   font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
   color: #111;
 }
 
+.order-change-notice__title::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
 .order-change-notice__text {
-  margin: 8px 0 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: #3d3d3d;
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #111;
 }
 
 .order-change-notice__refund {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid #eee;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 24px;
   color: #111;
 }
 
-.order-change-notice__refund svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-  color: #1f8a4c;
-}
-
-.order-change-notice__refund div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .order-change-notice__refund strong {
-  font-size: 0.9rem;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .order-change-notice__refund span {
-  font-size: 0.84rem;
+  font-size: 15px;
   line-height: 1.4;
-  color: #6b6b6b;
+  color: #6b6d68;
 }
 
 .order-change-notice__ok {
   width: 100%;
-  height: 50px;
-  margin-top: 22px;
+  height: 56px;
+  margin-top: 32px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 999px;
   background: #111;
   color: #fff;
   font-family: inherit;
-  font-size: 1rem;
+  font-size: 17px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -129,7 +128,7 @@
   .order-change-notice {
     max-width: none;
     border-radius: 20px 20px 0 0;
-    padding: 24px 20px calc(16px + env(safe-area-inset-bottom));
+    padding: 32px 24px calc(20px + env(safe-area-inset-bottom));
     animation: order-change-notice-up 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 

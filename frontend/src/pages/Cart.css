@@ -5959,3 +5959,689 @@ html body .page--cart .checkout--v3 .paylist__promo > span {
 html body .page--cart .checkout--v3 .paylist__promo-chevron {
   color: #6b6b6b;
 }
+
+/* Tyhjä kori puhelimella: logorivi pysyy ylhäällä ja kategoriapillerit
+   kiinnittyvät sen alle kuten etusivulla (käyttäjä 26.12.2026). */
+@media (max-width: 780px) {
+  html body .page--cart:has(.empty-cart) .site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 50;
+    background: #fff;
+  }
+
+  html body .page--cart:has(.empty-cart) .main-header .site-header.site-header {
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* Osoiterivi: piiloon alas, esiin ylös vieritettäessä (useAddressSlide.js). */
+  html body .page--cart .main-header__mobile-top {
+    position: sticky !important;
+    top: 56px !important;
+    z-index: 45;
+    margin: 0 !important;
+    padding: 4px 16px 0 !important;
+    background: #fff;
+    box-shadow: none !important;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    will-change: transform;
+  }
+
+  html.home-address-away body .page--cart .main-header__mobile-top {
+    transform: translateY(-100%);
+  }
+
+  html body .page--cart .main-header__mobile-top .home-mobile-top {
+    padding-bottom: 10px !important;
+  }
+
+  .page--cart:has(.home-pills.is-visible) .main-header__mobile-top .home-mobile-top {
+    border-bottom-color: transparent !important;
+  }
+}
+
+
+/* =====================================================================
+   Kassa puhelimessa samaan ilmeeseen kuin tilisivu ja ostoskoripaneeli
+   (käyttäjä 26.12.2026): iso otsikko, isot arvot, ei viivoja eikä
+   koristeikoneita, toimitustapa pillereinä.
+   ===================================================================== */
+.checkout-bigtitle {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 {
+    padding-right: 24px !important;
+    padding-left: 24px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3 {
+    height: 64px;
+    margin: 0 -24px;
+    padding: 0 24px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3__title {
+    visibility: hidden;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3__back {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--round-button-bg);
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bigtitle {
+    display: block;
+    margin: 28px 0 24px;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-align: left;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bigtitle::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+
+  /* Toimitustapa: kaksi pilleriä, valittu musta. */
+  html body .page--cart .checkout--v3 .checkout-section.checkout-method {
+    padding: 0 0 20px !important;
+  }
+
+  html body .page--cart .checkout--v3 .delivery-method {
+    display: flex !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: none !important;
+  }
+
+  html body .page--cart .checkout--v3 .delivery-method__thumb {
+    display: none !important;
+  }
+
+  html body .page--cart .checkout--v3 .delivery-method__option {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 44px !important;
+    padding: 0 20px !important;
+    background: #f2f2f0 !important;
+    color: #111 !important;
+  }
+
+  html body .page--cart .checkout--v3 .delivery-method__option--active {
+    background: #111 !important;
+    color: #fff !important;
+  }
+
+  html body .page--cart .checkout--v3 .delivery-method__text {
+    color: inherit !important;
+    font-size: 15px !important;
+  }
+
+
+  /* Osiot väljyydellä ilman viivoja. */
+  html body .page--cart .checkout--v3 .checkout-section,
+  html body .page--cart .checkout--v3 .checkout-summary {
+    padding: 24px 0 !important;
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-method + .checkout-details {
+    padding-top: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-section__head h2,
+  html body .page--cart .checkout--v3 .checkout-summary > h2 {
+    margin: 0 !important;
+    color: #111 !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+  }
+
+
+  /* Tiedot: harmaa nimi ja iso arvo. */
+  html body .page--cart .checkout--v3 .checkout-group {
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__row {
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 14px 0 !important;
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__icon {
+    display: none !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__text {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__text strong,
+  html body .page--cart .checkout--v3 .checkout-group__field > span:first-child {
+    color: #6b6d68 !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__field {
+    gap: 4px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__text > span,
+  html body .page--cart .checkout--v3 .checkout-group__text > .checkout-group__main,
+  html body .page--cart .checkout--v3 .checkout-group__field input,
+  html body .page--cart .checkout--v3 .pickup-row__value,
+  html body .page--cart .checkout--v3 .checkout-group__prefix {
+    color: #111 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    letter-spacing: -0.015em;
+    white-space: normal !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__field input::placeholder {
+    color: #a3a5a0 !important;
+    font-weight: 400 !important;
+  }
+
+
+  html body .page--cart .checkout--v3 .checkout-eta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 0;
+    padding: 14px 0 0;
+    border: 0;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-eta strong {
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-eta span {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+
+  /* Ravintola ja tuotteet. */
+  html body .page--cart .checkout--v3 .checkout-resto {
+    padding: 24px 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-resto__logo {
+    display: none;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-resto__text strong {
+    font-size: 20px;
+    letter-spacing: -0.015em;
+    white-space: normal;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-resto__text small {
+    margin-top: 4px;
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-item + .checkout-item {
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-item__media {
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-item__stepper,
+  html body .page--cart .checkout--v3 .checkout-item__stepper button {
+    border: 0 !important;
+    background: #f2f2f0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-item__name {
+    font-size: 16px !important;
+    font-weight: 600 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-resto__add {
+    font-size: 16px;
+  }
+
+
+  /* Maksu. */
+  html body .page--cart .checkout--v3 .paylist,
+  html body .page--cart .checkout--v3 .paylist__row,
+  html body .page--cart .checkout--v3 .paylist__promo {
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__row {
+    padding: 14px 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__text,
+  html body .page--cart .checkout--v3 .paylist__promo {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__text small {
+    color: #6b6d68 !important;
+    font-size: 15px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__promo > svg:first-child {
+    display: none;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-code {
+    border: 0 !important;
+    border-bottom: 1px solid #dcdcd8 !important;
+    border-radius: 0 !important;
+    background: none !important;
+    padding-left: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-code > svg:first-child {
+    display: none;
+  }
+
+
+  /* Yhteenveto. */
+  html body .page--cart .checkout--v3 .checkout-summary__rows {
+    margin-top: 16px !important;
+  }
+
+  html body .page--cart .checkout--v3 .order-summary__row {
+    font-size: 16px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote {
+    margin: 24px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote svg {
+    display: none;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote strong {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote small {
+    margin-top: 4px;
+    color: #6b6d68;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary__total {
+    margin-top: 24px !important;
+    padding-top: 0 !important;
+    border: 0 !important;
+  }
+
+
+  html body .page--cart .checkout--v3 .checkout-paybar {
+    padding-right: 24px !important;
+    padding-left: 24px !important;
+    border: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .payment-submit {
+    min-height: 56px !important;
+    border-radius: 999px !important;
+    font-size: 17px !important;
+    font-weight: 600 !important;
+  }
+
+}
+
+/* Tietorivit samaan linjaan otsikoiden kanssa (ryhmällä oli negatiivinen marginaali). */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-group {
+    width: auto !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+  }
+}
+
+/* Puhelimen kassa kolmessa osassa: Toimitus, Maksu ja Yhteenveto (käyttäjä
+   26.12.2026). Isot väliotsikot ja ohut viiva vain osien välissä. */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-method .checkout-section__head {
+    display: block !important;
+    margin: 0 0 18px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-section__head h2,
+  html body .page--cart .checkout--v3 .checkout-summary > h2 {
+    font-size: 24px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bigtitle {
+    margin-bottom: 36px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-details {
+    padding-bottom: 40px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-paysection,
+  html body .page--cart .checkout--v3 .checkout-summary {
+    padding: 36px 0 40px !important;
+    border-top: 1px solid #e6e6e3 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary .checkout-resto {
+    padding: 20px 0 12px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary .checkout-resto__text strong {
+    font-size: 18px;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__promo {
+    margin-top: 0 !important;
+  }
+}
+
+/* Ohjeet kuljettajalle: kenttä kasvaa tekstin mukana, pitkä ohje ei katkea. */
+html body .page--cart .checkout--v3 #delivery-notes {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+}
+
+/* Puhelimen kassan siistiminen (käyttäjä 26.12.2026): tasaiset välit. */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 #delivery-notes {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  html body .page--cart .checkout--v3 #delivery-notes::placeholder {
+    color: #a3a5a0;
+    font-weight: 400;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bigtitle {
+    margin: 16px 0 28px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-section__head h2,
+  html body .page--cart .checkout--v3 .checkout-summary > h2 {
+    font-size: 22px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-section.checkout-method {
+    padding-bottom: 12px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-group__row {
+    padding: 12px 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-eta {
+    padding-top: 12px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-details {
+    padding-bottom: 32px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-paysection,
+  html body .page--cart .checkout--v3 .checkout-summary {
+    padding: 32px 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-paysection .checkout-section__head {
+    min-height: 0 !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__row,
+  html body .page--cart .checkout--v3 .paylist__promo {
+    min-height: 52px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary .checkout-resto {
+    padding: 16px 0 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary__rows {
+    display: grid !important;
+    gap: 12px !important;
+    margin: 20px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary__rows .order-summary__row {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote strong,
+  html body .page--cart .checkout--v3 .checkout-bidnote small {
+    font-size: 15px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bidnote small {
+    margin-top: 2px;
+  }
+}
+
+/* =====================================================================
+   Maksusivu (kokonaan uusittu 26.12.2026): iso otsikko, korttikentät
+   ohuella alaviivalla, varauksen selitys ja sama yhteenveto kuin kassalla.
+   ===================================================================== */
+.card-form {
+  display: grid;
+  gap: 24px;
+}
+
+.card-form__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.card-form__field {
+  display: block;
+  min-width: 0;
+}
+
+.card-form__field label {
+  display: block;
+  margin-bottom: 4px;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.card-form__input {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid #dcdcd8;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  box-sizing: border-box;
+  color: #111;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.card-form__input::placeholder {
+  color: #a3a5a0;
+  font-weight: 400;
+}
+
+.card-form__input:focus,
+.card-form__input:has(.StripeElement--focus) {
+  border-color: #111;
+}
+
+.card-form__input:has(.StripeElement--invalid) {
+  border-color: #b42318;
+}
+
+.card-form__error {
+  display: block;
+  margin-top: 6px;
+  color: #b42318;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.card-form__error--main {
+  margin: 0 0 24px;
+  font-size: 15px;
+}
+
+.card-form__note {
+  margin: 28px 0 0;
+  color: #6b6d68;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.pay-summary__restaurant {
+  margin: 16px 0 0;
+  color: #111;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.pay-summary__options {
+  display: block;
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+.checkout--pay .order-summary__row > span:last-child {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+@media (max-width: 780px) {
+  html body .page--cart .checkout--pay .checkout__main {
+    padding-bottom: 36px;
+  }
+}
+
+/* Työpöytä: nuoli ja otsikko näkyviin, kassan yläpalkki on vain puhelimella. */
+@media (min-width: 781px) {
+  html body .page--cart .checkout--pay .checkout-topbar3 {
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .checkout--pay .checkout-topbar3__back {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--round-button-bg);
+    color: #111;
+    cursor: pointer;
+  }
+
+  .checkout--pay .checkout-bigtitle {
+    display: block;
+    margin: 0 0 28px;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .checkout--pay .checkout-bigtitle::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+}
+
+/* Esikatselun kiertotie, ks. previewScale (Cart.jsx). */
+/* clip eikä hidden: hidden-alue vierisi sivulle, kun kenttään kirjoittaa. */
+.card-form--preview .card-form__input--stripe {
+  height: 43px;
+  overflow: clip;
+}
+
+.card-form--preview .card-form__stripe {
+  width: calc(100% * var(--preview-scale));
+}
+
+.card-form--preview .card-form__stripe iframe {
+  height: calc(26px * var(--preview-scale)) !important;
+}

@@ -1,0 +1,944 @@
+/* Kuluttajan verkkosivun yhteinen puhelinilme (käyttäjä 26.12.2026): iso otsikko
+   punaisella pisteellä, iso teksti, harmaat selitteet, mustat pillerit ja vain
+   kevyet erottimet. Tässä ovat näkymät, joilla ei ole omaa uudistettua tyyliä:
+   evästeet, tuoteikkuna, arvostelut, haku, suodatin, kuljettajan profiili,
+   tilauksen seuranta, tilausvalinta ja tilausvahvistus. Työpöytä on ennallaan. */
+
+/* Toimitus / Nouto ravintolasivulla: iso teksti ja viiva valitun alla, ei
+   nappeja eikä kytkintä (käyttäjä 26.12.2026). */
+.restaurant-mode {
+  display: flex;
+  gap: 28px;
+  margin-top: 18px;
+}
+
+.restaurant-mode button {
+  position: relative;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8b8d87;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+
+.restaurant-mode button::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--delivo-orange);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s ease;
+}
+
+.restaurant-mode button[aria-checked='true'] {
+  color: #111;
+}
+
+.restaurant-mode button[aria-checked='true']::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 780px) {
+  html body .restaurant-info .restaurant-mode {
+    order: 3;
+    align-self: stretch;
+  }
+
+  /* ── Otsikot ── */
+  html body :is(
+      .browse-sheet h2,
+      .mode-sheet h2,
+      .order-picker__title,
+      .reviews-modal__head h2,
+      .review-prompt__title,
+      .cookie-consent__head h2,
+      .tracking .tracking__headline,
+      .courier-profile__head h2,
+      .page--cart .order-done h1
+    ) {
+    margin: 0;
+    color: #111;
+    font-family: var(--font-body) !important;
+    font-size: clamp(24px, 7vw, 28px) !important;
+    font-weight: 700 !important;
+    line-height: 1.12;
+    letter-spacing: -0.03em !important;
+    text-align: left;
+  }
+
+  html body :is(
+      .browse-sheet h2,
+      .mode-sheet h2,
+      .order-picker__title,
+      .reviews-modal__head h2,
+      .review-prompt__title,
+      .cookie-consent__head h2,
+      .tracking .tracking__headline,
+      .page--cart .order-done h1
+    )::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  html body .bottom-sheet :is(.browse-sheet, .mode-sheet, .order-picker) h2 {
+    margin-bottom: 20px;
+    padding-right: 48px;
+  }
+
+  /* ── Evästeet ── */
+  html body .cookie-consent {
+    gap: 16px !important;
+    padding: 28px 24px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 0 !important;
+    border-radius: 24px 24px 0 0 !important;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.14) !important;
+  }
+
+  html body .cookie-consent__text {
+    color: #111 !important;
+    font-size: 16px !important;
+    line-height: 1.45 !important;
+  }
+
+  html body .cookie-consent__actions {
+    flex-direction: column;
+    margin-top: 4px;
+  }
+
+  html body .cookie-consent__btn {
+    width: 100% !important;
+    height: 56px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    font-size: 17px !important;
+  }
+
+  /* Molemmat valinnat yhtä näkyviä: kieltäytymisen pitää olla yhtä helppoa. */
+  html body .cookie-consent__btn--primary,
+  html body .cookie-consent__btn--secondary {
+    background: #111 !important;
+    color: #fff !important;
+  }
+
+  html body .cookie-consent__link {
+    align-self: center !important;
+    min-height: 44px;
+    color: #111 !important;
+    font-size: 15px !important;
+    font-weight: 600;
+    text-decoration: none !important;
+  }
+
+  html body .cookie-consent__back {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: 50% !important;
+    background: #f2f2f0 !important;
+  }
+
+  html body .cookie-consent__row {
+    padding: 12px 0;
+    border: 0;
+  }
+
+  html body .cookie-consent__row-text strong {
+    font-size: 18px;
+  }
+
+  html body .cookie-consent__row-text span,
+  html body .cookie-consent__always {
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  html body .cookie-consent__switch {
+    border-radius: 999px !important;
+    background: #d9d9d5;
+  }
+
+  html body .cookie-consent__switch.is-on {
+    background: #111;
+  }
+
+  /* ── Tuoteikkuna ── */
+  html body .item-modal__body h2 {
+    font-family: var(--font-body);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  html body .item-modal .item-modal__description {
+    color: #6b6d68;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  html body .item-modal .item-modal__price {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  html body .item-modal .option-group__name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  html body .item-modal .option-group__hint {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .item-modal .option-row {
+    min-height: 52px;
+    border-bottom: 0;
+    font-size: 18px;
+  }
+
+  html body .item-modal .option-row__price {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .item-modal .option-row__control--checked {
+    border-color: #111;
+    background: #111;
+  }
+
+  html body .item-modal .quantity-stepper {
+    border: 0;
+    background: #f2f2f0;
+  }
+
+  /* ── Ravintolan sisäinen haku ── */
+  html body .menu-search .menu-search__results li,
+  html body .menu-search .menu-search__item {
+    border: 0;
+  }
+
+  html body .menu-search .menu-search__item strong {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  html body .menu-search .menu-search__item-text > span {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .menu-search .menu-search__item em {
+    font-size: 16px;
+  }
+
+  /* ── Haku ── */
+  html body .home-search-overlay .home-search-cats__title {
+    margin-bottom: 8px;
+    color: #111;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  html body .home-search-overlay .home-search-cats li,
+  html body .home-search-overlay .home-search-cats__row {
+    border: 0;
+  }
+
+  html body .home-search-overlay .home-search-cats__row span {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  /* ── Tilaustapa ja käynnissä olevat tilaukset ── */
+  html body .mode-sheet .mode-sheet__opt,
+  html body .order-picker .order-picker__row {
+    min-height: 60px;
+    padding: 10px 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  html body .order-picker__list li + li {
+    border: 0;
+  }
+
+  html body :is(.mode-sheet__label, .order-picker__text strong) {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  html body :is(.mode-sheet__note, .order-picker__text small) {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .order-picker__chevron {
+    color: #111;
+  }
+
+  /* ── Suodatin ── */
+  html body .browse-sheet .browse-section {
+    padding: 14px 0;
+    border: 0;
+  }
+
+  html body .browse-sheet .browse-section h3 {
+    margin-bottom: 12px;
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  html body .browse-sheet .browse-slider__head {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  html body .browse-sheet .browse-segment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    background: none;
+  }
+
+  html body .browse-sheet :is(.browse-segment__btn, .browse-chip) {
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #f2f2f0;
+    box-shadow: none;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  html body .browse-sheet :is(.browse-segment__btn, .browse-chip).is-active {
+    background: #111;
+    color: #fff;
+  }
+
+  html body .browse-footer button {
+    height: 56px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  html body .browse-footer__reset {
+    background: #f2f2f0;
+  }
+
+  html body .browse-footer__apply:not(:disabled) {
+    background: #111;
+  }
+
+  html body .bottom-sheet__footer:has(.browse-footer, .courier-profile__footer) {
+    border-top: 0;
+  }
+
+  /* ── Kuljettajan profiili ── */
+  html body .courier-profile {
+    text-align: left;
+  }
+
+  html body .courier-profile .courier-profile__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  html body .courier-profile .courier-avatar {
+    background: #f2f2f0;
+    color: #111;
+  }
+
+  html body .courier-profile .courier-profile__head h2 {
+    margin-top: 16px;
+  }
+
+  html body .courier-profile .courier-profile__head p {
+    margin: 6px 0 0;
+    color: #6b6d68;
+    font-size: 16px;
+  }
+
+  html body .courier-profile .courier-profile__stats {
+    display: flex;
+    gap: 32px;
+    margin: 24px 0;
+  }
+
+  html body .courier-profile .courier-profile__stats > div {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  html body .courier-profile .courier-profile__stats dd {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  html body .courier-profile .courier-profile__stats dt {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .courier-profile .courier-profile__bars {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  html body :is(.courier-profile, .reviews-modal) .rating-star path {
+    fill: #111;
+  }
+
+  html body .courier-profile .courier-profile__reviews h3 {
+    margin: 28px 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  html body .courier-profile .courier-profile__review {
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  html body .courier-profile .courier-profile__review-score {
+    padding: 0;
+    background: none;
+    font-size: 16px;
+  }
+
+  html body .courier-profile :is(.courier-profile__review p, .courier-profile__muted) {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  html body .courier-profile__footer .courier-profile__accept {
+    height: 56px !important;
+    border-radius: 999px !important;
+    background: #111;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  /* ── Arvostelut ── */
+  html body .reviews-modal {
+    border-radius: 24px 24px 0 0;
+  }
+
+  html body .reviews-modal__head {
+    padding: 24px 24px 12px;
+    border: 0;
+  }
+
+  html body .reviews-modal__close {
+    width: 40px;
+    height: 40px;
+    background: #f2f2f0;
+  }
+
+  html body .reviews-modal__body {
+    padding: 8px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html body .reviews-modal :is(
+      .reviews-modal__summary,
+      .reviews-modal__write,
+      .reviews-modal__write-note,
+      .review-form,
+      .reviews-modal__item + .reviews-modal__item
+    ) {
+    border: 0;
+  }
+
+  html body .reviews-modal__write p,
+  html body .reviews-modal__item p,
+  html body .reviews-modal__empty {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  html body .reviews-modal__write-btn {
+    height: 48px;
+    padding: 0 20px;
+    background: #f2f2f0;
+    font-size: 16px;
+  }
+
+  html body .reviews-modal__who strong {
+    font-size: 18px;
+  }
+
+  html body .reviews-modal__who span {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .reviews-modal__avatar {
+    width: 42px;
+    height: 42px;
+    background: #f2f2f0;
+    font-size: 16px;
+  }
+
+  html body .reviews-modal__score {
+    font-size: 16px;
+  }
+
+  html body .reviews-modal__reply {
+    padding: 0 0 0 16px;
+    border-radius: 0;
+    background: none;
+  }
+
+  html body .reviews-modal__reply strong {
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  /* Arvostelulomake: sekä arvosteluissa että tilauksen jälkeen. */
+  html body .review-prompt {
+    padding-right: 24px;
+    padding-left: 24px;
+    text-align: left;
+  }
+
+  html body .review-prompt :is(.review-prompt__kicker, .review-prompt__hint) {
+    color: #6b6d68;
+    font-size: 15px;
+    text-align: left;
+  }
+
+  html body .review-prompt__title {
+    padding-right: 40px;
+  }
+
+  html body .review-form {
+    gap: 20px;
+  }
+
+  html body .review-form__faces {
+    align-items: flex-start;
+  }
+
+  html body .review-form__face-label {
+    font-size: 17px;
+  }
+
+  html body .review-form__label {
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  html body .review-form .review-form__field textarea {
+    min-height: 64px;
+    padding: 6px 0 26px;
+    border: 0;
+    border-bottom: 1px solid #d9d9d5;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 18px;
+    resize: none;
+    field-sizing: content;
+  }
+
+  html body .review-form .review-form__field textarea:focus {
+    border-bottom-color: #111;
+  }
+
+  html body .review-form__count {
+    right: 0;
+    font-size: 13px;
+  }
+
+  html body .review-form__actions {
+    flex-direction: column-reverse;
+  }
+
+  html body .review-form :is(.review-form__submit, .review-form__cancel) {
+    width: 100%;
+    height: 56px;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  html body .review-form .review-form__submit {
+    background: #111;
+  }
+
+  html body .review-form .review-form__cancel {
+    background: #f2f2f0;
+  }
+
+  /* ── Tilauksen seuranta ── */
+  html body .tracking:not(.tracking--chat) .tracking__sheet {
+    padding-right: 24px;
+    padding-left: 24px;
+    text-align: left;
+  }
+
+  html body .tracking .order-countdown-ring--lg {
+    box-shadow: none;
+    background: #fff;
+  }
+
+  html body .tracking .order-countdown-ring__number {
+    font-family: var(--font-body);
+  }
+
+  html body .tracking .order-countdown-ring__unit {
+    color: #6b6d68;
+  }
+
+  html body .tracking .tracking__side-btn {
+    border: 0;
+    border-radius: 50%;
+    background: #f2f2f0;
+    box-shadow: none;
+    color: #111;
+  }
+
+  html body .tracking .tracking__side-btn--active {
+    background: #111;
+    color: #fff;
+  }
+
+  html body .tracking .tracking__restaurant {
+    align-self: flex-start;
+    margin-top: 12px;
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: none;
+  }
+
+  html body .tracking .tracking__headline {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+
+  html body .tracking .tracking__message {
+    align-self: flex-start;
+    max-width: none;
+    margin: 10px 0 0;
+    color: #111;
+    font-size: 17px;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  html body .tracking .tracking__steps {
+    margin: 24px 0 8px;
+  }
+
+  html body .tracking .tracking__step em {
+    font-size: 13px;
+  }
+
+  html body .tracking .tracking__details {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  html body .tracking .tracking__details-toggle {
+    min-height: 60px;
+    padding: 0;
+    background: none;
+  }
+
+  html body .tracking .tracking__details-icon {
+    display: none !important;
+  }
+
+  html body .tracking .tracking__details-title {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  html body .tracking .tracking__details-meta {
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  html body .tracking .tracking__details-chevron {
+    background: #f2f2f0;
+  }
+
+  html body .tracking .tracking__details-body {
+    padding: 0 0 16px;
+  }
+
+  html body .tracking :is(.tracking__facts, .tracking__lines, .tracking__sums, .tracking__fact + .tracking__fact) {
+    border: 0;
+  }
+
+  html body .tracking .tracking__fact {
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+  }
+
+  html body .tracking .tracking__fact dt {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .tracking .tracking__fact dd {
+    font-size: 17px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  html body .tracking .tracking__line-qty {
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    background: none;
+    font-size: 17px;
+  }
+
+  html body .tracking :is(.tracking__line-name, .tracking__line-price) {
+    font-size: 17px;
+  }
+
+  html body .tracking .tracking__sum {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .tracking .tracking__total {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  /* ── Tilaus tehty (nouto) ── */
+  html body .page--cart .cart-empty.order-done {
+    align-items: stretch;
+    padding: 72px 24px 32px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: left;
+  }
+
+  html body .page--cart .order-done .order-done__icon {
+    display: none;
+  }
+
+  html body .page--cart .order-done > p {
+    margin: 12px 0 0;
+    color: #111;
+    font-size: 18px;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  html body .page--cart .order-done .order-done__facts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin: 28px 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  html body .page--cart .order-done .order-done__facts > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+  }
+
+  html body .page--cart .order-done .order-done__facts dt {
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  html body .page--cart .order-done .order-done__facts dd {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  html body .page--cart .order-done .order-done__home {
+    display: grid;
+    width: 100%;
+    max-width: none;
+    height: 56px;
+    border-radius: 999px;
+    background: #111;
+    box-sizing: border-box;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    place-items: center;
+  }
+
+  html body .page--cart .order-done .order-success__more {
+    padding: 0;
+    background: none;
+  }
+
+  html body .page--cart .order-done .order-success__more-btn {
+    height: 48px;
+    border-radius: 999px;
+    background: #f2f2f0;
+    font-size: 15px;
+  }
+}
+
+/* ── Osoitteen valinta lomakkeelta (kumppanin dashboard käyttää samaa ikkunaa,
+   siellä ulkoasu pysyy ennallaan) ── */
+@media (max-width: 780px) {
+  html body:not(:has(.pd)) .address-modal {
+    padding: 24px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__title {
+    padding-right: 48px;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__title::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__close {
+    top: 20px;
+    right: 20px;
+    border: 0;
+    background: #f2f2f0;
+    box-shadow: none;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__search input {
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #d9d9d5;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__search input:focus {
+    border-bottom-color: #111;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__search input::placeholder {
+    color: #a3a5a0;
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__locate {
+    min-height: 44px;
+    padding: 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  html body:not(:has(.pd)) .address-modal :is(.address-modal__locate, .address-modal__address) svg {
+    display: none;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__map {
+    border: 0;
+    border-radius: 16px;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__address {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__address--empty {
+    color: #6b6d68;
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__confirm {
+    height: 56px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__confirm:not(:disabled) {
+    background: #111;
+  }
+
+  html body:not(:has(.pd)) .address-modal .address-modal__confirm:disabled {
+    background: #f2f2f0;
+    color: #6b6d68;
+  }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, Truck, X } from 'lucide-react'
+import { ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, X } from 'lucide-react'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
@@ -15,9 +15,10 @@ import { getRestaurantById } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favorites.js'
 import { useCart } from '../lib/CartContext.jsx'
-import { DELIVERY_PRICE_FROM, formatEta } from '../lib/delivery.js'
+import { formatEta, serviceFeeFor } from '../lib/delivery.js'
 import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress, formatPrice } from '../lib/format.js'
+import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
 import { getDemoReviews, reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { getTodayHours, formatHoursRange } from '../lib/openingHours.js'
@@ -135,6 +136,8 @@ function RestaurantPage() {
   // ylhäällä ja header läpinäkyvänä sen päällä (variant="overlay"), kunnes
   // vieritetään - silloin header muuttuu valkoiseksi.
   const compactLayout = useCompactLayout()
+  const [orderMode, changeOrderMode] = useOrderMode()
+  const pickup = orderMode === 'pickup'
   const [restaurant, setRestaurant] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
@@ -325,7 +328,9 @@ function RestaurantPage() {
     nav.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
   }, [shownCategory])
   // Yksi aika aikavälin sijaan, kuten korteissa (käyttäjä 14.12.2026).
-  const etaRange = formatEta(restaurant?.pickup_estimate_minutes)
+  // Noudossa näytetään, milloin ruoka on valmis (sama kuin ravintolakorteissa).
+  const pickupMinutes = restaurant?.pickup_estimate_minutes
+  const etaRange = pickup ? (pickupMinutes ? `${pickupMinutes} min` : null) : formatEta(pickupMinutes)
   const distance = restaurant ? formatDistance(restaurantDistanceKm(restaurant, deliveryAddress)) : null
 
   // Korostaa välilehden sen osion mukaan, jonka kohdalla ollaan: viimeinen osio,
@@ -335,7 +340,7 @@ function RestaurantPage() {
     function updateActive() {
       let current = null
       document.querySelectorAll('.menu-section').forEach((section) => {
-        if (section.getBoundingClientRect().top <= SECTION_OFFSET_PX + 1) current = section.dataset.category
+        if (section.getBoundingClientRect().top <= SECTION_OFFSET_PX + 24) current = section.dataset.category
       })
       setActiveCategory(current)
     }
@@ -583,6 +588,7 @@ function RestaurantPage() {
                     30.10.2026: ei Uber-laatikkoa eikä reittiviivaa). */}
                 {/* Puhelimella kolme tietoa vierekkäin (24.12.2026), työpöydällä rivinä. */}
                 {compactLayout ? (
+                  <>
                   <dl className="restaurant-stats">
                     <div>
                       <dt>{shownRating != null ? reviewCountLabel : 'Arviot'}</dt>
@@ -599,17 +605,38 @@ function RestaurantPage() {
                     </div>
                     {etaRange && (
                       <div>
-                        <dt>Toimitusaika</dt>
+                        <dt>{pickup ? 'Noutoaika' : 'Toimitusaika'}</dt>
                         <dd>{etaRange}</dd>
                       </div>
                     )}
+                    {/* Kuljettajien alkaen-hinta poistettu (käyttäjä 26.12.2026). */}
+                    {restaurant.free_delivery && !pickup && (
+                      <div>
+                        <dt>Toimitus</dt>
+                        <dd className="is-free">Ilmainen</dd>
+                      </div>
+                    )}
+                    {/* Palvelumaksu tilausta kohden (käyttäjä 26.12.2026). */}
                     <div>
-                      <dt>{restaurant.free_delivery ? 'Toimitus' : 'Kuljettajat'}</dt>
-                      <dd className={restaurant.free_delivery ? 'is-free' : undefined}>
-                        {restaurant.free_delivery ? 'Ilmainen' : DELIVERY_PRICE_FROM}
-                      </dd>
+                      <dt>Palvelumaksu</dt>
+                      <dd>{pickup ? '0 €' : formatPrice(serviceFeeFor(orderMode))}</dd>
                     </div>
                   </dl>
+                  {/* Tilaustapa (käyttäjä 26.12.2026): sama valinta kuin etusivulla ja kassassa. */}
+                  <div className="restaurant-mode" role="radiogroup" aria-label="Tilaustapa">
+                    {ORDER_MODES.map((mode) => (
+                      <button
+                        key={mode.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={orderMode === mode.value}
+                        onClick={() => changeOrderMode(mode.value)}
+                      >
+                        {mode.label}
+                      </button>
+                    ))}
+                  </div>
+                  </>
                 ) : (
                 <p className="restaurant-mhead__delivery">
                   {etaRange && (
@@ -618,10 +645,15 @@ function RestaurantPage() {
                       {etaRange}
                     </span>
                   )}
-                  <span className={restaurant.free_delivery ? 'is-free' : undefined}>
-                    <Truck size={15} strokeWidth={2} aria-hidden="true" />
-                    {/* Sama sanamuoto kuin etusivun korteissa (23.12.2026). */}
-                    {restaurant.free_delivery ? 'Ilmainen toimitus' : `Kuljettajat ${DELIVERY_PRICE_FROM}`}
+                  {restaurant.free_delivery && !pickup && (
+                    <span className="is-free">
+                      <Truck size={15} strokeWidth={2} aria-hidden="true" />
+                      Ilmainen toimitus
+                    </span>
+                  )}
+                  <span>
+                    <ReceiptText size={15} strokeWidth={2} aria-hidden="true" />
+                    {pickup ? 'Ei palvelumaksua' : `Palvelumaksu ${formatPrice(serviceFeeFor(orderMode))}`}
                   </span>
                 </p>
                 )}

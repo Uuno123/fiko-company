@@ -1,0 +1,97 @@
+.order-details {
+  padding: 4px 4px 16px;
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.order-details h2 {
+  margin: 0 0 24px;
+  padding-right: 44px;
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.order-details h2::after {
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+  content: '';
+}
+
+.order-details__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+}
+
+.order-details__facts dt,
+.order-details__lines small {
+  color: #6b6d68;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.order-details__facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.order-details__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-details__lines li,
+.order-details__sums p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.order-details__lines li > span:first-child {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.order-details__lines li > span:last-child,
+.order-details__sums span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.order-details__lines small {
+  display: block;
+}
+
+.order-details__sums {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.order-details__sums .order-details__total {
+  margin-top: 8px;
+  color: #111;
+  font-size: 18px;
+  font-weight: 700;
+}

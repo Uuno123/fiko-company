@@ -47,9 +47,9 @@ function ResetPassword() {
     return (
       <div className="page">
         <MainHeader />
-        <main className="auth-page">
+        <main className="auth-page auth-elegant">
           <div className="auth-card">
-            <h1>Salasanan palautus ei ole käytössä</h1>
+            <h1 id="auth-title">Salasanan palautus ei ole käytössä</h1>
             <p className="auth-card__subtitle">Supabase-yhteyttä ei ole määritetty.</p>
           </div>
         </main>
@@ -60,9 +60,9 @@ function ResetPassword() {
   return (
     <div className="page">
       <MainHeader />
-      <main className="auth-page">
+      <main className="auth-page auth-elegant">
         <div className="auth-card">
-          <h1>Aseta uusi salasana</h1>
+          <h1 id="auth-title">Aseta uusi salasana</h1>
 
           {!ready ? (
             <p className="auth-card__subtitle">Tarkistetaan palautuslinkkiä...</p>

@@ -1,0 +1,409 @@
+/* Kuljettajan valinta keskusteluna (DeliveryBidChat.jsx, 26.12.2026). Sama
+   rakenne kuin mainoksen esimerkissä (AdBar.css), vaaleana kuten kassa. */
+.bid-chat {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: calc(76px + env(safe-area-inset-top, 0px)) 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  color: #111;
+  font-family: var(--font-body);
+  text-align: left;
+}
+
+.bid-chat__head {
+  flex: none;
+}
+
+.bid-chat__head h1 {
+  margin: 0;
+  color: #111;
+  font-family: var(--font-body);
+  font-size: clamp(27px, 8vw, 32px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.bid-chat__head h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+.bid-chat__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.bid-chat__meta button {
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f0;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bid-chat__head p {
+  margin: 0;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.bid-chat__head strong {
+  color: #111;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bid-chat__log {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 24px 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bid-chat__row {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  max-width: 90%;
+  animation: bid-chat-in 0.2s ease;
+}
+
+.bid-chat__row--me {
+  flex-direction: row-reverse;
+  align-self: flex-end;
+}
+
+.bid-chat__avatar {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2f0;
+  color: #111;
+  place-items: center;
+}
+
+.bid-chat__avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+button.bid-chat__avatar {
+  cursor: pointer;
+}
+
+.bid-chat .courier-avatar {
+  width: 42px;
+  height: 42px;
+  background: #f2f2f0;
+  color: #111;
+  font-family: var(--font-body);
+}
+
+.bid-chat__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.bid-chat__row--me .bid-chat__content {
+  align-items: flex-end;
+}
+
+.bid-chat__name {
+  margin-bottom: 4px;
+  color: #6b6d68;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Nimi avaa profiilin: painettava alue on tekstiä korkeampi. */
+.bid-chat__name--link {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: -8px 0 -4px;
+  padding: 8px 8px 8px 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bid-chat__name--link svg:first-of-type:not(:last-child),
+.bid-chat__name--link small {
+  margin-left: 4px;
+}
+
+.bid-chat__name--link small {
+  color: #6b6d68;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.bid-chat__msg {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.bid-chat__row--them .bid-chat__msg {
+  border-top-left-radius: 5px;
+  background: #f2f2f0;
+}
+
+.bid-chat__row--me .bid-chat__msg {
+  border-top-right-radius: 5px;
+  background: #111;
+  color: #fff;
+}
+
+.bid-chat__row .bid-chat__typing {
+  display: flex;
+  gap: 5px;
+  padding: 16px 14px;
+}
+
+.bid-chat__typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6b6d68;
+  animation: bid-chat-typing 0.9s infinite alternate;
+}
+
+.bid-chat__typing i:nth-of-type(2) {
+  animation-delay: 0.2s;
+}
+
+.bid-chat__typing i:nth-of-type(3) {
+  animation-delay: 0.4s;
+}
+
+.bid-chat .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bid-chat__options {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bid-chat__options button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #d6d6d2;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bid-chat__options .is-accept {
+  border-color: #111;
+}
+
+.bid-chat__options .is-own {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.bid-chat__form {
+  position: relative;
+  flex: none;
+  margin-top: 8px;
+}
+
+.bid-chat__form input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 56px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f0;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+}
+
+.bid-chat__form input::placeholder {
+  color: #6b6d68;
+  opacity: 1;
+}
+
+.bid-chat__form button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+  place-items: center;
+}
+
+.bid-chat__form button:disabled {
+  background: #d6d6d2;
+}
+
+.bid-chat__end {
+  flex: none;
+}
+
+.bid-chat__sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid #e6e6e3;
+  font-size: 17px;
+}
+
+.bid-chat__cta {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  place-items: center;
+}
+
+.bid-chat__cta:disabled {
+  opacity: 0.6;
+}
+
+.bid-chat__back,
+.bid-chat__extra button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Korin muut ravintolat otsikon alla. */
+.bid-chat__extra {
+  flex: none;
+}
+
+.bid-chat__extra button {
+  padding: 0;
+  text-align: left;
+}
+
+.bid-chat :is(button, input, a):focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+/* Kassan jälkeen koko näyttö. */
+.order-radar--chat {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #fff;
+}
+
+.order-radar--chat .order-radar__home {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: max(24px, calc(50% - 276px));
+}
+
+/* Seurannan ikkuna: työpöydällä rajattu korkeus. */
+.tracking--chat {
+  position: relative;
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .tracking--chat.tracking--modal .bid-chat {
+    height: min(720px, 90vh);
+  }
+}
+
+@keyframes bid-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes bid-chat-typing {
+  to {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bid-chat__row,
+  .bid-chat__typing i {
+    animation: none;
+  }
+}

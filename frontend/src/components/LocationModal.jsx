@@ -15,6 +15,7 @@ import {
   saveDeliveryAddress,
 } from '../lib/deliveryAddress.js'
 import { useAuth } from '../lib/AuthContext.jsx'
+import AddressPinMap from './AddressPinMap.jsx'
 import './LocationModal.css'
 
 // Toimitusosoitteen valinta. Kaksi tilaa:
@@ -27,6 +28,7 @@ import './LocationModal.css'
 //   list   - tallennetut osoitteet Valitse-napeilla, "Lisää uusi osoite" ja
 //            "Käytä nykyistä sijaintia".
 //   search - uuden osoitteen haku.
+//   map    - osoitteen valinta kartalta (AddressPinMap).
 //
 // Osoite tallennetaan selaimeen (lib/deliveryAddress.js), ei tilille - se
 // kysytään jo ennen kirjautumista. Kassa esitäyttää toimitusosoitteen siitä.
@@ -82,6 +84,13 @@ function LocationModal({ mode = 'change', onClose }) {
     setChosen(null)
     setError('')
     setView('list')
+  }
+
+  function openMap() {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    setResults([])
+    setError('')
+    setView('map')
   }
 
   function handleQueryChange(e) {
@@ -197,14 +206,19 @@ function LocationModal({ mode = 'change', onClose }) {
     >
       <div className="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
         <div className="location-modal__top">
-          {view === 'search' && (
-            <button type="button" className="location-modal__icon-btn" aria-label="Takaisin" onClick={backToList}>
+          {view !== 'list' && (
+            <button
+              type="button"
+              className="location-modal__icon-btn"
+              aria-label="Takaisin"
+              onClick={view === 'map' ? () => setView('search') : backToList}
+            >
               <ArrowLeft size={20} strokeWidth={2.2} aria-hidden="true" />
             </button>
           )}
           {/* Otsikko samalla rivillä sulkunapin kanssa (käyttäjän pyyntö 10.11.2026). */}
           <h2 className="location-modal__title" id="location-modal-title">
-            {view === 'search' ? 'Lisää osoite' : 'Minne ruoka tuodaan?'}
+            {view === 'list' ? 'Minne ruoka tuodaan?' : view === 'map' ? 'Valitse kartalta' : 'Lisää osoite'}
           </h2>
           <button type="button" className="location-modal__icon-btn" aria-label="Sulje" onClick={dismiss}>
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" width="18" height="18">
@@ -312,6 +326,11 @@ function LocationModal({ mode = 'change', onClose }) {
               </button>
             )}
           </>
+        ) : view === 'map' ? (
+          <AddressPinMap
+            initial={chosen ?? (Number.isFinite(current?.lat) && Number.isFinite(current?.lng) ? current : null)}
+            onSave={chooseAndSave}
+          />
         ) : (
           <>
             <div className="location-modal__field">
@@ -365,6 +384,12 @@ function LocationModal({ mode = 'change', onClose }) {
             {chosen && (
               <button type="button" className="location-modal__submit" onClick={confirm}>
                 Tallenna osoite
+              </button>
+            )}
+
+            {results.length === 0 && (
+              <button type="button" className="location-modal__map-btn" onClick={openMap}>
+                {chosen ? 'Tarkenna kartalla' : 'Valitse kartalta'}
               </button>
             )}
           </>

@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { ShieldCheck } from 'lucide-react'
 import { cancelReasonSentence } from '../lib/cancelReasons.js'
 import './OrderChangeNotice.css'
 
 // Ilmoituksen tekstit. Ammattimaisempi ulkoasu (käyttäjän pyyntö 12.12.2026):
 // vasemmalle tasattu otsikko, tilausnumero pienenä, syy omana kappaleenaan ja
-// veloitus omana rivinään - ei isoa värillistä kuvaketta eikä punaista reunusta.
+// veloitus omana rivinään. Ei kuvakkeita eikä viivoja (26.12.2026).
 const COPY = {
   cancelled: {
     title: 'Tilaus peruttiin',
@@ -60,11 +59,8 @@ function OrderChangeNotice({ notice, onClose }) {
         </p>
         {copy.refund && (
           <div className="order-change-notice__refund">
-            <ShieldCheck size={20} strokeWidth={1.8} aria-hidden="true" />
-            <div>
-              <strong>Sinua ei veloiteta</strong>
-              <span>Kortiltasi varattu summa vapautuu automaattisesti.</span>
-            </div>
+            <strong>Sinua ei veloiteta</strong>
+            <span>Kortiltasi varattu summa vapautuu automaattisesti.</span>
           </div>
         )}
         <button type="button" className="order-change-notice__ok" onClick={onClose}>

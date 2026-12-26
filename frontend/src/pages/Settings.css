@@ -1415,3 +1415,351 @@ a.past-order__summary {
     padding-right: 24px !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Puhelimen alasivut samaan ilmeeseen kuin tilisivu ja sivuvalikko
+   (käyttäjän pyyntö 26.12.2026): iso otsikko punaisella pisteellä, isoa
+   tekstiä, ei ikoneita, viivoja eikä laatikoita. Työpöytä ennallaan.
+   ══════════════════════════════════════════════════════════════════════ */
+.account--mobile:not(.account--hub) {
+  padding-top: 28px;
+}
+
+.account--mobile .settings-page {
+  gap: 0;
+}
+
+.account--mobile .settings-page__head {
+  margin-bottom: 36px;
+}
+
+.account--mobile .settings-page__head h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.account--mobile .settings-section,
+.account--mobile .settings-section + .settings-section {
+  padding: 0 !important;
+  border-top: 0;
+}
+
+/* Rivien omat nimet riittävät: ryhmäotsikot jäävät vain ruudunlukijalle. */
+.account--mobile .settings-section__head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.account--mobile .srow {
+  min-height: 0;
+  padding: 14px 0;
+}
+
+.account--mobile .srow__icon {
+  display: none;
+}
+
+.account--mobile .srow__text {
+  gap: 4px;
+}
+
+.account--mobile .srow__label {
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.account--mobile .srow__value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.account--mobile .srow__hint {
+  color: #6b6d68;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Toimintorivit (kirjaudu ulos, tilin poisto) hillitysti kuten tilisivulla. */
+.account--mobile .srow__title {
+  color: #6b6d68;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.account--mobile .srow--danger .srow__title {
+  color: #b42318;
+}
+
+.account--mobile .settings-section:last-child:not(:has(.past-orders)) {
+  margin-top: 32px;
+}
+
+.account--mobile .settings-section:last-child .srow {
+  padding: 12px 0;
+}
+
+.account--mobile .settings-coming-soon {
+  margin: 0;
+  color: #6b6d68;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* Tilaukset */
+.account--mobile .auth-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.account--mobile .order-history-card {
+  margin-bottom: 44px;
+}
+
+.account--mobile .order-history-card__header h2 {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.account--mobile .order-history-card__meta {
+  font-size: 15px;
+}
+
+.account--mobile .order-history-card__lines {
+  padding: 4px 0;
+  border: 0;
+  gap: 10px;
+}
+
+.account--mobile .order-history-card__lines li,
+.account--mobile .order-history-card__total {
+  font-size: 16px;
+}
+
+.account--mobile .order-status-badge {
+  background: #f2f2f0;
+  color: #111;
+}
+
+.account--mobile .settings-empty p {
+  color: #6b6d68;
+  font-size: 17px;
+}
+
+.account--mobile .settings-empty__cta {
+  margin-top: 16px;
+}
+
+.account--mobile .past-orders__day + .past-orders__day {
+  margin-top: 28px;
+}
+
+.account--mobile .past-orders__date {
+  margin: 0 0 6px;
+  color: #6b6d68;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.account--mobile .past-order + .past-order {
+  border-top: 0;
+}
+
+.account--mobile .past-order__summary {
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.account--mobile .past-order__summary:hover {
+  background: none;
+}
+
+.account--mobile .past-order__summary:active {
+  opacity: 0.5;
+}
+
+.account--mobile .past-order__thumb {
+  width: 52px;
+  height: 52px;
+}
+
+.account--mobile .past-order__chevron {
+  display: none;
+}
+
+.account--mobile .past-order__name {
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+
+.account--mobile .past-order__total {
+  font-size: 16px;
+}
+
+.account--mobile .past-order__meta,
+.account--mobile .past-order__status {
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+.account--mobile .past-order__status::before {
+  content: none;
+}
+
+/* Muokkausikkunat (osoite, nimi, puhelin) samaan ilmeeseen puhelimessa
+   (käyttäjän pyyntö 26.12.2026): iso otsikko, isot arvot, kentissä vain
+   alaviiva, asunnon tyyppi tekstipillereinä. */
+@media (max-width: 860px) {
+  .bottom-sheet .bottom-sheet__body:has(> .profile-edit) {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .profile-edit .profile-edit__title {
+    margin: 4px 44px 0 0;
+    font-family: var(--font-body);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .profile-edit .profile-edit__title::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  .profile-edit .profile-edit__title + .address-form {
+    margin-top: 32px;
+  }
+
+  .profile-edit.auth-form,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form {
+    gap: 28px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field {
+    gap: 4px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field label,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__label,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__types legend {
+    margin-bottom: 0;
+    color: #6b6d68;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__types legend {
+    margin-bottom: 12px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone {
+    width: 100%;
+    min-width: 0;
+    padding: 6px 0 10px;
+    border: 0;
+    border-bottom: 1px solid #dcdcd8;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    box-sizing: border-box;
+    color: #111;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone__prefix {
+    padding-left: 0;
+    font-size: 20px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone input {
+    padding: 0 0 0 12px;
+    border: 0;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input:focus,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions:focus,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone:focus-within,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place:focus-visible {
+    border-color: #111;
+    outline: none;
+    box-shadow: none;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input::placeholder,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions::placeholder {
+    color: #a3a5a0;
+    font-weight: 400;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions {
+    min-height: 0;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.45;
+    resize: none;
+    field-sizing: content;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place svg:first-child,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type svg {
+    display: none;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type {
+    padding: 10px 16px;
+    border: 0;
+    background: #f2f2f0;
+    color: #111;
+    font-size: 15px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type.is-selected {
+    background: #111;
+    color: #fff;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type:has(input:focus-visible) {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__details,
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field-row {
+    gap: 28px 20px;
+  }
+
+  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field__hint {
+    margin-top: 4px;
+    color: #6b6d68;
+    font-size: 14px;
+  }
+
+  .settings-page .profile-edit .auth-submit {
+    margin-top: 8px;
+  }
+}

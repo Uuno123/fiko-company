@@ -69,3 +69,300 @@ html body .auth-fullscreen .auth-card > *:not(.auth-logo):not(.delivo-logo) {
 .auth-fullscreen__body {
   padding-top: calc(48px + env(safe-area-inset-top, 0));
 }
+
+/* Sama ilme kuin kassassa ja keskustelussa (käyttäjä 26.12.2026): kaikki
+   vasemmalla, iso otsikko punaisella pisteellä, pillerinapit ilman reunoja ja
+   kenttä, jossa on vain alaviiva. Koskee kirjautumisen, salasanan, palautuksen ja
+   tilin luonnin vaiheita puhelimella; työpöydän ikkuna on ennallaan.
+   .auth-elegant: osoitesivu ja uuden salasanan sivu. */
+@media (max-width: 639px) {
+.auth-fullscreen__body {
+  padding-right: 24px;
+  padding-left: 24px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card {
+  gap: 12px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-logo {
+  height: 24px;
+  margin: 0 0 20px;
+  align-self: flex-start;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card h1#auth-title {
+  margin: 0 0 24px !important;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: 32px !important;
+  font-weight: 700;
+  line-height: 1.12 !important;
+  letter-spacing: -0.03em;
+  text-align: left !important;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card h1#auth-title::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card__subtitle {
+  margin: -12px 0 12px;
+  color: #6b6d68;
+  font-size: 17px;
+  text-align: left;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .oauth-btn.oauth-btn {
+  margin: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none;
+  font-size: 17px;
+  font-weight: 600 !important;
+  transform: none;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card button.oauth-btn.oauth-btn.oauth-btn {
+  border: 0 !important;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card button.oauth-btn.oauth-btn:not(.oauth-btn--apple) {
+  background: #f2f2f0 !important;
+  color: #111;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .oauth-btn--apple {
+  background: #111;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .oauth-btn--facebook .oauth-btn__icon {
+  color: #1877f2;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .oauth-btn--facebook .oauth-btn__icon path {
+  fill: #fff;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .oauth-btn__icon {
+  left: 22px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .oauth-note {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-divider {
+  display: block;
+  margin: 24px 0 4px !important;
+  color: #111 !important;
+  font-size: 18px !important;
+  font-weight: 600;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-divider::first-letter {
+  text-transform: uppercase;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-divider::before,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-divider::after {
+  display: none;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-form {
+  gap: 16px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-field label,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-field__label {
+  color: #6b6d68;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-field input:not(.auth-code-box, .auth-phone input) {
+  height: 48px;
+  padding: 0;
+  border: 0 !important;
+  border-bottom: 1px solid #d9d9d5 !important;
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-field input:not(.auth-code-box, .auth-phone input):focus {
+  border-bottom-color: #111 !important;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-field input::placeholder {
+  color: #a3a5a0;
+  font-weight: 400;
+  opacity: 1;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-code-boxes .auth-code-box {
+  height: auto;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #f2f2f0;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-code-boxes .auth-code-box:focus {
+  box-shadow: inset 0 0 0 2px #111;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-field__hint {
+  font-size: 15px;
+  line-height: 1.4;
+  color: #6b6d68;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-input__toggle {
+  right: -8px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-submit,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-create {
+  min-height: 56px;
+  margin-top: 8px;
+  border-radius: 999px !important;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-create {
+  margin-top: 0;
+  background: #f2f2f0;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-error,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-success {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #b3202a;
+  font-size: 15px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-success {
+  color: #111;
+  font-size: 17px;
+}
+
+/* Sähköposti tekstinä ilman harmaata laatikkoa. */
+html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head {
+  margin: 0 0 12px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__email,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-form .auth-step-email {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__avatar {
+  display: none;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__change,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-step-email .auth-link-button {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #f2f2f0;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-form > .auth-link-button,
+html body :is(.auth-fullscreen, .auth-elegant) .auth-footer .auth-link-button {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: 0;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-form > .auth-link-button:disabled {
+  color: #6b6d68;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-footer {
+  margin: 0;
+  text-align: left;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-legal {
+  margin-top: 16px;
+  color: #6b6d68;
+  font-size: 13px;
+  text-align: left;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-field:has(.auth-code-boxes) {
+  gap: 12px;
+}
+
+html body .auth-elegant.auth-page {
+  justify-content: flex-start;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 24px 32px;
+}
+
+html body .auth-elegant.auth-page .auth-card {
+  padding: 0;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-card .auth-field .auth-phone input {
+  height: 48px;
+  padding: 0 0 0 12px !important;
+  border: 0 !important;
+  font-size: 18px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-field .auth-phone {
+  padding: 0;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-phone__prefix {
+  border-right: 0;
+  font-size: 18px;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-select {
+  padding: 6px 22px 10px 0;
+  border: 0;
+  border-bottom: 1px solid #dcdcd8;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: right 0 center;
+  color: #111;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+html body :is(.auth-fullscreen, .auth-elegant) .auth-select.is-empty {
+  color: #a3a5a0;
+  font-weight: 400;
+}
+}

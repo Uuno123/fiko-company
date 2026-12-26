@@ -168,7 +168,7 @@ export function trackingHeadline(order) {
   if (isDelivery && order.status !== 'cancelled') {
     switch (order.courier_status) {
       case 'assigned':
-        return order.status === 'pending' ? 'Kuljetuksesta sovittu!' : 'Kuljettaja on matkalla ravintolaan'
+        return order.status === 'pending' ? 'Kuljetuksesta sovittu' : 'Kuljettaja on matkalla ravintolaan'
       case 'at_restaurant':
         return 'Kuljettaja noutaa tilaustasi'
       case 'picked_up':
@@ -182,7 +182,7 @@ export function trackingHeadline(order) {
   }
   switch (order.status) {
     case 'pending':
-      return 'Tilaus lähetetty!'
+      return 'Tilaus lähetetty'
     case 'confirmed':
       return 'Ravintola hyväksyi tilauksesi'
     case 'preparing':

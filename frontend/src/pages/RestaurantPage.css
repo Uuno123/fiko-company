@@ -2868,3 +2868,45 @@ html body .featured-items .featured-item__add {
     border-radius: 999px;
   }
 }
+
+/* Ruokalistan pillerit samankokoisia kuin etusivulla (käyttäjä 26.12.2026). */
+@media (max-width: 780px) {
+  html body .restaurant-menu-tabs {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  html body .restaurant-menu-tabs .restaurant-menu-tabs__btn {
+    height: 32px !important;
+    min-height: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+}
+
+/* Neljä tietoa rinnakkain, kun ravintolalla on ilmainen toimitus (26.12.2026):
+   sarakkeet tekstin levyisinä, jotta kaikki mahtuu 360 px:n näytölle. */
+@media (max-width: 860px) {
+  .restaurant-info .restaurant-stats:has(> :nth-child(4)) {
+    justify-content: space-between;
+  }
+
+  .restaurant-info .restaurant-stats:has(> :nth-child(4)) > div {
+    flex: 0 0 auto;
+  }
+
+  .restaurant-info .restaurant-stats:has(> :nth-child(4)) > div + div {
+    padding-left: clamp(6px, 2.6vw, 14px);
+  }
+
+  .restaurant-info .restaurant-stats:has(> :nth-child(4)) dd {
+    font-size: clamp(14px, 3.9vw, 16px);
+  }
+
+  .restaurant-info .restaurant-stats:has(> :nth-child(4)) dt {
+    font-size: clamp(11.5px, 3.1vw, 13px);
+    letter-spacing: -0.01em;
+  }
+}

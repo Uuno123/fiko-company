@@ -11,8 +11,14 @@ export const DELIVERY_PRICE_RANGE = `${euros(DELIVERY_BID.minCents)}–${euros(D
 export const PREMIUM_FEE_CENTS = 199
 // 23.12.2026: halvimman saatavilla olevan kuljettajan hinta (lib/demoCouriers.js).
 export const DELIVERY_PRICE_FROM = `alk. ${euros(CHEAPEST_COURIER_CENTS)} €`
-// Asiakkaan palvelumaksu tilausta kohden - sama kuin Cart.jsx ja backendin payments.js.
-export const SERVICE_FEE_CENTS = 49
+// Asiakkaan palvelumaksu tilausta kohden (0,99 €, käyttäjä 26.12.2026) - sama arvo oltava backendin payments.js:ssä.
+export const SERVICE_FEE_CENTS = 99
+
+// Noudossa ei ole palvelumaksua (käyttäjä 26.12.2026). mode: 'delivery' | 'pickup'.
+// Sama sääntö backendissä (routes/payments.js).
+export function serviceFeeFor(mode) {
+  return mode === 'pickup' ? 0 : SERVICE_FEE_CENTS
+}
 
 // Arvio näytetään haarukkana eikä yhtenä lukuna: ravintolan antama
 // pickup_estimate_minutes on arvio, ja yksi tarkka minuuttiluku lupaisi
