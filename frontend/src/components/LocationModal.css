@@ -948,7 +948,7 @@ html body .location-modal .location-modal__pick {
   }
 
   html body .location-modal .location-modal__title {
-    font-size: clamp(22px, 6.6vw, 28px);
+    font-size: 22px;
     line-height: 1.12;
     letter-spacing: -0.03em !important;
   }
@@ -991,7 +991,7 @@ html body .location-modal .location-modal__pick {
   }
 
   html body .location-modal :is(.location-modal__saved-text, .location-modal__action-text, .location-modal__results) strong {
-    font-size: 19px;
+    font-size: 16px;
     letter-spacing: -0.01em;
   }
 
@@ -1030,7 +1030,7 @@ html body .location-modal .location-modal__pick {
 
   html body .location-modal .location-modal__field input {
     height: 52px;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600 !important;
   }
 
@@ -1055,7 +1055,7 @@ html body .location-modal .location-modal__pick {
     margin-top: 20px;
     border-radius: 999px;
     background: #111;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
   }
 
@@ -1066,7 +1066,7 @@ html body .location-modal .location-modal__pick {
     border-radius: 999px;
     background: #f2f2f0;
     color: #111;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
   }
 }
@@ -1087,7 +1087,7 @@ html body .location-modal .location-modal__map-btn {
   background: #f2f2f0;
   color: #111;
   font: inherit;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1132,7 +1132,7 @@ html body .location-modal .location-modal__map-btn {
 
 .address-pin-map__address strong {
   color: #111;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }

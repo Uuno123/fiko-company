@@ -246,3 +246,18 @@
 .account--mobile .order-detail .vat-breakdown {
   border-top: 0;
 }
+
+/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
+@media (max-width: 780px) {
+  .account--mobile .order-detail__hero-text h1 {
+    font-size: 24px;
+  }
+
+  .account--mobile .order-detail__section h2 {
+    font-size: 18px;
+  }
+
+  .account--mobile .order-detail__total {
+    font-size: 16px !important;
+  }
+}
