@@ -407,3 +407,19 @@ button.bid-chat__avatar {
     animation: none;
   }
 }
+
+/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
+@media (max-width: 780px) {
+  .bid-chat__head h1 {
+    margin-top: 10px;
+    font-size: 22px;
+  }
+
+  .bid-chat__sum {
+    font-size: 15px;
+  }
+
+  .bid-chat__cta {
+    font-size: 16px;
+  }
+}

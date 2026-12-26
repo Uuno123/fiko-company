@@ -103,3 +103,18 @@
   outline: 2px solid #111;
   outline-offset: 3px;
 }
+
+/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
+@media (max-width: 780px) {
+  .hub-hello strong {
+    font-size: 24px;
+  }
+
+  .hub-link {
+    font-size: 16px;
+  }
+
+  .hub-problem {
+    font-size: 16px;
+  }
+}

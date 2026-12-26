@@ -2679,7 +2679,7 @@ html body .featured-items .featured-item__add {
 @media (max-width: 780px) {
   html body .restaurant-info .restaurant-mhead__name {
     max-width: none;
-    font-size: 28px;
+    font-size: 22px;
     line-height: 1.12;
   }
 
@@ -2728,7 +2728,7 @@ html body .featured-items .featured-item__add {
     gap: 4px;
     margin: 0;
     color: #111;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -2851,7 +2851,7 @@ html body .featured-items .featured-item__add {
   }
 
   html body .item-modal__body h2 {
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1.2;
   }
 

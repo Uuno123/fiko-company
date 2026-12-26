@@ -5754,7 +5754,7 @@ html body .page--cart .checkout--v3 .checkout__head > .checkout-from {
 
   .checkout-topbar3__title {
     text-align: center;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 700;
     color: #111;
   }
@@ -5836,7 +5836,7 @@ html body .page--cart .checkout--v3 .checkout-details > .checkout-section__head 
 }
 
 .checkout--v3 .checkout-eta strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   color: #111;
 }
@@ -6039,7 +6039,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
     margin: 28px 0 24px;
     color: #111;
     font-family: var(--font-body);
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;
@@ -6109,7 +6109,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   html body .page--cart .checkout--v3 .checkout-summary > h2 {
     margin: 0 !important;
     color: #111 !important;
-    font-size: 20px !important;
+    font-size: 18px !important;
     font-weight: 600 !important;
     letter-spacing: -0.015em !important;
   }
@@ -6155,7 +6155,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   html body .page--cart .checkout--v3 .pickup-row__value,
   html body .page--cart .checkout--v3 .checkout-group__prefix {
     color: #111 !important;
-    font-size: 18px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
     line-height: 1.35 !important;
     letter-spacing: -0.015em;
@@ -6184,7 +6184,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   }
 
   html body .page--cart .checkout--v3 .checkout-eta span {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.015em;
   }
@@ -6200,7 +6200,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   }
 
   html body .page--cart .checkout--v3 .checkout-resto__text strong {
-    font-size: 20px;
+    font-size: 16px;
     letter-spacing: -0.015em;
     white-space: normal;
   }
@@ -6248,7 +6248,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
 
   html body .page--cart .checkout--v3 .paylist__text,
   html body .page--cart .checkout--v3 .paylist__promo {
-    font-size: 18px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
     letter-spacing: -0.015em;
   }
@@ -6324,7 +6324,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   html body .page--cart .checkout--v3 .payment-submit {
     min-height: 56px !important;
     border-radius: 999px !important;
-    font-size: 17px !important;
+    font-size: 16px !important;
     font-weight: 600 !important;
   }
 
@@ -6349,7 +6349,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
 
   html body .page--cart .checkout--v3 .checkout-section__head h2,
   html body .page--cart .checkout--v3 .checkout-summary > h2 {
-    font-size: 24px !important;
+    font-size: 20px !important;
     font-weight: 700 !important;
     letter-spacing: -0.025em !important;
   }
@@ -6373,7 +6373,7 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   }
 
   html body .page--cart .checkout--v3 .checkout-summary .checkout-resto__text strong {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   html body .page--cart .checkout--v3 .paylist__promo {
@@ -6402,7 +6402,7 @@ html body .page--cart .checkout--v3 #delivery-notes {
 /* Puhelimen kassan siistiminen (käyttäjä 26.12.2026): tasaiset välit. */
 @media (max-width: 780px) {
   html body .page--cart .checkout--v3 #delivery-notes {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.015em;
   }
@@ -6418,7 +6418,7 @@ html body .page--cart .checkout--v3 #delivery-notes {
 
   html body .page--cart .checkout--v3 .checkout-section__head h2,
   html body .page--cart .checkout--v3 .checkout-summary > h2 {
-    font-size: 22px !important;
+    font-size: 19px !important;
   }
 
   html body .page--cart .checkout--v3 .checkout-section.checkout-method {
@@ -6526,7 +6526,7 @@ html body .page--cart .checkout--v3 #delivery-notes {
   box-sizing: border-box;
   color: #111;
   font-family: inherit;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 26px;
 }
@@ -6568,7 +6568,7 @@ html body .page--cart .checkout--v3 #delivery-notes {
 .pay-summary__restaurant {
   margin: 16px 0 0;
   color: #111;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.015em;
 }
@@ -6614,7 +6614,7 @@ html body .page--cart .checkout--v3 #delivery-notes {
     margin: 0 0 28px;
     color: #111;
     font-family: var(--font-body);
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -0.03em;

@@ -2914,3 +2914,18 @@ html body .cart-drawer--v2 .cart-drawer-card__checkout:hover {
   box-shadow: none;
   transform: none;
 }
+
+/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
+@media (max-width: 780px) {
+  html body .cart-drawer--v2 .cart-drawer__title {
+    font-size: 24px;
+  }
+
+  html body .cart-drawer--v2 .cart-drawer-card__name {
+    font-size: 16px;
+  }
+
+  html body .cart-drawer--v2 .cart-drawer-card__checkout {
+    font-size: 16px;
+  }
+}

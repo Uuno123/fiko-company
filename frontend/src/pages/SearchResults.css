@@ -641,7 +641,7 @@
 /* Listasivun otsikko puhelimella hieman pienempi (käyttäjä 11.12.2026). */
 @media (max-width: 780px) {
   .search-results .search-results__heading {
-    font-size: 1.8rem !important;
+    font-size: 22px !important;
   }
 }
 

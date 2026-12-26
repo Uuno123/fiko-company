@@ -233,3 +233,14 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
+@media (max-width: 780px) {
+  .mobile-menu__hello strong {
+    font-size: 24px;
+  }
+
+  .mobile-menu__link {
+    font-size: 16px;
+  }
+}
