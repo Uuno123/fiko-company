@@ -8175,11 +8175,8 @@ html body .home-address .home-address__label {
 
 @media (max-width: 780px) {
   html body .page--home:not(.main-header) .home-sticky-top {
-    position: sticky !important;
-    top: 56px !important;
-    z-index: 45;
-    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
-    will-change: transform;
+    /* Vierii sivun mukana pois eikä palaa kesken sivun (käyttäjä 27.12.2026). */
+    position: static !important;
   }
 
   /* Tiiviit rivit Woltin mitoilla (käyttäjä 25.12.2026): osoite 40 px, pillerit
@@ -8195,11 +8192,6 @@ html body .home-address .home-address__label {
 
   .page--home:not(.main-header):has(.home-pills.is-visible) .home-sticky-top .home-mobile-top {
     border-bottom-color: transparent !important;
-  }
-
-  /* Osoiterivi ja pillerit liukuvat yhtä paljon ja samassa tahdissa. */
-  html.home-address-away body .page--home:not(.main-header) .home-sticky-top {
-    transform: translateY(-100%);
   }
 
   html body .page--home:not(.main-header) .site-header {
@@ -8234,10 +8226,6 @@ html body .home-address .home-address__label {
 
   .home-pills.is-visible {
     visibility: visible;
-    transform: translateY(var(--home-address-h, 0px));
-  }
-
-  html.home-address-away .home-pills.is-visible {
     transform: none;
   }
 

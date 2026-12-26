@@ -35,6 +35,7 @@ import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
 import AddressPickerModal from '../components/AddressPickerModal.jsx'
 import DeliveryAddressForm from '../components/DeliveryAddressForm.jsx'
+import PhoneCheckout from '../components/PhoneCheckout.jsx'
 import DeliveryBidChat from '../components/DeliveryBidChat.jsx'
 import PaySuccessOverlay from '../components/PaySuccessOverlay.jsx'
 import DeliveryRouteMap from '../components/DeliveryRouteMap.jsx'
@@ -931,7 +932,7 @@ function Cart() {
       setPaymentIntent(intent)
       setStep('payment')
     } catch (err) {
-      setPayError(err.message || 'Maksun aloitus epäonnistui. Yritä uudelleen.')
+      setPayError((!(err instanceof TypeError) && err.message) || 'Maksun aloitus epäonnistui. Yritä uudelleen.')
     } finally {
       setCreatingIntent(false)
     }
@@ -1258,8 +1259,7 @@ function Cart() {
           <strong>{activeGroup.restaurantName}</strong>
           <small>
             {groupCount(activeGroup)} {groupCount(activeGroup) === 1 ? 'tuote' : 'tuotetta'}
-            {/* Puhelimella summa on heti alla yhteenvedossa. */}
-            {!phoneCheckout && ` · ${formatPrice(activeSubtotal)}`}
+            {` · ${formatPrice(activeSubtotal)}`}
           </small>
         </span>
         <ChevronDown className="checkout-resto__chevron" size={20} strokeWidth={2} aria-hidden="true" />
@@ -1331,6 +1331,111 @@ function Cart() {
     </section>
   )
 
+  // Maksunappi ja osoitteen valinta: samat puhelimella ja työpöydällä.
+  const payButton = () =>
+    activeOrderHere ? (
+        <button type="button" className="payment-submit payment-submit--busy" disabled>
+          Tilaus tästä ravintolasta on jo käynnissä
+        </button>
+      ) : (
+      <button
+        type="button"
+        className={`payment-submit payment-submit--${quickPayMethod}`}
+        disabled={activeRestaurantClosed || placingOrder || creatingIntent}
+        onClick={quickPayMethod === 'visa' ? handleContinueToPayment : placeOrderWithSimulatedPayment}
+        aria-label={
+          quickPayMethod === 'google'
+            ? `Maksa ${formatPrice(totalNow)} Google Paylla`
+            : quickPayMethod === 'apple'
+              ? `Maksa ${formatPrice(totalNow)} Apple Paylla`
+              : undefined
+        }
+      >
+        {quickPayMethod === 'google' && (
+          <>
+            Maksa
+            <span className="payment-submit__brand">
+              <GooglePayIcon />
+              Pay
+            </span>
+          </>
+        )}
+        {quickPayMethod === 'apple' && (
+          <>
+            Maksa
+            <span className="payment-submit__brand payment-submit__brand--apple">
+              <ApplePayIcon />
+              Pay
+            </span>
+          </>
+        )}
+        {quickPayMethod === 'visa' &&
+          (creatingIntent ? (
+            <span className="payment-submit__spinner" />
+          ) : (
+            <>
+              Maksa<span className="payment-submit__sum">{formatPrice(totalNow)}</span>
+            </>
+          ))}
+      </button>
+    )
+
+  const addressPicker = () =>
+    addressModalOpen && (
+      <AddressPickerModal
+        title="Toimitusosoite"
+        initial={
+          delivery.address ? { address: delivery.address, lat: delivery.lat, lng: delivery.lng } : null
+        }
+        onConfirm={({ address, lat, lng }) => {
+          const parts = splitAddress(address)
+          addressTouched.current = true
+          setDelivery((d) => ({ ...d, address, ...parts, lat, lng }))
+          setAddressFieldsOpen(!addressPartsComplete(parts))
+          setAddressModalOpen(false)
+        }}
+        onClose={closeAddressModal}
+      />
+    )
+
+  // Puhelimen kassan tuotteet omassa ikkunassaan (PhoneCheckout.jsx).
+  const phoneItems = () => (
+    <>
+      <ul>
+        {activeGroup.lines.map((line) => {
+          const change = (next) => cart.setQuantity(activeGroup.restaurantId, line.item.id, next, line.optionsKey)
+          return (
+            <li className="kassa-items__line" key={line.item.id + (line.optionsKey ?? '')}>
+              {line.item.image_url && <img src={line.item.image_url} alt="" />}
+              <span className="kassa-items__text">
+                {line.item.name.replace(/(\s)-/g, '$1\u2011')}
+                {line.selectedOptions?.length > 0 && <small>{line.selectedOptions.map((o) => o.name).join(', ')}</small>}
+                <span>{formatPrice(lineUnitPriceCents(line) * line.quantity)}</span>
+              </span>
+              <span className="kassa-items__stepper">
+                <button
+                  type="button"
+                  aria-label={line.quantity === 1 ? `Poista ${line.item.name} korista` : `Vähennä tuotteen ${line.item.name} määrää`}
+                  onClick={() => change(line.quantity - 1)}
+                >
+                  {line.quantity === 1 ? <Trash2 size={16} strokeWidth={2} aria-hidden="true" /> : <Minus size={16} strokeWidth={2.2} aria-hidden="true" />}
+                </button>
+                <span aria-live="polite">{line.quantity}</span>
+                <button type="button" aria-label={`Lisää tuotteen ${line.item.name} määrää`} onClick={() => change(line.quantity + 1)}>
+                  <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
+                </button>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <Link to={`/ravintola/${activeGroup.restaurantId}`} className="kassa-items__add">
+        <Plus size={18} strokeWidth={2.2} aria-hidden="true" />
+        Lisää tuotteita
+      </Link>
+    </>
+  )
+
   return (
     <div className="page page--cart">
       {/* Uusi ostoskori (käyttäjän valinta 8.12.2026): tietokoneella sivuston
@@ -1376,22 +1481,55 @@ function Cart() {
             osiot erotetaan ohuin viivoin. Ylhäällä ravintola ja toimitusaika, sitten
             toimitus riveinä (ikoni + nuoli), tilaus ja yhteenveto. Työpöydällä
             yhteenveto ja maksu oikealla, puhelimella maksunappi kiinni alareunassa. */}
-        {step === 'review' && cart.count > 0 && activeGroup && (
+        {step === 'review' && cart.count > 0 && activeGroup && phoneCheckout && (
+          <>
+            <PhoneCheckout
+              groups={cart.groups}
+              group={activeGroup}
+              countOf={groupCount}
+              onGroup={setActiveRestaurantId}
+              restaurant={activeRestaurant}
+              closed={activeRestaurantClosed}
+              delivery={delivery}
+              setDelivery={setDelivery}
+              updateDelivery={updateDelivery}
+              addressNote={addressNote}
+              addressFieldsOpen={addressFieldsOpen}
+              errors={detailsErrors}
+              payError={payError}
+              onAddress={() => setAddressModalOpen(true)}
+              pickupMinutes={activePickupMinutes}
+              pickupTime={pickupTime}
+              setPickupTime={setPickupTime}
+              pickupSlots={pickupSlots}
+              renderPickupWheel={(slots) => <PickupWheel slots={slots} value={pickupTime} onChange={setPickupTime} />}
+              payMethods={PAY_LIST}
+              payMethod={quickPayMethod}
+              setPayMethod={setQuickPayMethod}
+              promo={promo}
+              promoApplies={promoApplies}
+              promoInput={promoInput}
+              setPromoInput={setPromoInput}
+              promoError={promoError}
+              applyPromo={applyPromo}
+              removePromo={removePromo}
+              subtotalCents={activeSubtotal}
+              discountCents={discountCents}
+              serviceFeeCents={serviceFee}
+              totalCents={totalNow}
+              distanceLabel={deliveryDistanceLabel}
+              items={phoneItems()}
+              payButton={payButton()}
+              onClose={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`))}
+            />
+            {addressPicker()}
+          </>
+        )}
+
+        {step === 'review' && cart.count > 0 && activeGroup && !phoneCheckout && (
           // Kassa v3 (käyttäjä 24.12.2026): kaikki valkoista, ei kortteja (checkout--v3, Cart.css loppu).
           <div className="checkout checkout--v2 checkout--v3">
             <div className="checkout__main">
-              {/* Puhelimen yläpalkki: otsikko ja ruksi samalla rivillä (käyttäjä 26.12.2026). */}
-              <div className="checkout-topbar3">
-                <button
-                  type="button"
-                  className="checkout-topbar3__back"
-                  aria-label="Takaisin"
-                  onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate(`/ravintola/${activeGroup.restaurantId}`))}
-                >
-                  <X size={20} strokeWidth={2.2} aria-hidden="true" />
-                </button>
-                <h1 className="checkout-topbar3__title">Kassa</h1>
-              </div>
               <header className="checkout__head">
                 {cart.groups.length > 1 && (
                   <>
@@ -1466,9 +1604,6 @@ function Cart() {
 
               {/* Järjestys käyttäjän pyynnöstä (30.10.2026): ensin toimitus vai nouto,
                   sitten tuotteet, sen jälkeen toimitus- ja yhteystiedot. */}
-              {/* Puhelimen iso otsikko kuten tilisivulla (26.12.2026); työpöydällä otsikko on yllä. */}
-              <h1 className="checkout-bigtitle">Kassa</h1>
-
               <section className="checkout-section checkout-method" aria-label="Toimitus vai nouto">
                 {/* Oma otsikko kuten muilla osioilla (käyttäjä: yläosa oli "random", 8.12.2026). */}
                 <div className="checkout-section__head">
@@ -1634,22 +1769,7 @@ function Cart() {
                         n. {(activeRestaurant?.pickup_estimate_minutes ?? 15) + 10}–{(activeRestaurant?.pickup_estimate_minutes ?? 15) + 20} min
                       </span>
                     </div>
-                    {addressModalOpen && (
-                      <AddressPickerModal
-                        title="Toimitusosoite"
-                        initial={
-                          delivery.address ? { address: delivery.address, lat: delivery.lat, lng: delivery.lng } : null
-                        }
-                        onConfirm={({ address, lat, lng }) => {
-                          const parts = splitAddress(address)
-                          addressTouched.current = true
-                          setDelivery((d) => ({ ...d, address, ...parts, lat, lng }))
-                          setAddressFieldsOpen(!addressPartsComplete(parts))
-                          setAddressModalOpen(false)
-                        }}
-                        onClose={closeAddressModal}
-                      />
-                    )}
+                    {addressPicker()}
 
                     {delivery.address && addressFieldsOpen && (
                       <div className="checkout-address-fix">
@@ -1794,7 +1914,7 @@ function Cart() {
               </section>
 
               {/* Ravintola yhtenä rivinä, tuotteet aukeavat sen alle (v3, Uber-malli 24.12.2026). */}
-              {!phoneCheckout && restoSection()}
+              {restoSection()}
 
               {/* Yhteystiedot piiloon (käyttäjän pyyntö 8.12.2026): nimi ja puhelin tulevat
                   tililtä. Osio näkyy vain, jos jompikumpi puuttuu tai on virheellinen. */}
@@ -1872,7 +1992,7 @@ function Cart() {
                         <span className="paylist__radio" aria-hidden="true" />
                         <span className="paylist__text">
                           {method.label}
-                          {selected && !phoneCheckout && <small>{method.note}</small>}
+                          {selected && <small>{method.note}</small>}
                         </span>
                         <span className="paylist__logos">{method.logos}</span>
                       </button>
@@ -1941,7 +2061,6 @@ function Cart() {
                   alennuksessa, käytetyt tarjoukset omana kohtanaan ja iso
                   kokonaissumma. */}
               <h2>Yhteenveto</h2>
-              {phoneCheckout && restoSection()}
               <div className="checkout-summary__rows">
                 <div className="order-summary__row">
                   <span>Tuotteet yhteensä</span>
@@ -2005,52 +2124,7 @@ function Cart() {
               {/* Puhelimella palkki on kiinni näytön alareunassa. Nappi vaihtuu
                   maksutavan mukaan: Google Pay, Apple Pay tai "Maksa · summa". */}
               <div className="checkout-paybar">
-                {activeOrderHere ? (
-                  <button type="button" className="payment-submit payment-submit--busy" disabled>
-                    Tilaus tästä ravintolasta on jo käynnissä
-                  </button>
-                ) : (
-                <button
-                  type="button"
-                  className={`payment-submit payment-submit--${quickPayMethod}`}
-                  disabled={activeRestaurantClosed || placingOrder || creatingIntent}
-                  onClick={quickPayMethod === 'visa' ? handleContinueToPayment : placeOrderWithSimulatedPayment}
-                  aria-label={
-                    quickPayMethod === 'google'
-                      ? `Maksa ${formatPrice(totalNow)} Google Paylla`
-                      : quickPayMethod === 'apple'
-                        ? `Maksa ${formatPrice(totalNow)} Apple Paylla`
-                        : undefined
-                  }
-                >
-                  {quickPayMethod === 'google' && (
-                    <>
-                      Maksa
-                      <span className="payment-submit__brand">
-                        <GooglePayIcon />
-                        Pay
-                      </span>
-                    </>
-                  )}
-                  {quickPayMethod === 'apple' && (
-                    <>
-                      Maksa
-                      <span className="payment-submit__brand payment-submit__brand--apple">
-                        <ApplePayIcon />
-                        Pay
-                      </span>
-                    </>
-                  )}
-                  {quickPayMethod === 'visa' &&
-                    (creatingIntent ? (
-                      <span className="payment-submit__spinner" />
-                    ) : (
-                      <>
-                        Maksa<span className="payment-submit__sum">{formatPrice(totalNow)}</span>
-                      </>
-                    ))}
-                </button>
-                )}
+                {payButton()}
               </div>
             </aside>
           </div>

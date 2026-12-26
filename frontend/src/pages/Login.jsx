@@ -106,20 +106,15 @@ function Login({ onDone, onCreate }) {
               <p className="auth-divider">tai jatka sähköpostilla</p>
             </>
           ) : (
-            // Salasanavaihe uusiksi (käyttäjä 22.12.2026): otsikko ja sähköposti
-            // harmaana Vaihda-linkillä, ei somenappeja, viivoja eikä laatikoita.
-            <div className="auth-pw-head">
-              <h1 id="auth-title">Kirjaudu tai luo tili</h1>
-              {/* Tili näkyy tuttuna tilirivinä (kuten Googlen kirjautumisessa):
-                  käyttäjä näkee heti, millä tilillä on kirjautumassa. */}
-              <p className="auth-pw-head__email">
-                <span className="auth-pw-head__avatar" aria-hidden="true">
-                  {email.trim().charAt(0).toUpperCase()}
-                </span>
-                <span className="auth-pw-head__address">{email}</span>
+            // Salasanavaihe samaan malliin kuin sähköpostivaihe (käyttäjä 27.12.2026):
+            // logo, otsikko ja sähköposti, jonka vieressä Vaihda-linkki.
+            <>
+              <DelivoLogo className="auth-logo" />
+              <h1 id="auth-title">Anna salasana</h1>
+              <p className="login-email">
+                <span>{email}</span>
                 <button
                   type="button"
-                  className="auth-pw-head__change"
                   onClick={() => {
                     setErrorMessage('')
                     setStatus('idle')
@@ -130,7 +125,7 @@ function Login({ onDone, onCreate }) {
                   Vaihda
                 </button>
               </p>
-            </div>
+            </>
           )}
 
           {step === 'email' ? (
@@ -156,9 +151,6 @@ function Login({ onDone, onCreate }) {
             </form>
           ) : (
             <form className="auth-form" onSubmit={handleLogin}>
-              {errorMessage && <p className="auth-error">{errorMessage}</p>}
-
-
               <div className="auth-field">
                 <label htmlFor="password">Salasana</label>
                 <div className="auth-pw-input">
@@ -182,9 +174,24 @@ function Login({ onDone, onCreate }) {
                 </div>
               </div>
 
+              {errorMessage && (
+                <p className="auth-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+
+              {/* Aina näkyvissä, harmaana kunnes salasana on kirjoitettu. */}
+              <button
+                type="submit"
+                className={`auth-submit login-submit${password ? '' : ' is-idle'}`}
+                disabled={status === 'submitting'}
+              >
+                {status === 'submitting' ? 'Kirjaudutaan...' : 'Kirjaudu sisään'}
+              </button>
+
               <button
                 type="button"
-                className="auth-link-button auth-forgot"
+                className="login-forgot"
                 onClick={() => {
                   setErrorMessage('')
                   setStatus('idle')
@@ -194,16 +201,12 @@ function Login({ onDone, onCreate }) {
                 Unohditko salasanan?
               </button>
 
-              {password && (
-                <button type="submit" className="auth-submit auth-submit--reveal" disabled={status === 'submitting'}>
-                  {status === 'submitting' ? 'Kirjaudutaan...' : 'Kirjaudu sisään'}
+              <p className="login-new">
+                Uusi Bidropissa?
+                <button type="button" onClick={createAccount}>
+                  Luo tili
                 </button>
-              )}
-
-              <p className="auth-divider">tai jos olet uusi</p>
-              <button type="button" className="auth-create" onClick={createAccount}>
-                Luo tili
-              </button>
+              </p>
             </form>
           )}
 

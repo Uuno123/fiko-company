@@ -411,54 +411,6 @@
   text-decoration: none;
 }
 
-.auth-form .auth-forgot {
-  align-self: flex-end;
-  margin-top: -4px;
-  color: #6b6b6b;
-  font-size: 0.84rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.auth-form .auth-forgot:hover {
-  color: #111;
-  text-decoration: underline;
-}
-
-/* Salasanavaihe (käyttäjä 22.12.2026): otsikko + harmaa sähköposti. */
-.auth-pw-head {
-  margin-bottom: 22px;
-  text-align: center;
-}
-
-.auth-pw-head h1 {
-  margin-bottom: 6px !important;
-}
-
-.auth-pw-head__email {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  color: #6f716c;
-  font-size: 15px;
-  word-break: break-all;
-}
-
-.auth-pw-head__change {
-  padding: 0;
-  border: none;
-  background: none;
-  color: #111;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
 .auth-pw-input {
   position: relative;
 }
@@ -482,63 +434,6 @@
   color: #7a7c77;
   cursor: pointer;
   transform: translateY(-50%);
-}
-
-/* Salasanavaihe v2 (22.12.2026, "huijaussivun fiilis" pois): ei isoa logoa,
-   vasemmalle tasattu otsikko ja tilirivi alkukirjaimella kuten tutuissa
-   palveluissa. */
-html body .auth-pw-head {
-  margin: 8px 0 24px;
-  text-align: left;
-}
-
-html body .auth-pw-head h1 {
-  margin: 0 0 16px !important;
-  text-align: left !important;
-  font-size: 26px !important;
-}
-
-html body .auth-pw-head__email {
-  flex-wrap: nowrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 10px;
-  border-radius: 12px;
-  background: #f3f3f1;
-  color: #111;
-  font-size: 15px;
-  font-weight: 500;
-  word-break: normal;
-}
-
-.auth-pw-head__avatar {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #111;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.auth-pw-head__address {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html body .auth-pw-head__change {
-  flex-shrink: 0;
-  color: #6f716c;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .auth-submit--reveal {
@@ -650,4 +545,119 @@ html body .auth-card h1#auth-title {
 
 .auth-create:hover {
   background: #e2e2e0;
+}
+
+/* Salasanavaihe (käyttäjä 27.12.2026): sama rakenne kuin sähköpostivaiheessa.
+   Sähköposti harmaana otsikon alla, iso kirjautumisnappi aina paikallaan ja
+   tilin luonti yhtenä tekstirivinä. */
+html body .auth-card .login-email {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.login-email span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body .auth-card :is(.login-email button, .login-forgot, .login-new button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html body .auth-card :is(.login-email, .login-new) button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html body .auth-card .login-submit.is-idle {
+  background: #f2f2f0;
+  color: #8b8d87;
+}
+
+html body .auth-card .login-forgot {
+  align-self: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+html body .auth-card .login-new {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #ececea;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+@media (max-width: 639px) {
+  html body .auth-card h1#auth-title:has(+ .login-email) {
+    margin-bottom: 0 !important;
+  }
+
+  html body .auth-card .login-email {
+    justify-content: flex-start;
+    margin: -2px 0 16px;
+  }
+
+  html body .auth-card .login-submit {
+    margin-top: 12px;
+  }
+}
+
+@media (min-width: 640px) {
+  html body .auth-card h1#auth-title:has(+ .login-email) {
+    margin-bottom: 0 !important;
+  }
+
+  html body .auth-card .login-email {
+    margin: -8px 0 4px;
+  }
+}
+
+/* Päänappi musta kuten kassalla ja Applen nappi valkoinen ohuella reunalla
+   (käyttäjä 27.12.2026): sivulla on vain yksi tumma nappi. */
+html body .auth-submit:not(.is-idle) {
+  background: #111;
+  color: #fff;
+}
+
+@media (hover: hover) {
+  html body .auth-submit:not(.is-idle):hover:not(:disabled) {
+    background: #2a2a2a;
+  }
+}
+
+html body .auth-card button.oauth-btn.oauth-btn.oauth-btn.oauth-btn--apple {
+  border: 1px solid #d6d6d2 !important;
+  background: #fff !important;
+  color: #111;
+  box-shadow: none;
+}
+
+/* Selaimen automaattinen täyttö ilman sinistä taustaa. */
+html body .auth-card input:is(:-webkit-autofill, :autofill),
+html body .auth-card input:is(:-webkit-autofill, :autofill):focus {
+  -webkit-box-shadow: 0 0 0 1000px #fff inset !important;
+  box-shadow: 0 0 0 1000px #fff inset !important;
+  -webkit-text-fill-color: #111;
+  caret-color: #111;
+}
+
+/* Edgen oma silmä pois, kentässä on jo Bidropin näytä salasana -nappi. */
+.auth-pw-input input::-ms-reveal {
+  display: none;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MapPin, Navigation } from 'lucide-react'
+import { MapPin, Navigation, Search } from 'lucide-react'
 import {
   SEARCH_DEBOUNCE_MS,
   currentPosition,
@@ -10,9 +10,10 @@ import {
   reverseGeocode,
   searchAddresses,
 } from '../lib/geocode.js'
-import { formatDisplayAddress } from '../lib/format.js'
+import { formatDisplayAddress, splitAddress } from '../lib/format.js'
 import { OUTSIDE_SERVICE_AREA_MESSAGE, isInServiceArea } from '../lib/deliveryAddress.js'
 import { useMapView } from '../lib/mapView.js'
+import { useIsMobile } from '../lib/useIsMobile.js'
 import './AddressPickerModal.css'
 
 const DEFAULT_CENTER = { lat: 62.8924, lng: 27.677 } // Kuopio - delivon esimerkkidatan kaupunki
@@ -35,6 +36,13 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
   const initialAddress = formatDisplayAddress(initial?.address) || ''
   const initialPoint = initial?.lat && initial?.lng ? { lat: Number(initial.lat), lng: Number(initial.lng) } : null
 
+  // Puhelimella (käyttäjä 27.12.2026) kartta täyttää ikkunan reunasta reunaan,
+  // haku on sen päällä ja osoite näkyy vain kerran, otsikkona kartan alla.
+  // Kumppanin dashboard ja työpöytä käyttävät entistä ulkoasua.
+  const narrow = useIsMobile('(max-width: 780px)')
+  const [inPartnerDashboard] = useState(() => Boolean(document.querySelector('.pd')))
+  const phone = narrow && !inPartnerDashboard
+
   const mapRef = useRef(null)
   const debounceRef = useRef(null)
   const lookupRef = useRef({ timer: null, seq: 0 })
@@ -44,7 +52,8 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
   // eikä se saa käynnistää osoitehakua oletuskaupungin keskustasta.
   const lastCenterRef = useRef(initialPoint ?? DEFAULT_CENTER)
 
-  const [query, setQuery] = useState(initialAddress)
+  const [query, setQuery] = useState(phone ? '' : initialAddress)
+  const [moving, setMoving] = useState(false)
   const [results, setResults] = useState([])
   const [searching, setSearching] = useState(false)
   const [locating, setLocating] = useState(false)
@@ -73,7 +82,7 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
     anchorRef.current = { address: found.full, ...point }
     cancelLookup()
     setAddress(found.full)
-    setQuery(found.full)
+    setQuery(phone ? '' : found.full)
     setResults([])
     setLooking(false)
     setError('')
@@ -90,7 +99,7 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
     const anchor = anchorRef.current
     if (anchor && haversineKm(anchor, next) < KEEP_ADDRESS_KM) {
       setAddress(anchor.address)
-      setQuery(anchor.address)
+      if (!phone) setQuery(anchor.address)
       setLooking(false)
       return
     }
@@ -105,17 +114,22 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
       }
       if (seq !== lookupRef.current.seq) return
       setAddress(found)
-      if (found) setQuery(found)
+      if (found && !phone) setQuery(found)
       setLooking(false)
     }, LOOKUP_DELAY_MS)
   }
 
   useEffect(() => {
     if (!mapView) return
-    const offMove = mapView.onMoveEnd(handleMoveEnd)
+    const offStart = mapView.onMoveStart(() => setMoving(true))
+    const offMove = mapView.onMoveEnd((point) => {
+      setMoving(false)
+      handleMoveEnd(point)
+    })
     // Klikkaus siirtää kohdan merkin alle.
     const offClick = mapView.onClick((point) => mapView.panTo(point))
     return () => {
+      offStart()
       offMove()
       offClick()
     }
@@ -230,6 +244,11 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
 
   const canConfirm = Boolean(center && address) && !looking && !saving
 
+  const parts = splitAddress(address)
+  const statusText = looking
+    ? 'Haetaan osoitetta…'
+    : address || (center ? 'Tästä kohdasta ei löytynyt osoitetta' : 'Hae osoite tai siirrä karttaa')
+
   // Portaali bodyyn: avaava nappi on usein vierivän paneelin sisällä, joka leikkaisi ikkunan.
   return createPortal(
     <div
@@ -238,7 +257,7 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="address-modal" role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
+      <div className={`address-modal${phone ? ' address-modal--phone' : ''}`} role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
         <button type="button" className="address-modal__close" aria-label="Sulje" onClick={onClose}>
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -250,11 +269,12 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
         </h2>
 
         <div className="address-modal__search">
+          {phone && <Search size={18} strokeWidth={2} aria-hidden="true" />}
           <input
             type="text"
             value={query}
             onChange={handleQueryChange}
-            placeholder="Kadun nimi, numero ja kaupunki"
+            placeholder={phone ? 'Hae osoitetta' : 'Kadun nimi, numero ja kaupunki'}
             aria-label="Hae osoitetta"
             autoComplete="off"
           />
@@ -277,12 +297,14 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
           )}
         </div>
 
-        <button type="button" className="address-modal__locate" onClick={useMyLocation} disabled={locating}>
-          <Navigation size={15} strokeWidth={2} aria-hidden="true" />
-          {locating ? 'Paikannetaan…' : 'Käytä nykyistä sijaintia'}
-        </button>
+        {!phone && (
+          <button type="button" className="address-modal__locate" onClick={useMyLocation} disabled={locating}>
+            <Navigation size={15} strokeWidth={2} aria-hidden="true" />
+            {locating ? 'Paikannetaan…' : 'Käytä nykyistä sijaintia'}
+          </button>
+        )}
 
-        <div className="address-modal__map">
+        <div className={`address-modal__map${moving ? ' is-moving' : ''}`}>
           <div ref={mapRef} className="address-modal__canvas" />
           <span className="address-modal__pin" aria-hidden="true">
             <svg viewBox="0 0 20 20" fill="currentColor">
@@ -291,16 +313,32 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
             </svg>
           </span>
           <span className="address-modal__pin-dot" aria-hidden="true" />
-          <span className="address-modal__map-hint">Siirrä karttaa tarkentaaksesi kohtaa</span>
+          {phone ? (
+            <button
+              type="button"
+              className="address-modal__here"
+              aria-label="Käytä nykyistä sijaintia"
+              onClick={useMyLocation}
+              disabled={locating}
+            >
+              {locating ? <span className="address-modal__spinner" /> : <Navigation size={18} strokeWidth={2} aria-hidden="true" />}
+            </button>
+          ) : (
+            <span className="address-modal__map-hint">Siirrä karttaa tarkentaaksesi kohtaa</span>
+          )}
         </div>
 
         <p className={`address-modal__address${address ? '' : ' address-modal__address--empty'}`} aria-live="polite">
           <MapPin size={18} strokeWidth={2} aria-hidden="true" />
-          <span>
-            {looking
-              ? 'Haetaan osoitetta…'
-              : address || (center ? 'Tästä kohdasta ei löytynyt osoitetta' : 'Hae osoite tai siirrä karttaa')}
-          </span>
+          {phone && address && !looking ? (
+            <>
+              <strong>{parts.street}</strong>
+              <span>{[parts.postalCode, parts.city].filter(Boolean).join(' ')}</span>
+            </>
+          ) : (
+            <span>{statusText}</span>
+          )}
+          {phone && <small>Siirrä merkki oikean oven kohdalle.</small>}
         </p>
 
         {error && (

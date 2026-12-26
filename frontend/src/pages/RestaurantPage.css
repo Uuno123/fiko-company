@@ -2675,7 +2675,7 @@ html body .featured-items .featured-item__add {
 }
 
 /* Puhelimen yläosa uusiksi (käyttäjä 24.12.2026): kuva, pyöristys ja pyöreä logo
-   kuten ennen, nimen alla aukiolo ja kolme tietoa vierekkäin. */
+   kuten ennen, nimi alla. */
 @media (max-width: 780px) {
   html body .restaurant-info .restaurant-mhead__name {
     max-width: none;
@@ -2683,70 +2683,6 @@ html body .featured-items .featured-item__add {
     line-height: 1.12;
   }
 
-  html body .restaurant-info .restaurant-mhead__hours {
-    order: 1;
-    margin: 10px 0 0;
-    font-size: 15px;
-  }
-
-  html body .restaurant-info .restaurant-mhead__address {
-    order: 2;
-    margin: 3px 0 0;
-    font-size: 15px;
-  }
-
-  html body .restaurant-info .restaurant-stats {
-    order: 3;
-    align-self: stretch;
-  }
-
-  html body .restaurant-info .restaurant-mhead::after {
-    order: 4;
-  }
-
-  .restaurant-stats {
-    display: flex;
-    margin: 20px 0 0;
-  }
-
-  .restaurant-stats > div {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column-reverse;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .restaurant-stats > div + div {
-    padding-left: 16px;
-    border-left: 1px solid #ececea;
-  }
-
-  .restaurant-stats dd {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0;
-    color: #111;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-
-  .restaurant-stats dd.is-free {
-    color: #e3262f;
-  }
-
-  .restaurant-stats dd .rating-star path {
-    fill: #111;
-  }
-
-  .restaurant-stats dt {
-    color: #6b6b6b;
-    font-size: 13px;
-    white-space: nowrap;
-  }
 }
 
 /* Näkymän vaihto ensimmäisen osion otsikkorivillä (käyttäjä 24.12.2026). */
@@ -2886,27 +2822,116 @@ html body .featured-items .featured-item__add {
   }
 }
 
-/* Neljä tietoa rinnakkain, kun ravintolalla on ilmainen toimitus (26.12.2026):
-   sarakkeet tekstin levyisinä, jotta kaikki mahtuu 360 px:n näytölle. */
-@media (max-width: 860px) {
-  .restaurant-info .restaurant-stats:has(> :nth-child(4)) {
-    justify-content: space-between;
+/* Bidropin yläosa puhelimella (käyttäjä 27.12.2026): kuvan alareuna kaartuu,
+   logo kaaren päällä, kaikki keskellä. Yksi tietorivi, kytkin jossa ajat,
+   lyhyt selite ja haku - ei laatikoita eikä pitkiä tietorivejä. */
+@media (max-width: 780px) {
+  html body .restaurant-info .restaurant-mhead {
+    align-items: center;
+    text-align: center;
   }
 
-  .restaurant-info .restaurant-stats:has(> :nth-child(4)) > div {
-    flex: 0 0 auto;
+  html body .restaurant-info--banner .restaurant-mhead {
+    border-radius: 50% 50% 0 0 / 26px 26px 0 0;
   }
 
-  .restaurant-info .restaurant-stats:has(> :nth-child(4)) > div + div {
-    padding-left: clamp(6px, 2.6vw, 14px);
+  html body .restaurant-info .restaurant-mhead__logo {
+    align-self: center;
+    width: 72px;
+    height: 72px;
+    margin: -40px 0 0;
   }
 
-  .restaurant-info .restaurant-stats:has(> :nth-child(4)) dd {
-    font-size: clamp(14px, 3.9vw, 16px);
+  html body .restaurant-info .restaurant-mhead__name {
+    max-width: 320px;
+    margin-top: 12px;
+    font-size: 24px;
+    text-wrap: balance;
   }
 
-  .restaurant-info .restaurant-stats:has(> :nth-child(4)) dt {
-    font-size: clamp(11.5px, 3.1vw, 13px);
-    letter-spacing: -0.01em;
+  .restaurant-top__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 14px;
+    margin: 8px 0 0;
+    color: #6b6d68;
+    font-size: 15px;
+  }
+
+  .restaurant-top__line > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .restaurant-top__line strong {
+    color: #111;
+    font-weight: 700;
+  }
+
+  .restaurant-top__line .rating-star path {
+    fill: #111;
+  }
+
+  .restaurant-top__line .is-closed {
+    color: #e3262f;
+  }
+
+  .restaurant-top__about {
+    margin: 4px 0 0;
+    color: #6b6d68;
+    font-size: 15px;
+    text-wrap: balance;
+  }
+
+  .restaurant-top__info {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 40px;
+    margin: 2px 0 -8px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: #111;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .restaurant-top__note {
+    margin: 12px 0 0;
+    color: #6b6d68;
+    font-size: 14px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .restaurant-top__note strong {
+    color: #e3262f;
+    font-weight: 700;
+  }
+
+  .restaurant-top__search {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 10px;
+    height: 48px;
+    margin-top: 18px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f3f1;
+    color: #6b6d68;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .restaurant-top__search svg {
+    color: #111;
   }
 }

@@ -15,6 +15,9 @@ const MOCK_CUSTOMER = {
   phone: '0401234567',
   address: 'Kauppakatu 25, 70100 Kuopio',
   address_type: MOCK_ADDRESS_TYPE,
+  address_lat: 62.8924,
+  address_lng: 27.677,
+  address_details: { staircase: 'A', apartment: '7' },
 }
 
 const MOCK_AUTH_VALUE = {

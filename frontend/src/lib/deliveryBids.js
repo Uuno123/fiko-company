@@ -42,6 +42,13 @@ async function fetchBids(orderId) {
   return result
 }
 
+// Tilauksen hyväksytty tarjous (kuljettajan nimi, kuva, arvio ja hinta) tai null.
+export async function fetchAcceptedBid(orderId) {
+  if (!orderId || !supabase) return null
+  const { data } = await fetchBids(orderId)
+  return data?.find((bid) => bid.status === 'accepted') ?? null
+}
+
 // Kuljettajan profiilikuvan osoite (julkinen säiliö) tai null.
 export function courierPhotoUrl(path) {
   if (!path || !supabase) return null

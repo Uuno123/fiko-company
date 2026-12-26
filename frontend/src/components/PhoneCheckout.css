@@ -1,0 +1,566 @@
+/* Puhelimen kassa (PhoneCheckout.jsx, 27.12.2026): kartta ja kaari kuten
+   ravintolasivulla ja seurannassa, jokainen asia yhtenä rivinä. */
+@media (max-width: 780px) {
+  html body .page--cart:has(.kassa) .cart-mainheader {
+    display: none !important;
+  }
+
+  html body .page--cart:has(.kassa) .cart-page {
+    max-width: none;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body .page--cart:has(.kassa) {
+    background: #fff;
+  }
+}
+
+.kassa,
+.kassa-sheet {
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 15px;
+  text-align: left;
+}
+
+.kassa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: #fff;
+}
+
+.kassa :is(h1, h2, p, dl, dd) {
+  margin: 0;
+}
+
+.kassa__map {
+  position: relative;
+  flex: none;
+  height: 230px;
+}
+
+.kassa__map .delivery-route-map {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.kassa__map .maplibregl-ctrl-bottom-right {
+  bottom: 26px;
+}
+
+.kassa__close {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: 24px;
+  z-index: 5;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 6px rgba(20, 21, 15, 0.18);
+  cursor: pointer;
+  place-items: center;
+}
+
+.kassa__body {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  margin-top: -26px;
+  padding: 32px 24px 36px;
+  border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+  background: #fff;
+}
+
+.kassa--no-map .kassa__body {
+  margin-top: 0;
+  padding-top: calc(64px + env(safe-area-inset-top, 0px));
+  border-radius: 0;
+}
+
+.kassa--no-map .kassa__close {
+  background: #f2f2f0;
+  box-shadow: none;
+}
+
+.kassa h1 {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.kassa h1::after,
+.kassa-sheet h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+.kassa .kassa__sub {
+  margin: 10px 0 28px;
+  color: #6b6d68;
+  text-align: center;
+}
+
+.kassa__sub button,
+.kassa__link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.kassa__sub button {
+  margin-left: 10px;
+}
+
+.kassa .kassa__error {
+  margin: 0 0 12px;
+  color: #b3202a;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.kassa__groups {
+  display: flex;
+  gap: 8px;
+  margin: 0 -24px 20px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.kassa__groups button {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2f0;
+  color: #111;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kassa__groups [aria-selected='true'],
+.kassa .kassa__mode [aria-checked='true'] {
+  background: #111;
+  color: #fff;
+}
+
+.kassa__mode {
+  display: flex;
+  margin-bottom: 18px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f0f0ee;
+}
+
+.kassa__mode button {
+  flex: 1 1 auto;
+  min-height: 50px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.kassa__mode button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -2px;
+}
+
+.kassa__mode span {
+  font-weight: 500;
+  opacity: 0.65;
+}
+
+.kassa__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 84px;
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid #ececea;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+
+button.kassa__row {
+  cursor: pointer;
+}
+
+.kassa__row > svg {
+  flex: none;
+  color: #8b8d87;
+}
+
+.kassa__row-text {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.kassa__row-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kassa__row small {
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+.kassa__row strong {
+  font-weight: 600;
+}
+
+.kassa__row .is-missing {
+  color: #e3262f;
+}
+
+.kassa__logos {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.kassa__logos svg {
+  display: block;
+  width: auto;
+  height: 22px;
+}
+
+.kassa__sums {
+  padding: 26px 0 0;
+}
+
+.kassa__sums > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.kassa__sums dt {
+  color: #6b6d68;
+}
+
+.kassa__sums .is-discount dd {
+  color: #e3262f;
+}
+
+.kassa__sums .is-total {
+  margin-top: 18px;
+  padding-top: 22px;
+  border-top: 1px solid #ececea;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.kassa__sums .is-total dt {
+  color: #111;
+}
+
+.kassa__note {
+  color: #6b6d68;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.kassa__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 14px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #ececea;
+  background: #fff;
+}
+
+html body .page--cart .kassa .kassa__bar .payment-submit {
+  position: static !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #111 !important;
+  color: #fff;
+  box-shadow: none;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Käsittely käynnissä: nappi pysyy mustana, muuten harmaa. */
+html body .page--cart .kassa .kassa__bar .payment-submit:disabled:not(:has(.payment-submit__spinner)) {
+  background: #f2f2f0 !important;
+  color: #6b6d68;
+}
+
+/* Kentät: selite, teksti ja alaviiva kuten kirjautumisessa. */
+.kassa__field {
+  padding: 16px 0;
+  border-bottom: 1px solid #ececea;
+}
+
+.kassa__field:focus-within {
+  border-bottom-color: #111;
+}
+
+.kassa__field label {
+  display: block;
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+.kassa__field :is(input, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 2px 0 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  resize: none;
+}
+
+.kassa__field ::placeholder {
+  color: #a5a6a1;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.kassa__field em {
+  color: #b3202a;
+  font-size: 14px;
+  font-style: normal;
+}
+
+.kassa__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.kassa__toggle,
+.kassa__radios button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 68px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #ececea;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kassa__toggle input {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 30px;
+  margin: 0 0 0 auto;
+  border-radius: 999px;
+  background: #d6d6d2;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.kassa__toggle input::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+
+.kassa__toggle input:checked {
+  background: #111;
+}
+
+.kassa__toggle input:checked::after {
+  transform: translateX(18px);
+}
+
+.kassa__radios button > :first-child {
+  margin-left: auto;
+}
+
+.kassa__radios i {
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #c4c4c0;
+  border-radius: 50%;
+}
+
+.kassa__radios [aria-checked='true'] i {
+  border: 7px solid #111;
+}
+
+.kassa-sheet {
+  padding-bottom: 8px;
+}
+
+.kassa-sheet h2 {
+  margin: 0 44px 18px 0;
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.kassa-sheet__done {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kassa-sheet__done:disabled {
+  background: #f2f2f0;
+  color: #8b8d87;
+}
+
+/* Tuotteet samoin kuin ostoskorissa. */
+.kassa-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kassa-items__line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #ececea;
+}
+
+.kassa-items__line > img {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.kassa-items__text {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kassa-items__text small {
+  color: #6b6d68;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.kassa-items__stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: 999px;
+  background: #f2f2f0;
+  font-weight: 700;
+}
+
+.kassa-items__stepper button {
+  display: grid;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  cursor: pointer;
+  place-items: center;
+}
+
+.kassa-items__add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  color: #111;
+  font-weight: 600;
+  text-decoration: none;
+}

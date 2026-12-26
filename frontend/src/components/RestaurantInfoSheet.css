@@ -1,0 +1,62 @@
+.restaurant-facts {
+  padding: 4px 0 12px;
+  color: #111;
+  font-size: 15px;
+}
+
+.restaurant-facts h2 {
+  margin: 0 40px 12px 0;
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.restaurant-facts h3 {
+  margin: 26px 0 6px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.restaurant-facts dl {
+  margin: 0;
+}
+
+.restaurant-facts dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ececea;
+}
+
+.restaurant-facts dt {
+  color: #6b6d68;
+}
+
+.restaurant-facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.restaurant-facts__hours > div {
+  padding: 9px 0 !important;
+}
+
+.restaurant-facts__hours .is-today :is(dt, dd) {
+  color: #111;
+  font-weight: 700;
+}
+
+.restaurant-facts p {
+  margin: 8px 0 0;
+  color: #6b6d68;
+  line-height: 1.45;
+}
+
+.restaurant-facts p strong {
+  color: #111;
+}
