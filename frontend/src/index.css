@@ -282,7 +282,7 @@ html body :is(h1, h2, h3, .category-row__title, .promo-carousel__title) {
 
 /* Isot rivi- ja sivuotsikot takaisin Bricolagelle (käyttäjä 23.12.2026),
    esim. "Kuopiolaisten suosikit". Muu teksti pysyy Poppins/DM Sans. */
-html body :is(.category-row__title, .hgrid-row__head h2, .hgrid-hero__text h1, .home-intro h1, .search-results__title-row h1, .landing-hero__title, .landing-h2) {
+html body :is(.category-row__title, .hgrid-row__head h2, .hgrid-hero__text h1, .home-intro h1, .search-results__title-row h1) {
   font-family: var(--font-body) !important;
   letter-spacing: -0.02em !important;
 }

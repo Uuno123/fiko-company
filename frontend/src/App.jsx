@@ -13,7 +13,6 @@ import AuthFullscreen from './components/AuthFullscreen.jsx'
 import { useIsMobile } from './lib/useIsMobile.js'
 import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
-import Landing from './pages/Landing.jsx'
 import SearchResults from './pages/SearchResults.jsx'
 import RestaurantPage from './pages/RestaurantPage.jsx'
 // Vanha CategoryPage korvattu listasivulla (11.12.2026), tiedosto jätetty talteen.
@@ -103,8 +102,9 @@ function AppRoutes() {
     <>
       <ScrollToTop pathname={pageLocation.pathname} />
       <Routes location={pageLocation}>
-        {/* Yleissivu juuressa, ruoan tilaus /ravintolat (13.12.2026). */}
-        <Route path="/" element={<Landing />} />
+        {/* Yleissivu poistettu (käyttäjä 26.12.2026): juuri vie suoraan ravintoloihin.
+            Osoitteen loppuosa säilyy, jotta kirjautumis- ja kampanjalinkit toimivat. */}
+        <Route path="/" element={<Navigate to={{ pathname: '/ravintolat', search: location.search, hash: location.hash }} replace />} />
         <Route path="/ravintolat" element={<Home />} />
         {/* Jaettu demolinkki: demo 2A on nyt etusivu (24.12.2026). */}
         <Route path="/demo2a" element={<Navigate to="/ravintolat" replace />} />
