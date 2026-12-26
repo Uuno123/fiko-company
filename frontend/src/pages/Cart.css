@@ -6645,3 +6645,169 @@ html body .page--cart .checkout--v3 #delivery-notes {
 .card-form--preview .card-form__stripe iframe {
   height: calc(26px * var(--preview-scale)) !important;
 }
+
+/* Puhelimen kassaan ohut viiva rivien väliin (käyttäjä 26.12.2026: ilman
+   viivoja liian sekava). Osien välissä hieman tummempi viiva. */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-group__row {
+    padding: 16px 0 !important;
+    border-top: 1px solid #ececea !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-eta {
+    padding: 16px 0 0;
+    border-top: 1px solid #ececea;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-section.checkout-method {
+    padding-bottom: 20px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-details {
+    padding-bottom: 28px !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__row,
+  html body .page--cart .checkout--v3 .paylist__promo {
+    min-height: 58px !important;
+  }
+
+  html body .page--cart .checkout--v3 .paylist__row + .paylist__row,
+  html body .page--cart .checkout--v3 .paylist__promo {
+    border-top: 1px solid #ececea !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-paysection {
+    padding-bottom: 8px !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-paysection,
+  html body .page--cart .checkout--v3 .checkout-summary {
+    border-top-color: #d6d6d2 !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary__rows {
+    margin-top: 0 !important;
+    padding-top: 16px !important;
+    border-top: 1px solid #ececea !important;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-summary__total {
+    margin-top: 20px !important;
+    padding-top: 20px !important;
+    border-top: 1px solid #ececea !important;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3:not(.checkout--pay) :is(.checkout-details, .checkout-paysection) {
+    gap: 0 !important;
+  }
+
+  html body .page--cart .checkout--v3:not(.checkout--pay) .checkout-paysection .checkout-section__head {
+    margin-bottom: 14px !important;
+  }
+}
+
+/* Nuoli ja otsikko samalla rivillä (käyttäjä 26.12.2026). */
+@media (min-width: 781px) {
+  html body .page--cart .checkout--pay .checkout-topbar3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .checkout--pay .checkout-topbar3__back {
+    order: 2;
+  }
+
+  .checkout--pay .checkout-topbar3__title {
+    margin: 0;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .checkout--pay .checkout-topbar3__title::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  html body .page--cart .checkout--pay .checkout-bigtitle {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-topbar3 {
+    display: flex;
+    gap: 14px;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3__back {
+    flex: none;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3__title {
+    visibility: visible;
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .page--cart .checkout--v3 .checkout-topbar3__title::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  html body .page--cart .checkout--v3 .checkout-bigtitle {
+    display: none;
+  }
+
+  html body .page--cart .checkout--pay .checkout-topbar3 {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-section.checkout-method {
+    padding-top: 12px !important;
+  }
+}
+
+/* Ruksi oikeaan reunaan, otsikko vasemmalle (käyttäjä 26.12.2026: ei nuolta). */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-topbar3__back {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+/* Tyhjää otsikkorivin yläpuolelle (käyttäjä 26.12.2026). */
+@media (max-width: 780px) {
+  html body .page--cart .checkout--v3 .checkout-topbar3 {
+    margin-top: 24px;
+  }
+}

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { Bell, ChevronRight } from 'lucide-react'
+import { ChevronRight, ChevronUp } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { supabase } from '../lib/supabaseClient.js'
 import { useDeliveryNegotiation } from '../lib/deliveryBids.js'
@@ -10,9 +9,10 @@ import OrderChangeNotice from './OrderChangeNotice.jsx'
 import OrderTrackingModal from './OrderTrackingModal.jsx'
 import BottomSheet from './BottomSheet.jsx'
 import { IN_PROGRESS_FILTER } from '../lib/activeOrders.js'
-import { setOrderBar } from '../lib/orderBar.js'
+import { setOrderBar, useOrderBar } from '../lib/orderBar.js'
 import { restaurantThumb } from '../lib/brandLogos.js'
-import './ActiveOrderBubble.css'
+import './AdBar.css'
+import './OrderPicker.css'
 
 
 // ── Ilmoitukset muutoksista, joita asiakas ei itse tehnyt ────────────────────
@@ -52,8 +52,6 @@ function noticeForOrder(row) {
   return null
 }
 
-export const OPEN_TRACKING_EVENT = 'bidrop:open-order-tracking'
-
 function minutesLeft(order, now) {
   const arrival = estimatedArrivalAt(order)
   if (!arrival) return null
@@ -64,7 +62,7 @@ function ActiveOrderBubble() {
   const { session, isAuthenticated } = useAuth()
   const location = useLocation()
   // Kaikki käynnissä olevat tilaukset, uusin ensin. Kun niitä on useampi,
-  // kello avaa ensin valinnan, mitä tilausta seurataan (12.12.2026).
+  // palkki avaa ensin valinnan, mitä tilausta seurataan (12.12.2026).
   const [dbOrders, setDbOrders] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [showPicker, setShowPicker] = useState(false)
@@ -144,9 +142,8 @@ function ActiveOrderBubble() {
   // Kuljettajien hintatarjoukset kuplan otsikkoon (migraatio 0058).
   const awaitingCourier = order?.status === 'awaiting_courier'
   const { offeredBids } = useDeliveryNegotiation(awaitingCourier ? order.id : null)
-  const hasOrder = Boolean(order)
 
-  // Etusivun musta alapalkki (AdBar.jsx).
+  // Mustan alapalkin teksti (OrderBar).
   useEffect(() => {
     if (!order) {
       setOrderBar(null)
@@ -164,16 +161,6 @@ function ActiveOrderBubble() {
     })
   }, [order, now, awaitingCourier, offeredBids.length, manyOrders, dbOrders.length])
   useEffect(() => () => setOrderBar(null), [])
-
-
-  // Etusivun oma kello avaa seurannan (kartta ja kuljettajat) tällä
-  // tapahtumalla, kun tilaus on käynnissä (käyttäjän pyyntö 9.11.2026).
-  useEffect(() => {
-    if (!hasOrder) return undefined
-    const open = () => (manyOrders ? setShowPicker(true) : setShowModal(true))
-    window.addEventListener(OPEN_TRACKING_EVENT, open)
-    return () => window.removeEventListener(OPEN_TRACKING_EVENT, open)
-  }, [hasOrder, manyOrders])
 
   function openTracking() {
     if (manyOrders) setShowPicker(true)
@@ -195,79 +182,38 @@ function ActiveOrderBubble() {
     setNotice(null)
   }, [notice])
 
-  // Ei näytetä kumppanipuolella (myös dashboardin esikatselu /__preview-dashboard -
-  // asiakkaan tilauskupla näkyi siellä ravintolan näkymän päällä), tilausnäkymässä
-  // (jo siellä) eikä ostoskorissa/kassalla (siellä on oma seurantanäkymä).
-  // Sivuilla, joilla on header, kelluvan pillerin sijaan pelkkä kellonappi
-  // (soittokello) headerissa (käyttäjän pyyntö 1.11.2026, Header.jsx #header-order-slot).
-  const [headerSlot, setHeaderSlot] = useState(null)
-  useEffect(() => {
-    setHeaderSlot(document.getElementById('header-order-slot'))
-  }, [location.pathname, hasOrder])
-
+  // Musta alapalkki joka sivulla, kun tilaus on käynnissä (käyttäjä 26.12.2026;
+  // yläpalkin kello poistettu). Ei kumppanipuolella eikä kassalla, jossa
+  // alareunassa on maksunappi ja tilauksen jälkeen oma seurantanäkymä.
   const onPartnerSide =
     location.pathname.startsWith('/kumppani') || location.pathname.startsWith('/__preview-dashboard')
   const noticeElement = notice && !onPartnerSide ? <OrderChangeNotice notice={notice} onClose={dismissNotice} /> : null
 
-  if (
-    !order ||
-    location.pathname.startsWith('/kumppani') ||
-    location.pathname.startsWith('/__preview-dashboard') ||
-    location.pathname === '/omat-tilaukset' ||
-    location.pathname === '/ostoskori'
-  ) {
-    return noticeElement
-  }
+  if (!order || onPartnerSide || location.pathname === '/ostoskori') return noticeElement
 
-  const minutes = minutesLeft(order, now)
-  // Otsikkona arvioitu aika, kun se tiedetään (käyttäjä: oranssi minuuttilaatta
-  // pois, tilalle logo) - muuten kehotus seurata.
-  const bidCount = offeredBids.length
-  const title = awaitingCourier
-    ? bidCount > 0
-      ? `${bidCount} kuljetustarjous${bidCount === 1 ? '' : 'ta'}`
-      : 'Odotetaan kuljettajia'
-    : minutes != null && minutes > 0
-      ? `${order.delivery_method === 'delivery' ? 'Perillä' : 'Noudettavissa'} n. ${minutes} min`
-      : 'Seuraa tilausta'
-
-
-  if (headerSlot) {
-    return (
-      <>
-        {createPortal(
-          <button
-            type="button"
-            className={`header-order-clock${awaitingCourier && bidCount > 0 ? ' has-bids' : ''}`}
-            onClick={openTracking}
-            aria-haspopup="dialog"
-            aria-label={`${title}. ${order.restaurants?.name ?? 'Tilaus'} · ${customerStatusLabel(order)}. Avaa tilauksen seuranta`}
-          >
-            <Bell size={18} strokeWidth={2} aria-hidden="true" />
-            {/* Kuljetustarjousten määrä, muuten pieni merkki käynnissä olevasta tilauksesta. */}
-            {awaitingCourier && bidCount > 0 ? (
-              <span className="header-order-clock__badge">{bidCount}</span>
-            ) : (
-              <span className="header-order-clock__dot" />
-            )}
-          </button>,
-          headerSlot,
-        )}
-        {showModal && <OrderTrackingModal order={order} onClose={() => setShowModal(false)} />}
-        {picker}
-        {noticeElement}
-      </>
-    )
-  }
-
-  // Kelluva "Odotetaan kuljettajia" -pilleri poistettu (käyttäjän pyyntö
-  // 9.11.2026). Tilausta seurataan headerin kellosta ja Tilaukset-sivulta.
   return (
     <>
+      <OrderBar onOpen={openTracking} />
       {showModal && <OrderTrackingModal order={order} onClose={() => setShowModal(false)} />}
       {picker}
       {noticeElement}
     </>
+  )
+}
+
+function OrderBar({ onOpen }) {
+  const bar = useOrderBar()
+  if (!bar) return null
+  return (
+    <button type="button" className="ad-bar ad-bar--order" aria-haspopup="dialog" onClick={onOpen}>
+      <span className="ad-bar__text">
+        <strong>{bar.title}</strong>
+        <span>{bar.text}</span>
+      </span>
+      <span className="ad-bar__arrow" aria-hidden="true">
+        <ChevronUp size={22} strokeWidth={2.2} />
+      </span>
+    </button>
   )
 }
 

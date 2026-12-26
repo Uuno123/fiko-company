@@ -371,7 +371,8 @@ button.bid-chat__avatar {
 
 .order-radar--chat .order-radar__home {
   top: calc(12px + env(safe-area-inset-top, 0px));
-  left: max(24px, calc(50% - 276px));
+  right: max(24px, calc(50% - 276px));
+  left: auto;
 }
 
 /* Seurannan ikkuna: työpöydällä rajattu korkeus. */
@@ -411,7 +412,6 @@ button.bid-chat__avatar {
 /* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
 @media (max-width: 780px) {
   .bid-chat__head h1 {
-    margin-top: 10px;
     font-size: 22px;
   }
 
@@ -422,4 +422,37 @@ button.bid-chat__avatar {
   .bid-chat__cta {
     font-size: 16px;
   }
+}
+
+/* Otsikko nuolen (tai sulkunapin) kanssa samalle riville (käyttäjä 26.12.2026). */
+@media all {
+  :is(.order-radar--chat, .tracking--chat) .bid-chat {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+
+  :is(.order-radar--chat, .tracking--chat) .bid-chat__head h1 {
+    display: flex;
+    align-items: baseline;
+    min-height: 40px;
+    line-height: 40px;
+  }
+
+  .bid-chat__head h1 {
+    padding-right: 54px;
+  }
+}
+
+/* Seurannan tyyli antoi nuolelle ylämarginaalin, jolloin se jäi otsikkoa alemmas. */
+.order-radar--chat .order-radar__home {
+  margin-top: 0;
+}
+
+/* Tyhjää otsikkorivin yläpuolelle (käyttäjä 26.12.2026). */
+:is(.order-radar--chat, .tracking--chat) .bid-chat {
+  padding-top: calc(36px + env(safe-area-inset-top, 0px));
+}
+
+.order-radar--chat .order-radar__home,
+.tracking--chat .tracking__close {
+  top: calc(36px + env(safe-area-inset-top, 0px));
 }

@@ -1,14 +1,13 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { ArrowLeft, ArrowRight, Bell, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import SearchStart from '../components/SearchStart.jsx'
 import SearchDialog from '../components/SearchDialog.jsx'
 import CartLink from '../components/CartLink.jsx'
 import { rememberSearch } from '../lib/recentSearches.js'
-import { OPEN_TRACKING_EVENT } from '../components/ActiveOrderBubble.jsx'
 import PromoCarousel from '../components/PromoCarousel.jsx'
 import CartIcon from '../components/CartIcon.jsx'
 import BottomSheet from '../components/BottomSheet.jsx'
@@ -1003,29 +1002,11 @@ function Home() {
               {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
               <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
             </button>
-            {/* Haku, ilmoitukset ja ostoskori osoitteen oikealla (mallikuva 8.11.2026).
-                Kellon piste näkyy, kun tilaus on käynnissä (Home.css :has). */}
+            {/* Haku, ilmoitukset ja ostoskori osoitteen oikealla (mallikuva 8.11.2026). */}
             <div className="home-mobile-actions">
               <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={() => setSearchOpen(true)}>
                 <Search size={21} strokeWidth={2.2} aria-hidden="true" />
               </button>
-              {/* Käynnissä olevan tilauksen aikana kello avaa seurannan (kartta ja
-                  kuljettajat, ActiveOrderBubble); muuten tilauslista. */}
-              {/* Kello vain kirjautuneille (käyttäjä 22.12.2026). */}
-              {isAuthenticated && (
-                <Link
-                  to="/omat-tilaukset"
-                  className="home-mobile-icon home-mobile-bell"
-                  aria-label="Tilaukset ja ilmoitukset"
-                  onClick={(e) => {
-                    if (!document.querySelector('.header-order-clock')) return
-                    e.preventDefault()
-                    window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))
-                  }}
-                >
-                  <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
-                </Link>
-                )}
               <CartLink className="home-mobile-icon home-mobile-cart">
                 <CartIcon size={21} />
                 {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}

@@ -370,8 +370,6 @@ function Header({ search, title, showAddress, cart, variant, back, actions, hide
         )}
 
         <div className="site-header__right">
-          {/* Käynnissä olevan tilauksen kellonappi tulee tähän (ActiveOrderBubble). */}
-          <div id="header-order-slot" className="header-order-slot" />
           {/* Tyhjä kori: työpöydällä aina pillerinä (sama header kaikilla sivuilla,
               6.11.2026), puhelimella vain kun cartAlways (Header.css). */}
           {!hideCart && !(cart && cart.count > 0) && (

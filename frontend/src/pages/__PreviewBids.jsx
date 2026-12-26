@@ -13,7 +13,7 @@ export default function PreviewBids() {
         <div className="order-radar--chat">
           <a href="/ravintolat" className="order-radar__home" aria-label="Etusivulle">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
           </a>
           <DeliveryBidChat orderId="preview-order"

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, X } from 'lucide-react'
 import { CONSENT_CHANGED_EVENT, getCookieConsent } from '../lib/cookieConsent.js'
 import { useOrderBar } from '../lib/orderBar.js'
-import { OPEN_TRACKING_EVENT } from './ActiveOrderBubble.jsx'
 import AdChat from './AdChat.jsx'
 import './AdBar.css'
 
@@ -90,27 +89,8 @@ function AdBar() {
     }
   }, [open])
 
-  // Tilaus käynnissä: palkki kertoo tilauksen tilan ja avaa seurannan mainoksen
-  // sijaan (käyttäjä 26.12.2026). Tätä ei voi pyyhkäistä pois.
-  if (orderBar && consented && !open) {
-    return (
-      <button
-        type="button"
-        className="ad-bar ad-bar--order"
-        aria-haspopup="dialog"
-        onClick={() => window.dispatchEvent(new Event(OPEN_TRACKING_EVENT))}
-      >
-        <span className="ad-bar__text">
-          <strong>{orderBar.title}</strong>
-          <span>{orderBar.text}</span>
-        </span>
-        <span className="ad-bar__arrow" aria-hidden="true">
-          <ChevronUp size={22} strokeWidth={2.2} />
-        </span>
-      </button>
-    )
-  }
-
+  // Käynnissä olevan tilauksen palkki tulee mainoksen tilalle (ActiveOrderBubble.jsx).
+  if (orderBar && !open) return null
   if (!visible || !consented) return null
 
   if (!open) {

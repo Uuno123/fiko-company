@@ -86,7 +86,7 @@ export default function OrderDetail() {
   const deliveryPrice = order?.delivery_price_cents ?? courier?.price_cents ?? null
 
   return (
-    <SettingsLayout title="Tilaus" ownHeading backTo="/omat-tilaukset">
+    <SettingsLayout title="Tilaus" barTitle={status === 'ready' && order ? restaurantName : undefined} backTo="/omat-tilaukset">
       {status === 'loading' && <p className="state-message">Ladataan...</p>}
       {status === 'error' && <p className="settings-empty">Tilauksen haku epäonnistui.</p>}
       {status === 'missing' && (

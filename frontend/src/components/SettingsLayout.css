@@ -297,3 +297,64 @@
   padding: 0 24px;
   border-bottom: 0;
 }
+
+/* Nuoli ja otsikko samalla rivillä (käyttäjä 26.12.2026). */
+@media (max-width: 860px) {
+  html body .settings-topbar--hub {
+    display: flex;
+    gap: 14px;
+  }
+
+  html body .settings-topbar--hub .settings-topbar__back {
+    flex: none;
+  }
+
+  html body .settings-topbar--hub .settings-topbar__title {
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .settings-topbar--hub .settings-topbar__title::after {
+    content: '';
+    display: inline-block;
+    width: 0.22em;
+    height: 0.22em;
+    margin-left: 0.08em;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+  }
+
+  html body .page .account--mobile {
+    padding-top: 16px;
+  }
+
+  .account--mobile .order-detail__hero-text h1 {
+    display: none;
+  }
+}
+
+/* Ruksi oikeaan reunaan, otsikko vasemmalle (käyttäjä 26.12.2026: ei nuolta). */
+@media (max-width: 860px) {
+  html body .settings-topbar--hub .settings-topbar__back {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+/* Tyhjää otsikkorivin yläpuolelle (käyttäjä 26.12.2026). Marginaali vierii
+   pois, joten kiinni jäävä rivi pysyy matalana. */
+@media (max-width: 860px) {
+  html body .settings-topbar--hub {
+    margin-top: 24px;
+  }
+}

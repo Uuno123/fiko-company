@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-// Käynnissä olevan tilauksen teksti etusivun alapalkkiin. ActiveOrderBubble
-// tietää tilaukset ja julkaisee tekstin, AdBar näyttää sen mainoksen tilalla.
+// Käynnissä olevan tilauksen teksti mustaan alapalkkiin. ActiveOrderBubble
+// julkaisee tekstin, ja AdBar piilottaa mainoksen sen ajaksi.
 let current = null
 const listeners = new Set()
 

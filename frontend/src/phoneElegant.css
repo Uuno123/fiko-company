@@ -949,3 +949,116 @@
     font-size: 32px;
   }
 }
+
+/* ── Ohuet viivat tekstirivien väliin kaikissa listoissa, sama kuin kassassa
+   (käyttäjä 26.12.2026). Tummempi viiva osien välissä. ── */
+@media (max-width: 860px) {
+  html body .hub-list {
+    margin-top: 28px;
+  }
+
+  html body :is(
+      .hub-list li + li,
+      .mobile-menu__list li + li,
+      .account--mobile .srow,
+      .account--mobile .past-order + .past-order,
+      .account--mobile .order-history-card__lines,
+      .account--mobile .order-history-card__total,
+      .account--mobile .order-detail__facts > div + div,
+      .account--mobile .order-detail__lines li + li,
+      .account--mobile .order-detail__sum > .order-detail__total,
+      .order-details__facts > div + div,
+      .order-details__lines,
+      .order-details__lines li + li,
+      .order-details__sums,
+      .order-details__sums .order-details__total,
+      .location-modal .location-modal__action-v2 + .location-modal__action-v2,
+      .location-modal .location-modal__saved-row + .location-modal__saved-row,
+      .location-modal .location-modal__results li + li,
+      .mode-sheet .mode-sheet__opt + .mode-sheet__opt,
+      .order-picker__list li + li,
+      .browse-sheet .browse-section + .browse-section,
+      .cookie-consent__row + .cookie-consent__row,
+      .item-modal .option-row + .option-row,
+      .tracking .tracking__fact + .tracking__fact,
+      .tracking .tracking__lines,
+      .tracking .tracking__total,
+      .courier-profile .courier-profile__review + .courier-profile__review
+    ) {
+    border-top: 1px solid #ececea !important;
+  }
+
+  html body .account--mobile .settings-section:first-of-type .srow:first-child {
+    border-top: 0 !important;
+  }
+
+  html body .account--mobile .settings-section .srow {
+    padding: 16px 0;
+  }
+
+  html body .account--mobile .settings-section:last-child:not(:has(.past-orders)) {
+    margin-top: 0;
+  }
+
+  html body .account--mobile .past-orders__day + .past-orders__day {
+    margin-top: 16px;
+    padding-top: 24px;
+    border-top: 1px solid #d6d6d2;
+  }
+
+  html body .account--mobile .order-history-card__lines,
+  html body .account--mobile .order-history-card__total {
+    padding-top: 14px;
+  }
+
+  html body .account--mobile .order-history-card {
+    margin-bottom: 28px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #d6d6d2 !important;
+  }
+
+  html body .account--mobile .order-detail {
+    gap: 28px;
+  }
+
+  html body .account--mobile .order-detail__section {
+    padding-top: 28px;
+    border-top: 1px solid #d6d6d2;
+  }
+
+  html body .account--mobile .order-detail__facts,
+  html body .account--mobile .order-detail__lines,
+  html body .order-details__facts,
+  html body .order-details__lines {
+    gap: 0;
+  }
+
+  html body .account--mobile .order-detail__facts > div,
+  html body .account--mobile .order-detail__lines li,
+  html body .order-details__facts > div,
+  html body .order-details__lines li {
+    padding: 13px 0;
+  }
+
+  html body .account--mobile .order-detail__sum > .order-detail__total,
+  html body .order-details__sums .order-details__total {
+    margin-top: 2px;
+    padding-top: 14px;
+  }
+
+  html body .order-details__lines {
+    margin: 0;
+  }
+
+  html body .order-details__sums {
+    padding-top: 14px;
+  }
+
+  html body .tracking .tracking__fact {
+    padding: 13px 0;
+  }
+
+  html body .tracking :is(.tracking__lines, .tracking__total) {
+    padding-top: 14px;
+  }
+}
