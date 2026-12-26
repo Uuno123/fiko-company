@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Search, Smartphone } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
+import CartLink from './CartLink.jsx'
 import Header from './Header.jsx'
 import MobileMenu from './MobileMenu.jsx'
 import BottomSheet from './BottomSheet.jsx'
@@ -10,6 +11,7 @@ import HomeMobileTop from './HomeMobileTop.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatPrice } from '../lib/format.js'
+import { useAddressSlide } from '../lib/useAddressSlide.js'
 import { useOrderMode } from '../lib/orderMode.js'
 
 // Täsmälleen sama header kuin etusivulla (käyttäjän pyyntö 13.11.2026):
@@ -21,8 +23,9 @@ import { useOrderMode } from '../lib/orderMode.js'
 const COMPACT_QUERY = '(max-width: 780px)'
 
 // search: sivun oma hakukenttä (hakutulokset, kategoria), muuten paikallinen.
+// slideAddress: osoiterivi piiloon alas ja esiin ylös vieritettäessä (tyhjä kori).
 // alwaysHome: myös puhelimella etusivun header (hakusivu, käyttäjän pyyntö 10.12.2026).
-export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true }) {
+export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true, slideAddress = false }) {
   const cart = useCart()
   // Ostoskorisivulla ei ostoskorinappia (käyttäjä 24.12.2026).
   const location = useLocation()
@@ -64,6 +67,8 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   const [headerHeight, setHeaderHeight] = useState(0)
   const [scrolled, setScrolled] = useState(false)
   const showMobileTop = compact && alwaysHome && mobileTop
+  const mobileTopRef = useRef(null)
+  useAddressSlide(mobileTopRef, showMobileTop && slideAddress)
   useEffect(() => {
     if (!showMobileTop) return undefined
     const header = document.querySelector('.main-header .site-header')
@@ -126,10 +131,10 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
                   Liity
                 </Link>
               )}
-              {!onCartPage && (isAuthenticated || cart.count > 0) && (<Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+              {!onCartPage && (isAuthenticated || cart.count > 0) && (<CartLink className="hm-btn">
                 <CartIcon size={19} />
                 {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
-              </Link>)}
+              </CartLink>)}
             </div>
             <button
               type="button"
@@ -147,6 +152,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
       {showMobileTop && (
         <div
           className={`home-sticky-top main-header__mobile-top${topHidden ? " is-hidden" : ""}${scrolled ? " is-scrolled" : ""}`}
+          ref={mobileTopRef}
           style={{ top: headerHeight }}
         >
           <HomeMobileTop onSearch={focusPageSearch} />

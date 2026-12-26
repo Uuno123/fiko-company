@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bell, ChevronDown, Search } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
+import CartLink from './CartLink.jsx'
 import { OPEN_TRACKING_EVENT } from './ActiveOrderBubble.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
@@ -108,10 +109,10 @@ export default function HomeMobileTop({ onSearch }) {
             <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
           </Link>
           )}
-        <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+        <CartLink className="home-mobile-icon home-mobile-cart">
           <CartIcon size={21} />
           {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
-        </Link>
+        </CartLink>
       </div>
     </div>
   )

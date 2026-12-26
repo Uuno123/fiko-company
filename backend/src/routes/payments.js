@@ -6,7 +6,8 @@ import { dealPriceCents } from '../lib/dailyDeals.js'
 
 const router = Router()
 
-const SERVICE_FEE_CENTS = 49
+// Sama arvo kuin frontendin lib/delivery.js SERVICE_FEE_CENTS.
+const SERVICE_FEE_CENTS = 99
 // Premium-kuljetus (8.12.2026): kiinteä lisämaksu, joka menee kuljettajalle.
 // Sama arvo kuin frontendin lib/delivery.js PREMIUM_FEE_CENTS.
 const PREMIUM_FEE_CENTS = 199
@@ -110,7 +111,8 @@ router.post('/create-intent', async (req, res) => {
   }
 
   const maxDeliveryCents = deliveryMethod === 'delivery' ? MAX_DELIVERY_PRICE_CENTS : 0
-  const serviceFeeCents = SERVICE_FEE_CENTS
+  // Noudossa ei ole palvelumaksua.
+  const serviceFeeCents = deliveryMethod === 'pickup' ? 0 : SERVICE_FEE_CENTS
 
   let discountCents = 0
   let appliedPromoCode = null

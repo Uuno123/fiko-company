@@ -32,7 +32,7 @@ export function AddressStepForm({ customer, userId, preview }) {
 
   return (
     <div className="page">
-      <main className="auth-page auth-page--full-height register-address">
+      <main className="auth-page auth-page--full-height auth-elegant register-address">
         <div className="auth-card">
           <h1 id="auth-title">Minne tilaukset tuodaan?</h1>
           <DeliveryAddressForm

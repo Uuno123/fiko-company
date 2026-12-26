@@ -164,3 +164,85 @@
   color: var(--delivo-black);
   font-weight: 600;
 }
+
+/* Puhelimessa sama ilme kuin muilla tilisivuilla (26.12.2026). */
+.account--mobile .order-detail {
+  gap: 40px;
+}
+
+.account--mobile .order-detail__hero {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.account--mobile .order-detail__hero-text {
+  gap: 6px;
+}
+
+.account--mobile .order-detail__hero-text h1 {
+  margin-bottom: 4px;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.account--mobile .order-detail__hero-text h1::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+.account--mobile .order-detail__hero-text p,
+.account--mobile .order-detail__hero-text .past-order__status {
+  color: #6b6d68;
+  font-size: 15px;
+}
+
+.account--mobile .order-detail__note {
+  padding: 0;
+  background: none;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.account--mobile .order-detail__section {
+  gap: 16px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.account--mobile .order-detail__section h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.account--mobile .order-detail__facts,
+.account--mobile .order-detail__sum,
+.account--mobile .order-detail__lines {
+  gap: 14px;
+}
+
+.account--mobile .order-detail__facts > div,
+.account--mobile .order-detail__sum > div,
+.account--mobile .order-detail__lines li {
+  font-size: 16px;
+}
+
+.account--mobile .order-detail__line-main small {
+  font-size: 14px;
+}
+
+.account--mobile .order-detail__total {
+  font-size: 18px !important;
+}
+
+.account--mobile .order-detail .vat-breakdown {
+  border-top: 0;
+}

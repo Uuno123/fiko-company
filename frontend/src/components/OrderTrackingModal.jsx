@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, MessageCircle, ReceiptText } from 'lucide-react'
-import DeliveryBidPanel from './DeliveryBidPanel.jsx'
+import DeliveryBidChat from './DeliveryBidChat.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import { restaurantThumb } from '../lib/brandLogos.js'
 import OrderCountdownRing from './OrderCountdownRing.jsx'
@@ -59,40 +59,16 @@ export function OrderTrackingView({ order, onClose, variant = 'modal', children 
   const placeThumb = restaurantThumb(order.restaurants?.name, order.restaurants?.image_url)
   const destination = isDelivery ? order.delivery_address : order.restaurants?.address
 
-  // Kuljettajaa etsittäessä sama näkymä kuin heti tilauksen jälkeen: ei
-  // karttaa, tutka keskellä ja tilauksen tiedot pienenä rivinä (käyttäjän
-  // pyyntö 12.11.2026: "korvaa tämä näkymä kokonaan sillä toisella").
+  // Kuljettajaa etsittäessä sama keskustelu kuin heti tilauksen jälkeen.
   if (order.status === 'awaiting_courier') {
     return (
-      <div className={`tracking tracking--${variant} tracking--search`}>
+      <div className={`tracking tracking--${variant} tracking--search tracking--chat`}>
         <button type="button" className="tracking__close" aria-label="Sulje" onClick={onClose}>
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
             <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
         </button>
-        <div className="order-radar">
-          {order.id && (
-            <div className="tracking__bids">
-              <DeliveryBidPanel
-                orderId={order.id}
-                illustrated
-                logo={
-                  placeThumb ? (
-                    <img
-                      src={placeThumb.src}
-                      alt=""
-                      className={placeThumb.logo ? 'brand-thumb-logo' : undefined}
-                      style={placeThumb.style}
-                    />
-                  ) : (
-                    (order.restaurants?.name ?? 'R').trim().charAt(0).toUpperCase()
-                  )
-                }
-              />
-            </div>
-          )}
-          {/* Ravintola · tilausnumero · summa -rivi pois (käyttäjä 11.12.2026). */}
-        </div>
+        {order.id && <DeliveryBidChat orderId={order.id} details={order} />}
         {children}
       </div>
     )
@@ -215,38 +191,9 @@ export function OrderTrackingView({ order, onClose, variant = 'modal', children 
           </button>
         </div>
 
-        {/* Kuljettajaa etsittäessä sama selkeä otsikko ja vaiheet kuin kassan
-            jälkeen (käyttäjän pyyntö 10.11.2026), tarjoukset korttina. */}
-        {order.status === 'awaiting_courier' ? (
-          <>
-            {order.id && (
-              <div className="tracking__bids">
-                <DeliveryBidPanel
-                  orderId={order.id}
-                  illustrated
-                  logo={
-                    placeThumb ? (
-                      <img
-                        src={placeThumb.src}
-                        alt=""
-                        className={placeThumb.logo ? 'brand-thumb-logo' : undefined}
-                        style={placeThumb.style}
-                      />
-                    ) : (
-                      (order.restaurants?.name ?? 'R').trim().charAt(0).toUpperCase()
-                    )
-                  }
-                />
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <span className="tracking__restaurant">{order.restaurants?.name ?? 'Ravintola'}</span>
-            <h2 className="tracking__headline">{trackingHeadline(order)}</h2>
-            <p className="tracking__message">{trackingMessage(order)}</p>
-          </>
-        )}
+        <span className="tracking__restaurant">{order.restaurants?.name ?? 'Ravintola'}</span>
+        <h2 className="tracking__headline">{trackingHeadline(order)}</h2>
+        <p className="tracking__message">{trackingMessage(order)}</p>
 
         {/* Edistymispalkki kertoo vaiheen yhdellä silmäyksellä. Peruttu tilaus
             ei etene, joten sille palkkia ei näytetä. */}

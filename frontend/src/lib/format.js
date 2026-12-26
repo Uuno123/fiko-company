@@ -2,6 +2,13 @@ export function formatPrice(cents) {
   return (cents / 100).toLocaleString('fi-FI', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'
 }
 
+// Hintakenttään jää vain hinta: numerot, yksi pilkku ja enintään kaksi desimaalia.
+export function cleanPriceInput(text) {
+  const [whole, ...rest] = text.replace(/\./g, ',').replace(/[^\d,]/g, '').split(',')
+  const euros = whole.slice(0, 2)
+  return rest.length && euros ? `${euros},${rest.join('').slice(0, 2)}` : euros
+}
+
 // Siistii pitkän, Nominatimin raa'an display_name-osoitteen ("2, Katu, Kaupunginosa, Kaupunki,
 // Seutukunta, Maakunta, Maa-alue, Postinumero, Maa") lyhyeksi "Katu 2, Postinumero Kaupunki"
 // -muotoon, kun kumppanin osoite on tallentunut sellaisenaan. Ei koske jo siistejä osoitteita
@@ -40,8 +47,8 @@ export function splitAddress(address) {
 }
 
 // Porras ja asunto kuuluvat katuosoitteen perään: "Metsurintie 27 A 7, 70150 Kuopio".
-export function joinAddress({ street, apartment, postalCode, city }) {
-  const streetLine = [street, apartment].map((part) => part?.trim()).filter(Boolean).join(' ')
+export function joinAddress({ street, staircase, apartment, postalCode, city }) {
+  const streetLine = [street, staircase, apartment].map((part) => part?.trim()).filter(Boolean).join(' ')
   const locality = [postalCode, city].map((part) => part?.trim()).filter(Boolean).join(' ')
   return [streetLine, locality].filter(Boolean).join(', ')
 }

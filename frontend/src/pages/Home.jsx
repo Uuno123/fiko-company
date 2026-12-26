@@ -6,6 +6,7 @@ import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import SearchStart from '../components/SearchStart.jsx'
 import SearchDialog from '../components/SearchDialog.jsx'
+import CartLink from '../components/CartLink.jsx'
 import { rememberSearch } from '../lib/recentSearches.js'
 import { OPEN_TRACKING_EVENT } from '../components/ActiveOrderBubble.jsx'
 import PromoCarousel from '../components/PromoCarousel.jsx'
@@ -17,6 +18,8 @@ import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
+import CategoryPills from '../components/CategoryPills.jsx'
+import { useAddressSlide } from '../lib/useAddressSlide.js'
 import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
@@ -429,57 +432,8 @@ function Home() {
   const searchStickyRef = useRef(null)
   // Puhelimella logorivi pysyy ylhäällä, osoiterivi ja kategoriakuvakkeet
   // vierivät pois ja logorivin alle kiinnittyy pilleririvi (käyttäjä 25.12.2026).
-  // 56 = logorivin korkeus (sama kuin .home-pills top, Home.css).
   const catsWrapRef = useRef(null)
-  const [pillsVisible, setPillsVisible] = useState(false)
-  useEffect(() => {
-    const el = catsWrapRef.current
-    if (!el) return undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => setPillsVisible(!entry.isIntersecting && entry.boundingClientRect.bottom <= 56),
-      { rootMargin: '-56px 0px 0px 0px' },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-  // Osoiterivi liukuu piiloon alaspäin vieritettäessä ja takaisin logorivin
-  // alle, kun vieritetään ylös (käyttäjä 25.12.2026). Tila on luokkana
-  // html-elementissä eikä Reactissa, jottei koko etusivu piirry uudelleen
-  // kesken liukuman. Pieni liike ei vaihda tilaa.
-  useEffect(() => {
-    const root = document.documentElement
-    const row = searchStickyRef.current
-    let height = 0
-    let turnY = window.scrollY
-    let lastY = window.scrollY
-    let goingUp = false
-    const measure = () => {
-      height = row?.offsetHeight ?? 0
-      root.style.setProperty('--home-address-h', `${height}px`)
-    }
-    function onScroll() {
-      const y = Math.max(0, window.scrollY)
-      if (y === lastY) return
-      const up = y < lastY
-      if (up !== goingUp) {
-        goingUp = up
-        turnY = lastY
-      }
-      lastY = y
-      if (y <= height) root.classList.remove('home-address-away')
-      else if (Math.abs(y - turnY) >= 10) root.classList.toggle('home-address-away', !up)
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    if (row) observer.observe(row)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      root.classList.remove('home-address-away')
-      root.style.removeProperty('--home-address-h')
-    }
-  }, [])
+  useAddressSlide(searchStickyRef)
   const navigate = useNavigate()
   const adTrackRef = useRef(null)
   // Ohjelmallinen scrollTo laukaisee itse scroll-tapahtumia koko animaation ajan
@@ -906,10 +860,10 @@ function Home() {
               )}
               {/* Kirjautumattomalle kori vasta, kun siinä on jotain (käyttäjä 25.12.2026). */}
               {(isAuthenticated || cart.count > 0) && (
-                <Link to="/ostoskori" className="hm-btn" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+                <CartLink className="hm-btn">
                   <CartIcon size={19} />
                   {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
-                </Link>
+                </CartLink>
               )}
             </div>
             <button
@@ -1072,10 +1026,10 @@ function Home() {
                   <Bell size={21} strokeWidth={2.2} aria-hidden="true" />
                 </Link>
                 )}
-              <Link to="/ostoskori" className="home-mobile-icon home-mobile-cart" aria-label={`Ostoskori, ${cart.count} tuotetta`}>
+              <CartLink className="home-mobile-icon home-mobile-cart">
                 <CartIcon size={21} />
                 {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
-              </Link>
+              </CartLink>
             </div>
           </div>
 
@@ -1183,17 +1137,7 @@ function Home() {
             </button>
           </div>
 
-          <nav
-            className={`home-pills${pillsVisible ? ' is-visible' : ''}`}
-            aria-label="Kategoriat, pikavalinta"
-          >
-            {FLAT_CATEGORY_TILES.map((tile) => (
-              <Link key={tile.label} to={tile.href} className="home-pills__pill">
-                <img src={tile.icon} alt="" aria-hidden="true" />
-                {tile.label}
-              </Link>
-            ))}
-          </nav>
+          <CategoryPills watchRef={catsWrapRef} />
 
           {!SHOW_HOME_CONTENT ? (
             // Rakennetaan etusivu osio kerrallaan (23.12.2026): nyt bannerit.

@@ -10,6 +10,7 @@ import OrderChangeNotice from './OrderChangeNotice.jsx'
 import OrderTrackingModal from './OrderTrackingModal.jsx'
 import BottomSheet from './BottomSheet.jsx'
 import { IN_PROGRESS_FILTER } from '../lib/activeOrders.js'
+import { setOrderBar } from '../lib/orderBar.js'
 import { restaurantThumb } from '../lib/brandLogos.js'
 import './ActiveOrderBubble.css'
 
@@ -144,6 +145,25 @@ function ActiveOrderBubble() {
   const awaitingCourier = order?.status === 'awaiting_courier'
   const { offeredBids } = useDeliveryNegotiation(awaitingCourier ? order.id : null)
   const hasOrder = Boolean(order)
+
+  // Etusivun musta alapalkki (AdBar.jsx).
+  useEffect(() => {
+    if (!order) {
+      setOrderBar(null)
+      return
+    }
+    const left = minutesLeft(order, now)
+    const state = awaitingCourier
+      ? offeredBids.length > 0
+        ? `${offeredBids.length} ${offeredBids.length === 1 ? 'tarjous' : 'tarjousta'}, valitse kuljettaja`
+        : 'Etsitään kuljettajaa'
+      : `${customerStatusLabel(order)}${left > 0 ? ` · n. ${left} min` : ''}`
+    setOrderBar({
+      title: manyOrders ? `${dbOrders.length} tilausta käynnissä` : 'Tilaus käynnissä',
+      text: `${order.restaurants?.name ? `${order.restaurants.name} · ` : ''}${state}`,
+    })
+  }, [order, now, awaitingCourier, offeredBids.length, manyOrders, dbOrders.length])
+  useEffect(() => () => setOrderBar(null), [])
 
 
   // Etusivun oma kello avaa seurannan (kartta ja kuljettajat) tällä

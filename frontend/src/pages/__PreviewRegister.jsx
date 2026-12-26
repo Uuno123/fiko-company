@@ -101,7 +101,7 @@ function PreviewRegister() {
 
       {step === 'done' && (
         <div className="page">
-          <main className="auth-page auth-page--full-height">
+          <main className="auth-page auth-page--full-height auth-elegant">
             <div className="auth-card">
               <h1>Tili valmis</h1>
               <p className="auth-card__subtitle">
@@ -118,7 +118,7 @@ function PreviewRegister() {
 
       {step !== 'address' && step !== 'done' && (
         <div className="page">
-          <main className="auth-page auth-page--full-height">
+          <main className="auth-page auth-page--full-height auth-elegant">
             <Register key={step} preview={{ step, onNext: next }} />
           </main>
         </div>

@@ -68,6 +68,34 @@
     place-items: center;
   }
 
+  /* Käynnissä oleva tilaus: ei vedintä, sykkivä piste kertoo että tilaus on päällä. */
+  .ad-bar--order {
+    touch-action: auto;
+    cursor: pointer;
+  }
+
+  .ad-bar--order::before {
+    display: none;
+  }
+
+  .ad-bar--order .ad-bar__text strong::before {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--delivo-orange);
+    vertical-align: 1px;
+    animation: ad-bar-live 1.1s ease-in-out infinite alternate;
+    content: '';
+  }
+
+  .ad-bar--order .ad-bar__text > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Sivun loppu ja tilauspilleri eivät jää palkin alle. */
   .page:has(.ad-bar) {
     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
@@ -431,6 +459,12 @@
   }
 }
 
+@keyframes ad-bar-live {
+  to {
+    opacity: 0.35;
+  }
+}
+
 @keyframes ad-bar-in {
   from {
     transform: translateY(100%);
@@ -458,6 +492,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ad-bar,
+  .ad-bar--order .ad-bar__text strong::before,
   .ad-full,
   .ad-chat__row,
   .ad-profile,

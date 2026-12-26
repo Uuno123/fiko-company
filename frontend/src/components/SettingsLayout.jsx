@@ -17,8 +17,9 @@ const NAV = [
 // Mobiilissa navigaatio on tilisivu (variant="hub", pages/AccountHub.jsx):
 // alasivuilla ei ole pilleririviä, vaan yläpalkin nuoli vie takaisin tilisivulle.
 // Tilisivulta nuoli vie etusivulle. Työpöydällä sivupalkki kuten ennenkin.
+// ownHeading: sivulla on oma pääotsikko (tilausnäkymä), puhelimessa ei toista.
 // backTo: puhelimen takaisin-nuolen kohde (esim. tilausnäkymästä tilauslistaan).
-function SettingsLayout({ title, description, children, variant, backTo }) {
+function SettingsLayout({ title, description, children, variant, backTo, ownHeading = false }) {
   const { isAuthenticated, status, customer, signOut } = useAuth()
   const navigate = useNavigate()
   const isMobile = useIsMobile()
@@ -47,16 +48,15 @@ function SettingsLayout({ title, description, children, variant, backTo }) {
   return (
     <div className="page">
       {isMobile ? (
-        <div className="settings-topbar">
+        <div className="settings-topbar settings-topbar--hub">
           <Link
-            to={backTo ?? (isHub ? '/' : '/asetukset')}
+            to={backTo ?? (isHub ? '/ravintolat' : '/asetukset')}
             className="settings-topbar__back"
             aria-label={isHub ? 'Takaisin etusivulle' : 'Takaisin tilisivulle'}
           >
             <ArrowLeft size={22} strokeWidth={1.75} aria-hidden="true" />
           </Link>
-          <span className="settings-topbar__title">{title}</span>
-          <span aria-hidden="true" />
+          {/* Yläpalkissa vain nuoli: iso otsikko on sivun sisällössä (26.12.2026). */}
         </div>
       ) : (
         <MainHeader />
@@ -99,17 +99,11 @@ function SettingsLayout({ title, description, children, variant, backTo }) {
         )}
 
         <main className="settings-page">
-          {/* Mobiilissa otsikko on jo yläpalkissa, joten isoa otsikkoa ei toisteta -
-              alasivuilla näkyy vain kuvausteksti, tilisivulla ei kumpaakaan. */}
-          {title && !isMobile && (
+          {/* Tilisivulla otsikkona on tervehdys. */}
+          {title && !isHub && !(isMobile && ownHeading) && (
             <header className="settings-page__head">
               <h1>{title}</h1>
               {description && <p>{description}</p>}
-            </header>
-          )}
-          {isMobile && !isHub && description && (
-            <header className="settings-page__head">
-              <p>{description}</p>
             </header>
           )}
           {children}
