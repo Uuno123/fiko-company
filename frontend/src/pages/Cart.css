@@ -4485,13 +4485,13 @@ label.checkout-group__row:focus-within {
 
 /* --- Maksunappi: kortilla brändin punainen; Google/Apple Pay mustina --- */
 .page--cart .payment-submit--visa {
-  background: var(--delivo-orange) !important;
+  background: #111 !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .page--cart .payment-submit--visa:hover:not(:disabled) {
-  background: var(--delivo-orange-dark) !important;
+  background: #2a2a2a !important;
 }
 
 .page--cart .payment-submit--visa .payment-submit__sum {

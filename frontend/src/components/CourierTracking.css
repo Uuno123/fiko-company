@@ -1,0 +1,249 @@
+/* Seuranta kuljettaja edellä (CourierTracking.jsx, 27.12.2026). Sama kaari ja
+   pyöreä kuva kuin ravintolasivun yläosassa. */
+.courier-tracking {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: #fff;
+  color: #111;
+  font-family: var(--font-body);
+}
+
+.courier-tracking__map {
+  flex: 1 0 210px;
+  position: relative;
+}
+
+.courier-tracking__map .delivery-route-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Kartan lähdemerkintä kaaren yläpuolelle. */
+.courier-tracking__map .maplibregl-ctrl-bottom-right {
+  bottom: 26px;
+}
+
+.courier-tracking__close {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  z-index: 5;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 1px 6px rgba(20, 21, 15, 0.18);
+  cursor: pointer;
+  place-items: center;
+}
+
+.courier-tracking__body {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin-top: -26px;
+  padding: 0 24px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+  background: #fff;
+  text-align: center;
+}
+
+.courier-tracking__photo {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto -36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translateY(-48px);
+}
+
+button.courier-tracking__photo {
+  cursor: pointer;
+}
+
+.courier-tracking__photo .courier-avatar {
+  box-sizing: border-box;
+  width: 96px;
+  height: 96px;
+  border: 4px solid #fff;
+  background: #f2f2f0;
+  color: #111;
+  box-shadow: 0 2px 10px rgba(20, 21, 15, 0.15);
+}
+
+.courier-tracking h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.courier-tracking h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+.courier-tracking p {
+  margin: 0;
+  color: #6b6d68;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.courier-tracking .courier-tracking__meta {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 7px;
+}
+
+.courier-tracking__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.courier-tracking__meta strong {
+  color: #111;
+}
+
+.courier-tracking__meta .rating-star path {
+  fill: #111;
+}
+
+.courier-tracking dl {
+  display: flex;
+  margin: 18px 0 0;
+  padding: 14px 0;
+  border-top: 1px solid #ececea;
+  border-bottom: 1px solid #ececea;
+}
+
+.courier-tracking dl > div {
+  flex: 1;
+}
+
+.courier-tracking dl > div + div {
+  border-left: 1px solid #ececea;
+}
+
+.courier-tracking dt {
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+.courier-tracking dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.courier-tracking__steps {
+  display: flex;
+  gap: 5px;
+  margin-top: 18px;
+}
+
+.courier-tracking__steps i {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ececea;
+}
+
+.courier-tracking__steps .is-done {
+  background: var(--delivo-orange);
+}
+
+.courier-tracking__steps .is-now::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--delivo-orange);
+  transform-origin: left;
+  animation: courier-tracking-step 2.4s ease-in-out infinite;
+}
+
+@keyframes courier-tracking-step {
+  0% {
+    transform: scaleX(0);
+  }
+  70% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+.courier-tracking .courier-tracking__status {
+  margin: 12px 0 10px;
+  text-wrap: balance;
+}
+
+.courier-tracking__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid #ececea;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.courier-tracking__row span {
+  margin-left: auto;
+  color: #6b6d68;
+  font-weight: 500;
+}
+
+/* Työpöydän ikkuna on sisällön korkuinen, joten kartalla on oma korkeus. */
+@media (min-width: 640px) {
+  .courier-tracking__map {
+    flex-basis: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .courier-tracking__steps .is-now::after {
+    animation: none;
+    transform: scaleX(0.5);
+  }
+}

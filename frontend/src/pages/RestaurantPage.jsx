@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, X } from 'lucide-react'
+import RestaurantInfoSheet from '../components/RestaurantInfoSheet.jsx'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
@@ -129,6 +130,8 @@ function useCompactLayout() {
   return compact
 }
 
+const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1)
+
 function RestaurantPage() {
   const { id } = useParams()
   const cart = useCart()
@@ -153,6 +156,7 @@ function RestaurantPage() {
   const location = useLocation()
   const [isFavorite, setIsFavorite] = useState(false)
   const [menuSearchOpen, setMenuSearchOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
   const closeMenuSearch = useCallback(() => setMenuSearchOpen(false), [])
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const closeReviews = useCallback(() => setReviewsOpen(false), [])
@@ -330,7 +334,11 @@ function RestaurantPage() {
   // Yksi aika aikavälin sijaan, kuten korteissa (käyttäjä 14.12.2026).
   // Noudossa näytetään, milloin ruoka on valmis (sama kuin ravintolakorteissa).
   const pickupMinutes = restaurant?.pickup_estimate_minutes
-  const etaRange = pickup ? (pickupMinutes ? `${pickupMinutes} min` : null) : formatEta(pickupMinutes)
+  const modeTimes = {
+    delivery: formatEta(pickupMinutes),
+    pickup: pickupMinutes ? `${pickupMinutes} min` : null,
+  }
+  const etaRange = modeTimes[orderMode]
   const distance = restaurant ? formatDistance(restaurantDistanceKm(restaurant, deliveryAddress)) : null
 
   // Korostaa välilehden sen osion mukaan, jonka kohdalla ollaan: viimeinen osio,
@@ -482,14 +490,16 @@ function RestaurantPage() {
             compactLayout && restaurant ? (
               <div className="site-header__round-actions">
                 {favoriteButton}
-                <button
-                  type="button"
-                  className="site-header__round-btn"
-                  aria-label="Hae ruokalistasta"
-                  onClick={() => setMenuSearchOpen(true)}
-                >
-                  <Search size={18} strokeWidth={2} aria-hidden="true" />
-                </button>
+                {nameHidden && (
+                  <button
+                    type="button"
+                    className="site-header__round-btn"
+                    aria-label="Hae ruokalistasta"
+                    onClick={() => setMenuSearchOpen(true)}
+                  >
+                    <Search size={18} strokeWidth={2} aria-hidden="true" />
+                  </button>
+                )}
               </div>
             ) : undefined
           }
@@ -570,14 +580,14 @@ function RestaurantPage() {
                   </span>
                 </p>
                 )}
-                {(restaurant.address || distance) && (
+                {!compactLayout && (restaurant.address || distance) && (
                   <p className="restaurant-mhead__address">
                     {[restaurant.address && formatDisplayAddress(restaurant.address), distance]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
                 )}
-                {hoursStatus && (
+                {!compactLayout && hoursStatus && (
                   <p className={`restaurant-mhead__hours${hoursStatus.closed ? ' is-closed' : ''}`}>
                     <strong>{hoursStatus.closed ? 'Suljettu' : 'Avoinna'}</strong>
                     {hoursStatus.text && <span>· {hoursStatus.text}</span>}
@@ -586,56 +596,67 @@ function RestaurantPage() {
                 {/* "Katso muut ...-ravintolat" -linkki poistettu (käyttäjä 23.12.2026). */}
                 {/* Toimitusaika ja kuljetus yhtenä hillittynä rivinä (käyttäjän pyyntö
                     30.10.2026: ei Uber-laatikkoa eikä reittiviivaa). */}
-                {/* Puhelimella kolme tietoa vierekkäin (24.12.2026), työpöydällä rivinä. */}
                 {compactLayout ? (
                   <>
-                  <dl className="restaurant-stats">
-                    <div>
-                      <dt>{shownRating != null ? reviewCountLabel : 'Arviot'}</dt>
-                      <dd>
+                    {/* Bidropin oma yläosa (käyttäjä 27.12.2026): yksi tietorivi, kytkin
+                        jossa ajat, hinnan selite ja haku. Loput "Ravintolan tiedot" -ikkunassa. */}
+                    <p className="restaurant-top__line">
+                      <span>
                         {shownRating != null ? (
                           <>
-                            {formatStars(shownRating)}
-                            <ScoreSmiley rating={shownRating} size={14} />
+                            <strong>{formatStars(shownRating)}</strong>
+                            <ScoreSmiley rating={shownRating} size={14} />({reviewCountShort})
                           </>
                         ) : (
-                          'Uusi'
+                          'Uusi ravintola'
                         )}
-                      </dd>
+                      </span>
+                      {hoursStatus && (
+                        <span className={hoursStatus.closed ? 'is-closed' : undefined}>
+                          {hoursStatus.closed
+                            ? ['Suljettu', hoursStatus.text].filter(Boolean).join(', ')
+                            : upperFirst(hoursStatus.text || 'avoinna')}
+                        </span>
+                      )}
+                    </p>
+                    <p className="restaurant-top__about">
+                      {[restaurant.category, restaurant.address && formatDisplayAddress(restaurant.address), distance]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </p>
+                    <button type="button" className="restaurant-top__info" onClick={() => setInfoOpen(true)}>
+                      Ravintolan tiedot
+                      <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                    </button>
+                    <div className="restaurant-mode" role="radiogroup" aria-label="Tilaustapa">
+                      {ORDER_MODES.map((mode) => (
+                        <button
+                          key={mode.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={orderMode === mode.value}
+                          onClick={() => changeOrderMode(mode.value)}
+                        >
+                          {mode.label}
+                          {modeTimes[mode.value] && <span>{modeTimes[mode.value]}</span>}
+                        </button>
+                      ))}
                     </div>
-                    {etaRange && (
-                      <div>
-                        <dt>{pickup ? 'Noutoaika' : 'Toimitusaika'}</dt>
-                        <dd>{etaRange}</dd>
-                      </div>
-                    )}
-                    {/* Kuljettajien alkaen-hinta poistettu (käyttäjä 26.12.2026). */}
-                    {restaurant.free_delivery && !pickup && (
-                      <div>
-                        <dt>Toimitus</dt>
-                        <dd className="is-free">Ilmainen</dd>
-                      </div>
-                    )}
-                    {/* Palvelumaksu tilausta kohden (käyttäjä 26.12.2026). */}
-                    <div>
-                      <dt>Palvelumaksu</dt>
-                      <dd>{pickup ? '0 €' : formatPrice(serviceFeeFor(orderMode))}</dd>
-                    </div>
-                  </dl>
-                  {/* Tilaustapa (käyttäjä 26.12.2026): sama valinta kuin etusivulla ja kassassa. */}
-                  <div className="restaurant-mode" role="radiogroup" aria-label="Tilaustapa">
-                    {ORDER_MODES.map((mode) => (
-                      <button
-                        key={mode.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={orderMode === mode.value}
-                        onClick={() => changeOrderMode(mode.value)}
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                  </div>
+                    <p className="restaurant-top__note">
+                      {pickup ? (
+                        'Haet itse ravintolasta · ei palvelumaksua'
+                      ) : restaurant.free_delivery ? (
+                        <>
+                          <strong>Ilmainen toimitus</strong> · palvelumaksu {formatPrice(serviceFeeFor(orderMode))}
+                        </>
+                      ) : (
+                        `Sovit kuljetuksen hinnan itse · palvelumaksu ${formatPrice(serviceFeeFor(orderMode))}`
+                      )}
+                    </p>
+                    <button type="button" className="restaurant-top__search" onClick={() => setMenuSearchOpen(true)}>
+                      <Search size={18} strokeWidth={2} aria-hidden="true" />
+                      Hae ruokalistasta
+                    </button>
                   </>
                 ) : (
                 <p className="restaurant-mhead__delivery">
@@ -884,6 +905,10 @@ function RestaurantPage() {
           }
           onClose={closeReviews}
         />
+      )}
+
+      {infoOpen && restaurant && (
+        <RestaurantInfoSheet restaurant={restaurant} times={modeTimes} onClose={() => setInfoOpen(false)} />
       )}
 
       {menuSearchOpen && restaurant && (

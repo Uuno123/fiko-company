@@ -16,7 +16,7 @@ import { tuneMapStyle } from './mapStyle.js'
 // (Google sitoutui olemaan palauttamatta sitä 8.7.2035 asti).
 //
 // Rajapinta on sama kuin ennen, joten komponentit eivät muuttuneet:
-//   onClick(handler) -> poista, onMoveEnd(handler) -> poista,
+//   onClick(handler) -> poista, onMoveStart(handler) -> poista, onMoveEnd(handler) -> poista,
 //   setView(point, zoom), panTo(point), panBy(x, y),
 //   fitBounds(points, padding, maxZoom), addPin(point, kind, title) -> { remove, move },
 //   addDashedLine(points) -> { remove }, destroy()
@@ -122,6 +122,10 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
       const listener = (e) => handler({ lat: e.lngLat.lat, lng: e.lngLat.lng })
       map.on('click', listener)
       return () => map.off('click', listener)
+    },
+    onMoveStart(handler) {
+      map.on('movestart', handler)
+      return () => map.off('movestart', handler)
     },
     onMoveEnd(handler) {
       const listener = () => {

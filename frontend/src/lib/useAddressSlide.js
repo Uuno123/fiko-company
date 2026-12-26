@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 // alle, kun vieritetään ylös (käyttäjä 25.12.2026). Tila on luokkana
 // html-elementissä eikä Reactissa, jottei koko sivu piirry uudelleen
 // kesken liukuman. Pieni liike ei vaihda tilaa.
-// Etusivulla ja tyhjässä korissa; tyylit Home.css ja Cart.css (home-address-away).
+// Tyhjässä korissa (etusivulla ei enää, käyttäjä 27.12.2026); tyylit Cart.css (home-address-away).
 export function useAddressSlide(rowRef, enabled = true) {
   useEffect(() => {
     if (!enabled) return undefined

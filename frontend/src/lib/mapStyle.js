@@ -1,7 +1,7 @@
 // delivon karttatyyli: OpenFreeMapin Positron uudelleen väritettynä.
 // Sellaisenaan Positron on harmaa ja haalea (käyttäjästä ruma), joten pohja
 // vaihdetaan neutraalin vaaleaksi ilman kellertävää sävyä, vesi siniseksi,
-// puistot ja metsät vihreiksi ja tiet valkoisiksi ohuin reunaviivoin - samaa
+// puistot ja metsät vaalean harmaiksi (ei vihreää, 27.12.2026) ja tiet valkoisiksi ohuin reunaviivoin - samaa
 // linjaa kuin Woltin ja Uber Eatsin kartoissa. Värit vaihdetaan tyylin
 // JSONiin ennen kuin kartta piirtää mitään (mapView.js: setStyle +
 // transformStyle), joten harmaa versio ei välähdä ruudulla.
@@ -14,8 +14,8 @@ const COLORS = {
   residential: '#eef0f3',
   building: '#e8eaee',
   buildingOutline: '#dde0e5',
-  park: '#cde8bf',
-  wood: '#d7eccc',
+  park: '#e6e9e6',
+  wood: '#e9ece9',
   water: '#a9d4f3',
   road: '#ffffff',
   roadCasing: '#d7dbe1',

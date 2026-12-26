@@ -10,6 +10,7 @@ import OrderTrackingModal from './OrderTrackingModal.jsx'
 import BottomSheet from './BottomSheet.jsx'
 import { IN_PROGRESS_FILTER } from '../lib/activeOrders.js'
 import { setOrderBar, useOrderBar } from '../lib/orderBar.js'
+import { useBottomBarSlide } from '../lib/useBottomBarSlide.js'
 import { restaurantThumb } from '../lib/brandLogos.js'
 import './AdBar.css'
 import './OrderPicker.css'
@@ -203,6 +204,7 @@ function ActiveOrderBubble() {
 
 function OrderBar({ onOpen }) {
   const bar = useOrderBar()
+  useBottomBarSlide(Boolean(bar))
   if (!bar) return null
   return (
     <button type="button" className="ad-bar ad-bar--order" aria-haspopup="dialog" onClick={onOpen}>

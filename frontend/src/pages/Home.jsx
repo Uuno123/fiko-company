@@ -18,7 +18,6 @@ import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
-import { useAddressSlide } from '../lib/useAddressSlide.js'
 import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
@@ -428,11 +427,9 @@ function Home() {
     return () => window.removeEventListener('resize', updateBrandsScroll)
   }, [])
   // Puhelimella kiinnittyvä hakukenttä saa varjon vasta, kun se on ylälaidassa.
-  const searchStickyRef = useRef(null)
   // Puhelimella logorivi pysyy ylhäällä, osoiterivi ja kategoriakuvakkeet
   // vierivät pois ja logorivin alle kiinnittyy pilleririvi (käyttäjä 25.12.2026).
   const catsWrapRef = useRef(null)
-  useAddressSlide(searchStickyRef)
   const navigate = useNavigate()
   const adTrackRef = useRef(null)
   // Ohjelmallinen scrollTo laukaisee itse scroll-tapahtumia koko animaation ajan
@@ -952,7 +949,7 @@ function Home() {
 
           {/* Vieritettäessä ylälaitaan jäävät vain osoite ja hakupalkki (käyttäjän
               pyyntö 4.11.2026): logo ja napit vierivät pois, tämä lohko kiinnittyy. */}
-          <div className="home-sticky-top" ref={searchStickyRef}>
+          <div className="home-sticky-top">
           {/* Mobiilin yläosa: osoite headerin osana yhtenä rivinä logon alla
               (käyttäjän valinta 3.11.2026). Napautus avaa saman osoiteikkunan
               kuin työpöydän headerissa. */}

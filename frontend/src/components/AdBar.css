@@ -575,3 +575,23 @@
     padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Palkki pois tieltä vieritettäessä (useBottomBarSlide.js). translate eikä
+   transform, koska pyyhkäisy ja työpöydän keskitys käyttävät transformia. */
+.ad-bar {
+  transition:
+    transform 0.2s ease,
+    translate 0.25s ease,
+    visibility 0.25s;
+}
+
+html.bottom-bar-away .ad-bar {
+  translate: 0 calc(100% + 24px);
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-bar {
+    transition: none;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, MessageCircle, ReceiptText } from 'lucide-react'
+import CourierTracking, { hasActiveCourier } from './CourierTracking.jsx'
 import DeliveryBidChat from './DeliveryBidChat.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import { restaurantThumb } from '../lib/brandLogos.js'
@@ -41,7 +42,19 @@ const TRACKED_STEPS = ORDER_STATUS_FLOW.slice(0, 4)
 //
 // Sama näkymä sekä heti tilauksen jälkeen (variant="page", Cart.jsx) että
 // aktiivisen tilauksen kuplasta avattuna (modaali alla).
-export function OrderTrackingView({ order, onClose, variant = 'modal', children }) {
+export function OrderTrackingView(props) {
+  // Kun kuljetuksesta on sovittu, seuranta näytetään kuljettaja edellä (27.12.2026).
+  if (hasActiveCourier(props.order)) {
+    return (
+      <CourierTracking order={props.order} onClose={props.onClose}>
+        {props.children}
+      </CourierTracking>
+    )
+  }
+  return <OrderStatusView {...props} />
+}
+
+function OrderStatusView({ order, onClose, variant = 'modal', children }) {
   const [detailsOpen, setDetailsOpen] = useState(false)
   // Kuljettajaa etsittäessä paneelin voi painaa kasaan vetokahvasta
   // (napautus tai veto alas), jolloin kartta kasvaa (käyttäjän pyyntö 12.11.2026).
@@ -334,7 +347,8 @@ function OrderTrackingModal({ order, onClose }) {
 
   useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === 'Escape') requestClose()
+      // Avoin tietoikkuna sulkeutuu ensin, seuranta vasta seuraavalla painalluksella.
+      if (e.key === 'Escape' && !document.querySelector('.bottom-sheet')) requestClose()
     }
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'

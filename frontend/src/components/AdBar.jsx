@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, X } from 'lucide-react'
 import { CONSENT_CHANGED_EVENT, getCookieConsent } from '../lib/cookieConsent.js'
 import { useOrderBar } from '../lib/orderBar.js'
+import { useBottomBarSlide } from '../lib/useBottomBarSlide.js'
 import AdChat from './AdChat.jsx'
 import './AdBar.css'
 
@@ -22,6 +23,7 @@ function AdBar() {
   const [open, setOpen] = useState(false)
   // Evästevalinta ensin: molemmat ovat näytön alareunassa.
   const [consented, setConsented] = useState(() => Boolean(getCookieConsent()))
+  useBottomBarSlide(!orderBar && visible && consented && !open)
   const closeRef = useRef(null)
   const [dragY, setDragY] = useState(0)
   const [dragging, setDragging] = useState(false)

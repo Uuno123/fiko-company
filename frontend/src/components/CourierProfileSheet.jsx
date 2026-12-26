@@ -57,7 +57,8 @@ export default function CourierProfileSheet({ bid, distance, disabled, onAccept,
       onClose={onClose}
       labelledBy="courier-profile-title"
       footer={
-        <div className="courier-profile__footer">
+        // Hyväksynnän jälkeen (seuranta) profiili on vain katseltavaksi.
+        onAccept && <div className="courier-profile__footer">
           <span>
             Kuljetus
             <strong>{formatPrice(bid.price_cents)}</strong>

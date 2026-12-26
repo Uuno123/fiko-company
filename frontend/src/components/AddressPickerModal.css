@@ -358,3 +358,258 @@
     height: auto;
   }
 }
+
+/* ── Puhelin (27.12.2026): kartta reunasta reunaan, haku ja napit sen päällä,
+   osoite otsikkona kaaren alla. Sama ilme kuin kassassa (PhoneCheckout.css). ── */
+.address-modal-backdrop:has(.address-modal--phone) {
+  align-items: flex-end;
+  padding: 0;
+}
+
+html body .address-modal--phone {
+  max-width: none;
+  height: 92dvh;
+  max-height: 92dvh;
+  padding: 0 24px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  color: #111;
+  font-family: var(--font-body);
+  animation: address-modal-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes address-modal-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Otsikko vain ruudunlukijalle: osoite itse on otsikko. */
+.address-modal--phone .address-modal__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.address-modal--phone .address-modal__map {
+  order: -1;
+  height: auto;
+  min-height: 200px;
+  margin: 0 -24px;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Valkoinen kaari kartan alareunassa. */
+.address-modal--phone .address-modal__map::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  z-index: 3;
+  height: 27px;
+  border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+  background: #fff;
+  pointer-events: none;
+}
+
+.address-modal--phone .address-modal__map .maplibregl-ctrl-group {
+  display: none;
+}
+
+.address-modal--phone .address-modal__map .maplibregl-ctrl-bottom-right {
+  right: auto;
+  bottom: 28px;
+  left: 14px;
+}
+
+html body .address-modal--phone .address-modal__search {
+  position: absolute;
+  top: 20px;
+  right: 80px;
+  left: 24px;
+}
+
+.address-modal--phone .address-modal__search > svg {
+  position: absolute;
+  top: 15px;
+  left: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html body .address-modal--phone .address-modal__search input {
+  height: 48px;
+  padding: 0 44px 0 46px;
+  border: 0;
+  border-radius: 999px;
+  outline: 0;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 2px 12px rgba(20, 21, 15, 0.14);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.address-modal--phone .address-modal__search input::placeholder {
+  color: #6b6d68;
+  opacity: 1;
+}
+
+.address-modal--phone .address-modal__results {
+  top: 58px;
+  right: -56px;
+  max-height: 46dvh;
+  padding: 6px 20px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 28px rgba(20, 21, 15, 0.18);
+}
+
+.address-modal--phone .address-modal__results button {
+  min-height: 64px;
+  padding: 12px 0;
+  border-radius: 0;
+  font-size: 16px;
+}
+
+.address-modal--phone .address-modal__results button:hover {
+  background: none;
+}
+
+.address-modal--phone .address-modal__results li + li {
+  border-top: 1px solid #ececea;
+}
+
+.address-modal--phone .address-modal__results svg {
+  display: none;
+}
+
+.address-modal--phone .address-modal__results strong {
+  font-size: 16px;
+}
+
+.address-modal--phone .address-modal__results button > span > span {
+  color: #6b6d68;
+  font-size: 14px;
+}
+
+html body .address-modal--phone :is(.address-modal__close, .address-modal__here) {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 2px 12px rgba(20, 21, 15, 0.14);
+  cursor: pointer;
+  place-items: center;
+}
+
+html body .address-modal--phone .address-modal__close {
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+}
+
+html body .address-modal--phone .address-modal__here {
+  position: absolute;
+  right: 24px;
+  bottom: 40px;
+  z-index: 4;
+}
+
+.address-modal--phone .address-modal__here .address-modal__spinner {
+  position: static;
+  margin: 0;
+}
+
+/* Merkki nousee ilmaan, kun karttaa siirretään, ja laskeutuu kohdalleen. */
+.address-modal--phone .address-modal__pin {
+  width: 46px;
+  height: 46px;
+  transition: transform 0.18s ease;
+}
+
+.address-modal--phone .is-moving .address-modal__pin {
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.address-modal--phone .address-modal__address {
+  display: grid;
+  flex: none;
+  gap: 8px;
+  align-content: start;
+  min-height: 118px;
+  margin: 12px 0 24px;
+  color: #6b6d68;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.address-modal--phone .address-modal__address svg {
+  display: none;
+}
+
+.address-modal--phone .address-modal__address strong {
+  color: #111;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.address-modal--phone .address-modal__address strong::after {
+  content: '';
+  display: inline-block;
+  width: 0.22em;
+  height: 0.22em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--delivo-orange);
+}
+
+.address-modal--phone .address-modal__address small {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.address-modal--phone .address-modal__error {
+  font-size: 14px;
+  text-align: center;
+}
+
+html body .address-modal--phone .address-modal__confirm {
+  height: 56px;
+  background: #111;
+  font-size: 16px;
+}
+
+html body .address-modal--phone .address-modal__confirm:disabled {
+  background: #f2f2f0;
+  color: #6b6d68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .address-modal--phone,
+  .address-modal--phone .address-modal__pin {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Kartan tekijätiedot eivät mene sijaintinapin alle. */
+.address-modal--phone .address-modal__map .maplibregl-ctrl-attrib {
+  max-width: calc(100vw - 120px);
+}

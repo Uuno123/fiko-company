@@ -258,11 +258,6 @@ html body :is(.auth-fullscreen, .auth-elegant) .auth-success {
 }
 
 /* Sähköposti tekstinä ilman harmaata laatikkoa. */
-html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head {
-  margin: 0 0 12px;
-}
-
-html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__email,
 html body :is(.auth-fullscreen, .auth-elegant) .auth-form .auth-step-email {
   display: flex;
   align-items: center;
@@ -277,11 +272,6 @@ html body :is(.auth-fullscreen, .auth-elegant) .auth-form .auth-step-email {
   font-weight: 600;
 }
 
-html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__avatar {
-  display: none;
-}
-
-html body :is(.auth-fullscreen, .auth-elegant) .auth-pw-head__change,
 html body :is(.auth-fullscreen, .auth-elegant) .auth-step-email .auth-link-button {
   min-height: 40px;
   padding: 0 16px;

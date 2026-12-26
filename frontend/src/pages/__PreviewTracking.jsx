@@ -50,15 +50,21 @@ function PreviewTracking() {
   return <OrderTrackingModal order={previewOrder()} onClose={() => {}} />
 }
 
-// ?vaihe=tulossa: kuljettaja matkalla ravintolaan, ?vaihe=noudettu: kuljettaja on
+// ?vaihe=odottaa: kuljettaja sovittu, ravintola ei vielä hyväksynyt. ?vaihe=hyvaksytty:
+// molemmat hyväksyneet. ?vaihe=tulossa: ruoka valmis, kuljettaja matkalla ravintolaan, ?vaihe=noudettu: kuljettaja on
 // noutanut tilauksen (ravintola katoaa kartalta). Kuljettajan sijainti tulee
 // courier_locations-taulusta, joten se näkyy vain oikealla kuljettajalla.
 function previewOrder() {
   const step = new URLSearchParams(window.location.search).get('vaihe')
-  if (step !== 'tulossa' && step !== 'noudettu') return MOCK_ORDER
+  const status = { odottaa: 'pending', hyvaksytty: 'confirmed', tulossa: 'ready', noudettu: 'ready' }[step]
+  if (!status) return MOCK_ORDER
   return {
     ...MOCK_ORDER,
-    status: 'ready',
+    status,
+    delivery_price_cents: 350,
+    delivery_fee_cents: 350,
+    service_fee_cents: 99,
+    total_cents: 8979,
     courier_id: 'mock-courier-1',
     courier_status: step === 'noudettu' ? 'picked_up' : 'assigned',
     courier_arrive_by: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
