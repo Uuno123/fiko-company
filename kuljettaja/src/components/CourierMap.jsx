@@ -1,0 +1,63 @@
+import { useEffect, useImperativeHandle, useRef } from 'react'
+import { Linking, StyleSheet, Text, View } from 'react-native'
+import { WebView } from 'react-native-webview'
+import { CENTER_SCRIPT, MAP_HTML, hasMapToken, syncScript } from '../lib/mapHtml'
+import { colors, fonts } from '../theme'
+
+// baseUrl antaa kartalle oikean alkuperän: ilman sitä Androidin verkkonäkymä
+// estää Mapboxin taustasäikeet ja tallennuksen.
+const MAP_SOURCE = { html: MAP_HTML, baseUrl: 'https://bidrop.local/' }
+
+// Kartta puhelimessa. Selaimen versio on CourierMap.web.jsx.
+// ref.center() siirtää kartan omaan sijaintiin. onLeft({ id, meters }): ajomatkaa
+// jäljellä seuraavaan pysähdykseen.
+export default function CourierMap({ ref, position, online, restaurants, route = null, bottom = 0, onLeft }) {
+  const web = useRef(null)
+  const script = syncScript({ position, online, restaurants, route, bottom })
+
+  useImperativeHandle(ref, () => ({ center: () => web.current?.injectJavaScript(CENTER_SCRIPT) }), [])
+  useEffect(() => {
+    web.current?.injectJavaScript(script)
+  }, [script])
+
+  if (!hasMapToken) return <Text style={styles.missing}>Kartta tulee tähän, kun Mapbox-avain on lisätty.</Text>
+
+  return (
+    <View style={styles.fill}>
+      <WebView
+        ref={web}
+        source={MAP_SOURCE}
+        originWhitelist={['*']}
+        style={styles.fill}
+        scrollEnabled={false}
+        bounces={false}
+        overScrollMode="never"
+        setSupportMultipleWindows={false}
+        onMessage={({ nativeEvent }) => onLeft(JSON.parse(nativeEvent.data))}
+        // Tila on voinut muuttua ennen kuin kartta ehti latautua.
+        onLoadEnd={() => web.current?.injectJavaScript(script)}
+        // Tekijätietojen linkit selaimeen, ettei kartta vaihdu verkkosivuksi.
+        onShouldStartLoadWithRequest={({ url }) => {
+          if (!url.startsWith('http') || url.startsWith(MAP_SOURCE.baseUrl)) return true
+          Linking.openURL(url).catch(() => {})
+          return false
+        }}
+      />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, backgroundColor: '#f2f3f5' },
+  missing: {
+    flex: 1,
+    paddingTop: 170,
+    paddingHorizontal: 48,
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    color: colors.gray,
+    backgroundColor: '#f2f3f5',
+  },
+})

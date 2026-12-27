@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Bidrop kuljettaja",
+    "slug": "delivo-kuljettaja",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "bidrop-kuljettaja",
+    "backgroundColor": "#ffffff",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "fi.delivo.kuljettaja"
+    },
+    "android": {
+      "package": "fi.delivo.kuljettaja",
+      "userInterfaceStyle": "light",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-system-ui",
+      "expo-font",
+      "expo-asset",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#ffffff",
+          "image": "./assets/splash-dot.png",
+          "imageWidth": 26,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bidrop näyttää sijaintisi kartalla ja tarjoaa sinulle lähimpiä keikkoja."
+        }
+      ]
+    ]
+  }
+}
