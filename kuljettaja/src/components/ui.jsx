@@ -63,10 +63,10 @@ export function RoundButton({ Icon, label, onPress, onMap = false, small = false
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      hitSlop={small ? 8 : 0}
+      hitSlop={small ? 4 : 0}
       style={({ pressed }) => [styles.round, small && styles.small, onMap && styles.onMap, style, pressed && styles.pressed]}
     >
-      <Icon size={small ? 17 : 21} strokeWidth={2} color={colors.black} />
+      <Icon size={21} strokeWidth={2} color={colors.black} />
     </Pressable>
   )
 }
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   pill: { height: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 22, backgroundColor: colors.fill },
   pillText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.black },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, backgroundColor: colors.fill },
-  small: { width: 34, height: 34, borderRadius: 17 },
+  small: { width: 42, height: 42, borderRadius: 21 },
   onMap: { backgroundColor: colors.white, ...floating },
   pressed: { opacity: 0.75 },
   message: { flex: 1, justifyContent: 'center', gap: 12, paddingHorizontal: 32, backgroundColor: colors.white },

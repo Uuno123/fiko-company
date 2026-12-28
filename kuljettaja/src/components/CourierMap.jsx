@@ -11,9 +11,9 @@ const MAP_SOURCE = { html: MAP_HTML, baseUrl: 'https://bidrop.local/' }
 // Kartta puhelimessa. Selaimen versio on CourierMap.web.jsx.
 // ref.center() siirtää kartan omaan sijaintiin. onLeft({ id, meters }): ajomatkaa
 // jäljellä seuraavaan pysähdykseen.
-export default function CourierMap({ ref, position, online, restaurants, route = null, bottom = 0, onLeft }) {
+export default function CourierMap({ ref, position, online, dim = false, restaurants, route = null, bottom = 0, onLeft }) {
   const web = useRef(null)
-  const script = syncScript({ position, online, restaurants, route, bottom })
+  const script = syncScript({ position, online, dim, restaurants, route, bottom })
 
   useImperativeHandle(ref, () => ({ center: () => web.current?.injectJavaScript(CENTER_SCRIPT) }), [])
   useEffect(() => {

@@ -63,6 +63,10 @@ export function useGig({ online, position: phonePosition, restaurants, vehicle }
     setRounds((n) => n + 1)
   }
 
+  // Ajo loppui (ajastettu lopetus): sovittu keikka ja lähetetty tarjous jatkuvat,
+  // mutta tarjous, johon kuljettaja ei ole vastannut, poistuu.
+  if (!online && state?.gigs.every((item) => item.status === 'new')) setState(null)
+
   const searching = online && !state && Boolean(position)
   useEffect(() => {
     if (!searching) return undefined
@@ -107,7 +111,7 @@ export function useGig({ online, position: phonePosition, restaurants, vehicle }
   }, [next])
 
   // Kesken matkan tulee uusi keikka, jos kuljettajalla on vain yksi.
-  const alone = MAX_GIGS > 1 && trip.length === 1 && !offers.length && trip[0].status === 'toRestaurant' && !state.extraSent ? trip[0] : null
+  const alone = online && MAX_GIGS > 1 && trip.length === 1 && !offers.length && trip[0].status === 'toRestaurant' && !state.extraSent ? trip[0] : null
   useEffect(() => {
     if (!alone) return undefined
     const timer = setTimeout(() => {

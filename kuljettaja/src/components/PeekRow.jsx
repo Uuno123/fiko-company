@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
   main: { flex: 1, gap: 2 },
   side: { alignItems: 'flex-end', gap: 2 },
   title: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.5, color: colors.black },
-  text: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: colors.gray },
+  text: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
   dot: { color: colors.red },
 })

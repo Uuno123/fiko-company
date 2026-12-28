@@ -44,7 +44,7 @@ export default function OnlineSlider({ online, onChange }) {
       onLayout={(event) => setMax(event.nativeEvent.layout.width - KNOB - INSET * 2)}
       accessible
       accessibilityRole="switch"
-      accessibilityLabel="Online"
+      accessibilityLabel="Ajossa"
       accessibilityState={{ checked: online }}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => onChange(!online)}

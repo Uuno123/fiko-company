@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { clock } from '../lib/now'
-import { colors, fonts } from '../theme'
+import { colors, fonts, texts } from '../theme'
 
 const DOT = 24
 
@@ -22,10 +22,10 @@ export default function Timeline({ stops, now }) {
               </View>
             </View>
             <View style={styles.texts}>
-              <Text style={styles.strong} numberOfLines={1}>
+              <Text style={texts.row} numberOfLines={1}>
                 {pickup ? restaurant.name : dropoff.area}
               </Text>
-              <Text style={styles.small} numberOfLines={1}>
+              <Text style={texts.small} numberOfLines={1}>
                 {pickup ? `Nouto${stop.waitMin ? `, odotusta ${stop.waitMin} min` : ''}` : `Toimitus, ${restaurant.name}`}
               </Text>
             </View>
@@ -46,7 +46,5 @@ const styles = StyleSheet.create({
   below: { top: '50%', bottom: 0 },
   dot: { width: DOT, height: DOT, alignItems: 'center', justifyContent: 'center', borderRadius: DOT / 2, backgroundColor: colors.black },
   number: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 16, color: colors.white },
-  texts: { flex: 1, gap: 1, marginLeft: 16 },
-  strong: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
-  small: { fontFamily: fonts.regular, fontSize: 14, color: colors.gray },
+  texts: { flex: 1, marginLeft: 16 },
 })
