@@ -7,7 +7,7 @@ import { openRoute } from '../lib/navigation'
 import { clock } from '../lib/now'
 import { callPhone, formatPhone } from '../lib/phone'
 import { useSession } from '../lib/session'
-import { colors, fonts } from '../theme'
+import { colors, fonts, rowsBox, texts } from '../theme'
 import ExtraCard from './ExtraCard'
 import Items from './Items'
 import Panel from './Panel'
@@ -54,14 +54,13 @@ function ToRestaurant({ stop, leg, now, card, extra, added, arrive, onRoute }) {
       peek={<PeekRow title="Hae ruoka" text={restaurant.name} {...legPeek(leg)} />}
     >
       <LegHead title="Hae ruoka" leg={leg} onRoute={onRoute} />
-      <View style={styles.box}>
+      <View style={styles.rows}>
         <Row
           title={restaurant.name}
           text={[restaurant.address, readyAt > now ? `ruoka valmis ${clock(readyAt)}` : 'ruoka on valmis'].filter(Boolean).join(', ')}
           value={formatEuro(bidCents)}
           note="sovittu"
           lines={2}
-          last
         />
       </View>
       <Button title="Olen ravintolassa" onPress={arrive} />
@@ -80,7 +79,7 @@ function AtRestaurant({ stop, now, card, pickUp }) {
   return (
     <Panel appear swipe card={card} peek={<PeekRow title="Nouda tilaus" text={restaurant.name} {...ready} />}>
       <PanelHead title="Nouda tilaus" strong={ready.value} text={[ready.note, `tilaus ${orderNumber}`].filter(Boolean).join(', ')} />
-      <ScrollView style={[styles.box, styles.items]} contentContainerStyle={styles.itemsContent} accessibilityLabel={`Tuotteet, ${restaurant.name}`}>
+      <ScrollView style={[styles.rows, styles.items]} contentContainerStyle={styles.itemsContent} accessibilityLabel={`Tuotteet, ${restaurant.name}`}>
         <Items items={items} />
       </ScrollView>
       <TextInput
@@ -107,7 +106,7 @@ function ToCustomer({ stop, leg, deliver, onRoute }) {
   return (
     <Panel appear swipe peek={<PeekRow title="Vie asiakkaalle" text={dropoff.address} {...legPeek(leg)} />}>
       <LegHead title="Vie asiakkaalle" leg={leg} onRoute={onRoute} />
-      <View style={styles.box}>
+      <View style={styles.rows}>
         <Row
           title={dropoff.address}
           text={dropoff.notes}
@@ -115,7 +114,7 @@ function ToCustomer({ stop, leg, deliver, onRoute }) {
           note="sovittu"
           lines={2}
         />
-        <Row title={dropoff.customer} text={formatPhone(dropoff.phone)} last>
+        <Row title={dropoff.customer} text={formatPhone(dropoff.phone)}>
           <Pill title="Soita" label={`Soita: ${dropoff.customer}`} onPress={() => callPhone(dropoff.phone)} />
         </Row>
       </View>
@@ -153,8 +152,8 @@ export default function DrivePanel(props) {
 }
 
 const styles = StyleSheet.create({
-  box: { marginBottom: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line },
-  items: { flexGrow: 0, maxHeight: 150 },
+  rows: { ...rowsBox, marginBottom: 18 },
+  items: { flexGrow: 0, maxHeight: 150, borderBottomWidth: 1 },
   itemsContent: { paddingVertical: 10 },
   code: {
     height: 56,
@@ -169,5 +168,5 @@ const styles = StyleSheet.create({
   typed: { fontFamily: fonts.bold, fontSize: 24, letterSpacing: 8 },
   hint: { marginTop: 8, marginBottom: 14, fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
   error: { color: colors.error },
-  sum: { marginBottom: 18, fontFamily: fonts.bold, fontSize: 36, lineHeight: 48, letterSpacing: -1.4, color: colors.black },
+  sum: { ...texts.sum, marginBottom: 18 },
 })

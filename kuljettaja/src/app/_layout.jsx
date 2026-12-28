@@ -47,10 +47,15 @@ function Screens({ ready }) {
             <Stack.Screen name="keikat" />
             <Stack.Screen name="keikka/[id]" />
             <Stack.Screen name="ansiot" />
+            <Stack.Screen name="ansiot/[alku]" />
+            <Stack.Screen name="ansiot/[alku]/toimitukset" />
             <Stack.Screen name="arvostelut" />
+            <Stack.Screen name="arvostelut/[arvostelu]" />
             <Stack.Screen name="profiili" />
             <Stack.Screen name="profiili/[osa]" />
             <Stack.Screen name="julkinen" />
+            <Stack.Screen name="tuki" />
+            <Stack.Screen name="tuki/[aihe]" />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signed-out'}>
             <Stack.Screen name="kirjaudu" />

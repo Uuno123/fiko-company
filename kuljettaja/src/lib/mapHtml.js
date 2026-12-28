@@ -38,6 +38,9 @@ export const MAP_HTML = `<!doctype html>
   /* Logo ja tekijätiedot ovat Mapboxin ehto: ne jäävät kaaren yläpuolelle. */
   .mapboxgl-ctrl-bottom-left { left: 14px; bottom: calc(32px + var(--covered, 0px)); transition: bottom .38s ease-in-out; }
   .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl { margin: 0 0 6px; }
+  /* Himmennys talojen päälle, merkkien alle. */
+  .shade { position: absolute; inset: 0; background: #14150f; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+  .dim .shade { opacity: .3; }
   .shop { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #111; }
   .me { width: 24px; height: 24px; }
   .me i { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; background: #111; }
@@ -75,6 +78,10 @@ export const MAP_HTML = `<!doctype html>
     element.innerHTML = inner || '';
     return element;
   };
+  map.getCanvas().after(dot('shade'));
+  // Kun kuljettaja ei ole ajossa, kartta on harmaa ja himmeä (käyttäjä 28.12.2026).
+  let dim = false;
+  const setTheme = () => styleReady && map.setConfigProperty('basemap', 'theme', dim ? 'monochrome' : 'default');
   // Keikan reitti: { stops: [{ lat, lng, label }], profile, driving, demo, id }. label on
   // merkin numero tai kuva (pickup, dropoff). Ilman profilea vain merkit.
   // Tarjouksessa ajo ravintolaan on katkoviiva, ajon aikana taas myöhemmät osuudet.
@@ -95,7 +102,7 @@ export const MAP_HTML = `<!doctype html>
       paint: { 'line-color': '#111111', 'line-width': 5, ...paint },
     }));
   }
-  map.on('style.load', () => { styleReady = true; drawLegs(); });
+  map.on('style.load', () => { styleReady = true; setTheme(); drawLegs(); });
   function fitRoute(duration) {
     const bounds = new mapboxgl.LngLatBounds();
     [xy(position), ...route.stops.map(xy), ...legs.flat()].forEach((point) => bounds.extend(point));
@@ -328,6 +335,8 @@ export const MAP_HTML = `<!doctype html>
     },
     sync(state) {
       document.body.classList.toggle('online', state.online);
+      document.body.classList.toggle('dim', state.dim);
+      if (dim !== state.dim) { dim = state.dim; setTheme(); }
       const key = JSON.stringify(state.restaurants);
       if (key !== shopKey) {
         shopKey = key;

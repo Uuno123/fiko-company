@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 // status: 'loading' | 'signed-out' | 'not-courier' | 'error' | 'ready'.
 // Kuljettajalla on sama tili kuin verkkosivulla ja lisäksi rivi couriers-taulussa.
 const SessionContext = createContext(null)
+const CHECK_MS = 5000
 
 export function SessionProvider({ children }) {
   const [userId, setUserId] = useState(undefined) // undefined = tallennettua istuntoa luetaan
@@ -12,7 +13,25 @@ export function SessionProvider({ children }) {
   const [attempt, setAttempt] = useState(0)
   // Vain sovelluksen sisällä, kunnes keikkojen vastaanotto on tehty: palvelin
   // ei saa jakaa tilauksia kuljettajalle, joka ei voi vielä vastata niihin.
-  const [online, setOnline] = useState(false)
+  const [online, setOnlineState] = useState(false)
+  // Ajastettu lopetus (käyttäjä 28.12.2026): tähän aikaan ajo loppuu itsestään.
+  // Poistuu myös, kun kuljettaja lopettaa itse.
+  const [offlineAt, setOfflineAt] = useState(null)
+  const setOnline = (next) => {
+    setOnlineState(next)
+    if (!next) setOfflineAt(null)
+  }
+
+  // Tarkistus pienin välein: pitkä ajastin ei kulje, kun puhelin on lukittu.
+  useEffect(() => {
+    if (!offlineAt) return undefined
+    const timer = setInterval(() => {
+      if (Date.now() < offlineAt) return
+      setOnlineState(false)
+      setOfflineAt(null)
+    }, CHECK_MS)
+    return () => clearInterval(timer)
+  }, [offlineAt])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null))
@@ -43,6 +62,8 @@ export function SessionProvider({ children }) {
     courier: status === 'ready' ? loaded.courier : null,
     online,
     setOnline,
+    offlineAt,
+    setOfflineAt,
     retry: () => {
       setLoaded(null)
       setAttempt((n) => n + 1)

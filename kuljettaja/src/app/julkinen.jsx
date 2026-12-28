@@ -1,12 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
 import Page from '../components/Page'
 import Photo from '../components/Photo'
-import Rating from '../components/Rating'
-import Review from '../components/Review'
+import PlainRow from '../components/PlainRow'
+import RatingHead from '../components/RatingHead'
+import { shortDate } from '../lib/dates'
 import { publicName, useDeliveries, vehicleName } from '../lib/profile'
 import { ratingOf, useReviews } from '../lib/reviews'
 import { useSession } from '../lib/session'
-import { colors, fonts } from '../theme'
+import { colors, fonts, texts } from '../theme'
 
 // Asiakas näkee uusimmat kirjoitetut arvostelut (bid_courier_profile, 0063).
 const REVIEWS = 10
@@ -20,7 +21,7 @@ export default function PublicProfile() {
   const written = reviews?.filter(({ comment }) => comment !== '').slice(0, REVIEWS)
   const facts = [vehicleName(courier), !ratingOf(courier) && 'uusi kuljettaja', deliveries > 0 && (deliveries === 1 ? '1 toimitus' : `${deliveries} toimitusta`)]
   return (
-    <Page title="Julkinen profiili" right={<Rating courier={courier} />}>
+    <Page title="Julkinen profiili">
       <View>
         <View style={styles.top}>
           <Photo courier={courier} />
@@ -31,13 +32,14 @@ export default function PublicProfile() {
             <Text style={styles.text}>{facts.filter(Boolean).join(', ')}</Text>
           </View>
         </View>
+        <RatingHead courier={courier} />
         {written?.length > 0 && (
           <>
             <Text style={styles.heading} accessibilityRole="header">
               Asiakkaiden arvostelut
             </Text>
             {written.map(({ id, stars, comment, at }) => (
-              <Review key={id} stars={stars} comment={comment} at={at} />
+              <PlainRow key={id} title={`${stars} ★`} text={comment} lines={0} value={shortDate(at)} />
             ))}
           </>
         )}
@@ -49,10 +51,10 @@ export default function PublicProfile() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, paddingBottom: 20 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8, paddingBottom: 12 },
   main: { flex: 1 },
-  name: { fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.3, color: colors.black },
+  name: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: colors.black },
   text: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
-  heading: { paddingTop: 6, paddingBottom: 14, fontFamily: fonts.semibold, fontSize: 17, lineHeight: 24, letterSpacing: -0.3, color: colors.black },
-  none: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.gray },
+  heading: { ...texts.heading, marginTop: 28 },
+  none: { marginTop: 28, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
 })

@@ -24,6 +24,8 @@ const COMMIT = 0.3
 const FLICK = 0.2
 // Jos sormi pysähtyy tätä pidemmäksi aikaa ennen nostoa, se ei ole pyyhkäisy.
 const STILL_MS = 120
+// Pienenä avautuva paneeli nousee ruudun alta, kun sen mitat ovat selvillä.
+const OFF_SCREEN = 600
 
 // Paljonko edellisestä paneelista oli piilossa: seuraava nousee sen verran.
 let lastHidden = 0
@@ -40,6 +42,9 @@ function settle(shift, fold, hidden, collapsed) {
 // collapsed: paneeli laskeutuu alas niin, että vain peek-rivi näkyy.
 // swipe: kuljettaja voi itse vetää paneelin matalaksi ja takaisin.
 // card: kortti paneelin yläpuolella kartan päällä.
+// more: rivit, jotka menevät ruudun alareunan alle, kun paneeli on pienenä.
+// Muu sisältö jää silloin näkyviin, joten peek-riviä ei tarvita.
+// small, onSmall: missä koossa paneeli avautuu, ja tieto kuljettajan valinnasta.
 // lowerFor: paneeli laskeutuu itse, kun tähän tulee uusi arvo.
 export default function Panel(props) {
   // react-native-web hukkaa vedon, kun sormi siirtyy napilta toiselle, ellei
@@ -51,39 +56,42 @@ export default function Panel(props) {
   )
 }
 
-function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = false, peek = null, card = null, lowerFor = null, children }) {
+function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = false, peek = null, card = null, more = null, small = false, onSmall, lowerFor = null, children }) {
   const { above, onCover } = useContext(PanelContext)
   const insets = useSafeAreaInsets()
   const inset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0)
   const [height, setHeight] = useState(0)
-  const [shift] = useState(() => new Animated.Value(appear ? Math.max(60, lastHidden) : 0))
-  const [fold] = useState(() => new Animated.Value(lowered || lowerFor ? 1 : 0))
-  const [folded, setFolded] = useState(Boolean(lowerFor))
+  const [shift] = useState(() => new Animated.Value(small ? OFF_SCREEN : appear ? Math.max(60, lastHidden) : 0))
+  const [fold] = useState(() => new Animated.Value(lowered || small || lowerFor ? 1 : 0))
+  const [folded, setFolded] = useState(Boolean(small || lowerFor))
   const [seen, setSeen] = useState(lowerFor)
   if (lowerFor !== seen) {
     setSeen(lowerFor)
     if (lowerFor) setFolded(true)
   }
   const [cardHeight, setCardHeight] = useState(0)
+  const [moreHeight, setMoreHeight] = useState(0)
+  const measured = height > 0 && (!more || moreHeight > 0)
   const cardSpace = card ? cardHeight : 0
   const collapsed = lowered || folded
-  const range = Math.max(0, height - (TOP + PEEK + BOTTOM + Math.max(inset, SYSTEM_BAR)))
+  const range = more ? moreHeight : Math.max(0, height - (TOP + PEEK + BOTTOM + Math.max(inset, SYSTEM_BAR)))
   const hidden = collapsed ? range : 0
   const drag = useRef({ x: 0, y: 0, lastY: 0, lastAt: 0, speed: 0 })
 
   useEffect(() => {
-    if (!height) return
+    if (!measured) return
     lastHidden = hidden
     settle(shift, fold, hidden, collapsed)
-  }, [height, hidden, collapsed, shift, fold])
+  }, [measured, height, hidden, collapsed, shift, fold])
 
   useEffect(() => {
-    if (height) onCover(height - hidden + cardSpace)
-  }, [height, hidden, cardSpace, onCover])
+    if (measured) onCover(height - hidden + cardSpace)
+  }, [measured, height, hidden, cardSpace, onCover])
 
   const toggle = (next) => {
     if (next) Keyboard.dismiss()
     setFolded(next)
+    onSmall?.(next)
   }
   const dragging = {
     onStartShouldSetResponderCapture: ({ nativeEvent }) => {
@@ -135,8 +143,14 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
       <View pointerEvents="box-none" style={styles.lower}>
         <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)} style={[styles.panel, { paddingBottom: inset + BOTTOM }]}>
           <Arch />
-          <Animated.View aria-hidden={collapsed} pointerEvents={collapsed ? 'none' : 'auto'} style={{ opacity: fade(0, 0.6, [1, 0]) }}>
-            {children}
+          {more && children}
+          <Animated.View
+            aria-hidden={collapsed}
+            pointerEvents={collapsed ? 'none' : 'auto'}
+            onLayout={more ? (event) => setMoreHeight(event.nativeEvent.layout.height) : undefined}
+            style={{ opacity: fade(0, 0.6, [1, 0]) }}
+          >
+            {more ?? children}
           </Animated.View>
           {peek && (
             <Animated.View aria-hidden={!collapsed} pointerEvents={collapsed ? 'auto' : 'none'} style={[styles.peek, { opacity: fade(0.5, 1, [0, 1]) }]}>

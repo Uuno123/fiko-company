@@ -10,6 +10,8 @@ const LIMIT = 100
 // Esimerkit vain kehitysversiossa ja vain, kunnes oikeita arvosteluja on.
 export const isExample = (courier) => EXAMPLE_EARNINGS && !courier.rating_count
 
+export const starsText = (count) => (count === 1 ? '1 tähti' : `${count} tähteä`)
+
 // Asiakkaiden keskiarvo ("4,9") ja määrä (0062), null jos arvosteluja ei ole.
 export function ratingOf(courier) {
   const { rating_sum: sum, rating_count: count } = isExample(courier) ? EXAMPLE_RATING : courier

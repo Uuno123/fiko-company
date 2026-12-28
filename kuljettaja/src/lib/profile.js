@@ -69,15 +69,16 @@ function toDocuments(rows, courier) {
   })
 }
 
-// Pakollisten dokumenttien tila Profiilin ilmoitukseen: { title, text }, null kunnes haettu.
+// Pakollisten dokumenttien tila Profiilin ilmoitukseen: { state, title, text }, null kunnes haettu.
 export function documentsStatus({ documents }) {
   if (!documents) return null
   const open = documents.filter(({ required, status }) => required && status !== 'approved')
-  if (!open.length) return { title: 'Kaikki on kunnossa', text: 'Dokumentit on hyväksytty, voit ottaa keikkoja.' }
+  if (!open.length) return { state: 'approved', title: 'Kaikki on kunnossa', text: 'Dokumentit on hyväksytty, voit ottaa keikkoja.' }
   const missing = open.filter(({ status }) => status !== 'pending')
-  if (!missing.length) return { title: 'Dokumentteja tarkistetaan', text: 'Voit ottaa keikkoja, kun ne on hyväksytty.' }
+  if (!missing.length) return { state: 'pending', title: 'Dokumentteja tarkistetaan', text: 'Voit ottaa keikkoja, kun ne on hyväksytty.' }
   const [first] = missing
   return {
+    state: 'missing',
     title: missing.length > 1 ? `${missing.length} dokumenttia puuttuu` : `${first.title} ${first.status === 'rejected' ? 'hylättiin' : 'puuttuu'}`,
     text: 'Tarvitsemme kuvan, ennen kuin voit ottaa keikkoja.',
   }

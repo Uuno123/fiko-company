@@ -1,18 +1,23 @@
 import { useMemo, useRef, useState } from 'react'
-import { KeyboardAvoidingView, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { KeyboardAvoidingView, Linking, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
-import { ChevronRight, LocateFixed, Menu, UserRound } from 'lucide-react-native'
+import { LocateFixed, Menu, UserRound } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import CourierMap from '../components/CourierMap'
 import GigPanel from '../components/GigPanel'
+import IconRow from '../components/IconRow'
+import OfflineSheet from '../components/OfflineSheet'
 import OnlineSlider from '../components/OnlineSlider'
 import Panel, { PanelContext } from '../components/Panel'
 import SideMenu from '../components/SideMenu'
 import { Button, RoundButton, Title } from '../components/ui'
+import { daysBetween } from '../lib/dates'
+import { sumCents, useEarnings } from '../lib/earnings'
 import { useGig } from '../lib/gig'
-import { formatEuro, useDemand, useRestaurants, useToday } from '../lib/home'
+import { formatEuro, useDemand, useRestaurants } from '../lib/home'
 import { useLocation } from '../lib/location'
 import { isBike } from '../lib/navigation'
+import { clock } from '../lib/now'
 import { useSession } from '../lib/session'
 import { colors, fonts, GUTTER } from '../theme'
 
@@ -36,17 +41,22 @@ function routeFor({ stage, offers, gig, stops, demo }, vehicle) {
   return null
 }
 
-// Pääsivu (käyttäjän valinta 27.12.2026): kartta, kaaren alla päivän tiedot ja
-// alimpana liukusäädin. Ei kytkintä kartan päällä eikä alapalkkia: muut sivut
-// ovat vasemman yläkulman valikossa ja profiili oikeassa yläkulmassa.
+// Pääsivu (käyttäjän valinta 27.12.2026): kartta, kaari ja liukusäädin. Järjestys
+// Woltin etusivulta (käyttäjän kuva 28.12.2026): otsikko ja alueen tilanne,
+// liukusäädin ja sen alla tiiviit rivit ikoneilla. Kartta on himmeä, kun ei olla
+// ajossa. Rivit saa pois tieltä vetämällä paneelin pieneksi, ja se pysyy siinä
+// koossa, johon kuljettaja sen jätti. Ei kytkintä kartan päällä eikä
+// alapalkkia: muut sivut ovat valikossa ja profiilin napissa.
 export default function Home() {
   const router = useRouter()
   const map = useRef(null)
   const insets = useSafeAreaInsets()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { courier, online, setOnline } = useSession()
+  const [choosingEnd, setChoosingEnd] = useState(false)
+  const [small, setSmall] = useState(false)
+  const { courier, online, setOnline, offlineAt, setOfflineAt } = useSession()
   const location = useLocation()
-  const today = useToday(courier.id)
+  const { gigs } = useEarnings(courier.id)
   const demand = useDemand(location.position)
   const restaurants = useRestaurants()
 
@@ -69,7 +79,7 @@ export default function Home() {
   return (
     <View style={styles.screen}>
       <View style={StyleSheet.absoluteFill}>
-        <CourierMap ref={map} position={offer.position} online={active} restaurants={restaurants} route={route} bottom={covered} onLeft={setLeft} />
+        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onLeft={setLeft} />
         <RoundButton onMap Icon={Menu} label="Valikko" style={[styles.menu, { top: insets.top + 12 }]} onPress={() => setMenuOpen(true)} />
         <RoundButton
           onMap
@@ -85,32 +95,28 @@ export default function Home() {
           {offer.stage ? (
             <GigPanel {...offer} left={left} />
           ) : (
-            <Panel>
-              <Title center>{noLocation ? 'Sijainti puuttuu' : active ? 'Etsitään keikkoja' : 'Olet offline'}</Title>
+            <Panel
+              swipe
+              small={small}
+              onSmall={setSmall}
+              more={
+                <>
+                  <IconRow icon="wallet" title="Tänään" value={gigs ? formatEuro(todayCents(gigs)) : '–'} onPress={() => router.push('/keikat')} />
+                  <IconRow icon="clock" title="Ajastettu lopetus" value={offlineAt && clock(offlineAt)} onPress={() => setChoosingEnd(true)} />
+                  <IconRow icon="chat" title="Asiakastuki" onPress={() => router.push('/tuki')} />
+                </>
+              }
+            >
+              <Title>{noLocation ? 'Sijainti puuttuu' : active ? 'Etsitään keikkoja' : 'Et ole ajossa'}</Title>
               <Text style={styles.text}>
                 {noLocation
                   ? 'Keikat haetaan sijaintisi läheltä.'
                   : active
-                    ? 'Ilmoitamme heti, kun lähellä on tilaus.'
-                    : 'Mene online, niin saat keikkoja läheltäsi.'}
+                    ? offlineAt
+                      ? `Olet ajossa klo ${clock(offlineAt)} asti.`
+                      : 'Ilmoitamme heti, kun lähellä on tilaus.'
+                    : (demand ?? 'Aloita, niin saat keikkoja läheltäsi.')}
               </Text>
-
-              <Pressable
-                style={({ pressed }) => [styles.row, styles.divider, pressed && styles.pressed]}
-                onPress={() => router.push('/ansiot')}
-                accessibilityRole="button"
-              >
-                <Text style={styles.rowLabel}>Tänään</Text>
-                <Text style={styles.rowValue}>{today ? formatEuro(today.cents) : '–'}</Text>
-                <ChevronRight size={18} strokeWidth={2} color={colors.icon} />
-              </Pressable>
-              <View style={styles.row}>
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>Alueella nyt</Text>
-                  {demand && <Text style={styles.rowDetail}>{demand.detail}</Text>}
-                </View>
-                <Text style={styles.rowValue}>{demand?.label ?? '–'}</Text>
-              </View>
               <View style={styles.action}>
                 {location.status === 'denied' ? (
                   <Button title="Avaa puhelimen asetukset" onPress={() => Linking.openSettings().catch(() => {})} />
@@ -126,23 +132,27 @@ export default function Home() {
       </KeyboardAvoidingView>
 
       {menuOpen && <SideMenu onClose={() => setMenuOpen(false)} />}
+      {choosingEnd && (
+        <OfflineSheet
+          selected={offlineAt}
+          onSelect={(time) => {
+            setOfflineAt(time)
+            setChoosingEnd(false)
+          }}
+          onClose={() => setChoosingEnd(false)}
+        />
+      )}
     </View>
   )
 }
+
+const todayCents = (gigs) => sumCents(gigs.filter((gig) => daysBetween(gig.deliveredAt, new Date()) === 0))
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   bottom: { flex: 1, justifyContent: 'flex-end' },
   menu: { position: 'absolute', left: GUTTER },
   profile: { position: 'absolute', right: GUTTER },
-  text: { marginTop: 8, marginBottom: 18, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, textAlign: 'center', color: colors.gray },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 68 },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  rowLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 16, color: colors.black },
-  rowText: { flex: 1, gap: 2 },
-  rowTitle: { fontFamily: fonts.medium, fontSize: 16, color: colors.black },
-  rowDetail: { fontFamily: fonts.regular, fontSize: 14, color: colors.gray },
-  rowValue: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
-  action: { marginTop: 14 },
-  pressed: { opacity: 0.6 },
+  text: { marginTop: 4, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
+  action: { marginTop: 18, marginBottom: 10 },
 })

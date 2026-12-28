@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { coordinate, hasCoords, routeKm } from '../../../frontend/src/lib/deliveryTime'
-import { addDays, daysBetween, startOfDay } from './dates'
+import { addDays, daysBetween, startOfDay, startOfMonth } from './dates'
 import { EXAMPLE_EARNINGS, exampleEarnings } from './exampleEarnings'
+import { publicName } from './profile'
 import { supabase } from './supabase'
 
 // Maksut: kahden viikon jakso maanantaista sunnuntaihin, ja raha tulee tilille
@@ -30,10 +31,17 @@ function periods() {
 }
 
 const FIELDS =
-  'id, order_number, courier_assigned_at, delivered_at, picked_up_at, delivery_address, delivery_lat, delivery_lng, courier_fee_cents, courier_paid_at, restaurants(name, address, lat, lng)'
+  'id, order_number, courier_assigned_at, delivered_at, picked_up_at, delivery_address, delivery_lat, delivery_lng, courier_fee_cents, courier_paid_at, restaurants(name, address, lat, lng), order_items(name, quantity), delivery_name, courier_reviews(id, stars, comment, created_at)'
 
 // Katu ja talon numero riittävät: ei asuntoa enää toimituksen jälkeen.
 const streetOf = (address) => address?.match(/^[^\d,]*\d*/)?.[0].trim() ?? ''
+
+// Asiakkaan arvostelu tästä tilauksesta (0062, yksi per tilaus), null jos sitä ei ole.
+function toReview(row) {
+  const review = [row.courier_reviews ?? []].flat()[0]
+  if (!review) return null
+  return { id: review.id, name: publicName({ name: row.delivery_name?.trim() || 'Asiakas' }), stars: review.stars, comment: review.comment?.trim() ?? '', at: new Date(review.created_at) }
+}
 
 function toGig(row) {
   const from = { lat: coordinate(row.restaurants?.lat), lng: coordinate(row.restaurants?.lng) }
@@ -53,52 +61,100 @@ function toGig(row) {
     km: hasCoords(from) && hasCoords(to) ? routeKm(from, to) : null,
     // Koko sovittu kuljetushinta on kuljettajan (courier_fee_cents, 0058).
     cents: row.courier_fee_cents ?? 0,
+    items: row.order_items ?? [],
+    review: toReview(row),
     // Milloin se maksettiin tilille (0064).
     paidAt: row.courier_paid_at ? new Date(row.courier_paid_at) : null,
   }
 }
 
-// Viimeksi haetut keikat: seuraava sivu aukeaa heti eikä tyhjänä.
-let latest = { courierId: null, gigs: null }
+// Supabase antaa enintään näin monta riviä kerralla.
+const PAGE = 1000
 
-// Toimitetut keikat, uusin ensin: { gigs: null | [], failed, reload }.
-// Haetaan uudelleen aina, kun sivu avataan.
-export function useEarnings(courierId) {
-  const [state, setState] = useState(() => ({ gigs: EXAMPLE_EARNINGS ? exampleGigs() : latest.courierId === courierId ? latest.gigs : null, failed: false }))
+async function fetchGigs(courierId, from) {
+  const gigs = []
+  for (;;) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select(FIELDS)
+      .eq('courier_id', courierId)
+      .eq('courier_status', 'delivered')
+      .gte('delivered_at', new Date(from).toISOString())
+      .order('delivered_at', { ascending: false })
+      .order('id')
+      .range(gigs.length, gigs.length + PAGE - 1)
+    if (error) return null
+    gigs.push(...data.map(toGig))
+    if (data.length < PAGE) return gigs
+  }
+}
+
+// Haetut keikat: seuraava sivu aukeaa heti eikä tyhjänä. from: tästä alkaen
+// kaikki keikat on haettu (aika millisekunteina).
+let latest = { courierId: null, gigs: null, from: Infinity }
+const cached = (courierId) => (latest.courierId === courierId ? latest : { courierId, gigs: null, from: Infinity })
+
+// Toimitetut keikat, uusin ensin: { gigs: null | [], from, failed, reload }.
+// Haetaan uudelleen aina, kun sivu avataan. since: hae vähintään tästä päivästä
+// alkaen (koko vuosi), muuten viimeisimmät maksujaksot. Vanhemmat haetaan vain kerran.
+export function useEarnings(courierId, since) {
+  const [state, setState] = useState(() => {
+    if (EXAMPLE_EARNINGS) return { gigs: exampleGigs(), from: 0, failed: false }
+    const { gigs, from } = cached(courierId)
+    return { gigs, from, failed: false }
+  })
   const [attempt, setAttempt] = useState(0)
+  const wanted = since ? +since : Infinity
   useFocusEffect(
     useCallback(() => {
       if (EXAMPLE_EARNINGS) return undefined
       let cancelled = false
-      supabase
-        .from('orders')
-        .select(FIELDS)
-        .eq('courier_id', courierId)
-        .eq('courier_status', 'delivered')
-        .gte('delivered_at', periods().at(-1).start.toISOString())
-        .order('delivered_at', { ascending: false })
-        .then(({ data, error }) => {
-          if (cancelled) return
-          // Vanhat tiedot jäävät näkyviin, jos päivitys epäonnistuu.
-          if (error) {
-            setState((current) => ({ ...current, failed: true }))
-            return
-          }
-          latest = { courierId, gigs: data.map(toGig) }
-          setState({ gigs: latest.gigs, failed: false })
-        })
+      // Kuun alusta, jotta vanhinkin kuukausi on listassa kokonainen.
+      const recent = +startOfMonth(periods().at(-1).start)
+      const from = wanted < cached(courierId).from ? Math.min(wanted, recent) : recent
+      fetchGigs(courierId, from).then((gigs) => {
+        // Vanhat tiedot jäävät näkyviin, jos päivitys epäonnistuu.
+        if (gigs) {
+          const old = cached(courierId)
+          latest = { courierId, gigs: [...gigs, ...(old.gigs ?? []).filter((gig) => gig.deliveredAt < from)], from: Math.min(from, old.from) }
+        }
+        if (!cancelled) setState((current) => (gigs ? { gigs: latest.gigs, from: latest.from, failed: false } : { ...current, failed: true }))
+      })
       return () => {
         cancelled = true
       }
       // attempt: "Yritä uudelleen" hakee uudestaan.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [courierId, attempt]),
+    }, [courierId, wanted, attempt]),
   )
   const reload = () => {
     setState((current) => ({ ...current, failed: false }))
     setAttempt((n) => n + 1)
   }
   return { ...state, reload }
+}
+
+// Vuosi, jona kuljettaja ajoi ensimmäisen keikkansa, null kunnes se on haettu.
+export function useFirstYear(courierId) {
+  const [year, setYear] = useState(() => (EXAMPLE_EARNINGS ? exampleGigs().at(-1).deliveredAt.getFullYear() : null))
+  useFocusEffect(
+    useCallback(() => {
+      if (EXAMPLE_EARNINGS) return undefined
+      let cancelled = false
+      supabase
+        .from('orders')
+        .select('delivered_at')
+        .eq('courier_id', courierId)
+        .eq('courier_status', 'delivered')
+        .order('delivered_at')
+        .limit(1)
+        .then(({ data }) => !cancelled && data?.length && setYear(new Date(data[0].delivered_at).getFullYear()))
+      return () => {
+        cancelled = true
+      }
+    }, [courierId]),
+  )
+  return year
 }
 
 // Maksut uusin ensin: [{ start, end, payDay, gigs, cents, status }].
@@ -123,6 +179,9 @@ export function paymentsFrom(gigs) {
     .filter((payment, index) => !index || payment.gigs.length)
 }
 
+// Raha, jota ei ole vielä maksettu tilille.
+export const unpaidCents = (payments) => sumCents(payments.filter((payment) => payment.status !== 'paid'))
+
 // Tulossa olevat maksut, seuraava ensin. Maanantaista perjantaihin niitä voi olla
 // kaksi: päättynyt jakso ja juuri alkanut. Tyhjä jakso vain, jos muita ei ole.
 export function comingPayments(payments) {
@@ -141,4 +200,18 @@ export function daysOf(gigs) {
     days.at(-1).cents += gig.cents
   }
   return days
+}
+
+// Päivät kuukausittain, uusin ensin: [{ month, days, count, cents }].
+export function monthsOf(days) {
+  const months = []
+  for (const day of days) {
+    const month = startOfMonth(day.day)
+    if (+(months.at(-1)?.month ?? 0) !== +month) months.push({ month, days: [], count: 0, cents: 0 })
+    const last = months.at(-1)
+    last.days.push(day)
+    last.count += day.gigs.length
+    last.cents += day.cents
+  }
+  return months
 }

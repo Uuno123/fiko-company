@@ -1,54 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { useFocusEffect } from 'expo-router'
-import { startOfDay } from './dates'
-import { exampleGigs, sumCents } from './earnings'
-import { EXAMPLE_EARNINGS } from './exampleEarnings'
+import { useEffect, useRef, useState } from 'react'
+import { EXAMPLE_DEMAND, EXAMPLE_EARNINGS } from './exampleEarnings'
 import { supabase } from './supabase'
 
+// "4,50 €", "5 733,49 €"
 export function formatEuro(cents) {
-  return `${(cents / 100).toFixed(2).replace('.', ',')} €`
+  return `${(cents / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+,)/g, '\u00a0')} €`
 }
 
-// Tänään toimitettujen keikkojen määrä ja palkkiot. null = ei vielä tiedossa.
-export function useToday(courierId) {
-  const [today, setToday] = useState(() => {
-    if (!EXAMPLE_EARNINGS) return null
-    const gigs = exampleGigs().filter((gig) => gig.deliveredAt >= startOfDay(new Date()))
-    return { gigs: gigs.length, cents: sumCents(gigs) }
-  })
-  useFocusEffect(
-    useCallback(() => {
-      if (EXAMPLE_EARNINGS) return undefined
-      let cancelled = false
-      const midnight = new Date()
-      midnight.setHours(0, 0, 0, 0)
-      supabase
-        .from('orders')
-        .select('courier_fee_cents')
-        .eq('courier_id', courierId)
-        .eq('courier_status', 'delivered')
-        .gte('delivered_at', midnight.toISOString())
-        .then(({ data }) => {
-          if (cancelled || !data) return
-          setToday({ gigs: data.length, cents: data.reduce((sum, order) => sum + (order.courier_fee_cents ?? 0), 0) })
-        })
-      return () => {
-        cancelled = true
-      }
-    }, [courierId]),
-  )
-  return today
-}
-
-const DEMAND_LABELS = { quiet: 'Hiljaista', normal: 'Tavallista', busy: 'Vilkasta', very_busy: 'Todella vilkasta' }
+const DEMAND_LABELS = { quiet: 'rauhallista', normal: 'tavallista', busy: 'vilkasta', very_busy: 'todella vilkasta' }
 const DEMAND_REFRESH_MS = 60_000
 
 const countText = (count, one, many) => `${count} ${count === 1 ? one : many}`
 
-// Alueen kiire (migraatio 0047): tilaukset 30 minuutin ajalta ja kuljettajat
-// samalla alueella. { label, detail } tai null.
+// Nollia ei näytetä (28.12.2026): "0 tilausta" on syy sulkea sovellus. Kun
+// tilauksia on kertynyt, tähän voi hakea alueen yleensä vilkkaat ajat.
+function demandDetail({ orders_30min: orders, waiting }) {
+  if (waiting > 0) return `${countText(waiting, 'tilaus', 'tilausta')} odottaa kuljettajaa`
+  return orders ? `${countText(orders, 'uusi tilaus', 'uutta tilausta')} lähellä` : null
+}
+
+const toDemand = (data) => ['Alueella ' + DEMAND_LABELS[data.level], demandDetail(data)].filter(Boolean).join(', ')
+
+// Alueen kiire (migraatio 0047): tilaukset 30 minuutin ajalta. "Alueella vilkasta, 4 uutta tilausta lähellä" tai null.
 export function useDemand(position) {
-  const [demand, setDemand] = useState(null)
+  const [demand, setDemand] = useState(() => (EXAMPLE_EARNINGS ? toDemand(EXAMPLE_DEMAND) : null))
   const latest = useRef(position)
   useEffect(() => {
     latest.current = position
@@ -56,16 +31,13 @@ export function useDemand(position) {
 
   const located = Boolean(position)
   useEffect(() => {
-    if (!located) return undefined
+    if (!located || EXAMPLE_EARNINGS) return undefined
     let cancelled = false
     async function load() {
       const { lat, lng } = latest.current
       const { data } = await supabase.rpc('courier_area_demand', { p_lat: lat, p_lng: lng })
       if (cancelled || !DEMAND_LABELS[data?.level]) return
-      setDemand({
-        label: DEMAND_LABELS[data.level],
-        detail: `${countText(data.orders_30min, 'tilaus', 'tilausta')} ja ${countText(data.couriers_online, 'kuljettaja', 'kuljettajaa')} lähellä`,
-      })
+      setDemand(toDemand(data))
     }
     load()
     const timer = setInterval(load, DEMAND_REFRESH_MS)

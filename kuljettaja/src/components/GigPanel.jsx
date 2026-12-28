@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { BackHandler, Keyboard, Platform, StyleSheet, Text, View } from 'react-native'
 import { ArrowRight } from 'lucide-react-native'
 import { formatEuro } from '../lib/home'
-import { colors, fonts } from '../theme'
+import { colors, fonts, rowsBox, texts } from '../theme'
 import DrivePanel from './DrivePanel'
 import { ItemsRow } from './Items'
 import Panel from './Panel'
@@ -54,7 +54,6 @@ function GigList({ offers, select, finish }) {
             value={rowValue(gig)}
             note={rowNote(gig)}
             strongNote={gig.status === 'counter'}
-            last={index === offers.length - 1}
             onPress={() => select(gig)}
           />
         ))}
@@ -164,9 +163,9 @@ export default function GigPanel(props) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  place: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.6, color: colors.black },
+  place: texts.place,
   to: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   trip: { marginTop: 4, marginBottom: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
-  list: { borderTopWidth: 1, borderColor: colors.line },
-  box: { marginBottom: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line },
+  list: rowsBox,
+  box: { ...rowsBox, marginBottom: 18, borderBottomWidth: 1 },
 })

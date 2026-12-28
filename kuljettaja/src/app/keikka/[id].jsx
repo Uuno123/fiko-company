@@ -1,26 +1,28 @@
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useLocalSearchParams } from 'expo-router'
-import { ArrowRight } from 'lucide-react-native'
+import { Check } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Arch, { ARCH } from '../../components/Arch'
 import Back, { BACK_BAR } from '../../components/Back'
 import CourierMap from '../../components/CourierMap'
+import Detail, { DETAIL_INSET } from '../../components/Detail'
 import GigsPage from '../../components/GigsPage'
 import { formatDistance } from '../../components/Row'
-import SolidIcon from '../../components/SolidIcon'
+import SumHead from '../../components/SumHead'
 import { BodyText } from '../../components/ui'
-import { longDate, shortDate } from '../../lib/dates'
+import { dayName, duration, longDate, onDate } from '../../lib/dates'
 import { paymentsFrom, useEarnings } from '../../lib/earnings'
-import { formatEuro } from '../../lib/home'
+import { starsText } from '../../lib/reviews'
 import { isBike } from '../../lib/navigation'
 import { clock } from '../../lib/now'
 import { useSession } from '../../lib/session'
-import { colors, fonts, GUTTER } from '../../theme'
+import { colors, fonts, GUTTER, texts } from '../../theme'
 
 const ignore = () => {}
 
-// Yksi tehty keikka tarkasti (käyttäjä 27.12.2026): ajettu reitti kartalla,
-// kaari ja sen alla keikan vaiheet ja maksu.
+// Yksi tehty keikka lähes kuten Woltin tilaussivu (käyttäjä 28.12.2026): ajettu
+// reitti kartalla, hinta, tilauksen tiedot ikoneilla, tuotteet ja keikan kulku.
+// Kaikki näkyy suoraan, mitään ei tarvitse avata. Ei tukinappia: keikka on jo valmis.
 export default function GigDetails() {
   const { id } = useLocalSearchParams()
   const { courier } = useSession()
@@ -31,20 +33,26 @@ export default function GigDetails() {
 }
 
 function payoutOf(gig, payment) {
-  if (gig.paidAt) return ['Maksettu tilille', shortDate(gig.paidAt)]
-  return payment?.status === 'coming' ? ['Tulossa tilille', shortDate(payment.payDay)] : ['Odottaa maksua', '']
+  if (gig.paidAt) return `Maksettu tilille ${onDate(gig.paidAt)}`
+  return payment?.status === 'coming' ? `Maksetaan tilille ${onDate(payment.payDay)}` : 'Odottaa maksua'
 }
 
 function Details({ gig, payment, vehicle }) {
   const insets = useSafeAreaInsets()
   const { height } = useWindowDimensions()
   const { from, to } = gig.points ?? {}
-  const minutes = gig.pickedUpAt && Math.max(1, Math.round((gig.deliveredAt - gig.pickedUpAt) / 60_000))
-  const [payText, payDay] = payoutOf(gig, payment)
+  // Pyöristetty: muuten kaaren viereen jää ohut rako.
+  const mapHeight = Math.round(height * 0.36)
+  const { agreedAt, pickedUpAt, deliveredAt, items, review } = gig
+  const steps = [
+    [agreedAt, 'Keikka sovittu'],
+    [pickedUpAt, `Nouto, ${gig.restaurant}`],
+    [deliveredAt, gig.street ? `Toimitus, ${gig.street}` : 'Toimitus'],
+  ].filter(([at]) => at)
   return (
     <View style={styles.screen}>
       {from && (
-        <View style={{ height: height * 0.42 }}>
+        <View style={{ height: mapHeight }}>
           {/* Matka alkaa ravintolasta, joten oma sijainti jää noutomerkin alle. */}
           <CourierMap
             position={from}
@@ -57,29 +65,43 @@ function Details({ gig, payment, vehicle }) {
       )}
       <View style={styles.panel}>
         {from && <Arch />}
-        <ScrollView contentContainerStyle={{ paddingTop: from ? 0 : insets.top + BACK_BAR, paddingBottom: insets.bottom + 24 }}>
-          <View style={styles.block}>
-            <Text style={styles.place} accessibilityRole="header">
-              {gig.restaurant}
-            </Text>
-            <View style={styles.to}>
-              <ArrowRight size={19} strokeWidth={2} color={colors.black} />
-              <Text style={[styles.place, styles.fill]}>{gig.street}</Text>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: from ? 0 : insets.top + BACK_BAR, paddingBottom: insets.bottom + 24 }]}>
+          <SumHead label={longDate(deliveredAt)} cents={gig.cents} note={payoutOf(gig, payment)} />
+
+          <Heading>Tilauksen tiedot</Heading>
+          <Detail icon="food" label="Nouto" text={gig.restaurant} value={gig.number && `#${gig.number}`} />
+          {gig.street !== '' && <Detail icon="place" label="Toimitus" text={gig.street} value={formatDistance(gig.km)} />}
+          {items.map((item, index) => (
+            <View key={`${index} ${item.name}`} style={[styles.item, index > 0 && styles.itemLine]}>
+              <Text style={styles.quantity}>{item.quantity} x</Text>
+              <Text style={styles.itemName}>{item.name}</Text>
             </View>
-            <Text style={styles.small}>
-              {longDate(gig.deliveredAt)}
-              {gig.number !== '' && `, tilaus ${gig.number}`}
-            </Text>
+          ))}
+
+          <Heading value={agreedAt && duration(agreedAt, deliveredAt)}>Keikan kulku</Heading>
+          <View style={styles.steps}>
+            {steps.map(([at, text], index) => (
+              <View key={text} style={styles.step}>
+                <Text style={styles.time}>{clock(at)}</Text>
+                <View style={styles.rail}>
+                  {index > 0 && <View style={styles.railLine} />}
+                  <View style={styles.dot}>
+                    <Check size={11} strokeWidth={3.5} color={colors.white} />
+                  </View>
+                </View>
+                <Text style={[styles.stepText, index === steps.length - 1 && styles.last]} numberOfLines={1}>
+                  {text}
+                </Text>
+              </View>
+            ))}
           </View>
 
-          <View style={styles.block}>
-            {gig.agreedAt && <Line icon="agreed" title="Keikka sovittu" value={clock(gig.agreedAt)} />}
-            {gig.pickedUpAt && <Line icon="food" title="Ruoka haettu" text={gig.restaurantStreet} value={clock(gig.pickedUpAt)} />}
-            <Line icon="home" title="Toimitettu perille" text={gig.street} value={clock(gig.deliveredAt)} />
-            {gig.km != null && <Line icon="place" title="Matka asiakkaalle" text={minutes && `${minutes} min`} value={formatDistance(gig.km)} />}
-            <Line icon="euro" title="Sovittu hinta" value={formatEuro(gig.cents)} />
-            <Line icon="wallet" title={payText} value={payDay} last />
-          </View>
+          {review && (
+            <>
+              <Heading>Arvostelu</Heading>
+              <Detail icon="star" label={`${review.name}, ${dayName(review.at).toLowerCase()}`} text={review.comment || starsText(review.stars)} value={`${review.stars} ★`} />
+            </>
+          )}
         </ScrollView>
       </View>
       <Back title="Keikka" fallback="/keikat" onMap={Boolean(from)} />
@@ -87,28 +109,34 @@ function Details({ gig, payment, vehicle }) {
   )
 }
 
-function Line({ icon, title, text, value, last = false }) {
-  return (
-    <View style={[styles.line, !last && styles.divider]}>
-      <SolidIcon name={icon} size={19} />
-      <View style={styles.fill}>
-        <Text style={styles.strong}>{title}</Text>
-        {Boolean(text) && <Text style={styles.small}>{text}</Text>}
-      </View>
-      <Text style={styles.strong}>{value}</Text>
-    </View>
-  )
-}
+const Heading = ({ value, children }) => (
+  <View style={styles.headingRow}>
+    <Text style={[texts.heading, styles.fill]} accessibilityRole="header">
+      {children}
+    </Text>
+    {Boolean(value) && <Text style={styles.value}>{value}</Text>}
+  </View>
+)
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
   panel: { flex: 1, paddingTop: ARCH / 4, backgroundColor: colors.white },
-  block: { paddingHorizontal: GUTTER },
-  place: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 30, letterSpacing: -0.6, color: colors.black },
-  to: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 64, paddingVertical: 10 },
-  divider: { borderBottomWidth: 1, borderColor: colors.line },
-  strong: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21, color: colors.gray },
+  content: { paddingHorizontal: GUTTER },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 28 },
+  value: { fontFamily: fonts.regular, fontSize: 16, color: colors.gray },
+  // Tuotteet alkavat muiden tietojen tekstin kohdalta: ikoni ja väli 16.
+  item: { flexDirection: 'row', gap: 12, marginLeft: DETAIL_INSET, marginRight: -GUTTER, paddingVertical: 14, paddingRight: GUTTER },
+  itemLine: { borderTopWidth: 1, borderColor: colors.line },
+  quantity: { minWidth: 26, fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: colors.black },
+  itemName: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: colors.black },
+  steps: { marginTop: 8 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 44 },
+  time: { width: 44, fontFamily: fonts.regular, fontSize: 16, color: colors.black },
+  rail: { width: 18, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  // Lyhyt viiva merkkien välissä.
+  railLine: { position: 'absolute', top: -9, width: 1, height: 18, backgroundColor: colors.starOff },
+  dot: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: colors.black },
+  stepText: { flex: 1, fontFamily: fonts.regular, fontSize: 16, color: colors.black },
+  last: { fontFamily: fonts.bold },
 })

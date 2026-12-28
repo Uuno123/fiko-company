@@ -2,10 +2,10 @@ import { useEffect, useImperativeHandle, useRef } from 'react'
 import { MAP_HTML } from '../lib/mapHtml'
 
 // Selaimen esikatselu: WebView ei toimi selaimessa, joten sama kartta iframessa.
-export default function CourierMap({ ref, position, online, restaurants, route = null, bottom = 0, onLeft }) {
+export default function CourierMap({ ref, position, online, dim = false, restaurants, route = null, bottom = 0, onLeft }) {
   const frame = useRef(null)
   const map = () => frame.current?.contentWindow?.bidropMap
-  const sync = () => map()?.sync({ position, online, restaurants, route, bottom })
+  const sync = () => map()?.sync({ position, online, dim, restaurants, route, bottom })
 
   const load = () => {
     frame.current.contentWindow.onBidropMessage = (message) => onLeft(JSON.parse(message))

@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import { DELIVERY_BID, bidInputText, clampBidCents, isBidInRange, parseBidInput } from '../../../frontend/src/lib/deliveryTime'
 import { formatEuro } from '../lib/home'
-import { colors, fonts } from '../theme'
+import { colors, fonts, texts } from '../theme'
 import { Button, RoundButton } from './ui'
 
 const STEP = 50
@@ -58,11 +58,11 @@ export default function PriceForm({ bidCents, askedCents = null, onSubmit }) {
 const styles = StyleSheet.create({
   price: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 18 },
   close: { marginTop: 6 },
-  told: { marginTop: 14, fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.gray },
+  told: { marginTop: 14, fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.gray },
   asked: { fontFamily: fonts.semibold, color: colors.black },
   amount: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  number: { fontFamily: fonts.bold, fontSize: 36, lineHeight: 48, letterSpacing: -1.4, color: colors.black },
+  number: texts.sum,
   size: { minWidth: 24, paddingRight: 5, opacity: 0 },
-  input: { ...StyleSheet.absoluteFill, height: 48, padding: 0, includeFontPadding: false, textAlignVertical: 'center', outlineStyle: 'none' },
+  input: { ...StyleSheet.absoluteFill, height: 42, padding: 0, includeFontPadding: false, textAlignVertical: 'center', outlineStyle: 'none' },
   error: { marginTop: -8, marginBottom: 14, fontFamily: fonts.regular, fontSize: 14, color: colors.error },
 })

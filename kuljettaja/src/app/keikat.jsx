@@ -1,148 +1,152 @@
-import { memo, useMemo, useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
-import { ArrowRight } from 'lucide-react-native'
-import { BACK_BAR, BELOW, BELOW_SHIFT, SCROLLED_BAR } from '../components/Back'
-import DayStrip from '../components/DayStrip'
+import { useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { ChevronDown } from 'lucide-react-native'
+import Deliveries from '../components/Deliveries'
 import { Gigs } from '../components/GigsPage'
 import Page from '../components/Page'
-import { BodyText, TextButton } from '../components/ui'
-import { dayName } from '../lib/dates'
-import { daysOf, useEarnings } from '../lib/earnings'
+import PlainRow from '../components/PlainRow'
+import Sheet from '../components/Sheet'
+import SumHead from '../components/SumHead'
+import { BodyText, Button } from '../components/ui'
+import { dayName, monthName, monthTitle } from '../lib/dates'
+import { daysOf, monthsOf, sumCents, useEarnings, useFirstYear } from '../lib/earnings'
 import { formatEuro } from '../lib/home'
-import { clock } from '../lib/now'
 import { useSession } from '../lib/session'
-import { colors, fonts } from '../theme'
+import { colors, fonts, texts } from '../theme'
 
-// Näin monta päivää kerralla.
-const DAYS = 10
-// Vieritys, jolla päivä on heti yläreunan rivin alla ja sen viiva rivin takana.
-const TO_TOP = BACK_BAR + BELOW - SCROLLED_BAR + 1
-// Päivä vaihtuu päivärivillä jo vähän ennen kuin se on ylhäällä.
-const EARLY = 80
-// Hypyn ajan päivärivi ei seuraa ohi vilahtavia päiviä.
-const JUMP_MS = 700
+// Suodattimessa vain viimeisimmät kuukaudet, vanhemmat löytyvät vuodesta.
+const FILTER_MONTHS = 3
 
-// Keikat (käyttäjän valinta demoista 27.12.2026): mistä minne isolla tekstillä,
-// vain ohuita viivoja. Napautus avaa keikan sivun. Otsikon alla
-// on päivärivi: päivä vie listassa sen päivän kohdalle.
+// Keikat lähes kuten Woltin toimituslista (käyttäjä 28.12.2026): kuukauden summa,
+// päivät otsikoina ja keikat niiden alla. Ei pyyhkäisyä eikä päivien vaihtoriviä.
+// Summan yläpuolella on valittu kuukausi, ja siitä saa muut kuukaudet ja vuodet
+// (käyttäjä: suodatin pois yläkulmasta). Valinta on sivun osoitteessa (kuu,
+// vuosi): se säilyy, kun keikalta palataan.
 export default function Keikat() {
   const { courier } = useSession()
-  const earnings = useEarnings(courier.id)
+  const params = useLocalSearchParams()
+  // null: ei vuosinäkymässä.
+  const year = Number(params.vuosi) || null
+  const earnings = useEarnings(courier.id, year && new Date(year, 0, 1))
+  const firstYear = useFirstYear(courier.id)
   const days = useMemo(() => daysOf(earnings.gigs ?? []), [earnings.gigs])
-  const [count, setCount] = useState(DAYS)
-  const [active, setActive] = useState(0)
+  const months = useMemo(() => monthsOf(days), [days])
+  const router = useRouter()
+  // Uusin kuukausi, jolla on keikkoja, on 0.
+  const month = Math.max(0, Math.min(Number(params.kuu) || 0, months.length - 1))
+  const [filterOpen, setFilterOpen] = useState(false)
   const page = useRef(null)
-  const tops = useRef([])
-  // to: päivä, jonka paikkaa odotetaan. timer: hyppy on kesken.
-  const jump = useRef({ to: null, timer: null })
-
-  const positionOf = (index) => (index ? tops.current[index] + TO_TOP : 0)
-  function scrollToDay(index) {
-    clearTimeout(jump.current.timer)
-    jump.current = { to: null, timer: setTimeout(() => (jump.current.timer = null), JUMP_MS) }
-    page.current?.scrollTo({ y: positionOf(index), animated: true })
+  function show(next) {
+    page.current?.scrollTo({ y: 0, animated: false })
+    router.setParams(next)
   }
-  function select(index) {
-    setActive(index)
-    if (index < count) {
-      scrollToDay(index)
-      return
-    }
-    // Päivä ei ole vielä listassa: hyppy, kun sen paikka tiedetään.
-    jump.current.to = index
-    setCount(index + DAYS)
-  }
-  function follow(y) {
-    if (jump.current.to != null || jump.current.timer) return
-    let index = 0
-    while (index + 1 < Math.min(count, days.length) && positionOf(index + 1) - EARLY <= y) index += 1
-    setActive(index)
-  }
-  function placed(index, y) {
-    tops.current[index] = y
-    if (jump.current.to === index) scrollToDay(index)
-  }
-
+  // Uusin ensin. Tämä vuosi on aina mukana.
+  const thisYear = new Date().getFullYear()
+  const years = Array.from({ length: thisYear - Math.min(firstYear ?? thisYear, year ?? thisYear) + 1 }, (_, back) => thisYear - back)
+  const options = [
+    ...months.slice(0, FILTER_MONTHS).map((item, index) => ({ key: `kuu ${index}`, title: monthTitle(item.month), text: countText(item.count) })),
+    ...years.map((item) => ({ key: `vuosi ${item}`, title: `Vuosi ${item}`, text: 'Kaikki kuukaudet' })),
+  ]
   return (
     <Page
       title="Keikat"
       scrollRef={page}
-      onScrollTo={follow}
-      below={days.length > 1 && <DayStrip days={days} active={active} onSelect={select} endSpace={BELOW_SHIFT} />}
     >
       <Gigs {...earnings}>
-        {() =>
-          days.length ? (
-            <View>
-              {days.slice(0, count).map((item, index) => (
-                <View key={item.day.getTime()} onLayout={({ nativeEvent }) => placed(index, nativeEvent.layout.y)} style={index > 0 && styles.next}>
-                  <Day {...item} />
-                </View>
-              ))}
-              {days.length > count && <TextButton title="Näytä lisää" onPress={() => setCount(count + DAYS)} />}
-            </View>
-          ) : (
-            <BodyText>Tehdyt keikkasi näkyvät tässä.</BodyText>
-          )
-        }
+        {() => {
+          if (!days.length) return <BodyText>Tehdyt keikkasi näkyvät tässä.</BodyText>
+          const period = <Period title={year ? `Vuosi ${year}` : monthTitle(months[month].month)} onPress={() => setFilterOpen(true)} />
+          if (year) return <Year year={year} months={months} {...earnings} period={period} onOpen={(kuu) => router.push({ pathname: '/keikat', params: { kuu: String(kuu) } })} />
+          return <Month {...months[month]} period={period} />
+        }}
       </Gigs>
+      {filterOpen && (
+        <Sheet
+          title="Näytä keikat"
+          options={options}
+          selected={year ? `vuosi ${year}` : `kuu ${month}`}
+          onSelect={(key) => {
+            setFilterOpen(false)
+            const [name, value] = key.split(' ')
+            show({ kuu: undefined, vuosi: undefined, [name]: value })
+          }}
+          onClose={() => setFilterOpen(false)}
+        />
+      )}
     </Page>
   )
 }
 
-// memo: vieritys vaihtaa päivärivin valintaa, lista ei muutu.
-const Day = memo(function Day({ day, gigs, cents }) {
-  const router = useRouter()
+// Suodatin: valittu aika ja nuoli alas.
+function Period({ title, onPress }) {
   return (
-    <>
-      <Text style={styles.heading} accessibilityRole="header">
-        {dayName(day)}
-      </Text>
-      <Text style={styles.small}>
-        {gigs.length === 1 ? '1 keikka,' : `${gigs.length} keikkaa, yhteensä`} {formatEuro(cents)}
-      </Text>
-      {gigs.map((gig, i) => (
-        <Gig key={gig.id} gig={gig} last={i === gigs.length - 1} onPress={() => router.push(`/keikka/${gig.id}`)} />
-      ))}
-    </>
-  )
-})
-
-function Gig({ gig, last, onPress }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.gig, !last && styles.divider, pressed && styles.pressed]}
-    >
-      <Text style={styles.place} numberOfLines={1}>
-        {gig.restaurant}
-      </Text>
-      {gig.street !== '' && (
-        <View style={styles.to}>
-          <ArrowRight size={18} strokeWidth={2} color={colors.black} />
-          <Text style={[styles.place, styles.fill]} numberOfLines={1}>
-            {gig.street}
-          </Text>
-        </View>
-      )}
-      <Text style={[styles.small, styles.price]}>
-        {clock(gig.deliveredAt)}, {formatEuro(gig.cents)}
-      </Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, vaihda`} style={({ pressed }) => [styles.period, pressed && styles.pressed]}>
+      <Text style={styles.periodText}>{title}</Text>
+      <ChevronDown size={18} strokeWidth={2.4} color={colors.black} />
     </Pressable>
   )
 }
 
+// Vuoden kuukaudet summineen. Kuukausi aukeaa omaksi sivukseen, joten
+// takaisin-nuoli palaa vuoteen.
+function Year({ year, period, months, from, failed, reload, onOpen }) {
+  if (from > +new Date(year, 0, 1)) {
+    // Aikaa voi vaihtaa myös silloin, kun vuotta ei saada haettua.
+    if (!failed) return <ActivityIndicator color={colors.black} style={styles.loading} />
+    return (
+      <View style={styles.failed}>
+        {period}
+        <BodyText>Vuoden keikkoja ei saatu haettua. Tarkista netti ja yritä uudelleen.</BodyText>
+        <Button title="Yritä uudelleen" onPress={reload} />
+      </View>
+    )
+  }
+  const own = months.filter((item) => item.month.getFullYear() === year)
+  if (!own.length) return (
+      <SumHead cents={0} note="Ei keikkoja">
+        {period}
+      </SumHead>
+    )
+  return (
+    <View>
+      <SumHead cents={sumCents(own)} note={countText(own.reduce((sum, item) => sum + item.count, 0))}>
+        {period}
+      </SumHead>
+      <View style={styles.section}>
+        {own.map((item) => (
+          <PlainRow key={item.month.getTime()} title={monthName(item.month)} text={countText(item.count)} value={formatEuro(item.cents)} onPress={() => onOpen(months.indexOf(item))} />
+        ))}
+      </View>
+    </View>
+  )
+}
+
+const countText = (count) => (count === 1 ? '1 keikka' : `${count} keikkaa`)
+
+function Month({ period, days, count, cents }) {
+  return (
+    <View>
+      <SumHead cents={cents} note={countText(count)}>
+        {period}
+      </SumHead>
+      {days.map(({ day, gigs }) => (
+        <View key={day.getTime()} style={styles.section}>
+          <Text style={texts.heading} accessibilityRole="header">
+            {dayName(day)}
+          </Text>
+          <Deliveries gigs={gigs} />
+        </View>
+      ))}
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  next: { marginTop: 8, paddingTop: 28, borderTopWidth: 1, borderColor: colors.line },
-  heading: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.4, color: colors.black },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
-  gig: { paddingVertical: 18 },
-  divider: { borderBottomWidth: 1, borderColor: colors.line },
-  place: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 27, letterSpacing: -0.4, color: colors.black },
-  to: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  price: { marginTop: 5 },
+  section: { marginTop: 28 },
+  period: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, height: 42, marginBottom: 10, paddingLeft: 18, paddingRight: 13, borderRadius: 21, backgroundColor: colors.fill },
+  periodText: { fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.3, color: colors.black },
   pressed: { opacity: 0.6 },
+  loading: { marginTop: 48 },
+  failed: { gap: 20, marginTop: 20 },
 })

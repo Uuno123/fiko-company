@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { ChevronDown, ChevronUp } from 'lucide-react-native'
-import { colors, fonts } from '../theme'
+import { colors, fonts, rowsBox, texts } from '../theme'
 
 // Avattu lista näyttää näin monta riviä, loput vierittämällä: matalalla
 // puhelimella vähemmän, jotta hinta ja nappi pysyvät ruudulla.
@@ -37,10 +37,10 @@ export function ItemsRow({ items, readyMin }) {
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <View style={styles.main}>
-          <Text style={styles.title}>{count === 1 ? '1 tuote' : `${count} tuotetta`}</Text>
-          <Text style={styles.small}>{`Ruoka valmis noin ${readyMin} min päästä`}</Text>
+          <Text style={texts.row}>{count === 1 ? '1 tuote' : `${count} tuotetta`}</Text>
+          <Text style={texts.small}>{`Ruoka valmis noin ${readyMin} min päästä`}</Text>
         </View>
-        <Chevron size={20} strokeWidth={2} color={colors.black} />
+        <Chevron size={24} strokeWidth={2} color={colors.icon} style={styles.chevron} />
       </Pressable>
       {open && (
         <ScrollView style={[styles.list, { maxHeight: ROW * (height < LOW_SCREEN ? 3.5 : 6.5) }]}>
@@ -52,11 +52,10 @@ export function ItemsRow({ items, readyMin }) {
 }
 
 const styles = StyleSheet.create({
-  box: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.line },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 70, paddingVertical: 10 },
-  main: { flex: 1, gap: 3 },
-  title: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
+  box: { ...rowsBox, borderBottomWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 70, paddingVertical: 12 },
+  main: { flex: 1, gap: 2 },
+  chevron: { marginRight: -7 },
   list: { flexGrow: 0, marginBottom: 12 },
   item: { flexDirection: 'row', gap: 12, paddingVertical: 3 },
   quantity: { minWidth: 14, fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: colors.black },

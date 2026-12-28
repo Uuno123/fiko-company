@@ -2,30 +2,26 @@ import { useState } from 'react'
 import { Animated, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { colors, GUTTER } from '../theme'
-import Back, { BACK_BAR, BELOW } from './Back'
+import Back, { BACK_BAR } from './Back'
 
-// Valikon sivut: takaisin-nuoli ja otsikko vierekkäin. Otsikko vierii pois
-// sisällön mukana, nuoli pysyy vasemmassa yläkulmassa (käyttäjä 27.12.2026).
-// right: tieto otsikon rivin oikeassa reunassa.
-// below: rivi otsikon alla, jää näkyviin. onScrollTo(y) kertoo vierityksen.
-export default function Page({ title, right, below, scrollRef, onScrollTo, children }) {
+// Valikon sivut: takaisin-nuoli ja otsikko vierekkäin. Rivi pysyy paikallaan, ja
+// sisältö vierii sen alle kaikilla sivuilla (käyttäjä 28.12.2026: yhtenäinen tyyli).
+// fallback: minne nuoli vie, jos edellistä sivua ei ole.
+export default function Page({ title, fallback, scrollRef, children }) {
   const insets = useSafeAreaInsets()
   const [scrollY] = useState(() => new Animated.Value(0))
-  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-    useNativeDriver: true,
-    listener: ({ nativeEvent }) => onScrollTo?.(nativeEvent.contentOffset.y),
-  })
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })
   return (
     <View style={styles.screen}>
       <Animated.ScrollView
         ref={scrollRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + BACK_BAR + (below ? BELOW : 0), paddingBottom: insets.bottom + 24 }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + BACK_BAR, paddingBottom: insets.bottom + 24 }]}
       >
         {children}
       </Animated.ScrollView>
-      <Back title={title} right={right} scrollY={scrollY} below={below} />
+      <Back title={title} fallback={fallback} scrollY={scrollY} />
     </View>
   )
 }
