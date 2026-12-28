@@ -10,8 +10,9 @@ const FLICK = 24
 const FLICK_MS = 250
 
 // Valinta, joka nousee alhaalta. options: [{ key, title, text }].
+// Listan tilalle voi antaa oman sisällön: children(close), jossa close(sitten).
 // Sulkeutuu vetämällä alas, taustasta, Androidin paluunapista ja valittaessa.
-export default function Sheet({ title, options, selected, onSelect, onClose }) {
+export default function Sheet({ title, text: intro, options, selected, onSelect, onClose, children }) {
   const insets = useSafeAreaInsets()
   const { height } = useWindowDimensions()
   const [open] = useState(() => new Animated.Value(0))
@@ -59,24 +60,29 @@ export default function Sheet({ title, options, selected, onSelect, onClose }) {
             <Text style={texts.heading} accessibilityRole="header">
               {title}
             </Text>
+            {intro && <Text style={styles.text}>{intro}</Text>}
           </View>
-          <ScrollView style={styles.list}>
-            {options.map(({ key, title: name, text }) => (
-              <Pressable
-                key={key}
-                onPress={() => close(() => onSelect(key))}
-                accessibilityRole="button"
-                accessibilityState={{ selected: key === selected }}
-                style={({ pressed }) => [styles.option, pressed && styles.pressed]}
-              >
-                <View style={styles.main}>
-                  <Text style={styles.name}>{name}</Text>
-                  <Text style={styles.text}>{text}</Text>
-                </View>
-                {key === selected && <Check size={20} strokeWidth={2.4} color={colors.black} />}
-              </Pressable>
-            ))}
-          </ScrollView>
+          {children ? (
+            children(close)
+          ) : (
+            <ScrollView style={styles.list}>
+              {options.map(({ key, title: name, text }) => (
+                <Pressable
+                  key={key}
+                  onPress={() => close(() => onSelect(key))}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: key === selected }}
+                  style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+                >
+                  <View style={styles.main}>
+                    <Text style={styles.name}>{name}</Text>
+                    <Text style={styles.text}>{text}</Text>
+                  </View>
+                  {key === selected && <Check size={20} strokeWidth={2.4} color={colors.black} />}
+                </Pressable>
+              ))}
+            </ScrollView>
+          )}
         </Animated.View>
       </View>
     </Modal>

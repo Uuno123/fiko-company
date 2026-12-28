@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import { DELIVERY_BID, bidInputText, clampBidCents, isBidInRange, parseBidInput } from '../../../frontend/src/lib/deliveryTime'
@@ -8,33 +8,43 @@ import { Button, RoundButton } from './ui'
 
 const STEP = 50
 
-// Oma hinta: napeista 0,50 € kerrallaan tai kirjoittamalla tarkka summa.
+function useExpired(expiresAt) {
+  const [expired, setExpired] = useState(() => expiresAt != null && expiresAt <= Date.now())
+  useEffect(() => {
+    if (expiresAt == null) return undefined
+    const timer = setTimeout(() => setExpired(true), Math.max(0, expiresAt - Date.now()))
+    return () => clearTimeout(timer)
+  }, [expiresAt])
+  return expired
+}
+
+// Oma hinta ylimpänä vasemmalla ja leveä nappi alimpana (käyttäjän kuva 28.12.2026).
+// children: keikan tiedot hinnan ja napin välissä.
+// Hinta: napeista 0,50 € kerrallaan tai kirjoittamalla tarkka summa.
 // askedCents: asiakas tarjosi tämän. Hinta alkaa siitä, ja nappi hyväksyy sen,
 // kunnes kuljettaja muuttaa hintaa (käyttäjän valinta demoista 27.12.2026).
-export default function PriceForm({ bidCents, askedCents = null, onSubmit }) {
+// expiresAt: tarjouksen aikaraja, jos se on datassa. Sen jälkeen ei voi tarjota.
+export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSubmit, children }) {
   const startCents = askedCents ?? bidCents
   const [text, setText] = useState(bidInputText(startCents))
+  const expired = useExpired(expiresAt)
   const cents = parseBidInput(text)
   const valid = isBidInRange(cents)
   const step = (change) => setText(bidInputText(clampBidCents((cents ?? startCents) + change)))
+  const action = expired ? 'Aika loppui' : valid ? `${cents === askedCents ? 'Hyväksy' : 'Tarjoa'} ${formatEuro(cents)}` : 'Tarjoa'
 
   return (
     <>
-      {askedCents != null && (
-        <Text style={styles.told}>
-          <Text style={styles.asked}>Asiakas tarjoaa {formatEuro(askedCents)}</Text>, sinä tarjosit {formatEuro(bidCents)}
-        </Text>
-      )}
-      <View style={[styles.price, askedCents != null && styles.close]}>
+      <View style={styles.price}>
         <View style={styles.amount}>
           <View>
-            {/* Näkymätön teksti antaa kentälle leveyden, jotta € pysyy luvun vieressä. */}
+            {/* Näkymätön teksti antaa kentälle leveyden, jotta se on luvun levyinen. */}
             <Text style={[styles.number, styles.size]} aria-hidden importantForAccessibility="no" accessibilityElementsHidden>
               {text || '0'}
             </Text>
             <TextInput
               value={text}
-              onChangeText={setText}
+              onChangeText={(next) => setText(next.replace('.', ','))}
               keyboardType="decimal-pad"
               maxLength={5}
               selectTextOnFocus
@@ -47,22 +57,28 @@ export default function PriceForm({ bidCents, askedCents = null, onSubmit }) {
         <RoundButton Icon={Minus} label="Pienennä hintaa" onPress={() => step(-STEP)} />
         <RoundButton Icon={Plus} label="Suurenna hintaa" onPress={() => step(STEP)} />
       </View>
-      {!valid && (
-        <Text style={styles.error}>{`Hinnan pitää olla ${bidInputText(DELIVERY_BID.minCents)}–${formatEuro(DELIVERY_BID.maxCents)}.`}</Text>
+      {!valid ? (
+        <Text style={styles.wrong}>{`Hinnan pitää olla ${bidInputText(DELIVERY_BID.minCents)}–${formatEuro(DELIVERY_BID.maxCents)}.`}</Text>
+      ) : askedCents == null ? (
+        <Text style={styles.told}>Hintasi koko toimituksesta</Text>
+      ) : (
+        <Text style={styles.told}>
+          <Text style={styles.asked}>Asiakas tarjoaa {formatEuro(askedCents)}</Text>, sinä tarjosit {formatEuro(bidCents)}
+        </Text>
       )}
-      <Button title={valid ? `${cents === askedCents ? 'Hyväksy' : 'Tarjoa'} ${formatEuro(cents)}` : 'Tarjoa'} disabled={!valid} onPress={() => onSubmit(cents)} />
+      {children}
+      <Button title={action} disabled={!valid || expired} onPress={() => onSubmit(cents)} />
     </>
   )
 }
 
 const styles = StyleSheet.create({
-  price: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 18 },
-  close: { marginTop: 6 },
-  told: { marginTop: 14, fontFamily: fonts.regular, fontSize: 14, lineHeight: 22, color: colors.gray },
+  price: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  amount: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  number: texts.big,
+  size: { minWidth: 24, paddingRight: 7, opacity: 0 },
+  input: { ...StyleSheet.absoluteFill, height: 44, padding: 0, includeFontPadding: false, textAlignVertical: 'center', outlineStyle: 'none' },
+  told: { ...texts.body, marginTop: 4 },
   asked: { fontFamily: fonts.semibold, color: colors.black },
-  amount: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  number: texts.sum,
-  size: { minWidth: 24, paddingRight: 5, opacity: 0 },
-  input: { ...StyleSheet.absoluteFill, height: 42, padding: 0, includeFontPadding: false, textAlignVertical: 'center', outlineStyle: 'none' },
-  error: { marginTop: -8, marginBottom: 14, fontFamily: fonts.regular, fontSize: 14, color: colors.error },
+  wrong: { marginTop: 4, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 23, color: colors.black },
 })

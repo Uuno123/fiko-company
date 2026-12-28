@@ -15,7 +15,8 @@ const SYSTEM_BAR = Platform.OS === 'android' ? 48 : 0
 
 // above: nappi paneelin yläpuolella kartan päällä, liikkuu paneelin mukana.
 // onCover(korkeus): näin paljon paneeli peittää kartan alareunasta.
-export const PanelContext = createContext({ above: null, onCover: () => {} })
+// onDrag(korkeus, loppu): sama kesken vedon. loppu: paneeli palaa tähän kohtaan.
+export const PanelContext = createContext({ above: null, onCover: () => {}, onDrag: () => {} })
 
 // Veto alkaa vasta selvästä liikkeestä, jotta napit toimivat normaalisti.
 const DRAG_START = 8
@@ -44,7 +45,8 @@ function settle(shift, fold, hidden, collapsed) {
 // card: kortti paneelin yläpuolella kartan päällä.
 // more: rivit, jotka menevät ruudun alareunan alle, kun paneeli on pienenä.
 // Muu sisältö jää silloin näkyviin, joten peek-riviä ei tarvita.
-// small, onSmall: missä koossa paneeli avautuu, ja tieto kuljettajan valinnasta.
+// small, onSmall: paneelin koko ja tieto kuljettajan valinnasta. Kun small vaihtuu,
+// paneeli liukuu siihen kokoon.
 // lowerFor: paneeli laskeutuu itse, kun tähän tulee uusi arvo.
 export default function Panel(props) {
   // react-native-web hukkaa vedon, kun sormi siirtyy napilta toiselle, ellei
@@ -57,7 +59,7 @@ export default function Panel(props) {
 }
 
 function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = false, peek = null, card = null, more = null, small = false, onSmall, lowerFor = null, children }) {
-  const { above, onCover } = useContext(PanelContext)
+  const { above, onCover, onDrag } = useContext(PanelContext)
   const insets = useSafeAreaInsets()
   const inset = Math.max(insets.bottom, initialWindowMetrics?.insets.bottom ?? 0)
   const [height, setHeight] = useState(0)
@@ -68,6 +70,11 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
   if (lowerFor !== seen) {
     setSeen(lowerFor)
     if (lowerFor) setFolded(true)
+  }
+  const [seenSmall, setSeenSmall] = useState(small)
+  if (small !== seenSmall) {
+    setSeenSmall(small)
+    setFolded(small)
   }
   const [cardHeight, setCardHeight] = useState(0)
   const [moreHeight, setMoreHeight] = useState(0)
@@ -88,6 +95,10 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
     if (measured) onCover(height - hidden + cardSpace)
   }, [measured, height, hidden, cardSpace, onCover])
 
+  const goBack = () => {
+    settle(shift, fold, hidden, collapsed)
+    onDrag(height - hidden + cardSpace, true)
+  }
   const toggle = (next) => {
     if (next) Keyboard.dismiss()
     setFolded(next)
@@ -116,6 +127,7 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
       const y = Math.min(range, Math.max(0, hidden + nativeEvent.pageY - drag.current.y))
       shift.setValue(y)
       fold.setValue(y / range)
+      onDrag(height - y + cardSpace, false)
     },
     onResponderRelease: ({ nativeEvent }) => {
       ignoreNextClick()
@@ -123,9 +135,9 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
       const moved = (nativeEvent.pageY - drag.current.y) * way
       const speed = nativeEvent.timestamp - drag.current.lastAt < STILL_MS ? drag.current.speed * way : 0
       if (speed > FLICK || (moved > range * COMMIT && speed > -FLICK)) toggle(!collapsed)
-      else settle(shift, fold, hidden, collapsed)
+      else goBack()
     },
-    onResponderTerminate: () => settle(shift, fold, hidden, collapsed),
+    onResponderTerminate: goBack,
   }
 
   const fade = (from, to, outputRange) => fold.interpolate({ inputRange: [from, to], outputRange, extrapolate: 'clamp' })

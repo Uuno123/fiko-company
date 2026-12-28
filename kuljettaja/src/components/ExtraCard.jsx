@@ -45,7 +45,7 @@ export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustom
             )}
           </View>
           <Pressable onPress={skip} accessibilityRole="button" style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
-            <Text style={styles.skipText}>Ohita</Text>
+            <Text style={styles.skipText}>Hylkää</Text>
           </Pressable>
         </View>
       </>
@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 },
   main: { flex: 1 },
   skip: { height: 56, justifyContent: 'center', paddingHorizontal: 20 },
-  skipText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
+  skipText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.red },
   pressed: { opacity: 0.6 },
 })

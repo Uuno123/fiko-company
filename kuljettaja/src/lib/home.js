@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { bidInputText } from '../../../frontend/src/lib/deliveryTime'
 import { EXAMPLE_DEMAND, EXAMPLE_EARNINGS } from './exampleEarnings'
 import { supabase } from './supabase'
 
-// "4,50 €", "5 733,49 €"
+// "4,50 €", "5 733,49 €". Kaikki sovelluksen hinnat tehdään tällä.
 export function formatEuro(cents) {
-  return `${(cents / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+,)/g, '\u00a0')} €`
+  return `${bidInputText(cents).replace(/\B(?=(\d{3})+,)/g, '\u00a0')}\u00a0€`
 }
 
 const DEMAND_LABELS = { quiet: 'rauhallista', normal: 'tavallista', busy: 'vilkasta', very_busy: 'todella vilkasta' }

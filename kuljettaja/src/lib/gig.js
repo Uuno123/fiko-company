@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Vibration } from 'react-native'
 import { clampBidCents } from '../../../frontend/src/lib/deliveryTime'
-import { exampleGigs, exampleOnTheWay } from './exampleGigs'
+import { exampleGigs, exampleOnTheWay, exampleStart } from './exampleGigs'
 import { useNow } from './now'
 import { driveOrder, planDrive, planTogether, planTrip, prepMinutes, remainingOrder } from './trip'
 
@@ -12,7 +12,7 @@ import { driveOrder, planDrive, planTogether, planTrip, prepMinutes, remainingOr
 //   'sent'          tarjous lähetetty, asiakas valitsee
 //   'counter'       asiakas tarjosi omaa hintaansa
 //   'toRestaurant'  hinnasta sovittu: hae ruoka (assigned)
-//   'atRestaurant'  ravintolassa: noutokoodi (at_restaurant)
+//   'atRestaurant'  ravintolassa: tilausnumero (at_restaurant)
 //   'toCustomer'    ruoka mukana (picked_up)
 //   'delivered'
 // Ensimmäinen keikka, johon kuljettaja tarjoaa, määrää matkan (käyttäjän päätös
@@ -46,7 +46,7 @@ const patch = (state, id, next, values) =>
 const CLOSED = { open: null, editing: false }
 const isBid = (gig) => gig.status === 'sent' || gig.status === 'counter'
 
-export function useGig({ online, position: phonePosition, restaurants, vehicle }) {
+export function useGig({ online, position: phonePosition, vehicle }) {
   // open: avattu keikka, editing: hinnan kirjoitus janan tai asiakkaan tarjouksen jälkeen,
   // at: esimerkissä puhelin ei liiku, joten sijainti siirtyy pysähdykseltä toiselle
   const [state, setState] = useState(null) // { gigs, open, editing, at, extraSent, added }
@@ -73,7 +73,8 @@ export function useGig({ online, position: phonePosition, restaurants, vehicle }
     const timer = setTimeout(
       () => {
         Vibration.vibrate(BUZZ)
-        setState({ gigs: exampleGigs(restaurants, { position, vehicle, now: Date.now() }, OFFERS_AT_ONCE), open: null, editing: false, at: null, extraSent: false, added: null })
+        const at = exampleStart(position)
+        setState({ gigs: exampleGigs({ position: at ?? position, vehicle, now: Date.now() }, OFFERS_AT_ONCE), open: null, editing: false, at, extraSent: false, added: null })
       },
       rounds ? AGAIN_MS : ARRIVES_MS,
     )
@@ -184,12 +185,10 @@ export function useGig({ online, position: phonePosition, restaurants, vehicle }
     },
     arrive: () => change(stops[0].gig.id, { status: 'atRestaurant' }, { at: stops[0].point }),
     // Palvelin tarkistaa koodin (courier_pick_up_order). Esimerkissä vain 0000 on väärä.
-    pickUp: (code) => {
-      if (code === '0000') return false
+    pickUp: () => {
       // Ruoka on mukana: matkalle ei enää lisätä uutta, joten avoin tarjous peruuntuu.
       const { id } = stops[0].gig
       setState((s) => patch({ ...s, gigs: s.gigs.filter(isAgreed) }, id, { status: 'toCustomer' }, CLOSED))
-      return true
     },
     deliver: () => change(stops[0].gig.id, { status: 'delivered' }, { at: stops[0].point }),
     finish,
