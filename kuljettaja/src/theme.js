@@ -4,6 +4,8 @@ export const colors = {
   black: '#111111',
   red: '#e3262f',
   error: '#b3202a',
+  // Vain merkissä "Sopii matkaasi".
+  green: '#0e8043',
   white: '#ffffff',
   gray: '#6b6d68',
   icon: '#8b8d87',
@@ -21,13 +23,16 @@ export const fonts = {
 }
 
 // Samat tekstit monella sivulla. place: ravintola ja osoite, heading: väliotsikko,
-// sum: sivun iso summa, row: rivin nimi, small: selite sen alla.
+// sum: sivun iso summa, row: rivin nimi, small: selite sen alla. big: keikan iso
+// luku paneelissa, body: harmaa teksti.
 export const texts = {
   place: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 27, letterSpacing: -0.4, color: colors.black },
   heading: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, letterSpacing: -0.4, color: colors.black },
   sum: { fontFamily: fonts.bold, fontSize: 34, lineHeight: 42, letterSpacing: -1, color: colors.black },
   row: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: colors.black },
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
+  big: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 44, letterSpacing: -1.1, color: colors.black },
+  body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
 }
 
 export const GUTTER = 24

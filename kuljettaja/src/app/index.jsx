@@ -5,12 +5,12 @@ import { LocateFixed, Menu, UserRound } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import CourierMap from '../components/CourierMap'
 import GigPanel from '../components/GigPanel'
-import IconRow from '../components/IconRow'
+import HomeRow from '../components/HomeRow'
 import OfflineSheet from '../components/OfflineSheet'
 import OnlineSlider from '../components/OnlineSlider'
 import Panel, { PanelContext } from '../components/Panel'
 import SideMenu from '../components/SideMenu'
-import { Button, RoundButton, Title } from '../components/ui'
+import { Button, Pill, RoundButton, Title } from '../components/ui'
 import { daysBetween } from '../lib/dates'
 import { sumCents, useEarnings } from '../lib/earnings'
 import { useGig } from '../lib/gig'
@@ -19,6 +19,8 @@ import { useLocation } from '../lib/location'
 import { isBike } from '../lib/navigation'
 import { clock } from '../lib/now'
 import { useSession } from '../lib/session'
+import { prepMinutes } from '../lib/trip'
+import { hasCoords } from '../../../frontend/src/lib/deliveryTime'
 import { colors, fonts, GUTTER } from '../theme'
 
 // Kartan reitti. Listalla vain numeroidut noutopaikat, muuten koko matka.
@@ -37,13 +39,18 @@ function routeFor({ stage, offers, gig, stops, demo }, vehicle) {
     }
   }
   if (gig?.together) return { stops: gig.together.stops.map((stop, index) => pin(stop.point, index + 1)), profile }
-  if (gig) return { stops: [pin(gig.restaurant, 'pickup'), pin(gig.dropoff, 'dropoff')], profile }
+  if (gig) {
+    const stops = [{ ...pin(gig.restaurant, 'pickup'), min: prepMinutes(gig) }]
+    // Ennen hyväksyntää asiakkaasta kerrotaan vain alue, ei osoitetta.
+    if (hasCoords(gig.dropoff)) stops.push({ ...pin(gig.dropoff, 'dropoff'), area: gig.dropoff.area })
+    return { stops, profile, offer: true, id: gig.id }
+  }
   return null
 }
 
 // Pääsivu (käyttäjän valinta 27.12.2026): kartta, kaari ja liukusäädin. Järjestys
 // Woltin etusivulta (käyttäjän kuva 28.12.2026): otsikko ja alueen tilanne,
-// liukusäädin ja sen alla tiiviit rivit ikoneilla. Kartta on himmeä, kun ei olla
+// liukusäädin ja rivit. Kartta on himmeä, kun ei olla
 // ajossa. Rivit saa pois tieltä vetämällä paneelin pieneksi, ja se pysyy siinä
 // koossa, johon kuljettaja sen jätti. Ei kytkintä kartan päällä eikä
 // alapalkkia: muut sivut ovat valikossa ja profiilin napissa.
@@ -62,38 +69,52 @@ export default function Home() {
 
   const noLocation = location.status === 'denied' || location.status === 'error'
   const active = online && !noLocation
+  // Ajo alkaa: paneeli liukuu alas ja kartta saa tilaa. Ajo loppuu: rivit tulevat
+  // takaisin (käyttäjä 28.12.2026). Kuljettaja voi silti itse vetää sen toiseen kokoon.
+  const [wasActive, setWasActive] = useState(active)
+  if (active !== wasActive) {
+    setWasActive(active)
+    setSmall(active)
+  }
 
-  const offer = useGig({ online: active, position: location.position, restaurants, vehicle: courier.vehicle })
+  const offer = useGig({ online: active, position: location.position, vehicle: courier.vehicle })
+  // Kun tarjous on auki, Hylkää on profiilin paikalla eikä sijaintinappia ole.
+  // Ajon aikana samassa paikassa on asiakastuki (käyttäjä 28.12.2026).
+  const deciding = ['new', 'counter', 'fits'].includes(offer.stage)
+  const bidding = deciding || offer.stage === 'sent'
   const route = routeFor(offer, courier.vehicle)
   const [covered, setCovered] = useState(0)
   const [left, setLeft] = useState(null)
+  // Tarjouksen reitin oikeat osuudet kartalta: { id, legs }.
+  const [measured, setMeasured] = useState(null)
   const located = Boolean(location.position)
   const panel = useMemo(
     () => ({
       onCover: setCovered,
-      above: located && <RoundButton onMap Icon={LocateFixed} label="Oma sijainti" onPress={() => map.current?.center()} />,
+      onDrag: (height, end) => map.current?.cover(height, end),
+      above: located && !bidding && <RoundButton onMap Icon={LocateFixed} label="Oma sijainti" onPress={() => map.current?.center()} />,
     }),
-    [located],
+    [located, bidding],
   )
 
   return (
     <View style={styles.screen}>
       <View style={StyleSheet.absoluteFill}>
-        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onLeft={setLeft} />
+        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onMessage={(message) => ('legs' in message ? setMeasured(message) : setLeft(message))} />
         <RoundButton onMap Icon={Menu} label="Valikko" style={[styles.menu, { top: insets.top + 12 }]} onPress={() => setMenuOpen(true)} />
-        <RoundButton
-          onMap
-          Icon={UserRound}
-          label="Profiili"
-          style={[styles.profile, { top: insets.top + 12 }]}
-          onPress={() => router.push('/profiili')}
-        />
+        {deciding ? (
+          <Pill onMap red title="Hylkää" label="Hylkää keikka" style={[styles.profile, { top: insets.top + 12 }]} onPress={offer.skip} />
+        ) : offer.stage === 'drive' ? (
+          <Pill onMap title="Asiakastuki" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/tuki')} />
+        ) : (
+          <RoundButton onMap Icon={UserRound} label="Profiili" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/profiili')} />
+        )}
       </View>
 
       <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={styles.bottom}>
         <PanelContext.Provider value={panel}>
           {offer.stage ? (
-            <GigPanel {...offer} left={left} />
+            <GigPanel {...offer} left={left} legs={measured?.id === offer.gig?.id ? measured?.legs : undefined} />
           ) : (
             <Panel
               swipe
@@ -101,13 +122,13 @@ export default function Home() {
               onSmall={setSmall}
               more={
                 <>
-                  <IconRow icon="wallet" title="Tänään" value={gigs ? formatEuro(todayCents(gigs)) : '–'} onPress={() => router.push('/keikat')} />
-                  <IconRow icon="clock" title="Ajastettu lopetus" value={offlineAt && clock(offlineAt)} onPress={() => setChoosingEnd(true)} />
-                  <IconRow icon="chat" title="Asiakastuki" onPress={() => router.push('/tuki')} />
+                  <HomeRow title="Tänään" value={gigs ? formatEuro(todayCents(gigs)) : '–'} onPress={() => router.push('/ansiot')} />
+                  <HomeRow line title="Ajastettu lopetus" value={offlineAt ? `klo ${clock(offlineAt)}` : 'Ei asetettu'} muted={!offlineAt} onPress={() => setChoosingEnd(true)} />
+                  <HomeRow line title="Asiakastuki" onPress={() => router.push('/tuki')} />
                 </>
               }
             >
-              <Title>{noLocation ? 'Sijainti puuttuu' : active ? 'Etsitään keikkoja' : 'Et ole ajossa'}</Title>
+              <Title thin>{noLocation ? 'Sijainti puuttuu' : active ? 'Etsitään keikkoja' : 'Et ole ajossa'}</Title>
               <Text style={styles.text}>
                 {noLocation
                   ? 'Keikat haetaan sijaintisi läheltä.'
@@ -137,6 +158,8 @@ export default function Home() {
           selected={offlineAt}
           onSelect={(time) => {
             setOfflineAt(time)
+            // Ajan valinta aloittaa ajon (käyttäjä 28.12.2026).
+            if (time && !noLocation) setOnline(true)
             setChoosingEnd(false)
           }}
           onClose={() => setChoosingEnd(false)}

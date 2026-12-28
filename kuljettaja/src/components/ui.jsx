@@ -2,11 +2,13 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { colors, floating, fonts } from '../theme'
 
 // Otsikko ja Bidropin punainen piste, kuten verkkosivulla.
-export function Title({ children, center = false, lines }) {
+// thin: etusivun paneelien ohuempi otsikko (käyttäjä 28.12.2026).
+// dot: ilman pistettä tarjousnäkymässä, jossa punainen on vain hylkäämiselle.
+export function Title({ children, center = false, thin = false, dot = true, lines }) {
   return (
-    <Text style={[styles.title, center && styles.center]} numberOfLines={lines} accessibilityRole="header">
+    <Text style={[styles.title, thin && styles.thin, center && styles.center]} numberOfLines={lines} accessibilityRole="header">
       {children}
-      <Text style={styles.dot}>.</Text>
+      {dot && <Text style={styles.dot}>.</Text>}
     </Text>
   )
 }
@@ -46,18 +48,19 @@ export function TextButton({ title, onPress }) {
   )
 }
 
-// Pieni harmaa nappi rivin päässä.
-export function Pill({ title, label, onPress }) {
+// Pieni harmaa nappi rivin päässä. onMap: valkoinen ja varjo kartan päällä.
+// red: Hylkää (käyttäjä 28.12.2026).
+export function Pill({ title, label, onPress, onMap = false, red = false, style }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
-      <Text style={styles.pillText}>{title}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.pill, onMap && styles.onMap, onMap && styles.mapPill, style, pressed && styles.pressed]}>
+      <Text style={[styles.pillText, red && styles.red]}>{title}</Text>
     </Pressable>
   )
 }
 
 // Pyöreä nappi: valkoinen ja varjo kartan päällä (onMap), muuten harmaa.
 // small: takaisin-nuoli kartan päällä. Osuma-alue on silti yhtä iso.
-export function RoundButton({ Icon, label, onPress, onMap = false, small = false, style }) {
+export function RoundButton({ Icon, iconSize = 21, label, onPress, onMap = false, small = false, style }) {
   return (
     <Pressable
       onPress={onPress}
@@ -66,7 +69,7 @@ export function RoundButton({ Icon, label, onPress, onMap = false, small = false
       hitSlop={small ? 4 : 0}
       style={({ pressed }) => [styles.round, small && styles.small, onMap && styles.onMap, style, pressed && styles.pressed]}
     >
-      <Icon size={21} strokeWidth={2} color={colors.black} />
+      <Icon size={iconSize} strokeWidth={2} color={colors.black} />
     </Pressable>
   )
 }
@@ -84,6 +87,7 @@ export function Message({ title, text, children }) {
 
 const styles = StyleSheet.create({
   title: { flexShrink: 1, fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, color: colors.black },
+  thin: { fontFamily: fonts.semibold },
   dot: { color: colors.red },
   center: { textAlign: 'center' },
   text: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
@@ -106,7 +110,10 @@ const styles = StyleSheet.create({
   textButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   textButtonLabel: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
   pill: { height: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 22, backgroundColor: colors.fill },
+  // Hylkää: suorakulmio ja selvempi varjo kuin pyöreillä napeilla (käyttäjän malli 28.12.2026).
+  mapPill: { height: 48, borderRadius: 9, shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 9 },
   pillText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.black },
+  red: { color: colors.red },
   round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, backgroundColor: colors.fill },
   small: { width: 42, height: 42, borderRadius: 21 },
   onMap: { backgroundColor: colors.white, ...floating },

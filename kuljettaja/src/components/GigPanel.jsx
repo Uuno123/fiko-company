@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
-import { BackHandler, Keyboard, Platform, StyleSheet, Text, View } from 'react-native'
-import { ArrowRight } from 'lucide-react-native'
+import { BackHandler, Keyboard, Platform, StyleSheet, View } from 'react-native'
 import { formatEuro } from '../lib/home'
-import { colors, fonts, rowsBox, texts } from '../theme'
+import { clock } from '../lib/now'
+import { measuredTrip, minuteRange } from '../lib/trip'
+import { colors, rowsBox } from '../theme'
+import Badge from './Badge'
 import DrivePanel from './DrivePanel'
-import { ItemsRow } from './Items'
+import { Place } from './GigParts'
+import { countText } from './Items'
 import Panel from './Panel'
 import PanelHead from './PanelHead'
 import PeekRow from './PeekRow'
@@ -42,7 +45,7 @@ function GigList({ offers, select, finish }) {
   return (
     <Panel appear>
       <PanelHead title={title} text={text}>
-        <Pill title={bids ? 'Peru' : 'Ohita'} label={bids ? 'Peru kaikki' : 'Ohita kaikki'} onPress={finish} />
+        <Pill red={!bids} title={bids ? 'Peru' : 'Hylkää'} label={bids ? 'Peru kaikki' : 'Hylkää kaikki'} onPress={finish} />
       </PanelHead>
       <View style={styles.list}>
         {offers.map((gig, index) => (
@@ -71,19 +74,34 @@ function SentRow({ bidCents, withdraw, back }) {
   )
 }
 
-// "Kauppakatu 30, 2,7 km, noin 19 min": ravintolan osoite ja koko matka,
-// odotus ravintolassa mukana ajassa.
-function tripText({ trip, together, restaurant }) {
-  const km = trip.deliveryKm == null ? '' : formatKm(trip.approachKm + trip.deliveryKm)
-  const texts = together ? [`matka pitenee ${together.extraMin} min`] : [km, `noin ${trip.totalMin} min`]
-  return [restaurant.address, ...texts].filter(Boolean).join(', ')
+// Pieneksi vedetty tarjous, johon ei ole vielä vastattu (käyttäjä 28.12.2026).
+function SmallOffer({ gig, whole, text }) {
+  const { together, restaurant } = gig
+  const time = together ? `+${together.extraMin} min` : whole && minuteRange(whole.totalMin)
+  const note = together ? 'lisäaikaa' : formatKm(whole?.km)
+  return <PeekRow title={restaurant.name} text={text} value={time} note={note} />
 }
 
-// Uusi keikka (käyttäjän valinta demoista 27.12.2026): mistä minne isolla kuten
-// Keikat-sivulla, Ohita ylhäällä ja hinta vasemmalla. Asiakkaan tarjous näkyy
-// samassa näkymässä kaikkine tietoineen.
+// Matka ja aika vierekkäin: [otsikko, arvo]. Lisäkeikasta
+// kerrotaan, paljonko se pidentää matkaa. whole puuttuu, kun kartta vielä hakee reittiä.
+function gigFacts({ id, trip, together }, whole, now) {
+  if (together) {
+    const dropoff = together.stops.find((stop) => stop.gig.id === id && stop.kind === 'dropoff')
+    return [
+      ['Lisää matkaan', `+${together.extraMin} min`],
+      ['Perillä', clock(now + dropoff.arriveMin * 60_000)],
+    ]
+  }
+  const time = ['Aika-arvio', whole ? minuteRange(whole.totalMin) : '– min']
+  const km = whole ? formatKm(whole.km) : trip.deliveryKm != null && '– km'
+  return km ? [['Koko matka', km], time] : [time]
+}
+
+// Uusi keikka käyttäjän valitseman kuvan mukaan (28.12.2026): oma hinta ylimpänä, ravintola,
+// osoite ja tuotteiden määrä, matka ja aika. Hylkää on kartan oikeassa yläkulmassa
+// (app/index.jsx). Asiakkaan tarjous näkyy samassa näkymässä.
 // Keikan tarjoukset: lista, oma hinta, odotus ja asiakkaan vastaus. Vaiheet: lib/gig.js.
-function OfferPanel({ stage, gig, offers, trip, now, back, placeBid, withdraw, acceptCustomerPrice, changePrice, skip }) {
+function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withdraw, acceptCustomerPrice, changePrice }) {
   const canGoBack = trip.length > 0 || offers.length > 1
   const backTitle = trip.length ? 'Takaisin matkalle' : 'Kaikki keikat'
   const backLink = canGoBack && <TextButton title={backTitle} onPress={back} />
@@ -98,13 +116,11 @@ function OfferPanel({ stage, gig, offers, trip, now, back, placeBid, withdraw, a
     return () => listener.remove()
   })
 
-  const { together, bidCents, customerCents, restaurant, dropoff } = gig
+  const { together, bidCents, customerCents, restaurant, items } = gig
   if (stage === 'fits') {
     return (
       <Panel appear key="fits">
-        <PanelHead title="Sopii matkallesi" text={`Matka pitenee ${together.extraMin} min, yhteensä ${together.totalMin} min`}>
-          <Pill title="Ohita" label="Ohita keikka" onPress={skip} />
-        </PanelHead>
+        <PanelHead dot={false} title="Sopii matkallesi" text={`Matka pitenee ${together.extraMin} min, yhteensä ${together.totalMin} min`} />
         <View style={styles.box}>
           <Timeline stops={together.stops} now={now} />
         </View>
@@ -114,40 +130,41 @@ function OfferPanel({ stage, gig, offers, trip, now, back, placeBid, withdraw, a
     )
   }
 
-  // Kun tarjous on lähetetty, sama paneeli laskeutuu riviksi ja kartta saa tilan.
-  // Asiakkaan vastaus nostaa sen takaisin.
+  // Kuljettaja voi vetää tarjouksen pieneksi ja katsoa karttaa. Kun tarjous on
+  // lähetetty, paneeli laskeutuu itse riviksi. Asiakkaan vastaus nostaa sen takaisin.
+  const sent = stage === 'sent'
   const asked = gig.status === 'counter' ? customerCents : null
+  // undefined: kartta hakee reittiä.
+  const whole = legs === undefined ? null : measuredTrip(gig, legs, now)
   return (
     <Panel
       appear
       key={`bid-${gig.id}`}
-      collapsed={stage === 'sent'}
-      peek={<SentRow bidCents={bidCents} withdraw={withdraw} back={canGoBack ? back : null} />}
+      swipe={!sent}
+      collapsed={sent}
+      peek={
+        sent ? (
+          <SentRow bidCents={bidCents} withdraw={withdraw} back={canGoBack ? back : null} />
+        ) : (
+          <SmallOffer gig={gig} whole={whole} text={asked ? 'Asiakas vastasi' : 'Uusi kuljetus'} />
+        )
+      }
     >
-      <View style={styles.head}>
-        <Text style={[styles.place, styles.fill]} numberOfLines={1} accessibilityRole="header">
-          {restaurant.name}
-        </Text>
-        <Pill title="Ohita" label="Ohita keikka" onPress={skip} />
-      </View>
-      <View style={styles.to}>
-        <ArrowRight size={20} strokeWidth={2} color={colors.black} />
-        <Text style={[styles.place, styles.fill]} numberOfLines={1}>
-          {dropoff.area}
-        </Text>
-      </View>
-      <Text style={styles.trip}>{tripText(gig)}</Text>
-      <ItemsRow items={gig.items} readyMin={gig.prepMin} />
+      {asked && <Badge icon="chat" title="Asiakas vastasi" color={colors.black} />}
+      {together && <Badge icon="plus" title="Sopii matkaasi" color={colors.green} />}
       <PriceForm
         key={asked ?? 'own'}
         bidCents={bidCents}
         askedCents={asked}
+        expiresAt={gig.expiresAt}
         onSubmit={(cents) => {
           Keyboard.dismiss()
           if (cents === asked) acceptCustomerPrice()
           else placeBid(cents)
         }}
-      />
+      >
+        <Place title={restaurant.name} text={[restaurant.address, countText(items)].filter(Boolean).join(', ')} facts={gigFacts(gig, whole, now)} />
+      </PriceForm>
       {backLink}
     </Panel>
   )
@@ -161,11 +178,6 @@ export default function GigPanel(props) {
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  place: texts.place,
-  to: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  trip: { marginTop: 4, marginBottom: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
   list: rowsBox,
   box: { ...rowsBox, marginBottom: 18, borderBottomWidth: 1 },
 })

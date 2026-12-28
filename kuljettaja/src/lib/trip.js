@@ -37,6 +37,25 @@ export function planTrip(gig, { position, vehicle, now }) {
   }
 }
 
+// Sama matka reitin oikeilla osuuksilla, jotka kartta sai reittihaulta: legs = [{ km, min }],
+// nouto ja asiakas. legs on null, jos reittiä ei saatu: silloin matkaa ei kerrota ja
+// aika on planTrip-arvio. Aika sisältää aina ruoan odotuksen ja luovutukset.
+export function measuredTrip({ trip, ...gig }, legs, now) {
+  const [approach, delivery] = legs ?? []
+  if (!approach) return { km: null, totalMin: trip.totalMin }
+  const waitMin = Math.max(0, readyInMinutes(gig, now) - approach.min)
+  return {
+    km: delivery ? approach.km + delivery.km : null,
+    totalMin: approach.min + waitMin + HANDOVER_MIN + (delivery?.min ?? trip.rideMin) + DROPOFF_MIN,
+  }
+}
+
+// Arvio kahtena lukuna, "13–17 min": 15 % kumpaankin suuntaan, vähintään 2 min.
+export function minuteRange(minutes) {
+  const spread = Math.max(2, minutes * 0.15)
+  return `${Math.max(1, Math.round(minutes - spread))}–${Math.round(minutes + spread)} min`
+}
+
 const isReachable = (trip) => trip.approachMin <= MAX_APPROACH_MIN && trip.rideMin <= MAX_RIDE_MIN
 
 // Uudet keikat kuljettajalle: vain järkevän ajan päässä olevat, nopein ensin.
