@@ -1,4 +1,4 @@
-import { DELIVERY_BID, haversineKm } from '../../../frontend/src/lib/deliveryTime'
+import { haversineKm } from '../../../frontend/src/lib/deliveryTime'
 import { suitableGigs } from './trip'
 
 // ESIMERKKIKEIKAT, kunnes oikeat kytketään (courier_bid_requests, 0058).
@@ -7,10 +7,13 @@ import { suitableGigs } from './trip'
 const AREA = '70150 Kuopio'
 const CENTER = { lat: 62.8888, lng: 27.6094 }
 const NEAR_KM = 1.5
+// Hinnasta pitää sopia tässä ajassa asiakkaan tilauksesta (käyttäjä 28.12.2026).
+// Uusi tarjous ei aloita aikaa alusta.
+const BIDDING_MS = 2 * 60_000
 const EXAMPLES = [
   {
     name: 'Hesburger',
-    street: 'Juontotie',
+    street: 'Juontotie 3',
     from: { lat: 62.8836, lng: 27.609 },
     to: { lat: 62.882, lng: 27.6038 },
     prepMin: 12,
@@ -24,7 +27,7 @@ const EXAMPLES = [
   },
   {
     name: 'Kickin Korean Kauppakatu',
-    street: 'Neulamäentie',
+    street: 'Neulamäentie 12',
     from: { lat: 62.8874, lng: 27.6133 },
     to: { lat: 62.8871, lng: 27.6066 },
     prepMin: 8,
@@ -37,7 +40,7 @@ const EXAMPLES = [
   },
   {
     name: 'Itsudemo',
-    street: 'Petkelkuja',
+    street: 'Petkelkuja 2',
     from: { lat: 62.8834, lng: 27.6154 },
     to: { lat: 62.8876, lng: 27.6026 },
     prepMin: 10,
@@ -48,6 +51,12 @@ const EXAMPLES = [
       [1, 'Misokeitto'],
     ],
   },
+]
+// Samassa muodossa kuin kassa tallentaa ne (delivery_notes).
+const NOTES = [
+  'Kerrostalo, 2. krs · ovikoodi 4521 · Soita, kun olet alaovella',
+  'Jätä ovelle - Kerrostalo, 3. krs · ovikoodi 1234 · Älä soita ovikelloa, vauva nukkuu',
+  'Jätä ovelle - Kerrostalo, 1. krs',
 ]
 const START_CENTS = 450
 const ON_THE_WAY_CENTS = 350
@@ -60,7 +69,7 @@ function exampleGig(example, index, restaurant, dropoff) {
     orderNumber: 1042 + index,
     restaurant,
     // Tarkka osoite näytetään vasta, kun hinnasta on sovittu.
-    dropoff: { ...dropoff, area: AREA, address: `Esimerkkikatu ${12 + index} B 14`, customer: 'Maija Virtanen', phone: '+358400000000', notes: 'Ovikoodi 1234, 3. kerros' },
+    dropoff: { ...dropoff, area: AREA, address: `Esimerkkikatu ${12 + index} B 14, ${AREA}`, customer: 'Maija Virtanen', phone: '+358400000000', notes: NOTES[index % NOTES.length] },
     items: example.items.map(([quantity, name]) => ({ quantity, name })),
     prepMin: example.prepMin,
     haggles: example.haggles,
@@ -70,8 +79,8 @@ function exampleGig(example, index, restaurant, dropoff) {
     bidAt: null,
     answerAt: null,
     readyAt: null,
-    // Sama aikaraja kuin tietokannassa (bidding_expires_at, 0058).
-    expiresAt: Date.now() + DELIVERY_BID.biddingMinutes * 60_000,
+    // Esimerkissä asiakas tilaa juuri nyt. Oikeilla keikoilla bidding_expires_at (0058).
+    expiresAt: Date.now() + BIDDING_MS,
   }
 }
 
@@ -79,12 +88,12 @@ function exampleGig(example, index, restaurant, dropoff) {
 export const exampleStart = (position) => (haversineKm(position, CENTER) > NEAR_KM ? CENTER : null)
 
 export function exampleGigs(ctx, count) {
-  const gigs = EXAMPLES.map((example, index) => exampleGig(example, index, { name: example.name, address: example.street, ...example.from }, example.to))
+  const gigs = EXAMPLES.map((example, index) => exampleGig(example, index, { name: example.name, address: `${example.street}, ${AREA}`, ...example.from }, example.to))
   return suitableGigs(gigs, ctx).slice(0, count)
 }
 
 // Uusi keikka, joka tulee kesken matkan ja sopii sille.
 export function exampleOnTheWay(chosen) {
-  const restaurant = { name: EXAMPLES[2].name, address: 'Neulamäentie', ...move(chosen.restaurant, [0.001, 0.002]) }
+  const restaurant = { name: EXAMPLES[2].name, address: `Neulamäentie 4, ${AREA}`, ...move(chosen.restaurant, [0.001, 0.002]) }
   return { ...exampleGig(EXAMPLES[2], 5, restaurant, move(chosen.dropoff, [0.001, -0.002])), bidCents: ON_THE_WAY_CENTS }
 }

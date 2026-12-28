@@ -32,8 +32,6 @@ const ANSWER_MS = 3500
 // Jos matkalle sopii toinenkin keikka, siihen ehtii tarjota ennen vastausta.
 const ANSWER_SLOW_MS = 10_000
 const ON_THE_WAY_MS = 7000
-// Kortti häviää itsestään, jos kuljettaja ei tee mitään.
-const EXTRA_SHOWN_MS = 30_000
 const ADDED_SHOWN_MS = 5000
 const BUZZ = [0, 250, 150, 250]
 
@@ -130,12 +128,23 @@ export function useGig({ online, position: phonePosition, vehicle }) {
     return () => clearTimeout(timer)
   }, [addedId])
 
-  const unanswered = trip.length && offers[0]?.status === 'new' && !state.open ? offers[0].id : null
+  // Aika on sama koko neuvottelun ajan. Kun se loppuu, keikka poistuu, vaikka
+  // vastausta odotettaisiin vielä. Muut keikat jatkuvat.
+  const expiring = (state?.gigs ?? []).filter((item) => !isAgreed(item)).sort((a, b) => a.expiresAt - b.expiresAt)[0]
+  const expiringId = expiring?.id
+  const expiresAt = expiring?.expiresAt
+  const last = state?.gigs.length === 1
   useEffect(() => {
-    if (!unanswered) return undefined
-    const timer = setTimeout(() => setState((s) => s && { ...s, gigs: s.gigs.filter((item) => item.id !== unanswered) }), EXTRA_SHOWN_MS)
+    if (!expiringId) return undefined
+    const timer = setTimeout(
+      () => {
+        if (last) finish()
+        else setState((s) => s && { ...s, open: s.open === expiringId ? null : s.open, editing: s.open === expiringId ? false : s.editing, gigs: s.gigs.filter((item) => item.id !== expiringId) })
+      },
+      Math.max(0, expiresAt - Date.now()),
+    )
     return () => clearTimeout(timer)
-  }, [unanswered])
+  }, [expiringId, expiresAt, last])
 
   // Ajojärjestys lasketaan vain, kun matkalle tulee uusi keikka: se ei saa
   // vaihtua kesken ajon. Ajat päivittyvät koko ajan.
@@ -143,6 +152,17 @@ export function useGig({ online, position: phonePosition, vehicle }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const order = useMemo(() => (trip.length ? planDrive(trip, ctx).order : []), [tripKey])
   const stops = driveOrder(remainingOrder(order, trip), trip, ctx).stops
+
+  // Milloin kuljettajan pitää olla seuraavassa pysähdyksessä. Lasketaan uudelleen joka
+  // osuuden alussa, joten ravintolan viivästys ei tee kuljettajasta myöhäistä, ja
+  // ravintolassa riittää olla, kun ruoka valmistuu. Oikeilla keikoilla
+  // courier_arrive_by ja delivery_eta (0043).
+  const heading = stops[0]
+  const promisedAt = useMemo(
+    () => heading && Math.max(now + heading.arriveMin * 60_000, heading.kind === 'pickup' ? heading.gig.readyAt : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tripKey, heading?.id],
+  )
 
   // Yksi keikka avautuu suoraan, useammasta valitaan listalta.
   const gig = offers.find((item) => item.id === state.open) ?? (!trip.length && offers.length === 1 ? offers[0] : null)
@@ -152,7 +172,7 @@ export function useGig({ online, position: phonePosition, vehicle }) {
   let stage = null
   // 'fits': samalle matkalle sopivasta näytetään ensin jana, sitten hinta.
   if (gig) stage = state.editing ? 'new' : gig.together ? 'fits' : gig.status
-  else if (trip.length) stage = stops.length ? 'drive' : 'done'
+  else if (trip.length) stage = 'drive'
   else if (offers.length) stage = 'list'
 
   return {
@@ -163,6 +183,7 @@ export function useGig({ online, position: phonePosition, vehicle }) {
     added,
     trip,
     stops,
+    promisedAt,
     now,
     position,
     // Esimerkissä pallo ajaa itse, jotta ajonäkymän voi katsoa paikallaan.
@@ -184,13 +205,12 @@ export function useGig({ online, position: phonePosition, vehicle }) {
       else finish()
     },
     arrive: () => change(stops[0].gig.id, { status: 'atRestaurant' }, { at: stops[0].point }),
-    // Palvelin tarkistaa koodin (courier_pick_up_order). Esimerkissä vain 0000 on väärä.
     pickUp: () => {
       // Ruoka on mukana: matkalle ei enää lisätä uutta, joten avoin tarjous peruuntuu.
       const { id } = stops[0].gig
       setState((s) => patch({ ...s, gigs: s.gigs.filter(isAgreed) }, id, { status: 'toCustomer' }, CLOSED))
     },
-    deliver: () => change(stops[0].gig.id, { status: 'delivered' }, { at: stops[0].point }),
-    finish,
+    // Viimeisen toimituksen jälkeen palataan heti etusivulle.
+    deliver: () => (stops.length > 1 ? change(stops[0].gig.id, { status: 'delivered' }, { at: stops[0].point }) : finish()),
   }
 }

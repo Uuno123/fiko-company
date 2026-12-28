@@ -5,12 +5,11 @@ import { fonts, colors, texts } from '../theme'
 // ei viivoja, isot välit.
 
 // Iso luku ja harmaa selite sen alla. children: nappi oikealla.
-// huge: tilausnumero, jonka ravintolassa näkee kauempaakin.
-export function BigHead({ value, text, huge = false, children }) {
+export function BigHead({ value, text, children }) {
   return (
     <View>
       <View style={styles.row}>
-        <Text style={[texts.big, huge && styles.huge, styles.fill]} numberOfLines={1} accessibilityRole="header">
+        <Text style={[texts.big, styles.fill]} numberOfLines={1} accessibilityRole="header">
           {value}
         </Text>
         {children}
@@ -20,8 +19,21 @@ export function BigHead({ value, text, huge = false, children }) {
   )
 }
 
-// Paikan nimi, harmaa rivi ja enintään kaksi tietoa vierekkäin.
-// facts: [[otsikko, arvo]]
+// Tiedot vierekkäin: [[otsikko, arvo]]. large: arvot isolla.
+export function Facts({ facts, large = false }) {
+  return (
+    <View style={styles.facts}>
+      {facts.map(([label, value]) => (
+        <View key={label} accessible style={[styles.fact, large && styles.fit]}>
+          <Text style={texts.small}>{label}</Text>
+          <Text style={[styles.value, large && styles.large]}>{value}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+
+// Paikan nimi, harmaa rivi ja enintään kaksi tietoa vierekkäin (facts).
 export function Place({ title, text, facts = [], children }) {
   return (
     <View style={styles.place}>
@@ -29,20 +41,11 @@ export function Place({ title, text, facts = [], children }) {
         {title}
       </Text>
       {Boolean(text) && (
-        <Text style={styles.gray} numberOfLines={2}>
+        <Text style={styles.gray} numberOfLines={5}>
           {text}
         </Text>
       )}
-      {facts.length > 0 && (
-        <View style={styles.facts}>
-          {facts.map(([label, value]) => (
-            <View key={label} accessible style={styles.fact}>
-              <Text style={texts.small}>{label}</Text>
-              <Text style={styles.value}>{value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
+      {facts.length > 0 && <Facts facts={facts} />}
       {children}
     </View>
   )
@@ -52,12 +55,14 @@ const styles = StyleSheet.create({
   // Yhtä korkea myös ilman nappia.
   row: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 48 },
   fill: { flex: 1 },
-  huge: { fontSize: 60, lineHeight: 70, letterSpacing: -2 },
   told: { ...texts.body, marginTop: 4 },
   place: { marginTop: 22, marginBottom: 22 },
   name: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 25, letterSpacing: -0.3, color: colors.black },
   gray: { ...texts.body, marginTop: 1 },
   facts: { flexDirection: 'row', gap: 16, marginTop: 16 },
   fact: { flex: 1 },
+  // Pitkä ovikoodi saa leveämmän sarakkeen eikä katkea.
+  fit: { flexBasis: 'auto' },
   value: { marginTop: 1, fontFamily: fonts.bold, fontSize: 16, lineHeight: 23, color: colors.black },
+  large: { fontSize: 22, lineHeight: 29, letterSpacing: -0.5 },
 })

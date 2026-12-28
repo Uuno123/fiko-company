@@ -17,9 +17,19 @@ export function SessionProvider({ children }) {
   // Ajastettu lopetus (käyttäjä 28.12.2026): tähän aikaan ajo loppuu itsestään.
   // Poistuu myös, kun kuljettaja lopettaa itse.
   const [offlineAt, setOfflineAt] = useState(null)
+  // Sessio (käyttäjä 28.12.2026): aika ajoon menosta lopetukseen ja sen toimitukset.
+  // Lopetuksen jälkeen se säilyy, kunnes kuljettaja on nähnyt yhteenvedon.
+  const [shift, setShift] = useState(null) // { startedAt, endedAt }
+  // Tämän käynnistyksen toimitukset. Oikeat keikat tulevat palvelimelta (useEarnings).
+  const [deliveries, setDeliveries] = useState([]) // [{ id, place, cents, km, at }]
+  const endShift = () => setShift((s) => s && { ...s, endedAt: s.endedAt ?? Date.now() })
   const setOnline = (next) => {
     setOnlineState(next)
-    if (!next) setOfflineAt(null)
+    if (next) setShift((s) => (s && !s.endedAt ? s : { startedAt: Date.now(), endedAt: null }))
+    else {
+      setOfflineAt(null)
+      endShift()
+    }
   }
 
   // Tarkistus pienin välein: pitkä ajastin ei kulje, kun puhelin on lukittu.
@@ -29,6 +39,7 @@ export function SessionProvider({ children }) {
       if (Date.now() < offlineAt) return
       setOnlineState(false)
       setOfflineAt(null)
+      endShift()
     }, CHECK_MS)
     return () => clearInterval(timer)
   }, [offlineAt])
@@ -64,12 +75,18 @@ export function SessionProvider({ children }) {
     setOnline,
     offlineAt,
     setOfflineAt,
+    shift: shift && { ...shift, gigs: deliveries.filter((gig) => gig.at >= shift.startedAt) },
+    deliveries,
+    addDelivery: (gig) => setDeliveries((all) => [...all, { ...gig, at: Date.now() }]),
+    closeShift: () => setShift(null),
     retry: () => {
       setLoaded(null)
       setAttempt((n) => n + 1)
     },
     signOut: () => {
       setOnline(false)
+      setShift(null)
+      setDeliveries([])
       return supabase.auth.signOut()
     },
   }

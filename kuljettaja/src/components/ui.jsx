@@ -1,6 +1,9 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, floating, fonts } from '../theme'
 
+// Kartan yläkulmien napit ovat yhtä korkeita.
+const MAP_BUTTON = 48
+
 // Otsikko ja Bidropin punainen piste, kuten verkkosivulla.
 // thin: etusivun paneelien ohuempi otsikko (käyttäjä 28.12.2026).
 // dot: ilman pistettä tarjousnäkymässä, jossa punainen on vain hylkäämiselle.
@@ -110,11 +113,12 @@ const styles = StyleSheet.create({
   textButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 },
   textButtonLabel: { fontFamily: fonts.semibold, fontSize: 16, color: colors.black },
   pill: { height: 44, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 22, backgroundColor: colors.fill },
-  // Hylkää: suorakulmio ja selvempi varjo kuin pyöreillä napeilla (käyttäjän malli 28.12.2026).
-  mapPill: { height: 48, borderRadius: 9, shadowOpacity: 0.28, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 9 },
+  // Hylkää ja Asiakastuki: suorakulmio, jolla on sama korkeus ja varjo kuin valikon
+  // napilla. Vahvempi varjo sai sen näyttämään korkeammalta (käyttäjä 28.12.2026).
+  mapPill: { height: MAP_BUTTON, borderRadius: 9 },
   pillText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.black },
   red: { color: colors.red },
-  round: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24, backgroundColor: colors.fill },
+  round: { width: MAP_BUTTON, height: MAP_BUTTON, alignItems: 'center', justifyContent: 'center', borderRadius: MAP_BUTTON / 2, backgroundColor: colors.fill },
   small: { width: 42, height: 42, borderRadius: 21 },
   onMap: { backgroundColor: colors.white, ...floating },
   pressed: { opacity: 0.75 },

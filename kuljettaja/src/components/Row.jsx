@@ -1,7 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, fonts, GUTTER, texts } from '../theme'
 
-export const formatKm = (km) => (km == null ? '' : `${km.toFixed(1).replace('.', ',')} km`)
+// "7,3 km", isoista luvuista ilman desimaalia "1 209 km".
+const WHOLE_FROM_KM = 100
+const kmText = (km) => (km < WHOLE_FROM_KM ? km.toFixed(1).replace('.', ',') : String(Math.round(km)).replace(/\B(?=(\d{3})+$)/g, '\u00a0'))
+export const formatKm = (km) => (km == null ? '' : `${kmText(km)} km`)
 
 // Lyhyt matka metreinä, muuten kilometreinä.
 export const formatDistance = (km) => (km != null && km < 1 ? `${Math.round(km * 1000)} m` : formatKm(km))
