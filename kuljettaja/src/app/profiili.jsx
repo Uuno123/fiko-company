@@ -1,18 +1,19 @@
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import DocumentMark from '../components/DocumentMark'
 import Page from '../components/Page'
 import PlainRow from '../components/PlainRow'
-import { accountEnd, billingName, documentsStatus, useDocuments } from '../lib/profile'
+import { accountEnd, billingName, documentsStatus, phoneText, useDocuments, vehicleText } from '../lib/profile'
+import { shortRating } from '../lib/reviews'
 import { useSession } from '../lib/session'
 import { colors, fonts } from '../theme'
 
 // Profiili (käyttäjä 28.12.2026): "Hei" ja nimi toisella rivillä, dokumenttien
-// ilmoitus ja samat rivit kuin muilla sivuilla. Ei kuvaa eikä harmaata ukkelia
-// nimen vieressä.
+// tila ylimpänä rivinä ja joka rivillä oma tieto nimen alla kuten valikossa
+// (29.12.2026). Ei kuvaa nimen vieressä. Uloskirjautuminen on vain valikossa.
 export default function Profile() {
   const router = useRouter()
-  const { courier, signOut } = useSession()
+  const { courier } = useSession()
   const status = documentsStatus(useDocuments(courier))
   const account = accountEnd(courier)
   const billing = [billingName(courier), account && `tili päättyy ${account}`].filter(Boolean).join(', ')
@@ -24,40 +25,21 @@ export default function Profile() {
           {['Hei', courier.name?.trim()].filter(Boolean).join('\n')}
           <Text style={styles.dot}>.</Text>
         </Text>
-        {status && (
-          <Pressable onPress={open('/profiili/dokumentit')} accessibilityRole="button" style={({ pressed }) => [styles.banner, pressed && styles.pressed]}>
-            <View style={styles.main}>
-              <Text style={styles.bannerTitle}>{status.title}</Text>
-              <Text style={styles.small}>{status.text}</Text>
-            </View>
-            <DocumentMark state={status.state} />
-          </Pressable>
-        )}
-        <PlainRow title="Julkinen profiili" onPress={open('/julkinen')} />
-        <PlainRow title="Nimi ja kuva" onPress={open('/profiili/nimi')} />
-        <PlainRow title="Yhteystiedot" onPress={open('/profiili/yhteystiedot')} />
-        <PlainRow title="Kulkuneuvo" onPress={open('/profiili/kulkuneuvo')} />
+        {/* Ainoa dokumenttirivi: puute näkyy suoraan sen nimessä. */}
+        <PlainRow title={status?.title ?? 'Dokumentit'} text={status?.text} lines={2} mark={status && <DocumentMark state={status.state} />} onPress={open('/profiili/dokumentit')} />
+        <PlainRow title="Julkinen profiili" text={shortRating(courier) ?? 'Uusi kuljettaja'} onPress={open('/julkinen')} />
+        <PlainRow title="Nimi ja kuva" text={courier.name?.trim() || 'Ei lisätty'} onPress={open('/profiili/nimi')} />
+        <PlainRow title="Yhteystiedot" text={phoneText(courier) || 'Ei puhelinnumeroa'} onPress={open('/profiili/yhteystiedot')} />
+        <PlainRow title="Kulkuneuvo" text={vehicleText(courier)} onPress={open('/profiili/kulkuneuvo')} />
         <PlainRow title="Laskutus" text={billing || 'Ei lisätty'} onPress={open('/profiili/laskutus')} />
-        <PlainRow title="Dokumentit" onPress={open('/profiili/dokumentit')} />
         {/* Selaimessa ei ole puhelimen asetuksia. */}
-        {Platform.OS !== 'web' && <PlainRow title="Asetukset" onPress={() => Linking.openSettings().catch(() => {})} />}
-        <Pressable onPress={signOut} accessibilityRole="button" style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}>
-          <Text style={styles.signOutText}>Kirjaudu ulos</Text>
-        </Pressable>
+        {Platform.OS !== 'web' && <PlainRow title="Asetukset" text="Sijainti ja ilmoitukset" onPress={() => Linking.openSettings().catch(() => {})} />}
       </View>
     </Page>
   )
 }
 
 const styles = StyleSheet.create({
-  name: { marginBottom: 20, fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, color: colors.black },
+  name: { marginBottom: 6, fontFamily: fonts.bold, fontSize: 24, lineHeight: 30, letterSpacing: -0.7, color: colors.black },
   dot: { color: colors.red },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12, paddingVertical: 10, paddingLeft: 16, paddingRight: 14, borderRadius: 12, backgroundColor: '#f5f5f4' },
-  main: { flex: 1 },
-  bannerTitle: { marginBottom: 2, fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: colors.black },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
-  // Sama kuin valikossa.
-  signOut: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48, marginTop: 20 },
-  signOutText: { fontFamily: fonts.medium, fontSize: 15, color: colors.gray },
-  pressed: { opacity: 0.6 },
 })

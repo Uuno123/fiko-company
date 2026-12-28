@@ -7,9 +7,9 @@ const MARKS = {
   missing: 'M56 50v7M56 61.5v.1',
 }
 
-// Musta dokumentti ilmoituksen reunaan (käyttäjä 28.12.2026: kassin tilalle
+// Musta dokumentti ilmoitusrivin päähän (käyttäjä 28.12.2026: kassin tilalle
 // jotain muuta). Merkki kertoo tilan: hyväksytty, tarkistetaan tai puuttuu.
-export default function DocumentMark({ state, size = 68 }) {
+export default function DocumentMark({ state, size = 52 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 76 76">
       <G transform="rotate(-7 36 38)">
@@ -17,7 +17,7 @@ export default function DocumentMark({ state, size = 68 }) {
         <Path d="M42 9l13 13H45a3 3 0 0 1-3-3z" fill="#4a4a46" />
         <Path d="M24 31h21M24 40h21M24 49h12" stroke="#8d8d88" strokeWidth={3} strokeLinecap="round" />
       </G>
-      <Circle cx={56} cy={56} r={14} fill={state === 'missing' ? colors.red : colors.black} stroke="#f5f5f4" strokeWidth={4} />
+      <Circle cx={56} cy={56} r={14} fill={state === 'missing' ? colors.red : colors.black} stroke={colors.white} strokeWidth={4} />
       <Path d={MARKS[state]} fill="none" stroke={colors.white} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   )

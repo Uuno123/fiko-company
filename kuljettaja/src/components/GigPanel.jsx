@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BackHandler, Keyboard, Platform, StyleSheet, View } from 'react-native'
+import { splitAddress } from '../lib/address'
 import { formatEuro } from '../lib/home'
 import { clock } from '../lib/now'
 import { measuredTrip, minuteRange } from '../lib/trip'
@@ -13,6 +14,7 @@ import PanelHead from './PanelHead'
 import PeekRow from './PeekRow'
 import PriceForm from './PriceForm'
 import Row, { formatKm } from './Row'
+import TimeLeft from './TimeLeft'
 import Timeline from './Timeline'
 import { Button, Pill, TextButton } from './ui'
 
@@ -65,9 +67,9 @@ function GigList({ offers, select, finish }) {
   )
 }
 
-function SentRow({ bidCents, withdraw, back }) {
+function SentRow({ bidCents, expiresAt, withdraw, back }) {
   return (
-    <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text="Odotetaan asiakasta">
+    <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>Odotetaan asiakasta, <TimeLeft until={expiresAt} /></>}>
       {back && <Pill title="Takaisin" onPress={back} />}
       <Pill title="Peru" label="Peru tarjous" onPress={withdraw} />
     </PeekRow>
@@ -75,11 +77,11 @@ function SentRow({ bidCents, withdraw, back }) {
 }
 
 // Pieneksi vedetty tarjous, johon ei ole vielä vastattu (käyttäjä 28.12.2026).
-function SmallOffer({ gig, whole, text }) {
+function SmallOffer({ gig, whole, text, until }) {
   const { together, restaurant } = gig
   const time = together ? `+${together.extraMin} min` : whole && minuteRange(whole.totalMin)
   const note = together ? 'lisäaikaa' : formatKm(whole?.km)
-  return <PeekRow title={restaurant.name} text={text} value={time} note={note} />
+  return <PeekRow title={restaurant.name} text={<>{text}, <TimeLeft until={until} /></>} value={time} note={note} />
 }
 
 // Matka ja aika vierekkäin: [otsikko, arvo]. Lisäkeikasta
@@ -144,9 +146,9 @@ function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withd
       collapsed={sent}
       peek={
         sent ? (
-          <SentRow bidCents={bidCents} withdraw={withdraw} back={canGoBack ? back : null} />
+          <SentRow bidCents={bidCents} expiresAt={gig.expiresAt} withdraw={withdraw} back={canGoBack ? back : null} />
         ) : (
-          <SmallOffer gig={gig} whole={whole} text={asked ? 'Asiakas vastasi' : 'Uusi kuljetus'} />
+          <SmallOffer gig={gig} whole={whole} text={asked ? 'Asiakas vastasi' : 'Uusi kuljetus'} until={gig.expiresAt} />
         )
       }
     >
@@ -163,7 +165,7 @@ function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withd
           else placeBid(cents)
         }}
       >
-        <Place title={restaurant.name} text={[restaurant.address, countText(items)].filter(Boolean).join(', ')} facts={gigFacts(gig, whole, now)} />
+        <Place title={restaurant.name} text={[splitAddress(restaurant.address).street, countText(items)].filter(Boolean).join(', ')} facts={gigFacts(gig, whole, now)} />
       </PriceForm>
       {backLink}
     </Panel>
@@ -173,7 +175,7 @@ function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withd
 // Keikka kartan alla tarjouksesta perille.
 export default function GigPanel(props) {
   if (props.stage === 'list') return <GigList {...props} />
-  if (props.stage === 'drive' || props.stage === 'done') return <DrivePanel {...props} />
+  if (props.stage === 'drive') return <DrivePanel {...props} />
   return <OfferPanel {...props} />
 }
 

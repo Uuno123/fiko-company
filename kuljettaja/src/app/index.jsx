@@ -4,14 +4,17 @@ import { useRouter } from 'expo-router'
 import { LocateFixed, Menu, UserRound } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import CourierMap from '../components/CourierMap'
+import DeliveredNote from '../components/DeliveredNote'
 import GigPanel from '../components/GigPanel'
 import HomeRow from '../components/HomeRow'
 import OfflineSheet from '../components/OfflineSheet'
 import OnlineSlider from '../components/OnlineSlider'
 import Panel, { PanelContext } from '../components/Panel'
+import ShiftPanel from '../components/ShiftPanel'
 import SideMenu from '../components/SideMenu'
 import { Button, Pill, RoundButton, Title } from '../components/ui'
 import { daysBetween } from '../lib/dates'
+import { useDrivenKm } from '../lib/driven'
 import { sumCents, useEarnings } from '../lib/earnings'
 import { useGig } from '../lib/gig'
 import { formatEuro, useDemand, useRestaurants } from '../lib/home'
@@ -61,7 +64,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [choosingEnd, setChoosingEnd] = useState(false)
   const [small, setSmall] = useState(false)
-  const { courier, online, setOnline, offlineAt, setOfflineAt } = useSession()
+  const { courier, online, setOnline, offlineAt, setOfflineAt, shift, deliveries, addDelivery, closeShift } = useSession()
   const location = useLocation()
   const { gigs } = useEarnings(courier.id)
   const demand = useDemand(location.position)
@@ -69,18 +72,50 @@ export default function Home() {
 
   const noLocation = location.status === 'denied' || location.status === 'error'
   const active = online && !noLocation
+  // Viimeisen toimituksen jälkeen ilmoitus etusivulla. Kahden keikan matkasta
+  // näytetään molempien summa.
+  const [note, setNote] = useState(null) // { id, text, cents }
   // Ajo alkaa: paneeli liukuu alas ja kartta saa tilaa. Ajo loppuu: rivit tulevat
   // takaisin (käyttäjä 28.12.2026). Kuljettaja voi silti itse vetää sen toiseen kokoon.
   const [wasActive, setWasActive] = useState(active)
   if (active !== wasActive) {
     setWasActive(active)
     setSmall(active)
+    setNote(null)
   }
 
   const offer = useGig({ online: active, position: location.position, vehicle: courier.vehicle })
+  // Keikalta palataan aina pieneen paneeliin, jos ajo jatkuu (käyttäjä 28.12.2026).
+  const onGig = Boolean(offer.stage)
+  const [wasOnGig, setWasOnGig] = useState(onGig)
+  if (onGig !== wasOnGig) {
+    setWasOnGig(onGig)
+    if (onGig) setNote(null)
+    else if (active) setSmall(true)
+  }
+  const driven = useDrivenKm()
+  const onLeft = (message) => {
+    driven.measure(message)
+    setLeft(message)
+  }
+  const arrive = () => {
+    driven.arrived(offer.stops[0])
+    offer.arrive()
+  }
+  const deliver = () => {
+    const { id, restaurant, bidCents } = offer.stops[0].gig
+    addDelivery({ id, place: restaurant.name, cents: bidCents, km: driven.delivered(offer.stops[0]) })
+    if (offer.stops.length === 1 && !shift?.endedAt) setNote({ id, text: offer.trip.length > 1 ? `${offer.trip.length} toimitusta` : restaurant.name, cents: offer.trip.reduce((sum, gig) => sum + gig.bidCents, 0) })
+    offer.deliver()
+  }
+  const today = gigs && todayCents(gigs) + deliveries.filter((gig) => daysBetween(new Date(gig.at), new Date()) === 0).reduce((sum, gig) => sum + gig.cents, 0)
+  // Kun sessio on päättynyt, sen yhteenveto näkyy kerran. Kesken jäänyt keikka ajetaan ensin loppuun.
+  const summary = !onGig && shift?.endedAt && shift.gigs.length > 0
   // Kun tarjous on auki, Hylkää on profiilin paikalla eikä sijaintinappia ole.
-  // Ajon aikana samassa paikassa on asiakastuki (käyttäjä 28.12.2026).
+  // Ajon aikana samassa paikassa on asiakastuki (käyttäjä 28.12.2026). Ravintolassa
+  // tuki on paneelissa, joten kulma on tyhjä.
   const deciding = ['new', 'counter', 'fits'].includes(offer.stage)
+  const atRestaurant = offer.stage === 'drive' && offer.stops[0].gig.status === 'atRestaurant'
   const bidding = deciding || offer.stage === 'sent'
   const route = routeFor(offer, courier.vehicle)
   const [covered, setCovered] = useState(0)
@@ -94,27 +129,31 @@ export default function Home() {
       onDrag: (height, end) => map.current?.cover(height, end),
       above: located && !bidding && <RoundButton onMap Icon={LocateFixed} label="Oma sijainti" onPress={() => map.current?.center()} />,
     }),
-    [located, bidding],
+    [located, bidding, setCovered],
   )
 
   return (
     <View style={styles.screen}>
       <View style={StyleSheet.absoluteFill}>
-        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onMessage={(message) => ('legs' in message ? setMeasured(message) : setLeft(message))} />
+        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onMessage={(message) => ('legs' in message ? setMeasured(message) : onLeft(message))} />
         <RoundButton onMap Icon={Menu} label="Valikko" style={[styles.menu, { top: insets.top + 12 }]} onPress={() => setMenuOpen(true)} />
         {deciding ? (
           <Pill onMap red title="Hylkää" label="Hylkää keikka" style={[styles.profile, { top: insets.top + 12 }]} onPress={offer.skip} />
-        ) : offer.stage === 'drive' ? (
+        ) : atRestaurant ? null : offer.stage === 'drive' ? (
           <Pill onMap title="Asiakastuki" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/tuki')} />
         ) : (
           <RoundButton onMap Icon={UserRound} label="Profiili" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/profiili')} />
         )}
       </View>
 
+      {note && !onGig && <DeliveredNote key={note.id} text={note.text} cents={note.cents} todayCents={today ?? note.cents} top={insets.top + 72} onHide={() => setNote(null)} />}
+
       <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={styles.bottom}>
         <PanelContext.Provider value={panel}>
           {offer.stage ? (
-            <GigPanel {...offer} left={left} legs={measured?.id === offer.gig?.id ? measured?.legs : undefined} />
+            <GigPanel {...offer} arrive={arrive} deliver={deliver} left={left} legs={measured?.id === offer.gig?.id ? measured?.legs : undefined} />
+          ) : summary ? (
+            <ShiftPanel shift={shift} onClose={closeShift} />
           ) : (
             <Panel
               swipe
@@ -122,7 +161,7 @@ export default function Home() {
               onSmall={setSmall}
               more={
                 <>
-                  <HomeRow title="Tänään" value={gigs ? formatEuro(todayCents(gigs)) : '–'} onPress={() => router.push('/ansiot')} />
+                  <HomeRow title="Tänään" value={gigs ? formatEuro(today) : '–'} onPress={() => router.push('/ansiot')} />
                   <HomeRow line title="Ajastettu lopetus" value={offlineAt ? `klo ${clock(offlineAt)}` : 'Ei asetettu'} muted={!offlineAt} onPress={() => setChoosingEnd(true)} />
                   <HomeRow line title="Asiakastuki" onPress={() => router.push('/tuki')} />
                 </>

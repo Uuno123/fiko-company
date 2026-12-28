@@ -11,6 +11,8 @@ const VEHICLES = { bike: 'Polkupyörä', ebike: 'Sähköpyörä', scooter: 'Mopo
 const BILLING = { own_company: 'Oma yritys', ukko: 'UKKO.fi', eezy: 'Eezy' }
 
 export const vehicleName = ({ vehicle }) => VEHICLES[vehicle] ?? 'Kuljettaja'
+// Rivien selitteet Profiilissa: tyhjästäkin kerrotaan, mitä puuttuu.
+export const vehicleText = ({ vehicle }) => VEHICLES[vehicle] ?? 'Ei valittu'
 export const cityName = ({ city }) => (city ? city.charAt(0).toUpperCase() + city.slice(1) : '')
 export const billingName = (courier) => BILLING[courier.billing_method] ?? ''
 export const phoneText = ({ phone }) => (phone ? formatPhone(phone) : '')
@@ -69,11 +71,11 @@ function toDocuments(rows, courier) {
   })
 }
 
-// Pakollisten dokumenttien tila Profiilin ilmoitukseen: { state, title, text }, null kunnes haettu.
+// Pakollisten dokumenttien tila Profiilin riville: { state, title, text }, null kunnes haettu.
 export function documentsStatus({ documents }) {
   if (!documents) return null
   const open = documents.filter(({ required, status }) => required && status !== 'approved')
-  if (!open.length) return { state: 'approved', title: 'Kaikki on kunnossa', text: 'Dokumentit on hyväksytty, voit ottaa keikkoja.' }
+  if (!open.length) return { state: 'approved', title: 'Dokumentit', text: 'Kaikki on hyväksytty' }
   const missing = open.filter(({ status }) => status !== 'pending')
   if (!missing.length) return { state: 'pending', title: 'Dokumentteja tarkistetaan', text: 'Voit ottaa keikkoja, kun ne on hyväksytty.' }
   const [first] = missing

@@ -1,33 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import { DELIVERY_BID, bidInputText, clampBidCents, isBidInRange, parseBidInput } from '../../../frontend/src/lib/deliveryTime'
 import { formatEuro } from '../lib/home'
 import { colors, fonts, texts } from '../theme'
-import { Button, RoundButton } from './ui'
+import Slider from './Slider'
+import TimeLeft, { useSecondsLeft } from './TimeLeft'
+import { RoundButton } from './ui'
 
 const STEP = 50
 
-function useExpired(expiresAt) {
-  const [expired, setExpired] = useState(() => expiresAt != null && expiresAt <= Date.now())
-  useEffect(() => {
-    if (expiresAt == null) return undefined
-    const timer = setTimeout(() => setExpired(true), Math.max(0, expiresAt - Date.now()))
-    return () => clearTimeout(timer)
-  }, [expiresAt])
-  return expired
-}
-
-// Oma hinta ylimpänä vasemmalla ja leveä nappi alimpana (käyttäjän kuva 28.12.2026).
+// Oma hinta ylimpänä vasemmalla ja leveä säädin alimpana (käyttäjän kuva 28.12.2026).
 // children: keikan tiedot hinnan ja napin välissä.
 // Hinta: napeista 0,50 € kerrallaan tai kirjoittamalla tarkka summa.
 // askedCents: asiakas tarjosi tämän. Hinta alkaa siitä, ja nappi hyväksyy sen,
 // kunnes kuljettaja muuttaa hintaa (käyttäjän valinta demoista 27.12.2026).
-// expiresAt: tarjouksen aikaraja, jos se on datassa. Sen jälkeen ei voi tarjota.
+// expiresAt: tähän asti hinnasta voi sopia. Aika näkyy säätimessä.
 export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSubmit, children }) {
   const startCents = askedCents ?? bidCents
   const [text, setText] = useState(bidInputText(startCents))
-  const expired = useExpired(expiresAt)
+  const expired = useSecondsLeft(expiresAt) === 0
   const cents = parseBidInput(text)
   const valid = isBidInRange(cents)
   const step = (change) => setText(bidInputText(clampBidCents((cents ?? startCents) + change)))
@@ -67,7 +59,7 @@ export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSu
         </Text>
       )}
       {children}
-      <Button title={action} disabled={!valid || expired} onPress={() => onSubmit(cents)} />
+      <Slider title={action} aside={<TimeLeft until={expiresAt} />} disabled={!valid || expired} onChange={() => onSubmit(cents)} />
     </>
   )
 }

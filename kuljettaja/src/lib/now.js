@@ -12,6 +12,9 @@ export function useNow() {
   return now
 }
 
+// Ravintolan arvio: "n. 17.05" (käyttäjä 28.12.2026).
+export const about = (time) => `n.\u00a0${clock(time)}`
+
 // "17.05"
 export function clock(time) {
   const date = new Date(time)

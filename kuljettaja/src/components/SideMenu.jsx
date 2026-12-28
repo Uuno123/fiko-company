@@ -6,9 +6,10 @@ import { ignoreNextClick, letDragPassMap } from '../lib/browserDrag'
 import { daysBetween } from '../lib/dates'
 import { paymentsFrom, unpaidCents, useEarnings } from '../lib/earnings'
 import { formatEuro } from '../lib/home'
-import { ratingOf, ratingText } from '../lib/reviews'
+import { ratingText, shortRating } from '../lib/reviews'
 import { useSession } from '../lib/session'
 import { colors, fonts, GUTTER } from '../theme'
+import { ARCH, SideArch } from './Arch'
 import PlainRow from './PlainRow'
 import { Title } from './ui'
 
@@ -30,16 +31,16 @@ function earningsText(gigs) {
   return cents ? formatEuro(cents) : null
 }
 
-// Valikko liukuu vasemmalta kartan päälle (käyttäjän valinta demoista 27.12.2026:
-// ei logoa eikä ruksia). Samat rivit kuin Ansioissa ja Keikoissa, ei ikoneja:
-// sivujen pitää olla yhtenäisiä (käyttäjä 28.12.2026). Sulkeutuu kartasta,
+// Valikko liukuu vasemmalta kartan päälle, ja sen reuna on Bidropin kaari
+// (käyttäjä 29.12.2026). Rivin luku on suoraan nimen alla, ei omana sarakkeenaan.
+// Ei logoa, ruksia eikä ikoneja. Sulkeutuu kartasta,
 // pyyhkäisemällä vasemmalle, Androidin paluunapista ja sivua valittaessa.
 export default function SideMenu({ onClose }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { courier, signOut } = useSession()
   const { gigs } = useEarnings(courier.id)
-  const rating = ratingOf(courier)
+  // Koko leveys kaaren kanssa.
   const width = Math.min(340, useWindowDimensions().width * 0.84)
   const [open] = useState(() => new Animated.Value(0))
   const drag = useRef({ x: 0, y: 0, at: 0 })
@@ -95,7 +96,8 @@ export default function SideMenu({ onClose }) {
         <Animated.View style={[styles.backdrop, { opacity: open }]}>
           <Pressable style={styles.fill} onPress={close} accessibilityRole="button" accessibilityLabel="Sulje valikko" />
         </Animated.View>
-        <Animated.View style={[styles.panel, { width, transform: [{ translateX: open.interpolate({ inputRange: [0, 1], outputRange: [-width, 0] }) }] }]}>
+        <Animated.View style={[styles.panel, { width: width - ARCH, transform: [{ translateX: open.interpolate({ inputRange: [0, 1], outputRange: [-width, 0] }) }] }]}>
+          <SideArch />
           <ScrollView
             scrollEnabled={!fits}
             onLayout={({ nativeEvent }) => setRoom(nativeEvent.layout.height)}
@@ -105,11 +107,12 @@ export default function SideMenu({ onClose }) {
             <View style={styles.name}>
               <Title lines={1}>{courier.name?.trim().split(' ')[0] || 'Hei'}</Title>
             </View>
-            <PlainRow title="Keikat" value={gigs && gigsText(gigs)} onPress={() => go('/keikat')} />
-            <PlainRow title="Ansiot" value={gigs && earningsText(gigs)} onPress={() => go('/ansiot')} />
-            <PlainRow title="Arvostelut" value={rating && `${rating.average} ★`} label={`Arvostelut, ${ratingText(courier)}`} onPress={() => go('/arvostelut')} />
-            <PlainRow title="Profiili" onPress={() => go('/profiili')} />
-            <PlainRow title="Asiakastuki" onPress={() => go('/tuki')} />
+            <PlainRow inset title="Keikat" text={gigs && gigsText(gigs)} onPress={() => go('/keikat')} />
+            <PlainRow inset title="Ansiot" text={gigs && earningsText(gigs)} onPress={() => go('/ansiot')} />
+            <PlainRow inset title="Arvostelut" text={shortRating(courier)} label={`Arvostelut, ${ratingText(courier)}`} onPress={() => go('/arvostelut')} />
+            <PlainRow inset title="Tilastot" onPress={() => go('/tilastot')} />
+            <PlainRow inset title="Profiili" onPress={() => go('/profiili')} />
+            <PlainRow inset last title="Asiakastuki" onPress={() => go('/tuki')} />
             <Pressable onPress={signOut} accessibilityRole="button" style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}>
               <Text style={styles.signOutText}>Kirjaudu ulos</Text>
             </Pressable>
@@ -125,8 +128,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1, userSelect: 'none' },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20, 21, 15, 0.45)' },
   panel: { position: 'absolute', top: 0, bottom: 0, left: 0, backgroundColor: colors.white },
-  content: { flexGrow: 1, paddingHorizontal: GUTTER },
-  name: { marginBottom: 14 },
+  content: { flexGrow: 1, paddingLeft: GUTTER, paddingRight: 14 },
+  name: { marginBottom: 6 },
   signOut: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 48, marginTop: 'auto' },
   signOutText: { fontFamily: fonts.medium, fontSize: 15, color: colors.gray },
   pressed: { opacity: 0.6 },

@@ -3,14 +3,14 @@ import { useLocalSearchParams } from 'expo-router'
 import Detail from '../../components/Detail'
 import Page from '../../components/Page'
 import { BodyText } from '../../components/ui'
-import { accountEnd, billingName, cityName, phoneText, publicName, useDocuments, vehicleName } from '../../lib/profile'
+import { accountEnd, billingName, cityName, phoneText, publicName, useDocuments, vehicleText } from '../../lib/profile'
 import { useSession } from '../../lib/session'
 
 // Profiilin yhden rivin tiedot: harmaa selite, alla tieto. Muokkaus lisätään näihin myöhemmin.
 const PARTS = {
   nimi: ['Nimi ja kuva', (courier) => [[courier.name, 'Koko nimi'], [publicName(courier), 'Nimi asiakkaalle'], [courier.photo_path ? 'Lisätty' : '', 'Kuva']]],
   yhteystiedot: ['Yhteystiedot', (courier) => [[phoneText(courier), 'Puhelin'], [courier.email, 'Sähköposti']]],
-  kulkuneuvo: ['Kulkuneuvo', (courier) => [[vehicleName(courier), 'Kulkuneuvo'], [cityName(courier), 'Kaupunki']]],
+  kulkuneuvo: ['Kulkuneuvo', (courier) => [[vehicleText(courier), 'Kulkuneuvo'], [cityName(courier), 'Kaupunki']]],
   laskutus: [
     'Laskutus',
     (courier) => {

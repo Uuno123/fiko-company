@@ -18,6 +18,20 @@ export function ratingOf(courier) {
   return count ? { average: formatStars(sum / count), count } : null
 }
 
+// Pieni määrä tarkasti, isompi alaspäin tasakymmeniin ja tuhannesta satoihin:
+// 7 → "7", 124 → "120+", 1 260 → "1200+".
+function roughCount(count) {
+  if (count < 10) return String(count)
+  const step = count < 1000 ? 10 : 100
+  return `${Math.floor(count / step) * step}+`
+}
+
+// Lyhyesti valikkoon: "4,9 ★ (120+)", null jos arvosteluja ei ole.
+export function shortRating(courier) {
+  const rating = ratingOf(courier)
+  return rating && `${rating.average} ★ (${roughCount(rating.count)})`
+}
+
 // "4,9 tähteä, 120 arvostelua"
 export function ratingText(courier) {
   const rating = ratingOf(courier)

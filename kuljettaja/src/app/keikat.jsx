@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { ChevronDown } from 'lucide-react-native'
 import Deliveries from '../components/Deliveries'
 import { Gigs } from '../components/GigsPage'
 import Page from '../components/Page'
+import PeriodPill from '../components/PeriodPill'
 import PlainRow from '../components/PlainRow'
 import Sheet from '../components/Sheet'
 import SumHead from '../components/SumHead'
@@ -13,7 +13,7 @@ import { dayName, monthName, monthTitle } from '../lib/dates'
 import { daysOf, monthsOf, sumCents, useEarnings, useFirstYear } from '../lib/earnings'
 import { formatEuro } from '../lib/home'
 import { useSession } from '../lib/session'
-import { colors, fonts, texts } from '../theme'
+import { colors, texts } from '../theme'
 
 // Suodattimessa vain viimeisimmät kuukaudet, vanhemmat löytyvät vuodesta.
 const FILTER_MONTHS = 3
@@ -56,7 +56,7 @@ export default function Keikat() {
       <Gigs {...earnings}>
         {() => {
           if (!days.length) return <BodyText>Tehdyt keikkasi näkyvät tässä.</BodyText>
-          const period = <Period title={year ? `Vuosi ${year}` : monthTitle(months[month].month)} onPress={() => setFilterOpen(true)} />
+          const period = <PeriodPill title={year ? `Vuosi ${year}` : monthTitle(months[month].month)} onPress={() => setFilterOpen(true)} />
           if (year) return <Year year={year} months={months} {...earnings} period={period} onOpen={(kuu) => router.push({ pathname: '/keikat', params: { kuu: String(kuu) } })} />
           return <Month {...months[month]} period={period} />
         }}
@@ -75,16 +75,6 @@ export default function Keikat() {
         />
       )}
     </Page>
-  )
-}
-
-// Suodatin: valittu aika ja nuoli alas.
-function Period({ title, onPress }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, vaihda`} style={({ pressed }) => [styles.period, pressed && styles.pressed]}>
-      <Text style={styles.periodText}>{title}</Text>
-      <ChevronDown size={18} strokeWidth={2.4} color={colors.black} />
-    </Pressable>
   )
 }
 
@@ -144,9 +134,6 @@ function Month({ period, days, count, cents }) {
 
 const styles = StyleSheet.create({
   section: { marginTop: 28 },
-  period: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, height: 42, marginBottom: 10, paddingLeft: 18, paddingRight: 13, borderRadius: 21, backgroundColor: colors.fill },
-  periodText: { fontFamily: fonts.semibold, fontSize: 16, letterSpacing: -0.3, color: colors.black },
-  pressed: { opacity: 0.6 },
   loading: { marginTop: 48 },
   failed: { gap: 20, marginTop: 20 },
 })

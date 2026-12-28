@@ -8,13 +8,15 @@ const INSET = 5
 const KNOB = HEIGHT - INSET * 2
 // Näin iso osa matkasta on vedettävä: tahaton hipaisu ei vaihda tilaa.
 const COMMIT = 0.6
+// Vahvistuksen jälkeen näkymä ehtii vaihtua, ennen kuin säädin palaa alkuun.
+const RETURN_MS = 400
 
 // Musta liukusäädin: vahinkopainallus ei tee mitään. Kaikki liike on siirtoa ja
 // läpinäkyvyyttä, joten se pysyy sulavana myös hitaalla puhelimella.
-// title: teksti, joka näkyy ennen vetoa.
+// title: teksti, joka näkyy ennen vetoa. aside: pieni teksti oikeassa reunassa.
 // backTitle: säätimen voi vetää myös takaisin (on = nyt oikealla). Ilman tätä
-// säädin vahvistaa yhden asian, kuten napin painallus.
-export default function Slider({ title, backTitle, label = title, on = false, onChange }) {
+// säädin vahvistaa yhden asian, kuten napin painallus, ja palaa sitten alkuun.
+export default function Slider({ title, backTitle, label = title, aside, on = false, disabled = false, onChange }) {
   const [max, setMax] = useState(0)
   const [x] = useState(() => new Animated.Value(0))
   const startX = useRef(0)
@@ -38,8 +40,10 @@ export default function Slider({ title, backTitle, label = title, on = false, on
 
   function release(event) {
     const moved = (event.nativeEvent.pageX - startX.current) * (on ? -1 : 1)
-    if (max > 0 && moved > max * COMMIT) onChange(!on)
-    else settle(rest)
+    if (max > 0 && moved > max * COMMIT) {
+      onChange(!on)
+      if (!backTitle) Animated.sequence([Animated.timing(x, { toValue: max, duration: 90, useNativeDriver: true }), Animated.delay(RETURN_MS), Animated.timing(x, { toValue: 0, duration: 0, useNativeDriver: true })]).start()
+    } else settle(rest)
   }
 
   return (
@@ -49,10 +53,10 @@ export default function Slider({ title, backTitle, label = title, on = false, on
       accessible
       accessibilityRole={backTitle ? 'switch' : 'button'}
       accessibilityLabel={label}
-      accessibilityState={backTitle ? { checked: on } : undefined}
+      accessibilityState={backTitle ? { checked: on } : { disabled }}
       accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={() => onChange(!on)}
-      onStartShouldSetResponder={() => true}
+      onAccessibilityAction={() => !disabled && onChange(!on)}
+      onStartShouldSetResponder={() => !disabled}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(event) => {
         startX.current = event.nativeEvent.pageX
@@ -66,12 +70,13 @@ export default function Slider({ title, backTitle, label = title, on = false, on
           <Text style={[styles.label, styles.beforeKnob]}>{backTitle}</Text>
         </Animated.View>
       )}
-      <Animated.View pointerEvents="none" style={[styles.layer, styles.blackLayer, { opacity: offLook }]} />
+      <Animated.View pointerEvents="none" style={[styles.layer, styles.blackLayer, disabled && styles.off, { opacity: offLook }]} />
       <Animated.View pointerEvents="none" style={[styles.layer, { opacity: titleLook }]}>
-        <Text style={[styles.label, styles.afterKnob]}>{title}</Text>
+        <Text style={[styles.label, styles.afterKnob, disabled && styles.offText]}>{title}</Text>
+        {aside && !disabled && <Text style={styles.aside}>{aside}</Text>}
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.knob, { transform: [{ translateX: x }] }]}>
-        <ChevronsRight size={24} strokeWidth={2.2} color={colors.black} />
+        <ChevronsRight size={24} strokeWidth={2.2} color={disabled ? colors.icon : colors.black} />
         {backTitle && (
           <Animated.View style={[styles.face, { opacity: onLook }]}>
             <ChevronsLeft size={24} strokeWidth={2.2} color={colors.white} />
@@ -89,9 +94,12 @@ const styles = StyleSheet.create({
   layer: { ...fill, borderRadius: HEIGHT / 2 },
   // Oma kerroksensa eikä koko säätimen tausta: muuten musta kuultaa valkoisen reunasta.
   blackLayer: { backgroundColor: colors.black },
+  off: { backgroundColor: colors.fill },
+  offText: { color: colors.gray },
   white: { borderWidth: 1, borderColor: '#d6d6d2', backgroundColor: colors.white },
   label: { fontFamily: fonts.bold, fontSize: 16, color: colors.black },
   afterKnob: { paddingLeft: KNOB / 2, color: colors.white },
+  aside: { position: 'absolute', right: 22, fontFamily: fonts.medium, fontSize: 15, color: colors.white, opacity: 0.75 },
   beforeKnob: { paddingRight: KNOB / 2 },
   knob: {
     position: 'absolute',

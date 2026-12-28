@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native'
 import { formatEuro } from '../lib/home'
 import { colors, floating, fonts } from '../theme'
-import { itemsText } from './Items'
+import { countText } from './Items'
 import PeekRow from './PeekRow'
-import { Button, Pill } from './ui'
+import Slider from './Slider'
+import TimeLeft from './TimeLeft'
+import { Pill } from './ui'
 
 // Kesken ajon tullut keikka, joka on samalla matkalla (käyttäjän pyyntö
 // 27.12.2026). Pieni kortti kartan päällä: ajo jatkuu sen alla, ja tarjous
-// lähtee yhdellä painalluksella. Yläosaa napauttamalla voi vaihtaa hinnan.
+// lähtee liu'uttamalla. Yläosaa napauttamalla voi vaihtaa hinnan.
 export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustomerPrice, changePrice, skip }) {
   const [enter] = useState(() => new Animated.Value(0))
   useEffect(() => {
@@ -17,11 +19,13 @@ export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustom
 
   const { restaurant, dropoff, bidCents, customerCents, together } = gig
   const place = `${restaurant.name} → ${dropoff.area}`
+  // Säädin on kortissa kapea, joten vastausaika on tekstissä.
+  const left = <>aikaa <TimeLeft until={gig.expiresAt} /></>
   let content
   if (added) content = <PeekRow title="Lisätty matkaasi" text={restaurant.name} value={formatEuro(bidCents)} note="sovittu" />
   else if (gig.status === 'sent') {
     content = (
-      <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={restaurant.name}>
+      <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>{restaurant.name}, {left}</>}>
         <Pill title="Peru" label="Peru tarjous" onPress={withdraw} />
       </PeekRow>
     )
@@ -31,17 +35,17 @@ export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustom
       <>
         <Pressable onPress={changePrice} accessibilityRole="button" accessibilityHint="Vaihda hinta" style={({ pressed }) => pressed && styles.pressed}>
           {counter ? (
-            <PeekRow title="Asiakas tarjoaa" text={place} lines={2} value={formatEuro(customerCents)} note={`sinä ${formatEuro(bidCents)}`} />
+            <PeekRow title="Asiakas tarjoaa" text={<>{place}{'\n'}{left}</>} lines={3} value={formatEuro(customerCents)} note={`sinä ${formatEuro(bidCents)}`} />
           ) : (
-            <PeekRow title="Sopii matkaasi" text={`${place}\n${itemsText(gig.items)}`} lines={4} value={`+${together.extraMin} min`} note="lisäaikaa" />
+            <PeekRow title="Sopii matkaasi" text={<>{place}{'\n'}{countText(gig.items)}, {left}</>} lines={3} value={`+${together.extraMin} min`} note="lisäaikaa" />
           )}
         </Pressable>
         <View style={styles.actions}>
           <View style={styles.main}>
             {counter ? (
-              <Button title={`Hyväksy ${formatEuro(customerCents)}`} onPress={acceptCustomerPrice} />
+              <Slider title={`Hyväksy ${formatEuro(customerCents)}`} onChange={() => acceptCustomerPrice()} />
             ) : (
-              <Button title={`Tarjoa ${formatEuro(bidCents)}`} onPress={() => placeBid(bidCents)} />
+              <Slider title={`Tarjoa ${formatEuro(bidCents)}`} onChange={() => placeBid(bidCents)} />
             )}
           </View>
           <Pressable onPress={skip} accessibilityRole="button" style={({ pressed }) => [styles.skip, pressed && styles.pressed]}>
@@ -64,7 +68,7 @@ const styles = StyleSheet.create({
   card: { padding: 16, borderRadius: 24, backgroundColor: colors.white, ...floating },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 },
   main: { flex: 1 },
-  skip: { height: 56, justifyContent: 'center', paddingHorizontal: 20 },
+  skip: { height: 64, justifyContent: 'center', paddingHorizontal: 20 },
   skipText: { fontFamily: fonts.semibold, fontSize: 16, color: colors.red },
   pressed: { opacity: 0.6 },
 })
