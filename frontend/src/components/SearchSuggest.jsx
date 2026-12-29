@@ -7,12 +7,18 @@ import { dealPriceCents } from '../lib/dailyDeals.js'
 import { areAllGroupsValid, buildSelectedOptionsPayload, getDefaultSelection, getOptionGroups } from '../lib/menuOptions.js'
 import { FeedCard } from './HomeFeed.jsx'
 import { getRestaurants } from '../lib/api.js'
+import { formatEta } from '../lib/delivery.js'
+import { CHEAPEST_COURIER_CENTS } from '../lib/demoCouriers.js'
+import { formatPrice } from '../lib/format.js'
+import { useOrderMode } from '../lib/orderMode.js'
+import { formatStars } from '../lib/score.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import { searchRestaurants } from '../lib/searchEngine.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
 const FIRST_ROW_COUNT = 4
+const PHONE_ITEMS = 5
 
 // Hakuehdotukset: ravintolat ja niiden alla kuvalliset tuotteet (6.12.2026). Sama toteutus
 // sekä headerin hakunäkymässä että mobiilin koko ruudun haussa, jotta
@@ -42,7 +48,7 @@ function RestaurantCards({ restaurants, onNavigate, grid = false, large = false 
 // Tuotekortti hakutuloksissa (käyttäjän pyyntö 6.12.2026): vain kuvalliset
 // tuotteet, + lisää suoraan ostoskoriin. Jos tuotteella on pakollisia
 // valintoja, joita oletukset eivät täytä, avataan ravintolan sivu.
-export function ItemResultCard({ item, onNavigate }) {
+function useQuickAdd(item, onNavigate) {
   const cart = useCart()
   const navigate = useNavigate()
   const [state, setState] = useState('idle')
@@ -76,6 +82,52 @@ export function ItemResultCard({ item, onNavigate }) {
     setTimeout(() => setState('idle'), 1400)
   }
 
+  return { state, add }
+}
+
+function AddButton({ item, onNavigate }) {
+  const { state, add } = useQuickAdd(item, onNavigate)
+  return (
+    <button
+      type="button"
+      className={`search-suggest-item__add${state === 'added' ? ' is-added' : ''}`}
+      aria-label={`Lisää ${item.name} ostoskoriin`}
+      onClick={add}
+    >
+      {state === 'added' ? <Check size={15} strokeWidth={2.6} /> : <Plus size={16} strokeWidth={2.4} />}
+    </button>
+  )
+}
+
+// Tuote rivinä puhelimen haussa (käyttäjän kuva Woltista 29.12.2026): kuva
+// vasemmalla, oikealla hinta, nimi, ravintola ja toimituksen tiedot.
+function ItemResultRow({ item, restaurant, pickup, onNavigate }) {
+  const free = restaurant?.free_delivery ?? item.restaurant_free_delivery
+  const rating = restaurant?.rating ?? item.restaurant_rating
+  const details = [
+    pickup ? 'Nouto' : free ? 'Ilmainen toimitus' : `alk. ${formatPrice(CHEAPEST_COURIER_CENTS)}`,
+    formatEta(restaurant?.pickup_estimate_minutes ?? item.restaurant_pickup_estimate_minutes),
+  ].filter(Boolean)
+  return (
+    <Link to={`/ravintola/${item.restaurant_id}`} className="psearch-item" onClick={onNavigate}>
+      <span className="psearch-item__media">
+        <img src={item.image_url} alt="" loading="lazy" />
+        <AddButton item={item} onNavigate={onNavigate} />
+      </span>
+      <span className="psearch-item__text">
+        <DealPrice item={item} className="psearch-item__price" />
+        <span className="psearch-item__name">{item.name}</span>
+        <span className="psearch-item__shop">{restaurant?.name ?? item.restaurant_name}</span>
+        <span className="psearch-item__shop">
+          {details.join(' · ')}
+          {rating != null && ` · ${formatStars(rating)} ★`}
+        </span>
+      </span>
+    </Link>
+  )
+}
+
+export function ItemResultCard({ item, onNavigate }) {
   return (
     <Link
       to={`/ravintola/${item.restaurant_id}`}
@@ -85,14 +137,7 @@ export function ItemResultCard({ item, onNavigate }) {
     >
       <span className="search-suggest-product__media">
         <img src={item.image_url} alt="" loading="lazy" />
-        <button
-          type="button"
-          className={`search-suggest-item__add${state === 'added' ? ' is-added' : ''}`}
-          aria-label={`Lisää ${item.name} ostoskoriin`}
-          onClick={add}
-        >
-          {state === 'added' ? <Check size={15} strokeWidth={2.6} /> : <Plus size={16} strokeWidth={2.4} />}
-        </button>
+        <AddButton item={item} onNavigate={onNavigate} />
       </span>
       <span className="search-suggest-product__name">{item.name}</span>
       <DealPrice item={item} className="search-suggest-product__price" />
@@ -277,6 +322,10 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
       .slice(0, 4)
   }, [hasItems, shownRestaurants, allRestaurants])
 
+  const [mode] = useOrderMode()
+  const [allItems, setAllItems] = useState(false)
+  useEffect(() => setAllItems(false), [query])
+
   const hasResults = shownRestaurants.length > 0
   const trimmed = query?.trim() ?? ''
 
@@ -301,6 +350,50 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
   if (!trimmed) return null
 
   const seeAllHref = `/haku?q=${encodeURIComponent(trimmed)}`
+
+  // Puhelimen haku Woltin mallilla (käyttäjän kuva 29.12.2026): ravintolat
+  // vaakarivinä ja tuotteet allekkain. Ilman tuotteita ravintolat isoina.
+  if (variant === 'phone' && hasResults) {
+    const phoneItems = allItems ? shownItems : shownItems.slice(0, PHONE_ITEMS)
+    return (
+      <div className="psearch__results">
+        <section>
+          <div className="psearch__head">
+            <h2>Ravintolat ja kaupat</h2>
+            <Link to={seeAllHref} onClick={onNavigate}>
+              Katso kaikki
+            </Link>
+          </div>
+          <RestaurantCards
+            restaurants={hasItems ? shownRestaurants.slice(0, 10) : shownRestaurants}
+            onNavigate={onNavigate}
+            large={!hasItems}
+          />
+        </section>
+        {hasItems && (
+          <section>
+            <div className="psearch__head">
+              <h2>Hakutulokset</h2>
+              {shownItems.length > phoneItems.length && (
+                <button type="button" onClick={() => setAllItems(true)}>
+                  Katso kaikki
+                </button>
+              )}
+            </div>
+            {phoneItems.map((item) => (
+              <ItemResultRow
+                key={item.id}
+                item={item}
+                restaurant={allRestaurants.find((r) => r.id === item.restaurant_id)}
+                pickup={mode === 'pickup'}
+                onNavigate={onNavigate}
+              />
+            ))}
+          </section>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className={`search-suggest-panel search-suggest-panel--${variant}`}>

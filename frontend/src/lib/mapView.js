@@ -54,7 +54,7 @@ const PINS = {
   dest: {
     size: 26,
     anchor: [13, 24],
-    html: '<span><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z"/></svg></span>',
+    html: '<span><svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z"/><circle cx="10" cy="8" r="2.4" fill="#fff"/></svg></span>',
   },
   // Kuljettaja (kuljettaja-appin lähettämä sijainti, liikkuu kartalla).
   courier: {

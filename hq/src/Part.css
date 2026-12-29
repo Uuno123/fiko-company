@@ -1,0 +1,59 @@
+.part {
+  padding: 28px var(--gutter) 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.part h2,
+.reason h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.part p,
+.reason p {
+  margin: 4px 0 0;
+  color: var(--gray);
+}
+
+.part textarea,
+.reason textarea {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  min-height: 96px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  resize: vertical;
+}
+
+.part textarea::placeholder,
+.reason textarea::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+.reason {
+  width: min(480px, calc(100vw - 48px));
+  padding: 28px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--page);
+  color: var(--ink);
+}
+
+.reason::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.reason form > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}

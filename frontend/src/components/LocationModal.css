@@ -607,14 +607,9 @@ button.location-modal__option:hover {
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: #f1f2f4;
+  background: none;
   color: var(--delivo-black);
   cursor: pointer;
-}
-
-.location-modal__icon-btn:hover {
-  background: #e7e8eb;
 }
 
 .location-modal__title {
@@ -775,7 +770,8 @@ button.location-modal__option:hover {
 
 /* Otsikko samalla rivillä sulkunapin kanssa kuten aiemmin (10.11.2026). */
 .location-modal__top {
-  gap: 12px;
+  gap: 6px;
+  margin-left: -10px;
 }
 
 .location-modal__top .location-modal__title {

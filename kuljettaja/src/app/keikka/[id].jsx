@@ -2,7 +2,6 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-n
 import { useLocalSearchParams } from 'expo-router'
 import { Check } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import Arch, { ARCH } from '../../components/Arch'
 import Back, { BACK_BAR } from '../../components/Back'
 import CourierMap from '../../components/CourierMap'
 import Detail, { DETAIL_INSET } from '../../components/Detail'
@@ -18,7 +17,6 @@ import { clock } from '../../lib/now'
 import { useSession } from '../../lib/session'
 import { colors, fonts, GUTTER, texts } from '../../theme'
 
-const ignore = () => {}
 
 // Yksi tehty keikka lähes kuten Woltin tilaussivu (käyttäjä 28.12.2026): ajettu
 // reitti kartalla, hinta, tilauksen tiedot ikoneilla, tuotteet ja keikan kulku.
@@ -58,18 +56,17 @@ function Details({ gig, payment, vehicle }) {
             position={from}
             online={false}
             restaurants={[]}
+            bottom={CORNER}
             route={{ stops: [{ ...from, label: 'pickup' }, { ...to, label: 'dropoff' }], profile: isBike(vehicle) ? 'cycling' : 'driving' }}
-            onLeft={ignore}
           />
         </View>
       )}
-      <View style={styles.panel}>
-        {from && <Arch />}
+      <View style={[styles.panel, from && styles.overMap]}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: from ? 0 : insets.top + BACK_BAR, paddingBottom: insets.bottom + 24 }]}>
           <SumHead label={longDate(deliveredAt)} cents={gig.cents} note={payoutOf(gig, payment)} />
 
           <Heading>Tilauksen tiedot</Heading>
-          <Detail icon="food" label="Nouto" text={gig.restaurant} value={gig.number && `#${gig.number}`} />
+          <Detail icon="shop" label="Nouto" text={gig.restaurant} value={gig.number && `#${gig.number}`} />
           {gig.street !== '' && <Detail icon="place" label="Toimitus" text={gig.street} value={formatDistance(gig.km)} />}
           {items.map((item, index) => (
             <View key={`${index} ${item.name}`} style={[styles.item, index > 0 && styles.itemLine]}>
@@ -109,6 +106,8 @@ function Details({ gig, payment, vehicle }) {
   )
 }
 
+const CORNER = 26
+
 const Heading = ({ value, children }) => (
   <View style={styles.headingRow}>
     <Text style={[texts.heading, styles.fill]} accessibilityRole="header">
@@ -121,7 +120,9 @@ const Heading = ({ value, children }) => (
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
-  panel: { flex: 1, paddingTop: ARCH / 4, backgroundColor: colors.white },
+  panel: { flex: 1, backgroundColor: colors.white },
+  // Samat pyöristetyt kulmat kuin keikan paneelissa.
+  overMap: { marginTop: -CORNER, paddingTop: 24, borderTopLeftRadius: CORNER, borderTopRightRadius: CORNER },
   content: { paddingHorizontal: GUTTER },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 28 },
   value: { fontFamily: fonts.regular, fontSize: 16, color: colors.gray },

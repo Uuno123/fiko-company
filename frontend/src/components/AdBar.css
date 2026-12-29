@@ -98,7 +98,7 @@
 
   /* Sivun loppu ja tilauspilleri eivät jää palkin alle. */
   .page:has(.ad-bar) {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 
   .ad-full {
@@ -116,7 +116,7 @@
   .ad-full__close {
     position: fixed;
     top: calc(12px + env(safe-area-inset-top, 0px));
-    right: 16px;
+    left: 16px;
     z-index: 1;
     display: grid;
     width: 44px;
@@ -133,7 +133,7 @@
   .ad-full__title {
     flex: none;
     margin: 0;
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 76px 0 16px;
+    padding: calc(72px + env(safe-area-inset-top, 0px)) 16px 0;
     color: #fff;
     font-family: var(--font-body);
     font-size: clamp(27px, 8.2vw, 32px);

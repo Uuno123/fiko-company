@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Vibration } from 'react-native'
 import { clampBidCents } from '../../../frontend/src/lib/deliveryTime'
-import { exampleGigs, exampleOnTheWay, exampleStart } from './exampleGigs'
+import { agreedDropoff, exampleElsewhere, exampleGigs, exampleOnTheWay, exampleStart } from './exampleGigs'
 import { useNow } from './now'
 import { driveOrder, planDrive, planTogether, planTrip, prepMinutes, remainingOrder } from './trip'
 
@@ -21,11 +21,13 @@ import { driveOrder, planDrive, planTogether, planTrip, prepMinutes, remainingOr
 // HUOM: palvelin sallii vielä vain yhden tarjouksen ja yhden keikan kerrallaan
 // (bid_pending_elsewhere, courier_busy).
 //
-// Uusia tilauksia tulee yksi kerrallaan. Kun kuljettaja hakee ruokaa, hänelle
+// Uusia tilauksia voi tulla kaksi samaan aikaan. Kun kuljettaja hakee ruokaa, hänelle
 // tarjotaan vielä toinen, jos se on samalla matkalla (käyttäjän pyyntö
 // 27.12.2026). Se näkyy pienenä korttina ajon päällä (ExtraCard).
-const OFFERS_AT_ONCE = 1
+// Kahdesta keikasta yksi on isona ja toinen kortissa sen yläpuolella (käyttäjä
+// 30.12.2026). Iso ei vaihdu itsestään, kun kuljettaja on avannut sen.
 const MAX_GIGS = 2
+const LIST_FROM = 3
 const ARRIVES_MS = 4000
 const AGAIN_MS = 10_000
 const ANSWER_MS = 3500
@@ -35,10 +37,17 @@ const ON_THE_WAY_MS = 7000
 const ADDED_SHOWN_MS = 5000
 const BUZZ = [0, 250, 150, 250]
 
+const EXAMPLE_LATE_MS = 20_000
 const DRIVING = ['toRestaurant', 'atRestaurant', 'toCustomer', 'delivered']
 const isAgreed = (gig) => DRIVING.includes(gig.status)
 // Hinnasta sovittu: ruoan valmistus alkaa ja kuljettaja lähtee heti hakemaan.
-const agreed = (gig, cents) => ({ status: 'toRestaurant', bidCents: cents, readyAt: Date.now() + prepMinutes(gig) * 60_000 })
+// Asiakkaan osoite ja yhteystiedot tulevat vasta nyt, kuten palvelimelta (0058).
+// readyAt: ravintolan arvio, doneAt: ravintola merkitsi ruoan valmiiksi. Esimerkissä se
+// tapahtuu hieman arvion jälkeen. Oikeilla keikoilla merkintä puuttuu vielä tietokannasta.
+function agreed(gig, cents) {
+  const readyAt = Date.now() + prepMinutes(gig) * 60_000
+  return { status: 'toRestaurant', dropoff: { ...gig.dropoff, ...agreedDropoff(gig) }, bidCents: cents, readyAt, doneAt: readyAt + EXAMPLE_LATE_MS }
+}
 const patch = (state, id, next, values) =>
   state && { ...state, ...values, gigs: state.gigs.map((item) => (item.id === id ? { ...item, ...next } : item)) }
 const CLOSED = { open: null, editing: false }
@@ -47,7 +56,7 @@ const isBid = (gig) => gig.status === 'sent' || gig.status === 'counter'
 export function useGig({ online, position: phonePosition, vehicle }) {
   // open: avattu keikka, editing: hinnan kirjoitus janan tai asiakkaan tarjouksen jälkeen,
   // at: esimerkissä puhelin ei liiku, joten sijainti siirtyy pysähdykseltä toiselle
-  const [state, setState] = useState(null) // { gigs, open, editing, at, extraSent, added }
+  const [state, setState] = useState(null) // { gigs, open, front, editing, at, extraSent, added }
   const [rounds, setRounds] = useState(0)
   const now = useNow()
   const position = state?.at ?? phonePosition
@@ -72,7 +81,11 @@ export function useGig({ online, position: phonePosition, vehicle }) {
       () => {
         Vibration.vibrate(BUZZ)
         const at = exampleStart(position)
-        setState({ gigs: exampleGigs({ position: at ?? position, vehicle, now: Date.now() }, OFFERS_AT_ONCE), open: null, editing: false, at, extraSent: false, added: null })
+        // Kaksi keikkaa samalla hetkellä samalle näytölle (käyttäjä 30.12.2026). Joka
+        // toisella kerralla ne ovat eri suunnissa.
+        const second = rounds % 2 ? exampleElsewhere : exampleOnTheWay
+        const [first] = exampleGigs({ position: at ?? position, vehicle, now: Date.now() }, 1)
+        setState({ gigs: first ? [first, second(first)].map((gig, index) => ({ ...gig, number: index + 1 })) : [], open: null, editing: false, at, extraSent: false, added: null })
       },
       rounds ? AGAIN_MS : ARRIVES_MS,
     )
@@ -90,7 +103,10 @@ export function useGig({ online, position: phonePosition, vehicle }) {
   const offers = all
     .filter((item) => !isAgreed(item))
     .map((item) => ({ ...item, trip: planTrip(item, ctx), together: chosen && item.status === 'new' ? (open ? planTogether(chosen, item, ctx) : null) : null }))
-    .filter((item) => !chosen || item.status !== 'new' || item.together)
+    // blocked: toiseen on tarjottu, eikä tämä sovi samaan matkaan. Se näkyy yhä, koska
+    // siihen voi tarjota, jos ensimmäinen peruuntuu. Ajon aikana sitä ei näytetä.
+    .map((item) => ({ ...item, blocked: Boolean(chosen) && item.status === 'new' && !item.together }))
+    .filter((item) => !item.blocked || !trip.length)
 
   // Seuraava asiakkaan vastaus: asiakas tinkii kerran ja hyväksyy sitten.
   const next = (state?.gigs ?? []).filter((item) => item.status === 'sent').sort((a, b) => a.answerAt - b.answerAt)[0]
@@ -164,21 +180,50 @@ export function useGig({ online, position: phonePosition, vehicle }) {
     [tripKey, heading?.id],
   )
 
-  // Yksi keikka avautuu suoraan, useammasta valitaan listalta.
-  const gig = offers.find((item) => item.id === state.open) ?? (!trip.length && offers.length === 1 ? offers[0] : null)
+  // Isona on kuljettajan valitsema keikka tai ensimmäinen. Mikään ei vaihda paikkaa
+  // itsestään, kun asiakas vastaa. Yli kahdesta valitaan listalta.
+  const main = offers.find((item) => item.id === state.front) ?? (offers.length < LIST_FROM ? offers[0] : null)
+  const gig = offers.find((item) => item.id === state.open) ?? (trip.length ? null : main) ?? null
+  // Toinen keikka korttina ison yläpuolella.
+  const other = (gig && !trip.length && offers.find((item) => item.id !== gig.id)) || null
   // Ajon aikana napit koskevat matkalle tarjottua keikkaa, vaikka sitä ei ole avattu.
   const extra = trip.length ? (offers[0] ?? null) : null
   const target = gig ?? extra
   let stage = null
   // 'fits': samalle matkalle sopivasta näytetään ensin jana, sitten hinta.
-  if (gig) stage = state.editing ? 'new' : gig.together ? 'fits' : gig.status
+  if (gig) stage = state.editing ? 'new' : gig.together && trip.length ? 'fits' : gig.status
   else if (trip.length) stage = 'drive'
   else if (offers.length) stage = 'list'
 
+  // Hinnan sopiminen yhdestä keikasta: isona olevasta tai kortissa näkyvästä.
+  // Kahdesta uudesta voi tarjota vain toiseen, jos ne eivät sovi samaan matkaan.
+  const apart = Boolean(gig && other && !chosen && !planTogether(gig, other, ctx))
+  const actionsFor = (item) => ({
+    placeBid: (cents) => {
+      const rest = all.filter(({ id, status }) => id !== item.id && status === 'new')
+      const room = !chosen && rest.some((one) => planTogether(item, one, ctx))
+      const at = Date.now()
+      change(item.id, { status: 'sent', bidCents: cents, bidAt: item.bidAt ?? at, answerAt: at + (room ? ANSWER_SLOW_MS : ANSWER_MS) })
+    },
+    withdraw: () => change(item.id, { status: 'new', customerCents: null, bidAt: null }),
+    acceptCustomerPrice: () => change(item.id, agreed(item, item.customerCents), { added: trip.length ? item.id : null }),
+    changePrice: () => view({ open: item.id, editing: true }),
+    // Kortista paneeliin.
+    enlarge: () => view({ front: item.id }),
+    skip: () => {
+      const rest = all.filter(({ id }) => id !== item.id)
+      if (rest.length) view({ gigs: rest })
+      else finish()
+    },
+  })
+  const actions = actionsFor(target)
   return {
     stage,
     offers,
     gig,
+    other,
+    apart,
+    otherActions: actionsFor(other),
     extra,
     added,
     trip,
@@ -190,20 +235,7 @@ export function useGig({ online, position: phonePosition, vehicle }) {
     demo: true,
     select: (item) => view({ open: item.id }),
     back: () => view(),
-    placeBid: (cents) => {
-      const others = all.filter((item) => item.id !== target.id && item.status === 'new')
-      const room = !chosen && others.some((item) => planTogether(target, item, ctx))
-      const at = Date.now()
-      change(target.id, { status: 'sent', bidCents: cents, bidAt: target.bidAt ?? at, answerAt: at + (room ? ANSWER_SLOW_MS : ANSWER_MS) })
-    },
-    withdraw: () => change(target.id, { status: 'new', customerCents: null, bidAt: null }),
-    acceptCustomerPrice: () => change(target.id, agreed(target, target.customerCents), { added: trip.length ? target.id : null }),
-    changePrice: () => view({ open: target.id, editing: true }),
-    skip: () => {
-      const rest = all.filter((item) => item.id !== target.id)
-      if (rest.length) view({ gigs: rest })
-      else finish()
-    },
+    ...actions,
     arrive: () => change(stops[0].gig.id, { status: 'atRestaurant' }, { at: stops[0].point }),
     pickUp: () => {
       // Ruoka on mukana: matkalle ei enää lisätä uutta, joten avoin tarjous peruuntuu.

@@ -199,7 +199,7 @@ function BottomSheet({ onClose, labelledBy, footer, compact = false, children })
           <span />
         </div>
         <button type="button" className="bottom-sheet__close" aria-label="Sulje" onClick={close}>
-          <X size={18} strokeWidth={2} aria-hidden="true" />
+          <X size={22} strokeWidth={2} aria-hidden="true" />
         </button>
         <div ref={bodyRef} className="bottom-sheet__body">
           <div ref={contentRef} className="bottom-sheet__content">

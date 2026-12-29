@@ -66,34 +66,27 @@
   background: #cfd2d8;
 }
 
+/* ✕ aina vasemmassa reunassa omalla rivillään, ilman taustaa (käyttäjä
+   29.12.2026). Vasen reuna samassa linjassa tekstien kanssa. */
 .bottom-sheet__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 1;
   display: grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  margin-left: 13px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: var(--round-button-bg);
+  background: none;
   color: var(--delivo-black);
   cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.bottom-sheet__close:hover,
-.bottom-sheet__close:active {
-  background: var(--round-button-bg-pressed);
 }
 
 .bottom-sheet__body {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 18px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 22px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
 .bottom-sheet__footer {
@@ -128,8 +121,12 @@
     display: none;
   }
 
+  .bottom-sheet__close {
+    margin: 20px 0 0 27px;
+  }
+
   .bottom-sheet__body {
-    padding: 44px 36px 32px;
+    padding: 12px 36px 32px;
   }
 
   .bottom-sheet__footer {

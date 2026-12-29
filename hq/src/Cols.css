@@ -1,0 +1,67 @@
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.cols h2 {
+  margin: 0;
+  padding: 28px var(--gutter) 18px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.cols dl,
+.cols ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cols dl > div,
+.cols ol > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 13px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+.cols dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.cols__total {
+  font-weight: 700;
+}
+
+/* Tuleva vaihe on harmaa, tapahtunut musta. */
+.cols ol > li {
+  color: var(--gray);
+}
+
+.cols ol > li.is-done {
+  color: var(--ink);
+}
+
+.cols section + section {
+  border-left: 1px solid var(--line);
+}
+
+.cols section {
+  min-width: 0;
+}
+
+.cols p {
+  margin: 0;
+  padding: 13px var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--gray);
+}
+
+.cols--one {
+  grid-template-columns: 1fr;
+}

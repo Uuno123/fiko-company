@@ -1,0 +1,30 @@
+.tabs {
+  display: flex;
+  gap: 32px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs a {
+  margin-bottom: -1px;
+  padding: 17px 0 15px;
+  border-bottom: 2px solid transparent;
+  color: var(--gray);
+  font-weight: 600;
+}
+
+.tabs a:hover {
+  color: var(--ink);
+}
+
+.tabs a[aria-current] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.tabs span {
+  margin-left: 3px;
+  color: var(--gray);
+  font-weight: 500;
+}

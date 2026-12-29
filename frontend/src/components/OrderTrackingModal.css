@@ -136,7 +136,7 @@
 .tracking__close {
   position: absolute;
   top: 14px;
-  right: 14px;
+  left: 14px;
   z-index: 30;
   display: grid;
   place-items: center;
@@ -2275,7 +2275,7 @@
   text-underline-offset: 3px;
 }
 
-/* Seurannan kuljettajan etsintä ilman karttaa: sulkunappi oikeassa
+/* Seurannan kuljettajan etsintä ilman karttaa: sulkunappi vasemmassa
    yläkulmassa, tutka keskellä. */
 .tracking--search {
   position: relative;
@@ -2284,9 +2284,14 @@
 
 .tracking--search .tracking__close {
   top: 12px;
-  right: 12px;
-  background: #f2f2f0;
+  left: max(13px, calc(50% - 287px));
+  background: none;
   box-shadow: none;
+}
+
+.tracking--search .tracking__close svg {
+  width: 24px;
+  height: 24px;
 }
 
 .tracking--search .order-radar {

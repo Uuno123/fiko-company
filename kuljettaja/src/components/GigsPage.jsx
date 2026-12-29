@@ -1,5 +1,7 @@
+import { ActivityIndicator, StyleSheet } from 'react-native'
 import { useEarnings } from '../lib/earnings'
 import { useSession } from '../lib/session'
+import { colors } from '../theme'
 import Page from './Page'
 import { BodyText, Button } from './ui'
 
@@ -17,7 +19,7 @@ export default function GigsPage({ title, children }) {
 // Keikat, tai virhe ja uusi yritys, jos niitä ei saatu.
 export function Gigs({ gigs, failed, reload, children }) {
   if (gigs) return children(gigs)
-  if (!failed) return null
+  if (!failed) return <ActivityIndicator color={colors.black} style={styles.loading} />
   return (
     <>
       <BodyText>Keikkoja ei saatu haettua. Tarkista netti ja yritä uudelleen.</BodyText>
@@ -25,3 +27,7 @@ export function Gigs({ gigs, failed, reload, children }) {
     </>
   )
 }
+
+const styles = StyleSheet.create({
+  loading: { marginTop: 48 },
+})

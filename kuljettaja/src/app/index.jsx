@@ -7,6 +7,7 @@ import CourierMap from '../components/CourierMap'
 import DeliveredNote from '../components/DeliveredNote'
 import GigPanel from '../components/GigPanel'
 import HomeRow from '../components/HomeRow'
+import MapWait from '../components/MapWait'
 import OfflineSheet from '../components/OfflineSheet'
 import OnlineSlider from '../components/OnlineSlider'
 import Panel, { PanelContext } from '../components/Panel'
@@ -24,12 +25,16 @@ import { clock } from '../lib/now'
 import { useSession } from '../lib/session'
 import { prepMinutes } from '../lib/trip'
 import { hasCoords } from '../../../frontend/src/lib/deliveryTime'
-import { colors, fonts, GUTTER } from '../theme'
+import { colors, fonts, GUTTER, routeColors } from '../theme'
+
+// Kartan yläkulman napit: 12 + 48. Tarjouksen reitti mahtuu niiden alle.
+const MAP_BUTTONS = 60
 
 // Kartan reitti. Listalla vain numeroidut noutopaikat, muuten koko matka.
 // Ajon aikana reitti ja lukitus palloon pysyvät, vaikka toinen keikka on auki.
-function routeFor({ stage, offers, gig, stops, demo }, vehicle) {
+function routeFor({ stage, offers, gig, other, stops, demo }, vehicle) {
   const profile = isBike(vehicle) ? 'cycling' : 'driving'
+  const colorOf = ({ number = 1 }) => routeColors[number - 1]
   const pin = ({ lat, lng }, label) => ({ lat, lng, label: String(label) })
   if (stage === 'list') return { stops: offers.map((item, index) => pin(item.restaurant, index + 1)) }
   if (stops.length) {
@@ -41,12 +46,18 @@ function routeFor({ stage, offers, gig, stops, demo }, vehicle) {
       demo: demo && stops[0].gig.status !== 'atRestaurant',
     }
   }
+  // Kaksi keikkaa yhtä aikaa: valitun reitti omalla värillään, toinen haaleana sen alla.
+  if (gig && other && [gig, other].every((item) => hasCoords(item.dropoff))) {
+    const [main, pair] = [gig, other].map((item) => ({ id: item.id, color: colorOf(item), stops: [pin(item.restaurant, 'pickup'), pin(item.dropoff, 'dropoff')] }))
+    return { ...main, pair, profile, offer: true }
+  }
   if (gig?.together) return { stops: gig.together.stops.map((stop, index) => pin(stop.point, index + 1)), profile }
   if (gig) {
+    // Yksin jäänyt keikka on aina musta, vaikka se olisi ollut sininen (käyttäjä 29.12.2026).
     const stops = [{ ...pin(gig.restaurant, 'pickup'), min: prepMinutes(gig) }]
     // Ennen hyväksyntää asiakkaasta kerrotaan vain alue, ei osoitetta.
     if (hasCoords(gig.dropoff)) stops.push({ ...pin(gig.dropoff, 'dropoff'), area: gig.dropoff.area })
-    return { stops, profile, offer: true, id: gig.id }
+    return { stops, profile, offer: true, id: gig.id, marked: Boolean(gig.number), color: colors.black }
   }
   return null
 }
@@ -111,18 +122,25 @@ export default function Home() {
   const today = gigs && todayCents(gigs) + deliveries.filter((gig) => daysBetween(new Date(gig.at), new Date()) === 0).reduce((sum, gig) => sum + gig.cents, 0)
   // Kun sessio on päättynyt, sen yhteenveto näkyy kerran. Kesken jäänyt keikka ajetaan ensin loppuun.
   const summary = !onGig && shift?.endedAt && shift.gigs.length > 0
-  // Kun tarjous on auki, Hylkää on profiilin paikalla eikä sijaintinappia ole.
-  // Ajon aikana samassa paikassa on asiakastuki (käyttäjä 28.12.2026). Ravintolassa
-  // tuki on paneelissa, joten kulma on tyhjä.
+  // Kun tarjous on auki, Hylkää on profiilin paikalla (käyttäjä 30.12.2026). Se koskee vain
+  // valittua keikkaa. Ajon aikana samassa paikassa on asiakastuki. Ravintolassa tuki on
+  // paneelissa, joten kulma on tyhjä.
   const deciding = ['new', 'counter', 'fits'].includes(offer.stage)
-  const atRestaurant = offer.stage === 'drive' && offer.stops[0].gig.status === 'atRestaurant'
   const bidding = deciding || offer.stage === 'sent'
+  const atRestaurant = offer.stage === 'drive' && offer.stops[0].gig.status === 'atRestaurant'
   const route = routeFor(offer, courier.vehicle)
   const [covered, setCovered] = useState(0)
   const [left, setLeft] = useState(null)
-  // Tarjouksen reitin oikeat osuudet kartalta: { id, legs }.
-  const [measured, setMeasured] = useState(null)
+  // Tarjousten reittien oikeat osuudet kartalta: { [id]: legs }.
+  const [measured, setMeasured] = useState({})
   const located = Boolean(location.position)
+  // Oikea kartta on piirtynyt ensimmäisen kerran.
+  const [drawn, setDrawn] = useState(false)
+  const onMap = (message) => {
+    if (message.drawn) setDrawn(true)
+    else if ('legs' in message) setMeasured((all) => ({ ...all, [message.id]: message.legs }))
+    else onLeft(message)
+  }
   const panel = useMemo(
     () => ({
       onCover: setCovered,
@@ -135,11 +153,12 @@ export default function Home() {
   return (
     <View style={styles.screen}>
       <View style={StyleSheet.absoluteFill}>
-        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} onMessage={(message) => ('legs' in message ? setMeasured(message) : onLeft(message))} />
+        <CourierMap ref={map} position={offer.position} online={active || Boolean(offer.stage)} dim={!active && !offer.stage} restaurants={restaurants} route={route} bottom={covered} top={insets.top + MAP_BUTTONS} onMessage={onMap} />
+        <MapWait searching={!located} drawn={drawn} off={noLocation} bottom={covered} />
         <RoundButton onMap Icon={Menu} label="Valikko" style={[styles.menu, { top: insets.top + 12 }]} onPress={() => setMenuOpen(true)} />
         {deciding ? (
-          <Pill onMap red title="Hylkää" label="Hylkää keikka" style={[styles.profile, { top: insets.top + 12 }]} onPress={offer.skip} />
-        ) : atRestaurant ? null : offer.stage === 'drive' ? (
+          <Pill onMap red title="Hylkää" label={`Hylkää ${offer.gig.restaurant.name}`} style={[styles.profile, { top: insets.top + 12 }]} onPress={offer.skip} />
+        ) : atRestaurant ? null : offer.trip.length ? (
           <Pill onMap title="Asiakastuki" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/tuki')} />
         ) : (
           <RoundButton onMap Icon={UserRound} label="Profiili" style={[styles.profile, { top: insets.top + 12 }]} onPress={() => router.push('/profiili')} />
@@ -151,7 +170,7 @@ export default function Home() {
       <KeyboardAvoidingView behavior="padding" pointerEvents="box-none" style={styles.bottom}>
         <PanelContext.Provider value={panel}>
           {offer.stage ? (
-            <GigPanel {...offer} arrive={arrive} deliver={deliver} left={left} legs={measured?.id === offer.gig?.id ? measured?.legs : undefined} />
+            <GigPanel {...offer} arrive={arrive} deliver={deliver} left={left} legs={measured[offer.gig?.id]} otherLegs={measured[offer.other?.id]} />
           ) : summary ? (
             <ShiftPanel shift={shift} onClose={closeShift} />
           ) : (

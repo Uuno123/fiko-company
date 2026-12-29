@@ -1,0 +1,70 @@
+/* Leijuva ostoskorinappi puhelimella (FloatingCart.jsx). Samannäköinen kuin
+   korin "Siirry kassalle". Pinossa mustan alapalkin (45) alla ja ikkunoiden alla. */
+.floating-cart {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .floating-cart {
+    position: fixed;
+    right: 16px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    z-index: 44;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 54px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #111;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: translate 0.25s ease;
+    animation: floating-cart-in 0.25s ease;
+  }
+
+  /* Tilaus käynnissä: nappi tilauspalkin yläpuolella, ja laskeutuu, kun palkki väistyy. */
+  body:has(.ad-bar--order) .floating-cart {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.bottom-bar-away body:has(.ad-bar--order) .floating-cart {
+    translate: 0 62px;
+  }
+
+  /* Vain yksi musta palkki kerrallaan: mainos väistyy, kun korissa on jotain. */
+  body:has(.floating-cart) .ad-bar:not(.ad-bar--order) {
+    display: none;
+  }
+
+  /* Yläpalkin korinappia ei tarvita leijuvan napin kanssa. */
+  body:has(.floating-cart) :is(.site-header .cart-menu, .hm-btn[href='/ostoskori'], .home-mobile-cart) {
+    display: none !important;
+  }
+
+  body:has(.floating-cart) .page {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.floating-cart):has(.ad-bar--order) .page {
+    padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@keyframes floating-cart-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-cart {
+    transition: none;
+    animation: none;
+  }
+}

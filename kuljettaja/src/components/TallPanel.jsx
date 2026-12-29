@@ -31,7 +31,7 @@ export function StopName({ children }) {
 export function HugeValue({ label, value }) {
   return (
     <>
-      <Text style={[texts.body, styles.section]}>{label}</Text>
+      <Text style={[texts.note, styles.section]}>{label}</Text>
       <Text style={styles.huge} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>

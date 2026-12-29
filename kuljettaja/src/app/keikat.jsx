@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
+import { ChevronDown } from 'lucide-react-native'
+import DayFold from '../components/DayFold'
 import Deliveries from '../components/Deliveries'
 import { Gigs } from '../components/GigsPage'
 import Page from '../components/Page'
@@ -9,7 +11,7 @@ import PlainRow from '../components/PlainRow'
 import Sheet from '../components/Sheet'
 import SumHead from '../components/SumHead'
 import { BodyText, Button } from '../components/ui'
-import { dayName, monthName, monthTitle } from '../lib/dates'
+import { daysBetween, monthName, monthTitle } from '../lib/dates'
 import { daysOf, monthsOf, sumCents, useEarnings, useFirstYear } from '../lib/earnings'
 import { formatEuro } from '../lib/home'
 import { useSession } from '../lib/session'
@@ -18,10 +20,9 @@ import { colors, texts } from '../theme'
 // Suodattimessa vain viimeisimmät kuukaudet, vanhemmat löytyvät vuodesta.
 const FILTER_MONTHS = 3
 
-// Keikat lähes kuten Woltin toimituslista (käyttäjä 28.12.2026): kuukauden summa,
-// päivät otsikoina ja keikat niiden alla. Ei pyyhkäisyä eikä päivien vaihtoriviä.
-// Summan yläpuolella on valittu kuukausi, ja siitä saa muut kuukaudet ja vuodet
-// (käyttäjä: suodatin pois yläkulmasta). Valinta on sivun osoitteessa (kuu,
+// Tänään isona ja auki, saman kuukauden aiemmat päivät kiinni sen alla (käyttäjän
+// valinta demoista 29.12.2026). Kuukauden nimestä saa muut kuukaudet ja vuodet.
+// Muu kuukausi on yksin sivulla: summa ylhäällä ja päivät kiinni. Valinta on sivun osoitteessa (kuu,
 // vuosi): se säilyy, kun keikalta palataan.
 export default function Keikat() {
   const { courier } = useSession()
@@ -56,6 +57,7 @@ export default function Keikat() {
       <Gigs {...earnings}>
         {() => {
           if (!days.length) return <BodyText>Tehdyt keikkasi näkyvät tässä.</BodyText>
+          if (!year && !month) return <Latest {...months[0]} onPick={() => setFilterOpen(true)} />
           const period = <PeriodPill title={year ? `Vuosi ${year}` : monthTitle(months[month].month)} onPress={() => setFilterOpen(true)} />
           if (year) return <Year year={year} months={months} {...earnings} period={period} onOpen={(kuu) => router.push({ pathname: '/keikat', params: { kuu: String(kuu) } })} />
           return <Month {...months[month]} period={period} />
@@ -114,26 +116,56 @@ function Year({ year, period, months, from, failed, reload, onOpen }) {
 
 const countText = (count) => (count === 1 ? '1 keikka' : `${count} keikkaa`)
 
+const isToday = ({ day }) => daysBetween(day, new Date()) === 0
+
+// Viimeisin kuukausi, jolla on keikkoja, ja sen yläpuolella aina tämä päivä.
+function Latest({ month, days, count, cents, onPick }) {
+  const today = days.find(isToday)
+  return (
+    <View>
+      <SumHead label="Tänään" cents={today?.cents ?? 0} note={today ? undefined : 'Ei vielä keikkoja'} />
+      {today && (
+        <View style={styles.today}>
+          <Deliveries gigs={today.gigs} />
+        </View>
+      )}
+      <View style={styles.monthRow}>
+        <Pressable onPress={onPick} accessibilityRole="button" accessibilityLabel={`${monthTitle(month)}, vaihda`} hitSlop={8} style={({ pressed }) => [styles.month, pressed && styles.pressed]}>
+          <Text style={texts.heading}>{monthTitle(month)}</Text>
+          <ChevronDown size={18} strokeWidth={2.4} color={colors.black} />
+        </Pressable>
+        <Text style={texts.heading}>{formatEuro(cents)}</Text>
+      </View>
+      {/* Summassa on myös tämä päivä, vaikka se ei ole alla olevassa listassa. */}
+      <Text style={[texts.small, styles.note]}>{today && days.length > 1 ? `${countText(count)}, tämä päivä mukana` : countText(count)}</Text>
+      <Folds days={days.filter((item) => item !== today)} />
+    </View>
+  )
+}
+
 function Month({ period, days, count, cents }) {
   return (
     <View>
       <SumHead cents={cents} note={countText(count)}>
         {period}
       </SumHead>
-      {days.map(({ day, gigs }) => (
-        <View key={day.getTime()} style={styles.section}>
-          <Text style={texts.heading} accessibilityRole="header">
-            {dayName(day)}
-          </Text>
-          <Deliveries gigs={gigs} />
-        </View>
-      ))}
+      <View style={styles.folds}>
+        <Folds days={days} />
+      </View>
     </View>
   )
 }
 
+const Folds = ({ days }) => days.map((item) => <DayFold key={item.day.getTime()} {...item} />)
+
 const styles = StyleSheet.create({
   section: { marginTop: 28 },
+  today: { marginTop: 6 },
+  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginTop: 32 },
+  month: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  note: { marginTop: 2, marginBottom: 6 },
+  folds: { marginTop: 14 },
+  pressed: { opacity: 0.6 },
   loading: { marginTop: 48 },
   failed: { gap: 20, marginTop: 20 },
 })

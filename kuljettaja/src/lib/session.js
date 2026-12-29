@@ -58,7 +58,10 @@ export function SessionProvider({ children }) {
       .select('*')
       .eq('id', userId)
       .maybeSingle()
-      .then(({ data, error }) => !cancelled && setLoaded({ userId, courier: data, error }))
+      .then(({ data, error }) => {
+        // Päivityksen verkkovirhe ei vie jo haettuja tietoja.
+        if (!cancelled) setLoaded((current) => (error && current?.userId === userId && current.courier ? current : { userId, courier: data, error }))
+      })
     return () => {
       cancelled = true
     }
@@ -79,6 +82,8 @@ export function SessionProvider({ children }) {
     deliveries,
     addDelivery: (gig) => setDeliveries((all) => [...all, { ...gig, at: Date.now() }]),
     closeShift: () => setShift(null),
+    // Hakee omat tiedot uudelleen taustalla.
+    refresh: () => setAttempt((n) => n + 1),
     retry: () => {
       setLoaded(null)
       setAttempt((n) => n + 1)

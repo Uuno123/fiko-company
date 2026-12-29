@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ignoreNextClick, letDragPassMap } from '../lib/browserDrag'
 import { daysBetween } from '../lib/dates'
-import { paymentsFrom, unpaidCents, useEarnings } from '../lib/earnings'
+import { comingPayments, paymentsFrom, useEarnings } from '../lib/earnings'
 import { formatEuro } from '../lib/home'
 import { ratingText, shortRating } from '../lib/reviews'
 import { useSession } from '../lib/session'
@@ -27,7 +27,7 @@ function gigsText(gigs) {
 
 // Sama summa kuin Ansiot-sivun yläreunassa.
 function earningsText(gigs) {
-  const cents = unpaidCents(paymentsFrom(gigs))
+  const { cents } = comingPayments(paymentsFrom(gigs))[0]
   return cents ? formatEuro(cents) : null
 }
 
@@ -110,7 +110,6 @@ export default function SideMenu({ onClose }) {
             <PlainRow inset title="Keikat" text={gigs && gigsText(gigs)} onPress={() => go('/keikat')} />
             <PlainRow inset title="Ansiot" text={gigs && earningsText(gigs)} onPress={() => go('/ansiot')} />
             <PlainRow inset title="Arvostelut" text={shortRating(courier)} label={`Arvostelut, ${ratingText(courier)}`} onPress={() => go('/arvostelut')} />
-            <PlainRow inset title="Tilastot" onPress={() => go('/tilastot')} />
             <PlainRow inset title="Profiili" onPress={() => go('/profiili')} />
             <PlainRow inset last title="Asiakastuki" onPress={() => go('/tuki')} />
             <Pressable onPress={signOut} accessibilityRole="button" style={({ pressed }) => [styles.signOut, pressed && styles.pressed]}>

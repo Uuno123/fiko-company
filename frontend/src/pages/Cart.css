@@ -6030,8 +6030,8 @@ html body .page--cart .checkout--v3 .paylist__promo-chevron {
   html body .page--cart .checkout--v3 .checkout-topbar3__back {
     width: 38px;
     height: 38px;
-    border-radius: 50%;
-    background: var(--round-button-bg);
+    margin-left: -11px;
+    background: none;
   }
 
   html body .page--cart .checkout--v3 .checkout-bigtitle {
@@ -6709,17 +6709,18 @@ html body .page--cart .checkout--v3 #delivery-notes {
   }
 }
 
-/* Nuoli ja otsikko samalla rivillä (käyttäjä 26.12.2026). */
+/* ✕ vasemmassa reunassa, otsikko sen vieressä (käyttäjä 29.12.2026). */
 @media (min-width: 781px) {
   html body .page--cart .checkout--pay .checkout-topbar3 {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 6px;
     margin-bottom: 28px;
   }
 
   .checkout--pay .checkout-topbar3__back {
-    order: 2;
+    margin-left: -10px;
+    background: none;
   }
 
   .checkout--pay .checkout-topbar3__title {

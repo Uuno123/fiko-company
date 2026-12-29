@@ -24,7 +24,8 @@ export const DELIVERY_BID = {
   minCents: 199,
   maxCents: 799,
   courierSharePercent: 100,
-  biddingMinutes: 10,
+  // Kuljettajan haku enintään 2 minuuttia (käyttäjä 29.12.2026, migraatio 0079).
+  biddingMinutes: 2,
 }
 
 // Kuljettajan osuus sovitusta kuljetushinnasta.

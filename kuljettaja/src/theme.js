@@ -4,15 +4,22 @@ export const colors = {
   black: '#111111',
   red: '#e3262f',
   error: '#b3202a',
-  // Vain merkissä "Sopii matkaasi".
+  // Merkki "Sopii matkaasi" ja valmis ruoka. orange: ruoka on vielä tekeillä.
   green: '#0e8043',
+  orange: '#f08c00',
   white: '#ffffff',
   gray: '#6b6d68',
+  // Nouto- ja asiakasnäkymän tummempi harmaa ja harmaa säädin, joka toimii silti (käyttäjä 30.12.2026).
+  darkGray: '#595959',
+  track: '#e4e4e1',
   icon: '#8b8d87',
   fill: '#f2f2f0',
   line: '#ececea',
   starOff: '#d6d6d2',
 }
+
+// Kaksi keikkaa yhtä aikaa: ensimmäisen ja toisen reitti ja merkit.
+export const routeColors = [colors.black, '#1f5fe0']
 
 // Jokainen paino on oma fonttinsa: ei fontWeight-arvoja näiden kanssa.
 export const fonts = {
@@ -33,6 +40,9 @@ export const texts = {
   small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
   big: { fontFamily: fonts.semibold, fontSize: 34, lineHeight: 44, letterSpacing: -1.1, color: colors.black },
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, color: colors.gray },
+  // Tummempi harmaa ravintolassa ja asiakkaan luona: näkyy myös ulkona (käyttäjä 30.12.2026).
+  note: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 23, color: colors.darkGray },
+  smallNote: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: colors.darkGray },
 }
 
 export const GUTTER = 24

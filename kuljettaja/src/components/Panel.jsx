@@ -3,10 +3,11 @@ import { Animated, Easing, Keyboard, Platform, Pressable, StyleSheet, useWindowD
 import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ignoreNextClick, letDragPassMap } from '../lib/browserDrag'
 import { colors, GUTTER } from '../theme'
-import Arch, { ARCH } from './Arch'
 
-const GAP = 16
-const TOP = 10
+const GAP = 14
+// Vetokahvan tila paneelin yläreunassa.
+const TOP = 24
+const RADIUS = 26
 const BOTTOM = 18
 const PEEK = 56
 // Androidin kolmen napin alapalkki on 48 korkea. Pieni rivi jää aina sen
@@ -170,7 +171,6 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
         )}
         <View pointerEvents="box-none" style={[styles.lower, tall && styles.fill]}>
           <View onLayout={(event) => setHeight(event.nativeEvent.layout.height)} style={[styles.panel, tall && styles.fill, { paddingBottom: inset + BOTTOM }]}>
-            <Arch />
             {more && children}
             <Animated.View
               aria-hidden={collapsed}
@@ -206,7 +206,7 @@ function SlidingPanel({ appear = false, collapsed: lowered = false, swipe = fals
       </Animated.View>
       {/* Koko näytön paneelin yllä ei ole tilaa napille, ennen kuin se on vedetty alas. */}
       {tall && (
-        <Animated.View aria-hidden={!collapsed} pointerEvents={collapsed ? 'box-none' : 'none'} style={[styles.above, styles.aboveTall, { bottom: height - range + ARCH + GAP, opacity: fade(0.7, 1, [0, 1]) }]}>
+        <Animated.View aria-hidden={!collapsed} pointerEvents={collapsed ? 'box-none' : 'none'} style={[styles.above, styles.aboveTall, { bottom: height - range + GAP, opacity: fade(0.7, 1, [0, 1]) }]}>
           {above}
         </Animated.View>
       )}
@@ -218,12 +218,12 @@ const styles = StyleSheet.create({
   // Selaimessa veto ei saa maalata tekstiä.
   swipe: { userSelect: 'none' },
   fill: { flex: 1 },
-  handle: { position: 'absolute', top: GAP, alignSelf: 'center', width: 96, height: ARCH + TOP, alignItems: 'center', paddingTop: 11 },
+  handle: { position: 'absolute', top: GAP, alignSelf: 'center', width: 96, height: TOP + 8, alignItems: 'center', paddingTop: 9 },
   grip: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#d6d6d2' },
   above: { height: 48, alignItems: 'flex-end', paddingHorizontal: GUTTER },
   aboveTall: { position: 'absolute', right: 0 },
   card: { paddingTop: 14, paddingHorizontal: 14 },
-  lower: { paddingTop: ARCH + GAP },
-  panel: { paddingHorizontal: GUTTER, paddingTop: TOP, backgroundColor: colors.white },
+  lower: { paddingTop: GAP },
+  panel: { paddingHorizontal: GUTTER, paddingTop: TOP, borderTopLeftRadius: RADIUS, borderTopRightRadius: RADIUS, backgroundColor: colors.white },
   peek: { position: 'absolute', top: TOP, left: GUTTER, right: GUTTER, height: PEEK, justifyContent: 'center' },
 })

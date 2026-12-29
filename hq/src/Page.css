@@ -1,0 +1,78 @@
+.page {
+  flex: 1;
+  min-width: 0;
+}
+
+.page__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--head);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page__dot {
+  color: var(--red);
+}
+
+.page__back {
+  display: flex;
+}
+
+.page__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--line);
+}
+
+.button--danger {
+  background: none;
+  color: var(--danger);
+}
+
+.button--danger:hover {
+  background: var(--hover);
+}
+
+.button--main {
+  background: var(--ink);
+  color: var(--page);
+}
+
+.button--main:hover {
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+.button:disabled,
+.button:disabled:hover {
+  opacity: 0.35;
+  cursor: default;
+}

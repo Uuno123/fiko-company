@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { listPageHref } from '../lib/listPage.js'
@@ -36,8 +36,9 @@ import { estimatedArrivalAt } from '../lib/orderStatus.js'
 import AddressPickerModal from '../components/AddressPickerModal.jsx'
 import DeliveryAddressForm from '../components/DeliveryAddressForm.jsx'
 import PhoneCheckout from '../components/PhoneCheckout.jsx'
-import DeliveryBidChat from '../components/DeliveryBidChat.jsx'
-import PaySuccessOverlay from '../components/PaySuccessOverlay.jsx'
+import PhoneCardPayment from '../components/PhoneCardPayment.jsx'
+import CourierOffers from '../components/CourierOffers.jsx'
+import PaySuccessOverlay, { PAY_DONE_MS } from '../components/PaySuccessOverlay.jsx'
 import DeliveryRouteMap from '../components/DeliveryRouteMap.jsx'
 import '../components/OrderTrackingModal.css'
 import { geocodeAddress, haversineKm } from '../lib/geocode.js'
@@ -70,7 +71,9 @@ const STRIPE_FIELD_STYLE = {
   base: {
     color: '#111111',
     fontFamily: 'Manrope, system-ui, sans-serif',
-    fontSize: '18px',
+    // Sama koko kuin nimikentässä. Isompana kortin viimeinen numero leikkautui
+    // selaimen puhelinesikatselussa (piirtää kentästä enintään 170 px).
+    fontSize: '16px',
     fontWeight: '600',
     '::placeholder': { color: '#a3a5a0', fontWeight: '400' },
   },
@@ -774,6 +777,13 @@ function Cart() {
     if (step === 'payment' && !activeGroup) setStep('review')
   }, [step, activeGroup])
 
+  // Korttisivu ja kassa aukeavat aina ylhäältä: muuten uusi näkymä jäi siihen
+  // kohtaan, johon edellinen oli vieritetty (käyttäjä 29.12.2026).
+  const cardPageOpen = step === 'payment' || step === 'processing'
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [cardPageOpen])
+
   useEffect(() => {
     if ((step === 'payment' || step === 'processing') && !paymentIntent) setStep('review')
   }, [step, paymentIntent])
@@ -955,6 +965,7 @@ function Cart() {
       created_at: new Date().toISOString(),
       estimated_ready_at: readyAt.toISOString(),
       delivery_address: isDelivery ? fullDeliveryAddress : null,
+      delivery_notes: orderRow.delivery_notes ?? null,
       delivery_lat: isDelivery ? orderRow.delivery_lat : null,
       delivery_lng: isDelivery ? orderRow.delivery_lng : null,
       total_cents: totalCents,
@@ -974,6 +985,7 @@ function Cart() {
         id: line.item.id + (line.optionsKey ?? ''),
         quantity: line.quantity,
         name: line.item.name,
+        image_url: line.item.image_url ?? null,
         unit_price_cents: lineUnitPriceCents(line),
         selected_options: line.selectedOptions ?? [],
       })),
@@ -1077,7 +1089,7 @@ function Cart() {
     setPayError('')
     const { restaurantId, lines } = activeGroup
     const estimatedReadyAt = readyAtNow()
-    // Maksuanimaatio: ensin "Maksetaan…", onnistuessa "Maksu onnistui" (15.11.2026).
+    // Maksuanimaatio: ensin "Maksetaan…", onnistuessa "Maksu hyväksytty" (15.11.2026).
     const animStarted = Date.now()
     setPayAnim({ phase: 'processing', method: quickPayMethod, amountCents: totalNow })
     try {
@@ -1102,9 +1114,7 @@ function Cart() {
       })
       // Käsittely näkyy vähintään hetken, sitten onnistuminen ennen vahvistusta.
       await new Promise((resolve) => setTimeout(resolve, Math.max(0, 900 - (Date.now() - animStarted))))
-      setPayAnim((current) => current && { ...current, phase: 'done' })
-      await new Promise((resolve) => setTimeout(resolve, 1900))
-      setPayAnim(null)
+      showPaymentDone()
       setOrder(
         buildTrackingOrder({
           orderRow,
@@ -1132,10 +1142,18 @@ function Cart() {
     }
   }
 
+  // "Maksu hyväksytty" jää seuraavan sivun päälle ja häipyy itse.
+  function showPaymentDone() {
+    setPayAnim((current) => current && { ...current, phase: 'done' })
+    setTimeout(() => setPayAnim(null), PAY_DONE_MS)
+  }
+
   async function handlePaymentSucceeded() {
     if (!activeGroup || !customer || !paymentIntent) return
     const { restaurantId, lines } = activeGroup
     const estimatedReadyAt = readyAtNow()
+    const animStarted = Date.now()
+    setPayAnim({ phase: 'processing', method: 'visa', amountCents: paymentIntent.totalCents + (paymentIntent.premiumFeeCents ?? 0) })
 
     let orderRow
     try {
@@ -1158,6 +1176,7 @@ function Cart() {
     }
 
     if (!orderRow) {
+      setPayAnim(null)
       setPayError(
         'Maksu onnistui, mutta tilauksen tallennus epäonnistui. Älä maksa uudelleen - ota yhteyttä asiakaspalveluun.',
       )
@@ -1165,6 +1184,8 @@ function Cart() {
       return
     }
 
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, 500 - (Date.now() - animStarted))))
+    showPaymentDone()
     setOrder(
       buildTrackingOrder({
         orderRow,
@@ -1398,7 +1419,65 @@ function Cart() {
       />
     )
 
-  // Puhelimen kassan tuotteet omassa ikkunassaan (PhoneCheckout.jsx).
+  // Korttisivun osat, samat puhelimella (PhoneCardPayment.jsx) ja työpöydällä.
+  const onCardPage = (step === 'payment' || step === 'processing') && Boolean(activeGroup && paymentIntent)
+  const leaveCardPage = () => {
+    setPayError('')
+    setStep('review')
+  }
+  const cardFields = () => (
+    <Elements stripe={stripePromise} options={{ locale: 'fi', fonts: STRIPE_FONTS }}>
+      <StripeCardSection
+        clientSecret={paymentIntent.clientSecret}
+        cardName={cardName}
+        setCardName={setCardName}
+        customerEmail={customer?.email}
+        disabled={activeRestaurantClosed}
+        processing={step === 'processing'}
+        setProcessing={(processing) => {
+          if (processing) setPayError('')
+          setStep(processing ? 'processing' : 'payment')
+        }}
+        onSuccess={handlePaymentSucceeded}
+        onError={(message) => {
+          setPayError(message)
+          setStep('payment')
+        }}
+      />
+    </Elements>
+  )
+  // Varaus on suurempi kuin loppusumma: backend varaa myös suurimman mahdollisen
+  // kuljetushinnan (payments.js, authorizedCents).
+  const cardNote = () => (
+    <>
+      {paymentIntent.authorizedCents > paymentIntent.totalCents
+        ? `Kortiltasi varataan enintään ${formatPrice(paymentIntent.authorizedCents)}, koska kuljetuksen hinta sovitaan vasta maksun jälkeen. `
+        : 'Kortiltasi varataan tilauksen summa. '}
+      Maksu veloitetaan, kun ravintola on hyväksynyt tilauksen.
+    </>
+  )
+  const cardPayButton = () => (
+    <button
+      type="submit"
+      form={CARD_FORM_ID}
+      className="payment-submit payment-submit--visa"
+      disabled={activeRestaurantClosed || step === 'processing'}
+      aria-label={step === 'processing' ? 'Maksua käsitellään' : undefined}
+    >
+      {step === 'processing' ? (
+        <span className="payment-submit__spinner" />
+      ) : (
+        <>
+          Maksa
+          <span className="payment-submit__sum">
+            {formatPrice(paymentIntent.totalCents + (paymentIntent.premiumFeeCents ?? 0))}
+          </span>
+        </>
+      )}
+    </button>
+  )
+
+  // Puhelimen kassan tuotteet (PhoneCheckout.jsx).
   const phoneItems = () => (
     <>
       <ul>
@@ -1441,7 +1520,8 @@ function Cart() {
       {/* Uusi ostoskori (käyttäjän valinta 8.12.2026): tietokoneella sivuston
           normaali yläpalkki, logo vasemmalla - ei keskitettyä logoa. */}
       {step !== 'success' && (
-        <div className="cart-mainheader">
+        // Maksun aikana yläpalkista ei pääse pois kesken (inert).
+        <div className="cart-mainheader" inert={step === 'processing'}>
           {/* Tyhjässä korissa myös osoiterivi, kuten etusivulla (käyttäjä 26.12.2026).
               Kassalla osoite on omassa kohdassaan. */}
           <MainHeader alwaysHome mobileTop={step === 'review' && cart.count === 0} slideAddress />
@@ -1486,7 +1566,6 @@ function Cart() {
             <PhoneCheckout
               groups={cart.groups}
               group={activeGroup}
-              countOf={groupCount}
               onGroup={setActiveRestaurantId}
               restaurant={activeRestaurant}
               closed={activeRestaurantClosed}
@@ -2130,7 +2209,23 @@ function Cart() {
           </div>
         )}
 
-        {(step === 'payment' || step === 'processing') && activeGroup && paymentIntent && (
+        {onCardPage && phoneCheckout && (
+          <PhoneCardPayment
+            restaurantName={activeGroup.restaurantName}
+            intent={paymentIntent}
+            isDelivery={isDeliveryOrder}
+            distanceLabel={deliveryDistanceLabel}
+            busy={step === 'processing'}
+            error={payError || (activeRestaurantClosed ? `${activeGroup.restaurantName} on juuri nyt kiinni, joten tilausta ei voi lähettää.` : '')}
+            note={cardNote()}
+            payButton={cardPayButton()}
+            onBack={leaveCardPage}
+          >
+            {cardFields()}
+          </PhoneCardPayment>
+        )}
+
+        {onCardPage && !phoneCheckout && (
           // Maksusivu samassa ilmeessä kuin kassa (kokonaan uusittu 26.12.2026).
           <div className="checkout checkout--v2 checkout--v3 checkout--pay">
             <div className="checkout__main">
@@ -2140,10 +2235,7 @@ function Cart() {
                   className="checkout-topbar3__back"
                   aria-label="Takaisin kassalle"
                   disabled={step === 'processing'}
-                  onClick={() => {
-                    setPayError('')
-                    setStep('review')
-                  }}
+                  onClick={leaveCardPage}
                 >
                   <X size={20} strokeWidth={2.2} aria-hidden="true" />
                 </button>
@@ -2157,33 +2249,12 @@ function Cart() {
                 </p>
               )}
 
-              <Elements stripe={stripePromise} options={{ locale: 'fi', fonts: STRIPE_FONTS }}>
-                <StripeCardSection
-                  clientSecret={paymentIntent.clientSecret}
-                  cardName={cardName}
-                  setCardName={setCardName}
-                  customerEmail={customer?.email}
-                  disabled={activeRestaurantClosed}
-                  processing={step === 'processing'}
-                  setProcessing={(processing) => {
-                    if (processing) setPayError('')
-                    setStep(processing ? 'processing' : 'payment')
-                  }}
-                  onSuccess={handlePaymentSucceeded}
-                  onError={(message) => {
-                    setPayError(message)
-                    setStep('payment')
-                  }}
-                />
-              </Elements>
+              {cardFields()}
 
               {/* Varaus on suurempi kuin loppusumma: backend varaa myös suurimman
                   mahdollisen kuljetushinnan (payments.js, authorizedCents). */}
               <p className="card-form__note">
-                {paymentIntent.authorizedCents > paymentIntent.totalCents
-                  ? `Kortiltasi varataan enintään ${formatPrice(paymentIntent.authorizedCents)}, koska kuljetuksen hinta sovitaan vasta maksun jälkeen. `
-                  : 'Kortiltasi varataan tilauksen summa. '}
-                Maksu veloitetaan, kun ravintola on hyväksynyt tilauksen.
+                {cardNote()}
               </p>
             </div>
 
@@ -2235,24 +2306,7 @@ function Cart() {
               </div>
 
               <div className="checkout-paybar">
-                <button
-                  type="submit"
-                  form={CARD_FORM_ID}
-                  className="payment-submit payment-submit--visa"
-                  disabled={activeRestaurantClosed || step === 'processing'}
-                  aria-label={step === 'processing' ? 'Maksua käsitellään' : undefined}
-                >
-                  {step === 'processing' ? (
-                    <span className="payment-submit__spinner" />
-                  ) : (
-                    <>
-                      Maksa
-                      <span className="payment-submit__sum">
-                        {formatPrice(paymentIntent.totalCents + (paymentIntent.premiumFeeCents ?? 0))}
-                      </span>
-                    </>
-                  )}
-                </button>
+                {cardPayButton()}
               </div>
             </aside>
           </div>
@@ -2261,37 +2315,31 @@ function Cart() {
         {/* Tilauksen jälkeen pelkkä vahvistus (käyttäjän toive) - seuranta
             löytyy etusivun "Seuraa tilausta" -kuplasta. */}
         {step === 'success' && order && order.status === 'awaiting_courier' && (
-          // Kuljettajan valinta keskusteluna (käyttäjä 26.12.2026).
-          <div className="order-radar--chat">
-            {/* Pieni harmaa ruksi oikeassa yläkulmassa etusivulle (käyttäjä
-                12.12.2026: ei tietä etusivulle). Tilausta voi seurata etusivun
-                Seuraa tilausta -kuplasta. */}
-            <Link to="/ravintolat" className="order-radar__home" aria-label="Etusivulle">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
-            </Link>
-            <DeliveryBidChat
+          // Kuljettajan valinta listana (käyttäjä 29.12.2026). ✕ vie etusivulle,
+          // tilausta voi seurata etusivun Seuraa tilausta -kuplasta.
+          <div className="offers-page">
+            <CourierOffers
               orderId={order.id}
               details={order}
+              onClose={() => navigate('/ravintolat')}
               extra={
                 remainingGroups.length > 0 && (
-                  <div className="bid-chat__extra">
+                  <div className="offers__extra">
                     {remainingGroups.map((group) => (
                       <button key={group.restaurantId} type="button" onClick={() => resumeCheckout(group.restaurantId)}>
                         Tilaa vielä: {group.restaurantName} ({groupCount(group)} tuotetta)
+                        <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
                       </button>
                     ))}
                   </div>
                 )
               }
               doneAction={
-                <Link to="/ravintolat" className="bid-chat__cta">
+                <Link to="/ravintolat" className="offers__cta">
                   Etusivulle
                 </Link>
               }
             />
-
           </div>
         )}
 

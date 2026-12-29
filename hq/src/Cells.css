@@ -1,0 +1,46 @@
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.cells section {
+  min-width: 0;
+  padding: 26px 26px 28px;
+  color: var(--gray);
+}
+
+.cells section:first-child {
+  padding-left: var(--gutter);
+}
+
+.cells section + section {
+  border-left: 1px solid var(--line);
+}
+
+.cells span,
+.cells strong {
+  display: block;
+}
+
+.cells strong {
+  margin: 4px 0 2px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.cells__phone {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cells a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

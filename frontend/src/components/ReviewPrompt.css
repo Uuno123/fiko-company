@@ -91,34 +91,21 @@
 }
 
 .review-prompt__close {
-  position: absolute;
-  top: 18px;
-  right: 16px;
   display: grid;
+  flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
+  margin-left: -9px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: #f4f4f4;
+  background: none;
   color: var(--delivo-black);
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.25s ease;
-}
-
-.review-prompt__close:hover {
-  background: #e8e8e8;
-  transform: rotate(90deg);
-}
-
-.review-prompt__close:active {
-  transform: rotate(90deg) scale(0.9);
 }
 
 .review-prompt__kicker {
   margin: 0;
-  padding-right: 44px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -126,7 +113,6 @@
 
 .review-prompt__title {
   margin: 0 0 2px;
-  padding-right: 44px;
   font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 700;
@@ -294,11 +280,6 @@
 
   .review-prompt__handle {
     display: none;
-  }
-
-  .review-prompt__close {
-    top: 20px;
-    right: 20px;
   }
 }
 

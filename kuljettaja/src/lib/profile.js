@@ -7,8 +7,8 @@ import { supabase } from './supabase'
 
 // Kuljettajan omat tiedot (couriers) luettavassa muodossa. Kulkuneuvon nimet
 // samat kuin asiakkaalla verkkosivulla.
-const VEHICLES = { bike: 'Polkupyörä', ebike: 'Sähköpyörä', scooter: 'Mopo', car: 'Auto' }
-const BILLING = { own_company: 'Oma yritys', ukko: 'UKKO.fi', eezy: 'Eezy' }
+export const VEHICLES = { bike: 'Polkupyörä', ebike: 'Sähköpyörä', scooter: 'Mopo', car: 'Auto' }
+export const BILLING = { own_company: 'Oma yritys', ukko: 'UKKO.fi', eezy: 'Eezy' }
 
 export const vehicleName = ({ vehicle }) => VEHICLES[vehicle] ?? 'Kuljettaja'
 // Rivien selitteet Profiilissa: tyhjästäkin kerrotaan, mitä puuttuu.

@@ -1,0 +1,55 @@
+.search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 71px;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+  color: var(--gray);
+  cursor: text;
+}
+
+.search:focus-within {
+  color: var(--ink);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.search input::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+/* Selaimen oma tyhjennysrasti on sininen. */
+.search input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+  cursor: pointer;
+}
+
+.more {
+  display: block;
+  width: 100%;
+  padding: 14px var(--gutter);
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more:hover {
+  background: var(--hover);
+}
+
+.more:focus-visible {
+  outline-offset: -2px;
+}

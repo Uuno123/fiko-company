@@ -160,10 +160,10 @@ function ReviewsModal({ restaurantId, restaurantName, rating, reviewCount, demoR
         onClick={(e) => e.stopPropagation()}
       >
         <header className="reviews-modal__head">
-          <h2>Arvostelut</h2>
           <button type="button" className="reviews-modal__close" aria-label="Sulje" onClick={onClose}>
-            <X size={18} strokeWidth={2} aria-hidden="true" />
+            <X size={22} strokeWidth={2} aria-hidden="true" />
           </button>
+          <h2>Arvostelut</h2>
         </header>
 
         <div className="reviews-modal__body">

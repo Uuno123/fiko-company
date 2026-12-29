@@ -77,7 +77,8 @@ function DeliveryRouteMap({
     const store = { lat: Number(restaurant.lat), lng: Number(restaurant.lng) }
 
     if (hasRestaurantOnly) {
-      const storePin = mapView.addPin(store, 'store', restaurant.name)
+      // Yksi paikka kartalla: tavallinen pinni (käyttäjä 29.12.2026).
+      const storePin = mapView.addPin(store, 'dest', restaurant.name)
       mapView.setView(store, NEAR_ZOOM)
       if (bottomInset) mapView.panBy(0, bottomInset / 2)
       return () => storePin.remove()
@@ -90,7 +91,8 @@ function DeliveryRouteMap({
       mapView.addPin(dest, 'dest', destination.address),
       mapView.addDashedLine([store, dest]),
     ]
-    mapView.fitBounds([store, dest], { top: 28, right: 28, bottom: 28 + bottomInset, left: 28 }, 15)
+    // Pinnin kärki on alhaalla, joten yläreunaan tarvitaan pinnin verran lisää.
+    mapView.fitBounds([store, dest], { top: 60, right: 28, bottom: 28 + bottomInset, left: 28 }, 15)
     return () => layers.forEach((layer) => layer.remove())
   }, [
     mapView,

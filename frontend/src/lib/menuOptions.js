@@ -71,3 +71,22 @@ export function optionsKeyFromPayload(selectedOptions) {
     .sort()
     .join(',')
 }
+
+// Ohje ryhmän otsikon alla, esim. "Valitse yksi" tai "Valitse enintään 4".
+export function groupHint(group) {
+  const { min_selections: min, max_selections: max, free_selections: free } = group
+  let text
+  if (group.selection_type === 'single') text = min > 0 ? 'Valitse yksi' : 'Valitse yksi, jos haluat'
+  else if (min > 0) text = max ? `Valitse ${min}–${max}` : `Valitse vähintään ${min}`
+  else text = max ? `Valitse enintään ${max}` : 'Valitse mitä haluat'
+  return free > 0 ? `${text}, ${free} ilmaiseksi` : text
+}
+
+// Asiakkaan oma toive ravintolalle kulkee valintojen mukana, joten se näkyy
+// korissa, ravintolan tilauksessa ja kuitissa ilman omaa saraketta.
+export const NOTE_MAX = 120
+export function noteOption(text) {
+  const note = text.trim().replace(/\s+/g, ' ')
+  if (!note) return []
+  return [{ groupId: 'toive', groupName: 'Toive', optionId: `toive:${note}`, name: `Toive: ${note}`, priceDeltaCents: 0 }]
+}

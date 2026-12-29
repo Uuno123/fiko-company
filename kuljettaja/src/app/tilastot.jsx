@@ -18,7 +18,8 @@ import { colors, fonts, texts } from '../theme'
 
 const countText = (count) => (count === 1 ? '1 keikka' : `${count} keikkaa`)
 
-// Tilastot (käyttäjä 29.12.2026): sama alku kuin Keikoissa, sitten pylväät ja
+// Ei valikossa (käyttäjä 29.12.2026): palautetaan SideMenu-riville, kun kuljettajilla
+// on keikkoja muutamalta kuukaudelta. Tilastot: sama alku kuin Keikoissa, sitten pylväät ja
 // muutama luku. Pylvästä napauttamalla näkee sen päivän tai kuukauden. Valittu
 // aika on sivun osoitteessa, kuten Keikoissa.
 export default function Tilastot() {

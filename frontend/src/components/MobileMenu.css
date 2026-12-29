@@ -23,6 +23,8 @@
   width: min(86vw, 330px);
   padding: calc(32px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   background: #fff;
   color: #111;
   font-family: var(--font-body);

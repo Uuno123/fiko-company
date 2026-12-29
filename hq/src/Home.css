@@ -1,0 +1,62 @@
+/* Hakemukset vierekkäin, käynnissä olevat tilaukset niiden alla koko leveydellä (käyttäjä 29.12.2026). */
+.lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.lists section {
+  min-width: 0;
+}
+
+.lists__wide {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+}
+
+.lists section:nth-child(2) {
+  border-left: 1px solid var(--line);
+}
+
+.lists header {
+  padding: 28px var(--gutter) 18px;
+  color: var(--gray);
+  font-weight: 500;
+}
+
+.lists header b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.lists h2 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.lists p,
+.lists__all {
+  display: block;
+  margin: 0;
+  padding: 14px var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--gray);
+}
+
+.lists__all {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lists__all:hover {
+  background: var(--hover);
+}
+
+/* Lyhyemmänkin hakemuslistan viimeisen rivin alla on viiva. */
+.lists section:not(.lists__wide) li:last-child .row {
+  box-shadow: 0 1px var(--line);
+}

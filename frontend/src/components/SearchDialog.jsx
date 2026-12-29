@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
@@ -20,8 +20,11 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
   // etusivun koko ruudun hakunäkymään.
   const [isPhone] = useState(() => window.matchMedia('(max-width: 780px)').matches)
 
+  // Vain kerran: kaksi merkintää historiassa jumittaisi haun takaisin-nuolen.
+  const movedRef = useRef(false)
   useEffect(() => {
-    if (!isPhone) return
+    if (!isPhone || movedRef.current) return
+    movedRef.current = true
     onClose()
     // Etusivun koko ruudun hakunäkymä (sama kuin etusivun hakukuvake).
     navigate('/ravintolat', { state: { openSearch: true } })
@@ -61,6 +64,9 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
       <button type="button" className="search-dialog__backdrop" aria-label="Sulje haku" onClick={onClose} />
       <div className="search-dialog__panel">
         <div className="search-dialog__bar">
+          <button type="button" className="search-dialog__close" aria-label="Sulje haku" onClick={onClose}>
+            <X size={22} strokeWidth={2} aria-hidden="true" />
+          </button>
           <Search size={20} strokeWidth={2.2} aria-hidden="true" />
           <input
             type="search"
@@ -80,10 +86,7 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
             }}
           />
           {/* Vain yksi ruksi (käyttäjän pyyntö 8.12.2026): tyhjennysnappi pois,
-              sulkunappi jää. */}
-          <button type="button" className="search-dialog__close" aria-label="Sulje haku" onClick={onClose}>
-            <X size={20} strokeWidth={2} aria-hidden="true" />
-          </button>
+              sulkunappi jää, vasemmassa reunassa (29.12.2026). */}
         </div>
         <div className="search-dialog__body">
           {query.trim() ? (

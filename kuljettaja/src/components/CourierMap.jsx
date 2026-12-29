@@ -10,10 +10,10 @@ const MAP_SOURCE = { html: MAP_HTML, baseUrl: 'https://bidrop.local/' }
 
 // Kartta puhelimessa. Selaimen versio on CourierMap.web.jsx.
 // ref.center() siirtää kartan omaan sijaintiin. onMessage: { id, meters } on ajomatkaa
-// jäljellä seuraavaan pysähdykseen, { id, legs } tarjouksen reitin osuudet. ref.cover(korkeus, loppu): paneelia vedetään.
-export default function CourierMap({ ref, position, online, dim = false, restaurants, route = null, bottom = 0, onMessage }) {
+// jäljellä seuraavaan pysähdykseen, { id, legs } tarjouksen reitin osuudet, { drawn } kartta näkyy. ref.cover(korkeus, loppu): paneelia vedetään.
+export default function CourierMap({ ref, position, online, dim = false, restaurants, route = null, bottom = 0, top = 0, onMessage }) {
   const web = useRef(null)
-  const script = syncScript({ position, online, dim, restaurants, route, bottom })
+  const script = syncScript({ position, online, dim, restaurants, route, bottom, top })
 
   useImperativeHandle(ref, () => ({
     center: () => web.current?.injectJavaScript(CENTER_SCRIPT),
@@ -36,7 +36,7 @@ export default function CourierMap({ ref, position, online, dim = false, restaur
         bounces={false}
         overScrollMode="never"
         setSupportMultipleWindows={false}
-        onMessage={({ nativeEvent }) => onMessage(JSON.parse(nativeEvent.data))}
+        onMessage={({ nativeEvent }) => onMessage?.(JSON.parse(nativeEvent.data))}
         // Tila on voinut muuttua ennen kuin kartta ehti latautua.
         onLoadEnd={() => web.current?.injectJavaScript(script)}
         // Tekijätietojen linkit selaimeen, ettei kartta vaihdu verkkosivuksi.

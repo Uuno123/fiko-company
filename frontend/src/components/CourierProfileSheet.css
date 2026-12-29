@@ -1,411 +1,115 @@
-/* Kuljettajan profiili asiakkaalle (CourierProfileSheet, BottomSheetin sisällä). */
+/* Kuljettajan profiili asiakkaalle (CourierProfileSheet, BottomSheetin sisällä):
+   rivit ohuin viivoin kuten kassalla (29.12.2026). */
 .courier-profile {
-  display: grid;
-  gap: 20px;
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.courier-profile :is(h2, h3, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .courier-profile__head {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding-top: 10px;
-  text-align: center;
-}
-
-.courier-profile__head .courier-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 8px;
 }
 
-.courier-profile__head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  color: var(--delivo-black);
-}
-
-.courier-profile__head p {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__new {
-  margin-top: 4px;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: #e8f6ee;
-  font-size: 0.78rem;
+.courier-profile :is(h2, h3) {
+  color: #111;
+  font-family: var(--font-body);
+  font-size: 24px;
   font-weight: 700;
-  color: #1a8a4a;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-/* Luvut rinnakkain: arvio, arviot, toimitukset, aloitus. */
-.courier-profile__stats {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+.courier-profile__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #ececea;
 }
 
-.courier-profile__stats > div {
-  display: grid;
-  gap: 2px;
-  padding: 12px 8px;
-  text-align: center;
+.courier-profile__facts dt,
+.courier-profile__muted {
+  color: #6b6d68;
 }
 
-.courier-profile__stats > div + div {
-  border-left: 1px solid var(--border);
+.courier-profile__facts dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.courier-profile__stats dt {
-  order: 2;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+.courier-profile__reviews {
+  padding-top: 28px;
 }
 
-.courier-profile__stats dd {
-  order: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--delivo-black);
+.courier-profile h3 {
+  margin-bottom: 10px;
+  font-size: 19px;
 }
 
-.courier-profile__stats dd svg {
-  color: inherit;
-}
-
-/* Viimeinen luku ("9.2026 alkaen") on pidempi - pienempi fontti. */
-.courier-profile__stats > div:nth-child(4) dd {
-  font-size: 0.9rem;
-}
-
-/* Arvioiden jakauma palkkeina (arvosana 0–10 ja hymiö). */
-.courier-profile__bars {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Arvioiden jakauma ohuina palkkeina */
+.courier-profile .courier-profile__bars {
+  margin-bottom: 10px;
 }
 
 .courier-profile__bars li {
   display: grid;
-  grid-template-columns: 18px 14px minmax(0, 1fr) 28px;
+  grid-template-columns: 12px minmax(0, 1fr) 24px;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  gap: 12px;
+  color: #6b6d68;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
-.courier-profile__bars svg {
-  color: inherit;
-}
-
-.courier-profile__bar {
-  height: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--round-button-bg);
-}
-
-.courier-profile__bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: #f5a524;
-}
-
-.courier-profile__bar-count {
+.courier-profile__bars li > span:last-child {
   text-align: right;
 }
 
-.courier-profile__reviews h3 {
-  margin: 0 0 8px;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  color: var(--delivo-black);
-}
-
-.courier-profile__reviews ul {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.courier-profile__review {
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-
-.courier-profile__review-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__review p {
-  margin: 4px 0 0;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  color: var(--delivo-black);
-}
-
-.courier-profile__muted {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
-/* Alapalkki: hinta ja hyväksyntä (BottomSheetin footer). */
-.courier-profile__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.courier-profile__footer > span {
-  display: grid;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__footer strong {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  color: var(--delivo-black);
-}
-
-.courier-profile__accept {
-  flex: 1;
-  max-width: 220px;
-  height: 48px;
-  border: none;
-  border-radius: var(--radius-pill);
-  /* Musta kuten muut päänapit (käyttäjän pyyntö 1.11.2026). */
-  background: var(--delivo-black);
-  font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fff;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.courier-profile__accept:hover:not(:disabled) {
-  background: #2f302a;
-}
-
-.courier-profile__accept:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-/* Siistimpi profiili (käyttäjän pyyntö 12.11.2026): pienempi kuva, tiiviimpi
-   otsikko, luvut kevyinä laattoina ja maltillisempi alapalkki. */
-.courier-profile {
-  gap: 18px;
-  padding-bottom: 6px;
-}
-
-.courier-profile__head {
-  padding-top: 4px;
-}
-
-.courier-profile__head .courier-avatar--large {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 6px;
-  font-size: 1.6rem;
-  box-shadow: 0 0 0 1px #ececea;
-}
-
-.courier-profile__head .courier-avatar--large .courier-avatar__vehicle {
-  width: 24px;
-  height: 24px;
-  border-width: 2px;
-}
-
-.courier-profile__head h2 {
-  font-family: var(--font-body);
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.courier-profile__head p {
-  font-size: 0.86rem;
-}
-
-.courier-profile__stats {
-  gap: 8px;
-  border: none;
-  border-radius: 0;
-}
-
-.courier-profile__stats > div {
-  padding: 12px 8px;
-  border-radius: 14px;
-  background: #f6f6f4;
-}
-
-.courier-profile__stats > div + div {
-  border-left: none !important;
-}
-
-.courier-profile__stats dd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.courier-profile__stats dt {
-  order: 2;
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__reviews h3 {
-  margin: 0 0 6px;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.courier-profile__muted {
-  margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
-
-.courier-profile__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.courier-profile__footer > span {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__footer strong {
-  font-family: var(--font-body);
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--delivo-black);
-}
-
-.courier-profile__accept {
-  height: 48px !important;
-  min-width: 150px;
-  padding: 0 28px !important;
-  border-radius: 14px !important;
-  font-size: 0.98rem !important;
-}
-
-/* Hienommat arviot (käyttäjän pyyntö 12.11.2026): jakauma ohuina palkkeina,
-   jokainen kirjoitettu arvio omana korttinaan hymiöarvosanalla, ajalla ja
-   kommentilla lainauksena. */
-.courier-profile__bars {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #f6f6f4;
-  list-style: none;
-}
-
-.courier-profile__bars li {
-  display: grid;
-  grid-template-columns: 26px 16px minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
 .courier-profile__bar {
-  height: 6px;
+  height: 4px;
   overflow: hidden;
-  border-radius: 3px;
-  background: #e4e4e1;
+  border-radius: 2px;
+  background: #ececea;
 }
 
 .courier-profile__bar > span {
   display: block;
   height: 100%;
-  border-radius: 3px;
-  background: var(--delivo-black);
-}
-
-.courier-profile__bar-count {
-  text-align: right;
-}
-
-.courier-profile__reviews ul {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  border-radius: 2px;
+  background: #111;
 }
 
 .courier-profile__review {
-  padding: 14px 16px;
-  border: 1px solid #ececea;
-  border-radius: 14px;
-  background: #fff;
+  padding: 14px 0;
+  border-top: 1px solid #ececea;
 }
 
-.courier-profile__review-head {
+.courier-profile__review > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.courier-profile__review b {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.courier-profile__review-score {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px 3px 6px;
-  border-radius: 999px;
-  background: #f1f2f4;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--delivo-black);
+  gap: 4px;
+  font-weight: 600;
 }
 
 .courier-profile__review time {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
-.courier-profile__review p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: var(--delivo-black);
+  color: #6b6d68;
+  font-size: 14px;
 }
