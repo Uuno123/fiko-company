@@ -418,11 +418,11 @@ html body .address-modal--phone {
   pointer-events: none;
 }
 
-.address-modal--phone .address-modal__map .maplibregl-ctrl-group {
+.address-modal--phone .address-modal__map :is(.maplibregl-ctrl-group, .mapboxgl-ctrl-group) {
   display: none;
 }
 
-.address-modal--phone .address-modal__map .maplibregl-ctrl-bottom-right {
+.address-modal--phone .address-modal__map :is(.maplibregl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-right) {
   right: auto;
   bottom: 28px;
   left: 14px;
@@ -610,6 +610,16 @@ html body .address-modal--phone .address-modal__confirm:disabled {
 }
 
 /* Kartan tekijätiedot eivät mene sijaintinapin alle. */
-.address-modal--phone .address-modal__map .maplibregl-ctrl-attrib {
+.address-modal--phone .address-modal__map :is(.maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib) {
   max-width: calc(100vw - 120px);
+}
+
+/* Mapboxin logo ja sen vieressä tekijätiedot, kaaren yläpuolella. */
+.address-modal--phone .address-modal__map .mapboxgl-ctrl-bottom-left {
+  bottom: 28px;
+  left: 14px;
+}
+
+.address-modal--phone .address-modal__map .mapboxgl-ctrl-bottom-right {
+  left: 104px;
 }

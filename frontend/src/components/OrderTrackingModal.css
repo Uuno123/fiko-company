@@ -2292,3 +2292,10 @@
 .tracking--search .order-radar {
   padding-top: 40px;
 }
+
+/* Mapboxin logon pitää näkyä kokonaan: puhelimella se nousee kellon viereen. */
+@media (max-width: 600px) {
+  .tracking__map .mapboxgl-ctrl-bottom-left {
+    bottom: 56px;
+  }
+}

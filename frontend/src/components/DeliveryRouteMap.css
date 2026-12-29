@@ -18,7 +18,7 @@
 
 /* Puhelimella zoomataan nipistämällä - napit vain hiirelle. */
 @media (hover: none) {
-  .delivery-route-map .maplibregl-ctrl-group {
+  .delivery-route-map :is(.maplibregl-ctrl-group, .mapboxgl-ctrl-group) {
     display: none;
   }
 }
