@@ -6,7 +6,7 @@ import CartLink from './CartLink.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress } from '../lib/format.js'
-import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
+import { ORDER_MODES, SHOW_MODE_CHOICE, useOrderMode } from '../lib/orderMode.js'
 import OrderModeSheet from './OrderModeSheet.jsx'
 
 // Puhelimen osoiterivi headerin alla: osoite vasemmalla, haku, kello ja
@@ -47,7 +47,7 @@ export default function HomeMobileTop({ onSearch }) {
           <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
         </span>
       </button>
-      <button
+      {SHOW_MODE_CHOICE && <button
         type="button"
         className="hm-mode"
         aria-label={`Tilaustapa: ${orderMode === 'pickup' ? 'Nouto' : 'Toimitus'}. Vaihda`}
@@ -56,7 +56,7 @@ export default function HomeMobileTop({ onSearch }) {
       >
         {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
         <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
-      </button>
+      </button>}
       {modeSheetOpen && <OrderModeSheet onClose={() => setModeSheetOpen(false)} />}
       <div className="home-mobile-actions">
         <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={onSearch}>

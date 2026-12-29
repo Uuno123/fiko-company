@@ -537,3 +537,71 @@
 .account-menu__trigger:hover .account-menu__icon-avatar {
   background: #f1f2f4 !important;
 }
+
+/* Tietokoneella nimikirjaimet mustassa pallossa kuten puhelimella
+   (käyttäjä 29.12.2026): henkilökuvake pois. */
+@media (min-width: 781px) {
+  .site-header .account-menu__trigger .account-menu__icon-avatar {
+    display: none !important;
+  }
+
+  .site-header .account-menu__trigger .account-menu__avatar {
+    display: inline-flex !important;
+    background: #111 !important;
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .site-header:is(.site-header--dark, .site-header--overlay) .account-menu__trigger .account-menu__avatar {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .site-header .account-menu__trigger:hover .account-menu__avatar {
+    background: #333 !important;
+  }
+
+  .site-header:is(.site-header--dark, .site-header--overlay) .account-menu__trigger:hover .account-menu__avatar {
+    background: #ececec !important;
+  }
+}
+
+/* Kirjaudu ja Rekisteröidy tietokoneella (käyttäjä 30.12.2026): sama musta kuin
+   nimikirjainpallossa, hillitty hover, painallus ja näppäimistökehys. */
+@media (min-width: 781px) {
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-ghost-btn.auth-ghost-btn {
+    padding: 0 14px;
+    border-radius: 999px;
+    color: #111;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-ghost-btn.auth-ghost-btn:hover {
+    background: #f1f2f4;
+    color: #111;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-ghost-btn.auth-ghost-btn:active {
+    background: #e6e7ea;
+    transform: none;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-pill-btn.auth-pill-btn {
+    background: #111;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-pill-btn.auth-pill-btn:hover {
+    background: #333;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-pill-btn.auth-pill-btn:active {
+    background: #000;
+    transform: none;
+  }
+
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-ghost-btn.auth-ghost-btn:focus-visible,
+  html body .site-header:not(.site-header--dark):not(.site-header--overlay) .auth-pill-btn.auth-pill-btn:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
+}

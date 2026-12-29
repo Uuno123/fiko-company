@@ -659,13 +659,6 @@
 /* Pienemmät kortit ja napit (käyttäjän pyyntö 8.12.2026): yksi kortti lisää
    riville, pienemmät nuolinapit ja matalampi promokortti. Rivien välinen
    harmaa viiva säilyy väljällä välillä. */
-@media (min-width: 781px) and (max-width: 1299px) {
-  .hgrid-row__scroll {
-    grid-auto-columns: calc((100% - 2.5 * 16px) / 3.5) !important;
-    gap: 16px !important;
-  }
-}
-
 .hgrid-row__nav {
   width: 34px !important;
   height: 34px !important;
@@ -736,19 +729,6 @@
   }
 }
 
-/* Korttien määrä näytön leveyden mukaan (käyttäjä 13.12.2026: "miksi tällä
-   näytön koolla kortit ovat niin isoja" ~2000 px näytöllä). Kortti pysyy
-   noin 300-340 px levyisenä: 1300-1699 px neljä, 1700 px+ viisi riville
-   (sisältöalue on leveällä näytöllä kiinteän levyinen, joten kuusi jäi
-   liian pieniksi). Alle 1300 px säännöt ennallaan. */
-@media (min-width: 1700px) {
-  .hgrid-row__scroll {
-    grid-auto-columns: calc((100% - 4 * 16px) / 5) !important;
-    gap: 16px !important;
-  }
-}
-
-
 /* Rivit vierivät vain vaakasuunnassa (22.12.2026): sisältö oli pari pikseliä
    rivin korkeutta suurempi, jolloin rivi nappasi hiiren rullan pystyvierityksen
    eikä sivu liikkunut kortin päällä. */
@@ -760,5 +740,82 @@ html body .hgrid-row__scroll {
 @media (min-width: 781px) {
   html body .page--home .hgrid-hero__promo .promo-carousel__slide {
     flex-basis: 33.3333% !important;
+  }
+}
+
+/* Leveä kuva, tekstit kuten puhelimen kortissa (käyttäjä 30.12.2026).
+   Rivillä aina kokonaisia kortteja; julisteet pystykuvina omalla määrällään. */
+.page--home {
+  --home-cols: 3;
+}
+
+.page--home .hgrid-row--posters {
+  --home-cols: 4;
+}
+
+@media (min-width: 1000px) {
+  .page--home {
+    --home-cols: 3;
+  }
+
+  .page--home .hgrid-row--posters {
+    --home-cols: 5;
+  }
+}
+
+@media (min-width: 1400px) {
+  .page--home {
+    --home-cols: 4;
+  }
+
+  .page--home .hgrid-row--posters {
+    --home-cols: 6;
+  }
+}
+
+@media (min-width: 1700px) {
+  .page--home {
+    --home-cols: 5;
+  }
+
+  .page--home .hgrid-row--posters {
+    --home-cols: 8;
+  }
+}
+
+@media (min-width: 781px) {
+  html body .page--home .hgrid-row__scroll,
+  html body .page--home .skeleton-row__cards {
+    display: grid;
+    grid-auto-columns: calc((100% - (var(--home-cols) - 1) * 16px) / var(--home-cols));
+    grid-auto-flow: column;
+    gap: 16px;
+  }
+
+  html body .page--home .skeleton-row__cards {
+    overflow: hidden;
+  }
+
+  html body .page--home .skeleton-row__cards .skeleton-card {
+    width: auto;
+  }
+
+  html body .page--home .skeleton-row__cards .skeleton-card__media {
+    height: auto;
+    aspect-ratio: 2.1 / 1;
+  }
+
+  .hgrid .hf-card {
+    --hf-ink: #111;
+    --hf-muted: #6b6b6b;
+    --hf-soft: #f3f3f2;
+    --hf-red: #e3262f;
+    --hf-radius: 12px;
+    --hf-card-ratio: 2.1 / 1;
+    --hf-card-name-gap: 10px;
+  }
+
+  .hgrid .hf-card__name {
+    font-size: 16px;
   }
 }

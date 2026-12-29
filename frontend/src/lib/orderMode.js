@@ -31,6 +31,20 @@ export function saveOrderMode(mode) {
 // ilmoitetaan tapahtumalla, jota hook kuuntelee (käyttäjä 23.12.2026).
 const CHANGE_EVENT = 'bidrop-order-mode'
 
+// KOKEILU (käyttäjä 30.12.2026): puhelimenkin osoiterivi ilman Toimitus/Nouto-
+// nappia. Takaisin: true.
+export const SHOW_MODE_CHOICE = false
+
+// Tietokoneella ei ole Toimitus/Nouto-valintaa selaussivuilla (käyttäjä
+// 29.12.2026), kokeilussa ei puhelimellakaan: etusivu ja listat palauttavat
+// toimituksen. Nouto valitaan kassalla.
+export function useDeliveryOnDesktop() {
+  useEffect(() => {
+    if (SHOW_MODE_CHOICE && !window.matchMedia('(min-width: 781px)').matches) return
+    if (getOrderMode() === 'pickup') saveOrderMode('delivery')
+  }, [])
+}
+
 export function useOrderMode() {
   const [mode, setMode] = useState(getOrderMode)
   useEffect(() => {
