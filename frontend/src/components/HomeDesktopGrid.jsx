@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import PromoCarousel from './PromoCarousel.jsx'
-import RestaurantCard from './RestaurantCard.jsx'
+import { FeedCard } from './HomeFeed.jsx'
 import PosterCard from './PosterCard.jsx'
 import './HomeDesktopGrid.css'
 
@@ -46,11 +46,10 @@ function GridRow({ title, seeAllTo, items, deal, hot, posters, favoriteIds, onTo
         {items.map((r) => posters ? (
           <PosterCard key={r.id} restaurant={r} disabled={r.isPlaceholder} />
         ) : (
-          // Sama ravintolakortti kuin puhelimella (käyttäjän pyyntö 10.11.2026).
-          <RestaurantCard
+          // Sama ravintolakortti kuin puhelimella (käyttäjän pyyntö 29.12.2026).
+          <FeedCard
             key={r.id}
             restaurant={r}
-            disabled={r.isPlaceholder}
             isFavorite={favoriteIds?.has(r.id)}
             onToggleFavorite={r.isPlaceholder ? undefined : onToggleFavorite}
           />

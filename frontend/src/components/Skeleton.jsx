@@ -27,7 +27,7 @@ function Skeleton({ variant = 'rows', label = 'Ladataan…' }) {
           <div key={row} className="skeleton-row" aria-hidden="true">
             <span className="skeleton skeleton-line skeleton-line--heading" />
             <div className="skeleton-row__cards">
-              {[0, 1, 2, 3, 4].map((card) => (
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((card) => (
                 <CardSkeleton key={card} />
               ))}
             </div>

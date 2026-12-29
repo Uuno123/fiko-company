@@ -661,3 +661,21 @@ html body .auth-card input:is(:-webkit-autofill, :autofill):focus {
 .auth-pw-input input::-ms-reveal {
   display: none;
 }
+
+/* Kirjautumistapojen hillitty hover (käyttäjä 30.12.2026): vain sävy vaihtuu,
+   ei nousua eikä varjoa. */
+@media (hover: hover) and (min-width: 781px) {
+  html body .auth-card button.oauth-btn.oauth-btn.oauth-btn.oauth-btn {
+    transform: none;
+    transition: background 0.18s ease;
+  }
+
+  html body .auth-card button.oauth-btn.oauth-btn.oauth-btn.oauth-btn:hover {
+    background: #f1f2f4 !important;
+    box-shadow: none;
+  }
+
+  html body .auth-card button.oauth-btn.oauth-btn.oauth-btn.oauth-btn--facebook:hover {
+    background: #1468d8 !important;
+  }
+}

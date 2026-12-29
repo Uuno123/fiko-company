@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal } from 'lucide-react'
-import { useOrderMode } from '../lib/orderMode.js'
+import { useDeliveryOnDesktop, useOrderMode } from '../lib/orderMode.js'
 import CategoryPills from '../components/CategoryPills.jsx'
 import MainHeader from '../components/MainHeader.jsx'
 import BackToTop from '../components/BackToTop.jsx'
@@ -111,6 +111,7 @@ function SearchResults() {
   // Toimitus/Nouto (käyttäjä 23.12.2026): noudossa kortit näyttävät etäisyyden ja
   // valmistumisajan, lähin ensin, eikä ilmaista kuljetusta.
   const [orderMode] = useOrderMode()
+  useDeliveryOnDesktop()
   const pickup = orderMode === 'pickup'
   const pickupOrigin = deliveryAddress
     ? { lat: deliveryAddress.lat, lng: deliveryAddress.lng }
@@ -267,7 +268,7 @@ function SearchResults() {
         search={{
           value: inputValue,
           onChange: setInputValue,
-          placeholder: 'Hae Bidropista...',
+          placeholder: 'Hae ravintoloita...',
         }}
       />
 

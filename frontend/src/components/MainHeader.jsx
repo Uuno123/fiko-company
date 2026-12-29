@@ -12,7 +12,6 @@ import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatPrice } from '../lib/format.js'
 import { useAddressSlide } from '../lib/useAddressSlide.js'
-import { useOrderMode } from '../lib/orderMode.js'
 
 // Täsmälleen sama header kuin etusivulla (käyttäjän pyyntö 13.11.2026):
 // kaikilla sivuilla paitsi ostoskorissa ja kassalla. Etusivun headerin tyylit
@@ -31,7 +30,6 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   const location = useLocation()
   const onCartPage = location.pathname.startsWith('/ostoskori')
   const { customer, isAuthenticated } = useAuth()
-  const [orderMode, changeOrderMode] = useOrderMode()
   const customerInitials = (() => {
     const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
     if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
@@ -107,11 +105,9 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   return (
     <div className={`page--home main-header${isAuthenticated ? '' : ' is-guest'}`} style={{ display: 'contents' }}>
       <Header
-        search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae Bidropista...' }}
+        search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae ravintoloita...' }}
         flatUntilScroll={flatUntilScroll}
         showAddress
-        orderMode={orderMode}
-        onOrderModeChange={changeOrderMode}
         hideCart={onCartPage}
         onMenu={() => setMenuOpen(true)}
         actions={

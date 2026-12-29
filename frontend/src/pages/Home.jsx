@@ -40,7 +40,7 @@ import {
 import { useFavorites } from '../lib/useFavorites.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { ORDER_MODES, getOrderMode, saveOrderMode } from '../lib/orderMode.js'
+import { ORDER_MODES, SHOW_MODE_CHOICE, useDeliveryOnDesktop, useOrderMode } from '../lib/orderMode.js'
 import {
   isInServiceArea,
   openAddressPicker,
@@ -130,6 +130,8 @@ const THEME_ROW_COUNT = 15
 // Kuvina alkuperäiset ravintolakuvat (käyttäjän pyyntö 8.11.2026) - vain
 // suunnittelua varten, lupa ravintoloilta ennen julkaisua. Mainokset: sponsored.
 // Bannerit: 1800 × 1000 px JPG public-kansioon ja rivi tähän listaan.
+const DESKTOP_QUERY = '(min-width: 781px)'
+
 const AD_BANNERS = [
   {
     id: 'chitir-chicken',
@@ -272,9 +274,6 @@ const SHOW_HOME_CONTENT = false
 // Takaisin: SHOW_HOME_CATEGORIES = true.
 const SHOW_HOME_CATEGORIES = true
 
-// Työpöydän vasen sivupalkki (Koti, Selaa kaikkia, kategoriat). Poistettu
-// käyttäjän pyynnöstä 23.12.2026 uuden headerin myötä. Takaisin: true.
-const SHOW_HOME_SIDEBAR = false
 // Uusi flätti kuvakesarja (käyttäjän pyyntö 11.12.2026): aluksi vain pizza,
 // lisää kategorioita sitä mukaa kun kuvakkeita tulee.
 // Kategorioiden määrä etusivulla ja haun kategorialistassa.
@@ -384,13 +383,20 @@ function Home() {
   // haku aukeaa suoraan: navigate('/', { state: { openSearch: true } }).
   const location = useLocation()
   // Toimitus/Nouto-valinta osoiterivillä (käyttäjä 23.12.2026); kassa muistaa saman.
-  const [orderMode, setOrderMode] = useState(getOrderMode)
+  const [orderMode, saveOrderMode] = useOrderMode()
+  useDeliveryOnDesktop()
+  const [desktop, setDesktop] = useState(() => window.matchMedia(DESKTOP_QUERY).matches)
+  useEffect(() => {
+    const mql = window.matchMedia(DESKTOP_QUERY)
+    const update = (event) => setDesktop(event.matches)
+    mql.addEventListener('change', update)
+    return () => mql.removeEventListener('change', update)
+  }, [])
   const [modeSheetOpen, setModeSheetOpen] = useState(false)
   const [modeToast, setModeToast] = useState(null)
   // Tilaustavan vaihto: tallennus, kassa muistaa, ja hetken näkyvä vahvistus.
   const changeOrderMode = (mode) => {
     if (mode === orderMode) return
-    setOrderMode(mode)
     saveOrderMode(mode)
     setModeToast(mode === "pickup" ? "Nouto valittu – ei toimitusmaksua" : "Toimitus valittu")
   }
@@ -420,7 +426,6 @@ function Home() {
   // "Avaa sovellus" -napin paneeli (käyttäjän pyyntö 3.11.2026).
   const [appSheetOpen, setAppSheetOpen] = useState(false)
   // Työpöydän kategoriarivin vierityspainike.
-  const catsRef = useRef(null)
   // Työpöydän logorivin vierityspainike.
   const brandsRef = useRef(null)
   // Logorivin nuolet vain sille suunnalle, jolle on vieritettävää: vasen nuoli
@@ -768,10 +773,8 @@ function Home() {
       {searchOpen && <PhoneSearch onClose={closeSearch} onBack={backFromSearch} />}
 
       <Header
-        search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae Bidropista...' }}
+        search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae ravintoloita...' }}
         showAddress
-        orderMode={orderMode}
-        onOrderModeChange={changeOrderMode}
         // Ostoskori aina näkyvissä kirjautuneelle (käyttäjän pyyntö 3.11.2026).
         // Kirjautumattomalle vain, kun korissa on tuotteita.
         // Työpöydällä kori-pilleri aina (mallikuva 6.11.2026); puhelimella
@@ -831,7 +834,7 @@ function Home() {
           sivun suora lapsi eikä .home-contentin sisällä, jotta sticky pysyy koko sivun. */}
 
       {/* Työpöydän navigaatiosivupalkki (6.11.2026), puhelimella piilossa. */}
-      {SHOW_HOME_SIDEBAR && <HomeSidebar />}
+      {desktop && <HomeSidebar />}
       <main className="home-content">
         <div className="home-main">
           {menuOpen && <MobileMenu
@@ -928,7 +931,7 @@ function Home() {
             </button>
             {/* Toimitus/Nouto osoiterivin oikeassa reunassa (käyttäjä 23.12.2026). */}
             {/* Yksi nappi: näkyy valittu tapa, painallus avaa alhaalta valintapaneelin (käyttäjä 23.12.2026). */}
-            <button
+            {SHOW_MODE_CHOICE && <button
               type="button"
               className="hm-mode"
               aria-label={`Tilaustapa: ${orderMode === "pickup" ? "Nouto" : "Toimitus"}. Vaihda`}
@@ -937,7 +940,7 @@ function Home() {
             >
               {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
               <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
-            </button>
+            </button>}
             {/* Haku, ilmoitukset ja ostoskori osoitteen oikealla (mallikuva 8.11.2026). */}
             <div className="home-mobile-actions">
               <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={() => setSearchOpen(true)}>
@@ -1021,12 +1024,14 @@ function Home() {
             />
           )}
 
+          {!desktop && (
+          <>
           <div className="home-cats-wrap" ref={catsWrapRef} hidden={!SHOW_HOME_CATEGORIES}>
             {/* Kategoriat piirrettyinä kuvakkeina vaakarivissä (CATEGORY_TILE_META)
                 ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
                 työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
-            <nav className="home-cats" ref={catsRef} aria-label="Kategoriat">
+            <nav className="home-cats" aria-label="Kategoriat">
               {FLAT_CATEGORY_TILES.map((tile) => (
                 <Link
                   key={tile.label}
@@ -1043,20 +1048,55 @@ function Home() {
                 </Link>
               ))}
             </nav>
-            {/* Työpöydällä nuoli rivin oikeassa reunassa. */}
-            <button
-              type="button"
-              className="home-cats__next"
-              aria-label="Lisää kategorioita"
-              onClick={() => catsRef.current?.scrollBy({ left: catsRef.current.clientWidth * 0.7, behavior: 'smooth' })}
-            >
-              <ArrowRight size={20} strokeWidth={2.2} aria-hidden="true" />
-            </button>
           </div>
 
           <CategoryPills watchRef={catsWrapRef} />
+          </>
+          )}
 
-          {!SHOW_HOME_CONTENT ? (
+          {desktop ? (
+            // Tietokoneella vanha etusivu (käyttäjä 29.12.2026): sivupalkki,
+            // "Nälkä? Hoidetaan.", bannerit ja leveät kortit puhelimen teksteillä. Puhelimella HomeFeed.
+            <>
+              {status === 'loading' && <Skeleton variant="rows" label="Haetaan ravintoloita" />}
+              {status === 'error' && (
+                <p className="state-message state-message--error">Ravintoloiden haku epäonnistui: {errorMessage}</p>
+              )}
+              {status === 'ready' && (
+                <HomeDesktopGrid
+                  promoItems={AD_BANNERS}
+                  // Tarjousosiot (Kovimmat tarjoukset, Ilmaiset kuljetukset) samoihin
+                  // kohtiin kuin puhelimella (käyttäjän pyyntö 10.11.2026).
+                  groups={visibleCategoryGroups.flatMap(({ category, title, seeAll, items }, groupIndex) => [
+                    {
+                      key: category,
+                      title: title ?? category,
+                      seeAllTo:
+                        seeAll || category === NEARBY_ROW
+                          ? rowPageHref(seeAll ?? 'Lähelläsi', title ?? ROW_TITLES[category] ?? category)
+                          : `/kategoria/${categorySlug(category)}`,
+                      items,
+                    },
+                    // Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026).
+                    ...(groupIndex === freeDeliveryAfterIndex && freeDeliveryItems.length > 0
+                      ? [
+                          {
+                            key: 'free-delivery-row',
+                            title: 'Ilmaiset kuljetukset',
+                            seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
+                            items: freeDeliveryItems,
+                            posters: true,
+                          },
+                        ]
+                      : []),
+                  // Ei Lähelläsi-riviä (käyttäjä 30.12.2026).
+                  ]).filter((group) => group.key !== NEARBY_ROW)}
+                  favoriteIds={favoriteIds}
+                  onToggleFavorite={toggleFavorite}
+                />
+              )}
+            </>
+          ) : !SHOW_HOME_CONTENT ? (
             // Rakennetaan etusivu osio kerrallaan (23.12.2026): nyt bannerit.
             <HomeFeed
               status={status}
@@ -1097,42 +1137,6 @@ function Home() {
             </h1>
             <p>Kuopion ravintolat ovelle. Kuljettajat tarjoavat hinnan, sinä valitset.</p>
           </div>
-
-          {/* Työpöydän ravintolaruudukko suodattimineen (käyttäjän mallikuva
-              10.11.2026, ilman kategorioita). Näkyy vain leveillä näytöillä;
-              silloin rivit, mainokset ja otsikko piilotetaan (Home.css). */}
-          {status === 'ready' && (
-            <HomeDesktopGrid
-              promoItems={AD_BANNERS}
-              // Tarjousosiot (Kovimmat tarjoukset, Ilmaiset kuljetukset) samoihin
-              // kohtiin kuin puhelimella (käyttäjän pyyntö 10.11.2026).
-              groups={visibleCategoryGroups.flatMap(({ category, title, seeAll, items }, groupIndex) => [
-                {
-                  key: category,
-                  title: title ?? category,
-                  seeAllTo:
-                    seeAll || category === NEARBY_ROW
-                      ? rowPageHref(seeAll ?? 'Lähelläsi', title ?? ROW_TITLES[category] ?? category)
-                      : `/kategoria/${categorySlug(category)}`,
-                  items,
-                },
-                // Kovimmat tarjoukset -osio poistettu (käyttäjä 17.12.2026).
-                ...(groupIndex === freeDeliveryAfterIndex && freeDeliveryItems.length > 0
-                  ? [
-                      {
-                        key: 'free-delivery-row',
-                        title: 'Ilmaiset kuljetukset',
-                        seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
-                        items: freeDeliveryItems,
-                        posters: true,
-                      },
-                    ]
-                  : []),
-              ])}
-              favoriteIds={favoriteIds}
-              onToggleFavorite={toggleFavorite}
-            />
-          )}
 
           {/* Ravintolaketjujen logot ilman otsikkoa (käyttäjän pyyntö 29.10.2026). */}
           <section

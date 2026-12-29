@@ -19,9 +19,8 @@ import { serviceFeeFor } from '../lib/delivery.js'
 // on AddressGatessa, jotta sama ikkuna aukeaa myös ensikäynnillä.
 // flatUntilScroll: ei varjoa ennen kuin sivua vieritetään (hakutulokset).
 // onMenu: hamburger logon vasemmalla puolella puhelimella (etusivu 8.11.2026).
-// orderMode + onOrderModeChange: Toimitus/Nouto-valinta työpöydän hakukentässä (etusivu, 23.12.2026).
 // title: sivun nimi nuolen vieressä (ravintolasivu); tyhjä teksti = piilossa.
-function Header({ search, title, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, hideCart, onMenu, orderMode, onOrderModeChange }) {
+function Header({ search, title, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, hideCart, onMenu }) {
   const [savedMode] = useOrderMode()
   const pickup = savedMode === 'pickup'
   const serviceFeeCents = serviceFeeFor(savedMode)
@@ -256,56 +255,7 @@ function Header({ search, title, showAddress, cart, variant, back, actions, hide
 
         {search && (
           <div className="site-header__center">
-            <div className={`search-field-bar${showAddress ? " search-field-bar--combo" : ""}`} onClick={() => searchInputRef.current?.focus()}>
-              {/* Uusi header (käyttäjä 23.12.2026, Uber-tyyli): osoite ja haku
-                  samassa isossa kentässä keskellä. Vain työpöydällä (Header.css). */}
-              {showAddress && onOrderModeChange && (
-                <span className="hdr-combo__mode" role="radiogroup" aria-label="Tilaustapa" onClick={(e) => e.stopPropagation()}>
-                  {[
-                    ["delivery", "Toimitus"],
-                    ["pickup", "Nouto"],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={orderMode === value}
-                      className={`hdr-combo__mode-opt${orderMode === value ? " is-active" : ""}`}
-                      onClick={() => onOrderModeChange(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </span>
-              )}
-              {showAddress && (
-                <>
-                  <button
-                    type="button"
-                    className="hdr-combo__addr"
-                    aria-haspopup="dialog"
-                    aria-label={deliveryAddress ? `Toimitusosoite: ${deliveryAddress.full}. Vaihda osoite` : "Lisää toimitusosoite"}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      openAddressPicker()
-                    }}
-                  >
-                    <svg className="hdr-combo__pin" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.4 20 10a8 8 0 0 0-8-8Z" fill="currentColor" />
-                      <circle cx="12" cy="10" r="3" fill="#fff" />
-                    </svg>
-                    <span className="hdr-combo__value">
-                      {deliveryAddress
-                        ? formatDisplayAddress(deliveryAddress.full)?.replace(/,?\s*\d{5}\s+/, ", ") || deliveryAddress.label
-                        : "Lisää osoite"}
-                    </span>
-                    <svg className="hdr-combo__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path d="m6 8 4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                  <span className="hdr-combo__divider" aria-hidden="true" />
-                </>
-              )}
+            <div className="search-field-bar" onClick={() => searchInputRef.current?.focus()}>
               <svg className="search-field-bar__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                 <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" />
                 <path d="m17 17-3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -314,7 +264,7 @@ function Header({ search, title, showAddress, cart, variant, back, actions, hide
                 ref={searchInputRef}
                 type="search"
                 aria-label="Hae Bidropista"
-                placeholder={search.placeholder ?? 'Hae Bidropista...'}
+                placeholder={search.placeholder ?? 'Hae ravintoloita...'}
                 value={search.value}
                 onChange={(e) => search.onChange(e.target.value)}
                 onFocus={() => setIsSearchFocused(true)}
