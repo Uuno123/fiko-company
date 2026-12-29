@@ -10,8 +10,8 @@ const MOCK_ADDRESS_TYPE = new URLSearchParams(window.location.search).has('ei-os
 
 const MOCK_CUSTOMER = {
   id: 'mock-customer-1',
-  name: 'Uuno Testaaja',
-  email: 'uuno.tilaukset@gmail.com',
+  name: 'Testi Asiakas',
+  email: 'testi@example.com',
   phone: '0401234567',
   address: 'Kauppakatu 25, 70100 Kuopio',
   address_type: MOCK_ADDRESS_TYPE,

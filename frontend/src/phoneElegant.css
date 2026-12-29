@@ -714,7 +714,7 @@
    (käyttäjä 26.12.2026). Tummempi viiva osien välissä. ── */
 @media (max-width: 860px) {
   html body .hub-list {
-    margin-top: 28px;
+    margin-top: 20px;
   }
 
   html body :is(
@@ -758,6 +758,12 @@
 
   html body .account--mobile .settings-section:last-child:not(:has(.past-orders)) {
     margin-top: 0;
+  }
+
+  /* Tilin poisto irti tiedoista. */
+  html body .account--mobile .settings-section .srow--danger {
+    margin-top: 14px;
+    border-top: 0 !important;
   }
 
   html body .account--mobile .past-orders__day + .past-orders__day {

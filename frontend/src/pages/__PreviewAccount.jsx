@@ -7,8 +7,8 @@ import AccountHub from './AccountHub.jsx'
 
 const MOCK_CUSTOMER = {
   id: 'mock-customer-1',
-  name: 'Uuno Testaaja',
-  email: 'uuno.tilaukset@gmail.com',
+  name: 'Testi Asiakas',
+  email: 'testi@example.com',
   phone: '0401234567',
   address: '',
 }

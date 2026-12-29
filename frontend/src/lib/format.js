@@ -46,9 +46,18 @@ export function splitAddress(address) {
   return { street, postalCode, city: locality.replace(postalCode, '').trim() }
 }
 
+// Porras ja asunto: "A 12". Jos porras on jo asunnossa ("A" ja "A7"), se ei toistu.
+export function doorLine(staircase, apartment) {
+  const stair = staircase?.trim() ?? ''
+  const door = apartment?.trim() ?? ''
+  const rest = door.slice(stair.length)
+  if (stair && door.toLowerCase().startsWith(stair.toLowerCase()) && /^\s*\d/.test(rest)) return door
+  return [stair, door].filter(Boolean).join(' ')
+}
+
 // Porras ja asunto kuuluvat katuosoitteen perään: "Metsurintie 27 A 7, 70150 Kuopio".
 export function joinAddress({ street, staircase, apartment, postalCode, city }) {
-  const streetLine = [street, staircase, apartment].map((part) => part?.trim()).filter(Boolean).join(' ')
+  const streetLine = [street?.trim(), doorLine(staircase, apartment)].filter(Boolean).join(' ')
   const locality = [postalCode, city].map((part) => part?.trim()).filter(Boolean).join(' ')
   return [streetLine, locality].filter(Boolean).join(', ')
 }

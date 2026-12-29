@@ -1,14 +1,13 @@
-import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import SettingsLayout from '../components/SettingsLayout.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatDisplayAddress } from '../lib/format.js'
 import './Settings.css'
 import './AccountHub.css'
 
-// Mobiilin tilisivu. Sama ilme kuin sivuvalikossa (MobileMenu, käyttäjä
-// 26.12.2026): iso tervehdys punaisella pisteellä ja isot tekstilinkit ilman
-// ikoneita, kuvauksia ja viivoja. Alasivuilta palataan tänne yläpalkin nuolella.
+// Mobiilin tilisivu samalla ilmeellä kuin kassa (29.12.2026): tervehdys punaisella
+// pisteellä ja rivit ohuin viivoin ja nuolin. Alasivuilta palataan tänne ruksista.
 // Työpöydällä /asetukset ohjautuu suoraan Omiin tietoihin (Settings.jsx).
 const LINKS = [
   { to: '/asetukset/tiedot', label: 'Omat tiedot' },
@@ -16,22 +15,14 @@ const LINKS = [
   { to: '/asetukset/maksutavat', label: 'Maksutavat' },
   { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
   { to: '/asetukset/salasana', label: 'Salasana' },
-  { href: 'mailto:tuki@bidrop.fi', label: 'Ota yhteyttä' },
+  { to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu' },
 ]
 
 function AccountHub() {
   const { customer, signOut } = useAuth()
   const navigate = useNavigate()
-  // Virheilmoitus ei ole vielä käytössä: painallus vaihtaa tekstin hetkeksi.
-  const [soon, setSoon] = useState(false)
   const firstName = customer?.name?.trim().split(/\s+/)[0]
   const address = customer?.address ? formatDisplayAddress(customer.address) : null
-
-  useEffect(() => {
-    if (!soon) return undefined
-    const timer = setTimeout(() => setSoon(false), 2500)
-    return () => clearTimeout(timer)
-  }, [soon])
 
   async function handleSignOut() {
     await signOut()
@@ -39,31 +30,26 @@ function AccountHub() {
   }
 
   return (
-    <SettingsLayout title="Tili" barTitle={`Hei${firstName ? ` ${firstName}` : ''}`} variant="hub">
-      <Link to="/asetukset/tiedot" className="hub-hello">
-        {customer?.email && <span>{customer.email}</span>}
-        {address && <span>{address}</span>}
-      </Link>
+    <SettingsLayout title="Tili" variant="hub">
+      <div className="hub-hello">
+        <h2>
+          Hei{firstName ? ` ${firstName}` : ''}
+          <i aria-hidden="true">.</i>
+        </h2>
+        {customer?.email && <p>{customer.email}</p>}
+        {address && <p>{address}</p>}
+      </div>
 
       <ul className="hub-list">
-        {LINKS.map(({ to, href, label }) => (
+        {LINKS.map(({ to, label }) => (
           <li key={label}>
-            {to ? (
-              <Link to={to} className="hub-link">
-                {label}
-              </Link>
-            ) : (
-              <a href={href} className="hub-link">
-                {label}
-              </a>
-            )}
+            <Link to={to} className="hub-link">
+              {label}
+              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ul>
-
-      <button type="button" className="hub-problem" onClick={() => setSoon(true)}>
-        <span aria-live="polite">{soon ? 'Tulossa pian' : 'Virheen sattuessa'}</span>
-      </button>
 
       <button type="button" className="hub-signout" onClick={handleSignOut}>
         Kirjaudu ulos

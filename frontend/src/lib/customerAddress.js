@@ -3,6 +3,8 @@
 // Kerätään rekisteröitymisen osoitesivulla (pages/RegisterAddress.jsx), ja
 // kassa esitäyttää niistä porras/asunto- ja ohjekentät (pages/Cart.jsx).
 
+import { doorLine } from './format.js'
+
 export const ADDRESS_TYPES = [
   { value: 'apartment', label: 'Kerrostalo' },
   { value: 'terraced', label: 'Rivitalo' },
@@ -37,7 +39,7 @@ const trimmed = (value) => (typeof value === 'string' ? value.trim() : '')
 export function savedApartmentLine(customer) {
   const details = customer?.address_details ?? {}
   if (customer?.address_type === 'office') return trimmed(details.company)
-  return [trimmed(details.staircase), trimmed(details.apartment)].filter(Boolean).join(' ')
+  return doorLine(trimmed(details.staircase), trimmed(details.apartment))
 }
 
 // Kassan erilliset kentät: porras ja asunto (toimistolla yrityksen nimi).
