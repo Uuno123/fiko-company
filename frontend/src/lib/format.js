@@ -85,3 +85,15 @@ export function splitName(name) {
     .split(/\s+/)
   return { first, last: rest.join(' ') }
 }
+
+// Yläpalkin nimi yhdelle riville (käyttäjä 25.12.2026): keskeltä pois "Kuopio",
+// esim. "McDonald's Kuopio Tehdaskatu" -> "McDonald's Tehdaskatu".
+export function headerName(name) {
+  return (name ?? '').replace(/ Kuopio (?=\S)/, ' ')
+}
+
+// Matka: "800 m" tai "1,6 km". Tyhjä, jos matkaa ei tiedetä.
+export function formatDistance(km) {
+  if (!Number.isFinite(km)) return ''
+  return km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km.toFixed(1).replace('.', ',')} km`
+}

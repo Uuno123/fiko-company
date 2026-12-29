@@ -8,15 +8,24 @@ import Slider from './Slider'
 import TimeLeft from './TimeLeft'
 import { Pill } from './ui'
 
-// Kesken ajon tullut keikka, joka on samalla matkalla (käyttäjän pyyntö
-// 27.12.2026). Pieni kortti kartan päällä: ajo jatkuu sen alla, ja tarjous
-// lähtee liu'uttamalla. Yläosaa napauttamalla voi vaihtaa hinnan.
-export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustomerPrice, changePrice, skip }) {
+// Kortti nousee kartan päälle paneelin yläpuolelle.
+export function Floating({ children }) {
   const [enter] = useState(() => new Animated.Value(0))
   useEffect(() => {
     Animated.timing(enter, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start()
   }, [enter])
+  const rise = enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] })
+  return (
+    <Animated.View accessibilityLiveRegion="polite" style={[styles.card, { opacity: enter, transform: [{ translateY: rise }] }]}>
+      {children}
+    </Animated.View>
+  )
+}
 
+// Kesken ajon tullut keikka, joka on samalla matkalla (käyttäjän pyyntö
+// 27.12.2026). Pieni kortti kartan päällä: ajo jatkuu sen alla, ja tarjous
+// lähtee liu'uttamalla. Yläosaa napauttamalla voi vaihtaa hinnan.
+export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustomerPrice, changePrice, skip }) {
   const { restaurant, dropoff, bidCents, customerCents, together } = gig
   const place = `${restaurant.name} → ${dropoff.area}`
   // Säädin on kortissa kapea, joten vastausaika on tekstissä.
@@ -25,7 +34,7 @@ export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustom
   if (added) content = <PeekRow title="Lisätty matkaasi" text={restaurant.name} value={formatEuro(bidCents)} note="sovittu" />
   else if (gig.status === 'sent') {
     content = (
-      <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>{restaurant.name}, {left}</>}>
+      <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>{restaurant.name}, <TimeLeft until={gig.expiresAt} /></>}>
         <Pill title="Peru" label="Peru tarjous" onPress={withdraw} />
       </PeekRow>
     )
@@ -56,12 +65,7 @@ export default function ExtraCard({ gig, added, placeBid, withdraw, acceptCustom
     )
   }
 
-  const rise = enter.interpolate({ inputRange: [0, 1], outputRange: [24, 0] })
-  return (
-    <Animated.View accessibilityLiveRegion="polite" style={[styles.card, { opacity: enter, transform: [{ translateY: rise }] }]}>
-      {content}
-    </Animated.View>
-  )
+  return <Floating>{content}</Floating>
 }
 
 const styles = StyleSheet.create({

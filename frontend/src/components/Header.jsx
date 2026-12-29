@@ -18,11 +18,10 @@ import { serviceFeeFor } from '../lib/delivery.js'
 // showAddress: toimitusosoite logon vieressä (selaussivut). Osoiteikkuna itse
 // on AddressGatessa, jotta sama ikkuna aukeaa myös ensikäynnillä.
 // flatUntilScroll: ei varjoa ennen kuin sivua vieritetään (hakutulokset).
-// cartAlways: ostoskorinappi näkyy myös tyhjänä (vie ostoskorisivulle).
 // onMenu: hamburger logon vasemmalla puolella puhelimella (etusivu 8.11.2026).
 // orderMode + onOrderModeChange: Toimitus/Nouto-valinta työpöydän hakukentässä (etusivu, 23.12.2026).
 // title: sivun nimi nuolen vieressä (ravintolasivu); tyhjä teksti = piilossa.
-function Header({ search, title, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, cartAlways, hideCart, onMenu, orderMode, onOrderModeChange }) {
+function Header({ search, title, showAddress, cart, variant, back, actions, hideAccount, flatUntilScroll, hideCart, onMenu, orderMode, onOrderModeChange }) {
   const [savedMode] = useOrderMode()
   const pickup = savedMode === 'pickup'
   const serviceFeeCents = serviceFeeFor(savedMode)
@@ -366,16 +365,8 @@ function Header({ search, title, showAddress, cart, variant, back, actions, hide
         )}
 
         <div className="site-header__right">
-          {/* Tyhjä kori: työpöydällä aina pillerinä (sama header kaikilla sivuilla,
-              6.11.2026), puhelimella vain kun cartAlways (Header.css). */}
-          {!hideCart && !(cart && cart.count > 0) && (
-            <div className={`cart-menu cart-menu--empty${cartAlways ? ' is-always' : ''}`}>
-              <Link to="/ostoskori" className="cart-menu__trigger" aria-label="Ostoskori">
-                <CartIcon />
-              </Link>
-            </div>
-          )}
-          {!hideCart && cart && cart.count > 0 && (
+          {/* Kori vain, kun siinä on jotain (käyttäjä 29.12.2026). */}
+          {hasCart && (
             <div className="cart-menu">
               <button
                 type="button"

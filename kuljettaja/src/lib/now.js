@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react'
 const TICK_MS = 15_000
 
 // Kellonaika, joka päivittyy itsestään: arviot eivät jää vanhoiksi.
-export function useNow() {
+export function useNow(tick = TICK_MS) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), TICK_MS)
+    const timer = setInterval(() => setNow(Date.now()), tick)
     return () => clearInterval(timer)
-  }, [])
+  }, [tick])
   return now
 }
 

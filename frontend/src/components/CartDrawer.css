@@ -40,7 +40,7 @@
   }
 }
 
-.cart-side :is(h2, h3, p, ul, dl, dd) {
+.cart-side :is(h2, p, ul, dl, dd) {
   margin: 0;
   padding: 0;
 }
@@ -54,78 +54,73 @@
 }
 
 .cart-side__head {
-  position: relative;
-  flex: none;
-  padding: calc(24px + env(safe-area-inset-top, 0px)) 76px 18px 24px;
-}
-
-.cart-side__head h2 {
-  font-family: var(--font-body);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-}
-
-.cart-side__head h2::after {
-  content: '';
-  display: inline-block;
-  width: 0.22em;
-  height: 0.22em;
-  margin-left: 0.08em;
-  border-radius: 50%;
-  background: var(--delivo-orange);
-}
-
-.cart-side__head p {
   display: flex;
+  flex: none;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  color: #6b6d68;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 24px 10px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.cart-side__head.is-scrolled {
+  border-bottom-color: #ececea;
+}
+
+/* Reunat yhtä leveät, jotta nimi on tasan keskellä. */
+.cart-side__head > button {
+  flex: 0 0 68px;
+}
+
+.cart-side__top-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
   font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
-.cart-side__head p button {
-  min-height: 36px;
+.cart-side__top-name.is-visible {
+  opacity: 1;
+}
+
+.cart-side__head .cart-side__clear {
+  min-height: 40px;
   padding: 0;
-  color: #111;
+  font-size: 15px;
   font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cart-side__head p .is-confirm {
-  color: #e3262f;
+  text-align: right;
 }
 
 .cart-side .cart-side__close {
-  position: absolute;
-  top: calc(24px + env(safe-area-inset-top, 0px));
-  right: 24px;
   display: grid;
   width: 40px;
   height: 40px;
+  /* Risti samaan reunaan tekstien kanssa. */
+  transform: translateX(-4px);
   padding: 0;
-  border-radius: 50%;
-  background: #f2f2f0;
-  place-items: center;
+  place-items: center start;
 }
 
 .cart-side__body {
   flex: 1;
   min-height: 0;
-  padding: 0 24px 16px;
+  padding: 18px 24px 16px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.cart-side__group {
-  padding-top: 18px;
-  border-top: 1px solid #d6d6d2;
-}
-
 .cart-side__group + .cart-side__group {
   margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid #d6d6d2;
 }
 
 .cart-side__place {
@@ -135,11 +130,27 @@
   gap: 16px;
 }
 
-.cart-side__place h3 {
+.cart-side__place h2 {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cart-side .cart-side__where {
+  margin: 6px 0 16px;
+  color: #6b6d68;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.cart-side__where button {
+  padding: 0;
+  color: #111;
+  font-weight: 600;
+  text-align: left;
 }
 
 .cart-side__place button {
@@ -169,8 +180,11 @@
   border-radius: 10px;
 }
 
-.cart-side__media > * {
+.cart-side__media > img {
   display: block;
+}
+
+.cart-side__media > * {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -193,12 +207,16 @@
   -webkit-line-clamp: 2;
 }
 
+/* Kaikki lisät ja toive näkyvät kokonaan (käyttäjä 29.12.2026). */
 .cart-side__info small {
-  overflow: hidden;
   color: #6b6d68;
   font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cart-side__line:has(small) {
+  align-items: flex-start;
 }
 
 .cart-side__info strong {
@@ -260,8 +278,25 @@
 
 .cart-side__foot {
   flex: none;
-  padding: 12px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 24px calc(8px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid #ececea;
+}
+
+/* Sulkee korin ja jättää samalle sivulle (käyttäjä 29.12.2026). */
+.cart-side__foot .cart-side__continue {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
 }
 
 .cart-side__foot p {

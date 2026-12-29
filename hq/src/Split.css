@@ -1,0 +1,29 @@
+/* Kaksi palstaa listan paikalla: lista vasemmalla ja kartta tai pyynnöt oikealla. */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--line);
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.split > * + * {
+  border-left: 1px solid var(--line);
+}
+
+.split h2 {
+  margin: 0;
+  padding: 28px var(--gutter) 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+/* Palstojen alareunassa on jo viiva. */
+.split .rows:last-child ul:last-child {
+  margin-bottom: -1px;
+}

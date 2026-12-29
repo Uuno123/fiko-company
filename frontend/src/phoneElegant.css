@@ -4,59 +4,28 @@
    evästeet, tuoteikkuna, arvostelut, haku, suodatin, kuljettajan profiili,
    tilauksen seuranta, tilausvalinta ja tilausvahvistus. Työpöytä on ennallaan. */
 
-/* Toimitus / Nouto ravintolasivulla: leveä kytkin, jossa kummankin aika on
-   valmiiksi näkyvissä (käyttäjä 27.12.2026). */
+/* Toimitus / Nouto ravintolasivulla: nappi haun vieressä, samaa harmaata kuin haku
+   (käyttäjän valinta 29.12.2026, demo 81). Avaa saman valinnan kuin etusivulla. */
 .restaurant-mode {
-  display: flex;
-  align-self: stretch;
-  margin-top: 18px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f0f0ee;
-}
-
-.restaurant-mode button {
-  display: flex;
-  flex: 1;
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 46px;
-  padding: 0 8px;
+  gap: 5px;
+  height: 48px;
+  padding: 0 14px 0 17px;
   border: 0;
   border-radius: 999px;
-  background: none;
+  background: #f3f3f1;
   color: #111;
   font: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 15px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
 }
 
-/* Ei selaimen oranssia kehystä valinnan ympärille. */
-.restaurant-mode button:is(:focus, :focus-visible) {
-  outline: 2px solid transparent !important;
-  outline-offset: -2px !important;
-  box-shadow: none;
-}
-
-.restaurant-mode button:focus-visible {
-  outline-color: #111 !important;
-}
-
-.restaurant-mode button span {
-  font-weight: 500;
-  opacity: 0.65;
-}
-
-.restaurant-mode button[aria-checked='true'] {
-  background: #111;
-  color: #fff;
+.restaurant-mode:active {
+  background: #e6e6e3;
 }
 
 @media (max-width: 780px) {
@@ -69,7 +38,6 @@
       .review-prompt__title,
       .cookie-consent__head h2,
       .tracking .tracking__headline,
-      .courier-profile__head h2,
       .page--cart .order-done h1
     ) {
     margin: 0;
@@ -255,25 +223,6 @@
     font-size: 16px;
   }
 
-  /* ── Haku ── */
-  html body .home-search-overlay .home-search-cats__title {
-    margin-bottom: 8px;
-    color: #111;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-  }
-
-  html body .home-search-overlay .home-search-cats li,
-  html body .home-search-overlay .home-search-cats__row {
-    border: 0;
-  }
-
-  html body .home-search-overlay .home-search-cats__row span {
-    font-size: 16px;
-    font-weight: 600;
-  }
-
   /* ── Tilaustapa ja käynnissä olevat tilaukset ── */
   html body .mode-sheet .mode-sheet__opt,
   html body .order-picker .order-picker__row {
@@ -362,106 +311,12 @@
     background: #111;
   }
 
-  html body .bottom-sheet__footer:has(.browse-footer, .courier-profile__footer) {
+  html body .bottom-sheet__footer:has(.browse-footer) {
     border-top: 0;
   }
 
-  /* ── Kuljettajan profiili ── */
-  html body .courier-profile {
-    text-align: left;
-  }
-
-  html body .courier-profile .courier-profile__head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  html body .courier-profile .courier-avatar {
-    background: #f2f2f0;
-    color: #111;
-  }
-
-  html body .courier-profile .courier-profile__head h2 {
-    margin-top: 16px;
-  }
-
-  html body .courier-profile .courier-profile__head p {
-    margin: 6px 0 0;
-    color: #6b6d68;
-    font-size: 16px;
-  }
-
-  html body .courier-profile .courier-profile__stats {
-    display: flex;
-    gap: 32px;
-    margin: 24px 0;
-  }
-
-  html body .courier-profile .courier-profile__stats > div {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-  }
-
-  html body .courier-profile .courier-profile__stats dd {
-    font-size: 16px;
-    font-weight: 700;
-  }
-
-  html body .courier-profile .courier-profile__stats dt {
-    color: #6b6d68;
-    font-size: 15px;
-  }
-
-  html body .courier-profile .courier-profile__bars {
-    padding: 0;
-    border: 0;
-    background: none;
-  }
-
-  html body :is(.courier-profile, .reviews-modal) .rating-star path {
+  html body .reviews-modal .rating-star path {
     fill: #111;
-  }
-
-  html body .courier-profile .courier-profile__reviews h3 {
-    margin: 28px 0 8px;
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  html body .courier-profile .courier-profile__review {
-    padding: 12px 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-  }
-
-  html body .courier-profile .courier-profile__review-score {
-    padding: 0;
-    background: none;
-    font-size: 16px;
-  }
-
-  html body .courier-profile :is(.courier-profile__review p, .courier-profile__muted) {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  html body .courier-profile__footer .courier-profile__accept {
-    height: 56px !important;
-    border-radius: 999px !important;
-    background: #111;
-    font-size: 16px;
-    font-weight: 600;
   }
 
   /* ── Arvostelut ── */

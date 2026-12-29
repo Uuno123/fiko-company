@@ -1,13 +1,14 @@
 import { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { coordinate, hasCoords, routeKm } from '../../../frontend/src/lib/deliveryTime'
-import { addDays, daysBetween, startOfDay, startOfMonth } from './dates'
+import { addDays, bankDay, daysBetween, startOfDay, startOfMonth } from './dates'
 import { EXAMPLE_EARNINGS, exampleEarnings } from './exampleEarnings'
 import { publicName } from './profile'
 import { supabase } from './supabase'
 
 // Maksut: kahden viikon jakso maanantaista sunnuntaihin, ja raha tulee tilille
-// jakson jälkeisenä perjantaina (sama kuin vanhassa kuljettajasovelluksessa).
+// jakson jälkeisenä perjantaina (sama kuin vanhassa kuljettajasovelluksessa). Jos
+// perjantai on pankkivapaa, raha tulee seuraavana pankkipäivänä.
 const PERIOD_DAYS = 14
 const FIRST_PERIOD = new Date(2026, 9, 19)
 const PAY_DAY = PERIOD_DAYS + 4
@@ -19,14 +20,16 @@ export const sumCents = (gigs) => gigs.reduce((sum, gig) => sum + gig.cents, 0)
 // Monesko jakso päivä on.
 const periodIndex = (date) => Math.floor(daysBetween(FIRST_PERIOD, date) / PERIOD_DAYS)
 
-export const exampleGigs = () => exampleEarnings((day) => addDays(FIRST_PERIOD, periodIndex(day) * PERIOD_DAYS + PAY_DAY))
+const payDayOf = (start) => bankDay(addDays(start, PAY_DAY))
+
+export const exampleGigs = () => exampleEarnings((day) => payDayOf(addDays(FIRST_PERIOD, periodIndex(day) * PERIOD_DAYS)))
 
 // Viimeisimmät jaksot, uusin ensin: [{ start, end, payDay }].
 function periods() {
   const current = periodIndex(new Date())
   return Array.from({ length: PERIODS }, (_, back) => {
     const start = addDays(FIRST_PERIOD, (current - back) * PERIOD_DAYS)
-    return { start, end: addDays(start, PERIOD_DAYS - 1), payDay: addDays(start, PAY_DAY) }
+    return { start, end: addDays(start, PERIOD_DAYS - 1), payDay: payDayOf(start) }
   })
 }
 
@@ -179,10 +182,10 @@ export function paymentsFrom(gigs) {
     .filter((payment, index) => !index || payment.gigs.length)
 }
 
-// Raha, jota ei ole vielä maksettu tilille.
-export const unpaidCents = (payments) => sumCents(payments.filter((payment) => payment.status !== 'paid'))
+// Jakso on vielä kesken, joten summa kasvaa.
+export const isGrowing = (payment) => payment.end >= startOfDay(new Date())
 
-// Tulossa olevat maksut, seuraava ensin. Maanantaista perjantaihin niitä voi olla
+// Tulossa olevat maksut, seuraava ensin. Maanantaista maksupäivään niitä voi olla
 // kaksi: päättynyt jakso ja juuri alkanut. Tyhjä jakso vain, jos muita ei ole.
 export function comingPayments(payments) {
   const coming = payments.filter((payment) => payment.status === 'coming').reverse()

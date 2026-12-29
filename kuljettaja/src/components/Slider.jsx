@@ -14,9 +14,10 @@ const RETURN_MS = 400
 // Musta liukusäädin: vahinkopainallus ei tee mitään. Kaikki liike on siirtoa ja
 // läpinäkyvyyttä, joten se pysyy sulavana myös hitaalla puhelimella.
 // title: teksti, joka näkyy ennen vetoa. aside: pieni teksti oikeassa reunassa.
+// soft: harmaa, mutta toimii. Näkymä kysyy silloin vahvistuksen.
 // backTitle: säätimen voi vetää myös takaisin (on = nyt oikealla). Ilman tätä
 // säädin vahvistaa yhden asian, kuten napin painallus, ja palaa sitten alkuun.
-export default function Slider({ title, backTitle, label = title, aside, on = false, disabled = false, onChange }) {
+export default function Slider({ title, backTitle, label = title, aside, on = false, soft = false, disabled = false, onChange }) {
   const [max, setMax] = useState(0)
   const [x] = useState(() => new Animated.Value(0))
   const startX = useRef(0)
@@ -70,9 +71,9 @@ export default function Slider({ title, backTitle, label = title, aside, on = fa
           <Text style={[styles.label, styles.beforeKnob]}>{backTitle}</Text>
         </Animated.View>
       )}
-      <Animated.View pointerEvents="none" style={[styles.layer, styles.blackLayer, disabled && styles.off, { opacity: offLook }]} />
+      <Animated.View pointerEvents="none" style={[styles.layer, styles.blackLayer, soft && styles.softLayer, disabled && styles.off, { opacity: offLook }]} />
       <Animated.View pointerEvents="none" style={[styles.layer, { opacity: titleLook }]}>
-        <Text style={[styles.label, styles.afterKnob, disabled && styles.offText]}>{title}</Text>
+        <Text style={[styles.label, styles.afterKnob, soft && styles.softText, disabled && styles.offText]}>{title}</Text>
         {aside && !disabled && <Text style={styles.aside}>{aside}</Text>}
       </Animated.View>
       <Animated.View pointerEvents="none" style={[styles.knob, { transform: [{ translateX: x }] }]}>
@@ -94,6 +95,8 @@ const styles = StyleSheet.create({
   layer: { ...fill, borderRadius: HEIGHT / 2 },
   // Oma kerroksensa eikä koko säätimen tausta: muuten musta kuultaa valkoisen reunasta.
   blackLayer: { backgroundColor: colors.black },
+  softLayer: { backgroundColor: colors.track },
+  softText: { color: colors.darkGray },
   off: { backgroundColor: colors.fill },
   offText: { color: colors.gray },
   white: { borderWidth: 1, borderColor: '#d6d6d2', backgroundColor: colors.white },

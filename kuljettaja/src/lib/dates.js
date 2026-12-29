@@ -24,6 +24,33 @@ export function addDays(date, days) {
   return next
 }
 
+// Pääsiäissunnuntai (gregoriaaninen laskukaava).
+function easter(year) {
+  const a = year % 19
+  const b = Math.floor(year / 100)
+  const c = year % 100
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7
+  const m = Math.floor((a + 11 * h + 22 * l) / 451)
+  const n = h + l - 7 * m + 114
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1)
+}
+
+// Tilisiirrot eivät kulje viikonloppuna eivätkä eurooppalaisina pankkivapaina:
+// uudenvuodenpäivä, pitkäperjantai, 2. pääsiäispäivä, vappu, joulupäivä ja tapaninpäivä.
+function isBankDay(date) {
+  if ([0, 6].includes(date.getDay())) return false
+  if (['1.1.', '1.5.', '25.12.', '26.12.'].includes(shortDate(date))) return false
+  return ![-2, 1].includes(daysBetween(easter(date.getFullYear()), date))
+}
+
+// Sama päivä tai seuraava pankkipäivä.
+export function bankDay(date) {
+  let day = date
+  while (!isBankDay(day)) day = addDays(day, 1)
+  return day
+}
+
 // Kokonaisia päiviä. Pyöristys: kesäajan vaihtuessa päivä on 23 tai 25 tuntia.
 export const daysBetween = (from, to) => Math.round((startOfDay(to) - startOfDay(from)) / 86_400_000)
 

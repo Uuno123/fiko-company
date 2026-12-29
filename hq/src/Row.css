@@ -1,0 +1,66 @@
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  padding: 14px var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--gray);
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row[aria-current] {
+  background: var(--fill);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row__main > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row__title {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.row b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.row__time {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Pelkkä lista sivulla: ensimmäisen rivin yllä on jo sivun viiva. */
+.rows li:first-child .row {
+  border-top: 0;
+}
+
+.rows ul {
+  border-bottom: 1px solid var(--line);
+}
+
+.rows p {
+  margin: 0;
+  padding: 24px var(--gutter);
+  color: var(--gray);
+}

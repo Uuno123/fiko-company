@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Star } from 'lucide-react'
 import BottomSheet from './BottomSheet.jsx'
 import { CourierAvatar } from './CourierAvatar.jsx'
-import { ScoreSmiley } from './Smiley.jsx'
 import { formatPrice } from '../lib/format.js'
 import { VEHICLE_LABELS, fetchBidCourierProfile } from '../lib/deliveryBids.js'
 import { formatReviewStars, formatStars } from '../lib/score.js'
@@ -19,18 +19,18 @@ function timeAgo(value) {
 }
 
 // Kuljettajan koko profiili, kun asiakas napauttaa tarjousta (käyttäjän pyyntö
-// 24.10.2026): kuva, nimi, kulkuneuvo, arvio ja jakauma, toimitukset ja
-// uusimmat kirjoitetut arviot. Alhaalla hinta ja hyväksyntä.
+// 24.10.2026, rivit ohuin viivoin 29.12.2026): arvio ja jakauma, kulkuneuvo,
+// matka, toimitukset, hinta ja uusimmat kirjoitetut arviot. Alhaalla hyväksyntä.
 // Puhelimella alhaalta liukuva paneeli, työpöydällä keskitetty ikkuna.
 // Tiedot tulevat bid_courier_profile-funktiosta (0063); ennen sitä näkyy se,
 // mitä tarjouksessa on (kuva, arvio, määrä).
-export default function CourierProfileSheet({ bid, distance, disabled, onAccept, onClose }) {
+export default function CourierProfileSheet({ bid, distance, disabled, onAccept, onClose, loadProfile = fetchBidCourierProfile }) {
   const [profile, setProfile] = useState(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let cancelled = false
-    fetchBidCourierProfile(bid.id).then(
+    loadProfile(bid.id).then(
       (data) => {
         if (cancelled) return
         if (data) setProfile(data)
@@ -41,6 +41,7 @@ export default function CourierProfileSheet({ bid, distance, disabled, onAccept,
     return () => {
       cancelled = true
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bid.id])
 
   const rating = profile?.rating ?? bid.courier_rating
@@ -51,6 +52,15 @@ export default function CourierProfileSheet({ bid, distance, disabled, onAccept,
 
   // Portaalilla koko sivun päälle: muuten seurannan sulkunappi jäi paneelin
   // päälle (siisti profiili 12.11.2026). compact: sisällön korkuinen paneeli.
+  const photo = profile?.photo_path ?? bid.courier_photo_path
+  const facts = [
+    ['Arvio', hasRating ? `${formatStars(rating)} (${count})` : 'Uusi kuljettaja'],
+    ['Kulkuneuvo', VEHICLE_LABELS[bid.vehicle]],
+    ['Matka ravintolaan', distance],
+    ['Toimituksia', profile?.deliveries],
+    ['Kuljetus', formatPrice(bid.price_cents)],
+  ].filter(([, value]) => value != null && value !== '')
+
   return createPortal(
     <BottomSheet
       compact
@@ -58,106 +68,66 @@ export default function CourierProfileSheet({ bid, distance, disabled, onAccept,
       labelledBy="courier-profile-title"
       footer={
         // Hyväksynnän jälkeen (seuranta) profiili on vain katseltavaksi.
-        onAccept && <div className="courier-profile__footer">
-          <span>
-            Kuljetus
-            <strong>{formatPrice(bid.price_cents)}</strong>
-          </span>
+        onAccept && (
           <button type="button" className="courier-profile__accept" disabled={disabled} onClick={() => onAccept(bid)}>
-            Hyväksy
+            {disabled ? 'Hetki…' : `Hyväksy ${formatPrice(bid.price_cents)}`}
           </button>
-        </div>
+        )
       }
     >
       <div className="courier-profile">
         <header className="courier-profile__head">
-          <CourierAvatar
-            name={bid.courier_name}
-            photoPath={profile?.photo_path ?? bid.courier_photo_path}
-            vehicle={bid.vehicle}
-            large
-          />
           <h2 id="courier-profile-title">{bid.courier_name}</h2>
-          <p>
-            {VEHICLE_LABELS[bid.vehicle] ?? 'Kuljettaja'}
-            {distance ? ` · ${distance} ravintolasta` : ''}
-          </p>
-          {!hasRating && <span className="courier-profile__new">Uusi kuljettaja</span>}
+          {photo && <CourierAvatar name={bid.courier_name} photoPath={photo} vehicle={bid.vehicle} />}
         </header>
 
-        <dl className="courier-profile__stats">
-          <div>
-            <dt>Arvio</dt>
-            <dd>
-              {hasRating ? (
-                <>
-                  <ScoreSmiley rating={rating} size={18} />
-                  {formatStars(rating)}
-                </>
-              ) : (
-                '–'
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Arviot</dt>
-            <dd>{count}</dd>
-          </div>
-          {/* "Kuljettajana ... alkaen" poistettu (käyttäjän pyyntö 12.11.2026). */}
-          {profile?.deliveries != null && (
-            <div>
-              <dt>Toimitukset</dt>
-              <dd>{profile.deliveries}</dd>
+        <dl className="courier-profile__facts">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
-          )}
+          ))}
         </dl>
 
-        {profile?.distribution && hasRating && (
-          <ul className="courier-profile__bars" aria-label="Arvioiden jakauma">
-            {[5, 4, 3, 2, 1].map((stars) => {
-              const n = distribution[stars] ?? 0
-              return (
-                <li key={stars}>
-                  <span>{formatReviewStars(stars)}</span>
-                  <ScoreSmiley rating={stars} size={14} />
-                  <span className="courier-profile__bar">
-                    <span style={{ width: `${(n / count) * 100}%` }} />
-                  </span>
-                  <span className="courier-profile__bar-count">{n}</span>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-
         <section className="courier-profile__reviews" aria-labelledby="courier-profile-reviews">
-          <h3 id="courier-profile-reviews">Asiakkaiden arviot</h3>
+          <h3 id="courier-profile-reviews">Arviot</h3>
+          {profile?.distribution && hasRating && (
+            <ul className="courier-profile__bars" aria-label="Arvioiden jakauma">
+              {[5, 4, 3, 2, 1].map((stars) => {
+                const n = distribution[stars] ?? 0
+                return (
+                  <li key={stars} aria-label={`${stars} / 5: ${n}`}>
+                    <span>{stars}</span>
+                    <span className="courier-profile__bar">
+                      <span style={{ width: `${(n / count) * 100}%` }} />
+                    </span>
+                    <span>{n}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
           {!profile && !failed ? (
             <p className="courier-profile__muted">Ladataan…</p>
           ) : reviews.length ? (
             <ul>
               {reviews.map((review) => (
-                // Arvio korttina: arvosana hymiöllä, aika ja kommentti lainauksena
-                // (hienommat arviot 12.11.2026).
                 <li key={review.created_at} className="courier-profile__review">
-                  <span className="courier-profile__review-head">
-                    <span className="courier-profile__review-score">
-                      <ScoreSmiley rating={review.stars} size={16} />
+                  <span>
+                    <b>
+                      <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" />
                       {formatReviewStars(review.stars)}
-                    </span>
+                    </b>
                     <time dateTime={review.created_at}>{timeAgo(review.created_at)}</time>
                   </span>
-                  <p>“{review.comment}”</p>
+                  <p>{review.comment}</p>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="courier-profile__muted">
-              {failed
-                ? 'Arvioita ei saatu ladattua.'
-                : hasRating
-                  ? 'Asiakkaat ovat antaneet vain arvosanoja, ei kirjoitettuja arvioita.'
-                  : 'Ei vielä arvioita. Asiakkaat arvioivat kuljettajan toimituksen jälkeen.'}
+              {failed ? 'Arvioita ei saatu ladattua.' : hasRating ? 'Ei vielä kirjoitettuja arvioita.' : 'Ei vielä arvioita.'}
             </p>
           )}
         </section>

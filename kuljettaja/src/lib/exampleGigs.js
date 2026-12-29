@@ -26,7 +26,7 @@ const EXAMPLES = [
     ],
   },
   {
-    name: 'Kickin Korean Kauppakatu',
+    name: 'Kickin Korean',
     street: 'Neulamäentie 12',
     from: { lat: 62.8874, lng: 27.6133 },
     to: { lat: 62.8871, lng: 27.6066 },
@@ -58,6 +58,9 @@ const NOTES = [
   'Jätä ovelle - Kerrostalo, 3. krs · ovikoodi 1234 · Älä soita ovikelloa, vauva nukkuu',
   'Jätä ovelle - Kerrostalo, 1. krs',
 ]
+// Keksitty numero ravintolalle ja asiakkaalle.
+const PHONE = '+358400000000'
+const FIRST_ORDER = 1042
 const START_CENTS = 450
 const ON_THE_WAY_CENTS = 350
 
@@ -66,10 +69,10 @@ const move = (point, [lat, lng]) => ({ lat: point.lat + lat, lng: point.lng + ln
 function exampleGig(example, index, restaurant, dropoff) {
   return {
     id: `${Date.now()}-${index}`,
-    orderNumber: 1042 + index,
+    orderNumber: FIRST_ORDER + index,
     restaurant,
-    // Tarkka osoite näytetään vasta, kun hinnasta on sovittu.
-    dropoff: { ...dropoff, area: AREA, address: `Esimerkkikatu ${12 + index} B 14, ${AREA}`, customer: 'Maija Virtanen', phone: '+358400000000', notes: NOTES[index % NOTES.length] },
+    // Ennen hyväksyntää vain alue, kuten palvelimelta (courier_bid_requests, 0058).
+    dropoff: { ...dropoff, area: AREA },
     items: example.items.map(([quantity, name]) => ({ quantity, name })),
     prepMin: example.prepMin,
     haggles: example.haggles,
@@ -84,16 +87,29 @@ function exampleGig(example, index, restaurant, dropoff) {
   }
 }
 
+// Asiakkaan tarkat tiedot, kun hinnasta on sovittu.
+export function agreedDropoff({ orderNumber }) {
+  const index = orderNumber - FIRST_ORDER
+  return { address: `Esimerkkikatu ${12 + index} B 14, ${AREA}`, customer: 'Maija Virtanen', phone: PHONE, notes: NOTES[index % NOTES.length] }
+}
+
 // Esimerkkikeikka alkaa Neulamäestä, vaikka puhelin olisi muualla. null = puhelin on jo siellä.
 export const exampleStart = (position) => (haversineKm(position, CENTER) > NEAR_KM ? CENTER : null)
 
 export function exampleGigs(ctx, count) {
-  const gigs = EXAMPLES.map((example, index) => exampleGig(example, index, { name: example.name, address: `${example.street}, ${AREA}`, ...example.from }, example.to))
+  const gigs = EXAMPLES.map((example, index) => exampleGig(example, index, { name: example.name, address: `${example.street}, ${AREA}`, phone: PHONE, ...example.from }, example.to))
   return suitableGigs(gigs, ctx).slice(0, count)
 }
 
-// Uusi keikka, joka tulee kesken matkan ja sopii sille.
-export function exampleOnTheWay(chosen) {
-  const restaurant = { name: EXAMPLES[2].name, address: `Neulamäentie 4, ${AREA}`, ...move(chosen.restaurant, [0.001, 0.002]) }
-  return { ...exampleGig(EXAMPLES[2], 5, restaurant, move(chosen.dropoff, [0.001, -0.002])), bidCents: ON_THE_WAY_CENTS }
+// Toinen keikka, joka tulee samaan aikaan tai kesken matkan. Ravintolan ja asiakkaan
+// paikat ovat siirtymiä ensimmäisestä. Sopiva sopii kaikilla kulkuneuvoilla.
+const FITS = { from: [-0.004, 0.0021], to: [0.0005, -0.004], prepLess: 3 }
+const ELSEWHERE = { from: [-0.004, -0.009], to: [0.002, 0.012], prepLess: 0 }
+
+function exampleSecond(chosen, { from, to, prepLess }) {
+  const restaurant = { name: EXAMPLES[2].name, address: `Petkelkuja 2, ${AREA}`, phone: PHONE, ...move(chosen.restaurant, from) }
+  return { ...exampleGig(EXAMPLES[2], 5, restaurant, move(chosen.dropoff, to)), prepMin: chosen.prepMin - prepLess, bidCents: ON_THE_WAY_CENTS }
 }
+
+export const exampleOnTheWay = (chosen) => exampleSecond(chosen, FITS)
+export const exampleElsewhere = (chosen) => exampleSecond(chosen, ELSEWHERE)

@@ -112,7 +112,6 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
         showAddress
         orderMode={orderMode}
         onOrderModeChange={changeOrderMode}
-        cartAlways
         hideCart={onCartPage}
         onMenu={() => setMenuOpen(true)}
         actions={
@@ -131,10 +130,12 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
                   Liity
                 </Link>
               )}
-              {!onCartPage && (isAuthenticated || cart.count > 0) && (<CartLink className="hm-btn">
-                <CartIcon size={19} />
-                {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
-              </CartLink>)}
+              {!onCartPage && (
+                <CartLink className="hm-btn">
+                  <CartIcon size={19} />
+                  <span className="hm-btn__badge">{cart.count}</span>
+                </CartLink>
+              )}
             </div>
             <button
               type="button"

@@ -38,6 +38,7 @@ import PreviewCart from './pages/__PreviewCart.jsx'
 import PreviewTracking from './pages/__PreviewTracking.jsx'
 import PreviewBids from './pages/__PreviewBids.jsx'
 import PreviewRegister from './pages/__PreviewRegister.jsx'
+import FloatingCart from './components/FloatingCart.jsx'
 import './phoneElegant.css'
 
 // React Router ei nollaa vieritystä sivunvaihdossa - ilman tätä esim. ravintolan sivulle
@@ -195,6 +196,7 @@ function App() {
       <AuthProvider>
         <CartProvider>
           <AppRoutes />
+          <FloatingCart />
           <ActiveOrderBubble />
           <ReviewPrompt />
           <CookieConsent />

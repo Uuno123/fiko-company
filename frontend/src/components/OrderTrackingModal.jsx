@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronRight, MessageCircle, ReceiptText } from 'lucide-react'
 import CourierTracking, { hasActiveCourier } from './CourierTracking.jsx'
-import DeliveryBidChat from './DeliveryBidChat.jsx'
+import CourierOffers from './CourierOffers.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import { restaurantThumb } from '../lib/brandLogos.js'
 import OrderCountdownRing from './OrderCountdownRing.jsx'
@@ -72,17 +72,11 @@ function OrderStatusView({ order, onClose, variant = 'modal', children }) {
   const placeThumb = restaurantThumb(order.restaurants?.name, order.restaurants?.image_url)
   const destination = isDelivery ? order.delivery_address : order.restaurants?.address
 
-  // Kuljettajaa etsittäessä sama keskustelu kuin heti tilauksen jälkeen.
+  // Kuljettajaa etsittäessä sama tarjouslista kuin heti tilauksen jälkeen.
   if (order.status === 'awaiting_courier') {
     return (
-      <div className={`tracking tracking--${variant} tracking--search tracking--chat`}>
-        <button type="button" className="tracking__close" aria-label="Sulje" onClick={onClose}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        </button>
-        {order.id && <DeliveryBidChat orderId={order.id} details={order} />}
-        {children}
+      <div className={`tracking tracking--${variant} tracking--offers`}>
+        <CourierOffers orderId={order.id} details={order} onClose={onClose} extra={children} />
       </div>
     )
   }

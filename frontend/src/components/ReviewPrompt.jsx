@@ -164,7 +164,7 @@ function ReviewPrompt() {
           <span />
         </div>
         <button type="button" className="review-prompt__close" aria-label="Sulje" onClick={dismiss}>
-          <X size={18} strokeWidth={2} aria-hidden="true" />
+          <X size={22} strokeWidth={2} aria-hidden="true" />
         </button>
 
         {stage === 'thanks' ? (

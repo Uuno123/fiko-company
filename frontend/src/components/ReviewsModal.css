@@ -57,7 +57,7 @@
 .reviews-modal__head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   padding: 18px 20px 14px;
   border-bottom: 1px solid #ececec;
 }
@@ -73,12 +73,12 @@
 .reviews-modal__close {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  margin-left: -9px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: #f4f4f4;
+  background: none;
   color: var(--delivo-black);
   cursor: pointer;
 }

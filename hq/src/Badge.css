@@ -1,0 +1,46 @@
+/* Räikeä pohja, tumma paksu teksti (käyttäjä 29.12.2026). Samat värit tummassa tilassa. */
+.badge {
+  flex: 0 0 auto;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: #111;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 800;
+}
+
+.badge--yellow {
+  background: #ffd60a;
+}
+
+.badge--blue {
+  background: #4cc2ff;
+}
+
+.badge--green {
+  background: #2ee07a;
+}
+
+.badge--red {
+  background: #ff6b63;
+}
+
+/* Ei vaadi huomiota. */
+.badge--gray {
+  background: #c9c9c4;
+}
+
+/* Kuka: musta, jotta se erottuu tilan kirkkaista väreistä. */
+.badge--who {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--ink);
+  color: var(--page);
+}
+
+.badge--who svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.4;
+}

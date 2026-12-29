@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, X } from 'lucide-react'
 import RestaurantInfoSheet from '../components/RestaurantInfoSheet.jsx'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
@@ -11,6 +11,8 @@ import Footer from '../components/Footer.jsx'
 import Skeleton from '../components/Skeleton.jsx'
 import RestaurantAvatarPlaceholder from '../components/RestaurantAvatarPlaceholder.jsx'
 import MenuSearch, { matchesMenuQuery } from '../components/MenuSearch.jsx'
+import { OPEN_CART_EVENT } from '../components/CartLink.jsx'
+import OrderModeSheet from '../components/OrderModeSheet.jsx'
 import ReviewsModal from '../components/ReviewsModal.jsx'
 import { getRestaurantById } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
@@ -18,8 +20,8 @@ import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favor
 import { useCart } from '../lib/CartContext.jsx'
 import { formatEta, serviceFeeFor } from '../lib/delivery.js'
 import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
-import { formatDisplayAddress, formatPrice } from '../lib/format.js'
-import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
+import { formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
+import { useOrderMode } from '../lib/orderMode.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
 import { getDemoReviews, reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { getTodayHours, formatHoursRange } from '../lib/openingHours.js'
@@ -30,6 +32,9 @@ import {
   areAllGroupsValid,
   computeTotalDeltaCents,
   buildSelectedOptionsPayload,
+  groupHint,
+  noteOption,
+  NOTE_MAX,
 } from '../lib/menuOptions.js'
 import { dealPriceCents } from '../lib/dailyDeals.js'
 import DealPrice from '../components/DealPrice.jsx'
@@ -68,12 +73,6 @@ function groupByCategory(items) {
     if (b === 'Lisukkeet') return -1
     return 0
   })
-}
-
-// Yläpalkin nimi yhdelle riville (käyttäjä 25.12.2026): keskeltä pois "Kuopio",
-// esim. "McDonald's Kuopio Tehdaskatu" -> "McDonald's Tehdaskatu".
-function headerName(name) {
-  return (name ?? '').replace(/ Kuopio (?=\S)/, ' ')
 }
 
 function categoryId(category) {
@@ -139,7 +138,7 @@ function RestaurantPage() {
   // ylhäällä ja header läpinäkyvänä sen päällä (variant="overlay"), kunnes
   // vieritetään - silloin header muuttuu valkoiseksi.
   const compactLayout = useCompactLayout()
-  const [orderMode, changeOrderMode] = useOrderMode()
+  const [orderMode] = useOrderMode()
   const pickup = orderMode === 'pickup'
   const [restaurant, setRestaurant] = useState(null)
   const [status, setStatus] = useState('loading')
@@ -149,6 +148,7 @@ function RestaurantPage() {
   const [selectedItem, setSelectedItem] = useState(null)
   const [quantity, setQuantity] = useState(1)
   const [optionSelections, setOptionSelections] = useState({})
+  const [itemNote, setItemNote] = useState('')
   const [justAdded, setJustAdded] = useState(false)
   const [addPulse, setAddPulse] = useState(false)
   const { customer } = useAuth()
@@ -157,6 +157,7 @@ function RestaurantPage() {
   const [isFavorite, setIsFavorite] = useState(false)
   const [menuSearchOpen, setMenuSearchOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [modeSheetOpen, setModeSheetOpen] = useState(false)
   const closeMenuSearch = useCallback(() => setMenuSearchOpen(false), [])
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const closeReviews = useCallback(() => setReviewsOpen(false), [])
@@ -405,6 +406,7 @@ function RestaurantPage() {
   function openItem(item) {
     setSelectedItem(item)
     setQuantity(1)
+    setItemNote('')
     setJustAdded(false)
     const groups = getOptionGroups(item)
     const initial = {}
@@ -437,9 +439,10 @@ function RestaurantPage() {
 
   function addSelectedToCart() {
     if (selectedItem.is_available === false || restaurant.is_open === false || !optionsValid) return
-    const selectedOptions = buildSelectedOptionsPayload(selectedItemGroups, optionSelections)
+    const selectedOptions = [...buildSelectedOptionsPayload(selectedItemGroups, optionSelections), ...noteOption(itemNote)]
     // Päivän tarjous alentaa perushintaa; backend laskee saman (payments.js).
     const unitPriceCents = dealPriceCents(selectedItem) + optionsDeltaCents
+    const firstItem = cart.count === 0
     cart.addItem(restaurant, selectedItem, quantity, { selectedOptions, unitPriceCents })
     // Ei "Lisätty ostoskoriin" -tekstiä (15.11.2026): nappi tekee pienen
     // painalluksen ja kiillon, teksti pysyy samana, ja ikkuna sulkeutuu.
@@ -447,6 +450,9 @@ function RestaurantPage() {
     setTimeout(() => {
       setAddPulse(false)
       closeModal()
+      // Ensimmäinen tuote tyhjään koriin avaa ostoskorin, seuraavat jättävät
+      // ruokalistalle (käyttäjä 29.12.2026).
+      if (firstItem) window.dispatchEvent(new Event(OPEN_CART_EVENT, { cancelable: true }))
     }, 380)
   }
 
@@ -489,7 +495,8 @@ function RestaurantPage() {
           actions={
             compactLayout && restaurant ? (
               <div className="site-header__round-actions">
-                {favoriteButton}
+                {/* Vieritettäessä vain nuoli, nimi ja haku (käyttäjä 29.12.2026). */}
+                {!nameHidden && favoriteButton}
                 {nameHidden && (
                   <button
                     type="button"
@@ -598,8 +605,8 @@ function RestaurantPage() {
                     30.10.2026: ei Uber-laatikkoa eikä reittiviivaa). */}
                 {compactLayout ? (
                   <>
-                    {/* Bidropin oma yläosa (käyttäjä 27.12.2026): yksi tietorivi, kytkin
-                        jossa ajat, hinnan selite ja haku. Loput "Ravintolan tiedot" -ikkunassa. */}
+                    {/* Bidropin oma yläosa (käyttäjä 27.12.2026): yksi tietorivi, aika ja
+                        hinnan selite, haku ja sen vieressä tilaustapa (29.12.2026, demo 81). Loput "Ravintolan tiedot" -ikkunassa. */}
                     <p className="restaurant-top__line">
                       <span>
                         {shownRating != null ? (
@@ -628,35 +635,34 @@ function RestaurantPage() {
                       Ravintolan tiedot
                       <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
                     </button>
-                    <div className="restaurant-mode" role="radiogroup" aria-label="Tilaustapa">
-                      {ORDER_MODES.map((mode) => (
-                        <button
-                          key={mode.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={orderMode === mode.value}
-                          onClick={() => changeOrderMode(mode.value)}
-                        >
-                          {mode.label}
-                          {modeTimes[mode.value] && <span>{modeTimes[mode.value]}</span>}
-                        </button>
-                      ))}
-                    </div>
                     <p className="restaurant-top__note">
+                      {etaRange && `${etaRange} · `}
                       {pickup ? (
-                        'Haet itse ravintolasta · ei palvelumaksua'
+                        'haet itse · ei palvelumaksua'
                       ) : restaurant.free_delivery ? (
                         <>
-                          <strong>Ilmainen toimitus</strong> · palvelumaksu {formatPrice(serviceFeeFor(orderMode))}
+                          <strong>ilmainen toimitus</strong> · palvelumaksu {formatPrice(serviceFeeFor(orderMode))}
                         </>
                       ) : (
-                        `Sovit kuljetuksen hinnan itse · palvelumaksu ${formatPrice(serviceFeeFor(orderMode))}`
+                        `sovit hinnan itse · palvelumaksu ${formatPrice(serviceFeeFor(orderMode))}`
                       )}
                     </p>
-                    <button type="button" className="restaurant-top__search" onClick={() => setMenuSearchOpen(true)}>
-                      <Search size={18} strokeWidth={2} aria-hidden="true" />
-                      Hae ruokalistasta
-                    </button>
+                    <div className="restaurant-top__row">
+                      <button type="button" className="restaurant-top__search" onClick={() => setMenuSearchOpen(true)}>
+                        <Search size={18} strokeWidth={2} aria-hidden="true" />
+                        Hae ruokalistasta
+                      </button>
+                      <button
+                        type="button"
+                        className="restaurant-mode"
+                        aria-label={`Tilaustapa: ${pickup ? 'Nouto' : 'Toimitus'}${etaRange ? `, ${etaRange}` : ''}. Vaihda`}
+                        aria-haspopup="dialog"
+                        onClick={() => setModeSheetOpen(true)}
+                      >
+                        {pickup ? 'Nouto' : 'Toimitus'}
+                        <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
+                      </button>
+                    </div>
                   </>
                 ) : (
                 <p className="restaurant-mhead__delivery">
@@ -907,6 +913,7 @@ function RestaurantPage() {
         />
       )}
 
+      {modeSheetOpen && <OrderModeSheet times={modeTimes} onClose={() => setModeSheetOpen(false)} />}
       {infoOpen && restaurant && (
         <RestaurantInfoSheet restaurant={restaurant} times={modeTimes} onClose={() => setInfoOpen(false)} />
       )}
@@ -962,16 +969,7 @@ function RestaurantPage() {
                     <div className="option-group__header">
                       <span className="option-group__name">{group.name}</span>
                       <span className="option-group__hint">
-                        {group.selection_type === 'single'
-                          ? group.min_selections > 0
-                            ? 'Valitse yksi'
-                            : 'Valitse yksi (valinnainen)'
-                          : group.max_selections
-                            ? `Valitse ${group.min_selections}-${group.max_selections}`
-                            : group.min_selections > 0
-                              ? `Valitse vähintään ${group.min_selections}`
-                              : 'Valitse haluamasi'}
-                        {group.free_selections > 0 ? ` · ${group.free_selections} ilmaiseksi` : ''}
+                        {groupHint(group)}
                       </span>
                     </div>
                     <div className="option-group__options">
@@ -1021,6 +1019,23 @@ function RestaurantPage() {
                   </div>
                 )
               })}
+
+              {/* Oma toive jokaiseen tuotteeseen (käyttäjä 29.12.2026). */}
+              <div className="option-group">
+                <label className="option-group__header" htmlFor="item-note">
+                  <span className="option-group__name">Toive ravintolalle</span>
+                  <span className="option-group__hint">Ravintola toteuttaa toiveen, jos se onnistuu.</span>
+                </label>
+                <textarea
+                  id="item-note"
+                  className="item-modal__note"
+                  rows={2}
+                  maxLength={NOTE_MAX}
+                  placeholder="Esim. kastike erikseen"
+                  value={itemNote}
+                  onChange={(e) => setItemNote(e.target.value)}
+                />
+              </div>
 
               {selectedItem.is_available === false ? (
                 <div className="item-modal__actions">

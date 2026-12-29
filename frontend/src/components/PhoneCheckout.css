@@ -1,6 +1,7 @@
-/* Puhelimen kassa (PhoneCheckout.jsx, 27.12.2026): kartta ja kaari kuten
-   ravintolasivulla ja seurannassa, jokainen asia yhtenä rivinä. */
+/* Puhelimen kassa (PhoneCheckout.jsx, 29.12.2026): kartta ja
+   osiot isoilla otsikoilla, rivit ohuin viivoin. */
 @media (max-width: 780px) {
+  /* Kassalla ei ole sivuston yläpalkkia (käyttäjä 29.12.2026). */
   html body .page--cart:has(.kassa) .cart-mainheader {
     display: none !important;
   }
@@ -36,10 +37,59 @@
   margin: 0;
 }
 
+/* Yläpalkki pysyy ylhäällä: ✕ vasemmalla, otsikko ja ravintola keskellä. */
+.kassa__top {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: env(safe-area-inset-top, 0px) 64px 0;
+  border-bottom: 1px solid #ececea;
+  background: #fff;
+}
+
+.kassa__top h1 {
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.kassa__top small {
+  display: block;
+  overflow: hidden;
+  color: #6b6d68;
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kassa__close {
+  position: absolute;
+  bottom: 10px;
+  left: 15px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  cursor: pointer;
+  place-items: center;
+}
+
 .kassa__map {
   position: relative;
   flex: none;
-  height: 230px;
+  height: 150px;
 }
 
 .kassa__map .delivery-route-map {
@@ -49,60 +99,31 @@
   border-radius: 0;
 }
 
-.kassa__map :is(.maplibregl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-left) {
-  bottom: 26px;
-}
-
-.kassa__close {
-  position: absolute;
-  top: calc(16px + env(safe-area-inset-top, 0px));
-  right: 24px;
-  z-index: 5;
-  display: grid;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: #fff;
-  color: #111;
-  box-shadow: 0 1px 6px rgba(20, 21, 15, 0.18);
-  cursor: pointer;
-  place-items: center;
+/* Matalassa kartassa ei ole tilaa zoomausnapeille. */
+.kassa__map :is(.maplibregl-ctrl-group, .mapboxgl-ctrl-group) {
+  display: none;
 }
 
 .kassa__body {
-  position: relative;
-  z-index: 2;
   flex: 1;
-  margin-top: -26px;
-  padding: 32px 24px 36px;
-  border-radius: 50% 50% 0 0 / 26px 26px 0 0;
-  background: #fff;
+  padding: 28px 24px 36px;
 }
 
-.kassa--no-map .kassa__body {
-  margin-top: 0;
-  padding-top: calc(64px + env(safe-area-inset-top, 0px));
-  border-radius: 0;
+.kassa section {
+  margin-bottom: 36px;
 }
 
-.kassa--no-map .kassa__close {
-  background: #f2f2f0;
-  box-shadow: none;
-}
-
-.kassa h1 {
+.kassa .kassa__body > h2,
+.kassa section > h2 {
+  margin-bottom: 8px;
   font-family: var(--font-body);
-  font-size: 24px;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.2;
   letter-spacing: -0.03em;
-  text-align: center;
-  text-wrap: balance;
 }
 
-.kassa h1::after,
+.kassa h2::after,
 .kassa-sheet h2::after {
   content: '';
   display: inline-block;
@@ -113,13 +134,6 @@
   background: var(--delivo-orange);
 }
 
-.kassa .kassa__sub {
-  margin: 10px 0 28px;
-  color: #6b6d68;
-  text-align: center;
-}
-
-.kassa__sub button,
 .kassa__link {
   padding: 4px 0;
   border: 0;
@@ -130,10 +144,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-.kassa__sub button {
-  margin-left: 10px;
 }
 
 .kassa .kassa__error {
@@ -166,55 +176,18 @@
   cursor: pointer;
 }
 
-.kassa__groups [aria-selected='true'],
-.kassa .kassa__mode [aria-checked='true'] {
+.kassa__groups [aria-selected='true'] {
   background: #111;
   color: #fff;
-}
-
-.kassa__mode {
-  display: flex;
-  margin-bottom: 18px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f0f0ee;
-}
-
-.kassa__mode button {
-  flex: 1 1 auto;
-  min-height: 50px;
-  padding: 0 6px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: #111;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.kassa__mode button:focus-visible {
-  outline: 2px solid #111;
-  outline-offset: -2px;
-}
-
-.kassa__mode span {
-  font-weight: 500;
-  opacity: 0.65;
 }
 
 .kassa__row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
-  min-height: 84px;
-  padding: 18px 0;
+  min-height: 72px;
+  padding: 14px 0;
   border: 0;
   border-bottom: 1px solid #ececea;
   background: none;
@@ -236,7 +209,7 @@ button.kassa__row {
 .kassa__row-text {
   display: grid;
   flex: 1;
-  gap: 5px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -273,7 +246,7 @@ button.kassa__row {
 }
 
 .kassa__sums {
-  padding: 26px 0 0;
+  padding: 0 0 4px;
 }
 
 .kassa__sums > div {
@@ -307,6 +280,24 @@ button.kassa__row {
   color: #6b6d68;
   font-size: 14px;
   line-height: 1.4;
+}
+
+/* Korttisivu (PhoneCardPayment.jsx). */
+.kassa--card .card-form {
+  gap: 0;
+}
+
+.kassa--card .card-form__field {
+  padding-top: 16px;
+}
+
+.kassa--card .card-form__field label {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.kassa--card section .kassa__note {
+  margin-top: 18px;
 }
 
 .kassa__bar {
@@ -469,7 +460,7 @@ html body .page--cart .kassa .kassa__bar .payment-submit:disabled:not(:has(.paym
 }
 
 .kassa-sheet h2 {
-  margin: 0 44px 18px 0;
+  margin: 0 0 18px;
   font-family: var(--font-body);
   font-size: 22px;
   font-weight: 700;
@@ -497,6 +488,7 @@ html body .page--cart .kassa .kassa__bar .payment-submit:disabled:not(:has(.paym
 }
 
 /* Tuotteet samoin kuin ostoskorissa. */
+.kassa__items ul,
 .kassa-sheet ul {
   margin: 0;
   padding: 0;
@@ -529,6 +521,8 @@ html body .page--cart .kassa .kassa__bar .payment-submit:disabled:not(:has(.paym
 }
 
 .kassa-items__text small {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   color: #6b6d68;
   font-size: 13px;
   font-weight: 400;

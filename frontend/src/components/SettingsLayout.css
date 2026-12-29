@@ -343,11 +343,11 @@
   }
 }
 
-/* Ruksi oikeaan reunaan, otsikko vasemmalle (käyttäjä 26.12.2026: ei nuolta). */
+/* Ruksi vasempaan reunaan ilman taustaa, otsikko sen vieressä (käyttäjä 29.12.2026). */
 @media (max-width: 860px) {
   html body .settings-topbar--hub .settings-topbar__back {
-    order: 2;
-    margin-left: auto;
+    margin-left: -8px;
+    background: none;
   }
 }
 

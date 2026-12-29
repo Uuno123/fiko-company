@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { Minus, Plus } from 'lucide-react-native'
 import { DELIVERY_BID, bidInputText, clampBidCents, isBidInRange, parseBidInput } from '../../../frontend/src/lib/deliveryTime'
@@ -16,14 +15,17 @@ const STEP = 50
 // askedCents: asiakas tarjosi tämän. Hinta alkaa siitä, ja nappi hyväksyy sen,
 // kunnes kuljettaja muuttaa hintaa (käyttäjän valinta demoista 27.12.2026).
 // expiresAt: tähän asti hinnasta voi sopia. Aika näkyy säätimessä.
-export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSubmit, children }) {
+// text, onText: hinta tekstinä. Se on ylempänä, jotta se säilyy, kun valittu keikka vaihtuu.
+// hint: selite hinnan alla. Tuntiansiota ei näytetä, jottei kuljettaja jätä sen takia keikkoja
+// ottamatta (käyttäjä 30.12.2026).
+// blocked: hintaan ei voi nyt vastata, ja tämä teksti kertoo säätimessä miksi.
+export default function PriceForm({ text, onText, bidCents, askedCents = null, expiresAt, hint, blocked, onSubmit, children }) {
   const startCents = askedCents ?? bidCents
-  const [text, setText] = useState(bidInputText(startCents))
   const expired = useSecondsLeft(expiresAt) === 0
   const cents = parseBidInput(text)
   const valid = isBidInRange(cents)
-  const step = (change) => setText(bidInputText(clampBidCents((cents ?? startCents) + change)))
-  const action = expired ? 'Aika loppui' : valid ? `${cents === askedCents ? 'Hyväksy' : 'Tarjoa'} ${formatEuro(cents)}` : 'Tarjoa'
+  const step = (change) => onText(bidInputText(clampBidCents((cents ?? startCents) + change)))
+  const action = blocked ? blocked : expired ? 'Aika loppui' : valid ? `${cents === askedCents ? 'Hyväksy' : 'Tarjoa'} ${formatEuro(cents)}` : 'Tarjoa'
 
   return (
     <>
@@ -36,7 +38,7 @@ export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSu
             </Text>
             <TextInput
               value={text}
-              onChangeText={(next) => setText(next.replace('.', ','))}
+              onChangeText={(next) => onText(next.replace('.', ','))}
               keyboardType="decimal-pad"
               maxLength={5}
               selectTextOnFocus
@@ -52,14 +54,14 @@ export default function PriceForm({ bidCents, askedCents = null, expiresAt, onSu
       {!valid ? (
         <Text style={styles.wrong}>{`Hinnan pitää olla ${bidInputText(DELIVERY_BID.minCents)}–${formatEuro(DELIVERY_BID.maxCents)}.`}</Text>
       ) : askedCents == null ? (
-        <Text style={styles.told}>Hintasi koko toimituksesta</Text>
+        Boolean(hint) && <Text style={styles.told}>{hint}</Text>
       ) : (
         <Text style={styles.told}>
           <Text style={styles.asked}>Asiakas tarjoaa {formatEuro(askedCents)}</Text>, sinä tarjosit {formatEuro(bidCents)}
         </Text>
       )}
       {children}
-      <Slider title={action} aside={<TimeLeft until={expiresAt} />} disabled={!valid || expired} onChange={() => onSubmit(cents)} />
+      <Slider title={action} aside={<TimeLeft until={expiresAt} />} disabled={!valid || expired || Boolean(blocked)} onChange={() => onSubmit(cents)} />
     </>
   )
 }

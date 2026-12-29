@@ -196,6 +196,25 @@
   gap: 12px;
 }
 
+/* Haku ilman osumia (29.12.2026). */
+.search-none {
+  padding: 72px 20px 96px;
+  text-align: center;
+}
+
+.search-none h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.search-none p {
+  margin: 0;
+  color: #6b6d68;
+  font-size: 15px;
+}
+
 /* Pyöreä suodatinpainike (vain mobiilissa - työpöydällä lajitteluvalikko). */
 .search-filter-btn {
   position: relative;
@@ -553,34 +572,6 @@
   }
 }
 
-/* Puhelimella etusivun osoiterivi headerin alla (10.12.2026). */
-@media (max-width: 560px) {
-  .page--search .site-header {
-    position: sticky !important;
-    top: 0;
-    z-index: 60;
-    background: #fff;
-  }
-
-  /* Osoiterivi headerin alla: piiloon alas vieritettäessä, esiin ylös
-     vieritettäessä (10.12.2026). top tulee MainHeaderista (headerin korkeus). */
-  .page--search .main-header__mobile-top {
-    position: sticky !important;
-    z-index: 55;
-    margin: 0 !important;
-    /* Sama sisennys kuin etusivulla (11.12.2026), jotta sisältö on samassa kohdassa. */
-    padding: 12px 16px 10px !important;
-    background: #fff;
-    box-shadow: none !important;
-    transition: transform 0.22s ease;
-  }
-
-  .page--search .main-header__mobile-top.is-hidden {
-    transform: translateY(-100%);
-    pointer-events: none;
-  }
-}
-
 /* Tarjousmerkki kuvan päälle vasempaan yläkulmaan kuten etusivulla
    (käyttäjän pyyntö 10.12.2026). Kortti alkaa kuvalla. */
 .search-results__restaurant-grid .restaurant-card {
@@ -594,36 +585,6 @@
   z-index: 2;
   max-width: calc(100% - 20px);
   margin: 0 !important;
-}
-
-/* Headerit selvästi sisällön yläpuolella (käyttäjän pyyntö 10.12.2026):
-   korkea z-index ja varjo alimman näkyvän headerin alla. */
-@media (max-width: 560px) {
-  .page--search .site-header {
-    z-index: 200 !important;
-  }
-
-  .page--search .main-header__mobile-top {
-    z-index: 190 !important;
-    border-bottom: 1px solid #ececea;
-  }
-
-  /* Varjo vain vieritettäessä (käyttäjän pyyntö 10.12.2026). */
-  .page--search .main-header__mobile-top.is-scrolled {
-    box-shadow: 0 2px 8px -4px rgba(20, 21, 15, 0.12) !important;
-  }
-
-  .page--search .main-header__mobile-top .home-mobile-top {
-    border-bottom: none !important;
-  }
-
-  .page--search:has(.main-header__mobile-top:not(.is-hidden)) .site-header {
-    box-shadow: none !important;
-  }
-
-  .page--search:has(.main-header__mobile-top.is-hidden) .site-header {
-    box-shadow: 0 2px 8px -4px rgba(20, 21, 15, 0.12) !important;
-  }
 }
 
 /* Rivisivun otsikossa etusivun oranssi brändipiste (käyttäjän pyyntö 10.12.2026). */
@@ -708,39 +669,6 @@
   }
 }
 
-/* Header kuten etusivulla (käyttäjä 17.12.2026): logo ja napit vierivät pois,
-   vain osoiterivi kiinnittyy ylälaitaan. */
-@media (max-width: 560px) {
-  .page--search .site-header {
-    position: relative !important;
-  }
-
-  .page--search .main-header__mobile-top {
-    top: 0 !important;
-  }
-}
-
-/* Kuten etusivulla: osoiterivi saa lisää tilaa yläpuolelleen vasta, kun
-   sivua vieritetään ja rivi on kiinni ylälaidassa (käyttäjä 17.12.2026). */
-@media (max-width: 560px) {
-  .page--search .main-header__mobile-top {
-    transition: transform 0.22s ease, padding-top 0.28s ease, box-shadow 0.2s ease !important;
-  }
-
-  .page--search .main-header__mobile-top.is-scrolled {
-    padding-top: 22px !important;
-    padding-bottom: 0 !important;
-  }
-}
-
-/* Ei valmiiksi liian iso header (käyttäjä 17.12.2026): ei ylimääräistä tilaa
-   osoitteen alla ennen jakoviivaa. */
-@media (max-width: 560px) {
-  .page--search .main-header__mobile-top {
-    padding-bottom: 0 !important;
-  }
-}
-
 /* Puhelin (käyttäjä 24.12.2026): vuorotellen yksi tavallinen kortti ja kaksi
    neliötä. Yksin jäävä viimeinen kortti on tavallinen, ettei viereen jää aukkoa. */
 @media (max-width: 599px) {
@@ -762,16 +690,24 @@
   }
 }
 
-/* Kiinnittynyt osoiterivi samankokoinen kuin etusivulla, ei hyppää
-   vieritettäessä (käyttäjä 25.12.2026). */
-@media (max-width: 560px) {
-  .page--search .main-header__mobile-top,
-  .page--search .main-header__mobile-top.is-scrolled {
-    padding-top: 12px !important;
-    padding-bottom: 0 !important;
+/* Puhelimella täsmälleen etusivun yläpalkki (käyttäjä 29.12.2026): logorivi
+   pysyy ylhäällä, osoiterivi vierii pois ja kategoriarivi (CategoryPills) tulee tilalle. Samat mitat kuin Home.css:ssä. */
+@media (max-width: 780px) {
+  html body .page--search .main-header .site-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 50;
+    background: #fff;
+    box-shadow: none !important;
   }
 
-  .page--search .main-header__mobile-top .home-mobile-top {
-    padding-bottom: 8px !important;
+  html body .page--search .main-header__mobile-top {
+    position: static !important;
+    margin: 0 !important;
+    padding: 4px 16px 0 !important;
+  }
+
+  html body .page--search .main-header__mobile-top .home-mobile-top {
+    padding-bottom: 10px !important;
   }
 }

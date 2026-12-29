@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ChevronRight, X } from 'lucide-react'
 import BottomSheet from './BottomSheet.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
+import OrderModeSheet from './OrderModeSheet.jsx'
 import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
 import { formatDisplayAddress, formatPrice, splitAddress } from '../lib/format.js'
 import './PhoneCheckout.css'
@@ -10,8 +11,8 @@ function Row({ label, value, right, missing = false, onClick }) {
   return (
     <button type="button" className="kassa__row" onClick={onClick}>
       <span className="kassa__row-text">
-        {label && <small>{label}</small>}
         <strong className={missing ? 'is-missing' : undefined}>{value}</strong>
+        {label && <small>{label}</small>}
       </span>
       {right}
       <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
@@ -29,7 +30,7 @@ function Field({ id, label, error, ...input }) {
   )
 }
 
-function SumRow({ label, value, className }) {
+export function SumRow({ label, value, className }) {
   return (
     <div className={className}>
       <dt>{label}</dt>
@@ -38,13 +39,12 @@ function SumRow({ label, value, className }) {
   )
 }
 
-// Puhelimen kassa (käyttäjän valinta 27.12.2026, demojen 1 ja 2 yhdistelmä):
-// osoite kartalla kaaren päällä, sen alla jokainen asia yhtenä rivinä. Rivit
-// avaavat alhaalta ikkunan. Tila, tarkistukset ja maksaminen ovat Cart.jsx:ssä.
+// Puhelimen kassa (käyttäjä 29.12.2026: samanlainen kuin kilpailijoilla, mutta ilman ikoneita):
+// yläpalkki, kartta ja osiot Toimitustiedot, Tilauksesi, Maksu ja Yhteenveto. Rivit avaavat
+// alhaalta ikkunan. Tila, tarkistukset ja maksaminen ovat Cart.jsx:ssä.
 export default function PhoneCheckout({
   groups,
   group,
-  countOf,
   onGroup,
   restaurant,
   closed,
@@ -80,15 +80,17 @@ export default function PhoneCheckout({
   payButton,
   onClose,
 }) {
-  const [sheet, setSheet] = useState(null) // 'courier' | 'pickup' | 'pay' | 'items' | 'promo'
+  const [sheet, setSheet] = useState(null) // 'mode' | 'courier' | 'pickup' | 'pay' | 'promo'
   const isDelivery = delivery.method === 'delivery'
   const office = addressNote === 'Toimisto'
   const needsApartment = ['Kerrostalo', 'Rivitalo'].includes(addressNote) && !delivery.apartment.trim()
   const minutes = restaurant?.pickup_estimate_minutes ?? 15
-  const count = countOf(group)
+  const times = { delivery: `${minutes + 10}–${minutes + 20} min`, pickup: `${pickupMinutes} min` }
   const method = payMethods.find((item) => item.key === payMethod) ?? payMethods[0]
   const hasDestination = Boolean(delivery.lat && delivery.lng)
-  const showMap = isDelivery ? hasDestination : Boolean(restaurant?.lat && restaurant?.lng)
+  const hasRestaurant = Boolean(restaurant?.lat && restaurant?.lng)
+  // Kartalla vain oma osoite, noudossa ravintola (käyttäjä 29.12.2026).
+  const showMap = isDelivery ? hasDestination : hasRestaurant
   const place = splitAddress(formatDisplayAddress(restaurant?.address))
   const slots = sheet === 'pickup' ? pickupSlots(pickupMinutes) : []
 
@@ -99,9 +101,7 @@ export default function PhoneCheckout({
   const subtitle = isDelivery
     ? [office && delivery.apartment, [delivery.postalCode, delivery.city].filter(Boolean).join(' ')].filter(Boolean).join(' · ')
     : group.restaurantName
-  const courierText = needsApartment
-    ? 'Lisää asunnon numero'
-    : [delivery.leaveAtDoor ? 'Jätä ovelle' : 'Anna käteen', delivery.notes.trim()].filter(Boolean).join(' · ')
+  const courierNotes = delivery.notes.trim()
   const pickupClock = new Date(Date.now() + pickupMinutes * 60_000)
     .toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' })
     .replace(':', '.')
@@ -111,34 +111,29 @@ export default function PhoneCheckout({
   const [contactOpened, setContactOpened] = useState(false)
 
   return (
-    <div className={`kassa${showMap ? '' : ' kassa--no-map'}`}>
-      <button type="button" className="kassa__close" aria-label="Sulje kassa" onClick={onClose}>
-        <X size={18} strokeWidth={2} aria-hidden="true" />
-      </button>
+    <div className="kassa">
+      <header className="kassa__top">
+        <button type="button" className="kassa__close" aria-label="Sulje kassa" onClick={onClose}>
+          <X size={22} strokeWidth={2} aria-hidden="true" />
+        </button>
+        <h1>
+          Kassa
+          <small>{group.restaurantName}</small>
+        </h1>
+      </header>
       {showMap && (
         <div className="kassa__map">
           <DeliveryRouteMap
-            key={delivery.method}
             restaurant={restaurant ?? {}}
             destination={isDelivery ? { lat: delivery.lat, lng: delivery.lng, address: delivery.address } : undefined}
             hideRestaurant={isDelivery}
             pickupOnly={!isDelivery}
             showEta={false}
-            bottomInset={26}
           />
         </div>
       )}
 
       <div className="kassa__body">
-        <h1>{title}</h1>
-        <p className="kassa__sub">
-          {subtitle}
-          {isDelivery && (
-            <button type="button" onClick={onAddress}>
-              {delivery.address ? 'Vaihda' : 'Valitse osoite'}
-            </button>
-          )}
-        </p>
         {errors.address && (
           <p className="kassa__error" role="alert">
             {errors.address}
@@ -161,23 +156,6 @@ export default function PhoneCheckout({
           </div>
         )}
 
-        <div className="kassa__mode" role="radiogroup" aria-label="Tilaustapa">
-          {[
-            ['delivery', 'Toimitus', `${minutes + 10}–${minutes + 20} min`],
-            ['pickup', 'Nouto', `${pickupMinutes} min`],
-          ].map(([value, label, time]) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={delivery.method === value}
-              onClick={() => setDelivery((d) => ({ ...d, method: value }))}
-            >
-              {label} <span>{time}</span>
-            </button>
-          ))}
-        </div>
-
         {closed && <p className="kassa__error">{group.restaurantName} on juuri nyt kiinni, joten tilausta ei voi tehdä.</p>}
 
         {/* Osoitteesta puuttuu jotain, esim. talon numero kartalta valitussa kohdassa. */}
@@ -199,36 +177,69 @@ export default function PhoneCheckout({
           </div>
         )}
 
-        {isDelivery ? (
-          <Row label="Kuljettajalle" value={courierText} missing={needsApartment} onClick={() => setSheet('courier')} />
-        ) : (
-          <Row
-            label="Noutoaika"
-            value={pickupTime === 'asap' ? `Heti kun valmis, noin ${pickupClock}` : `Ajastettu, klo ${pickupTime}`}
-            onClick={() => setSheet('pickup')}
-          />
-        )}
-        <Row
-          label="Maksutapa"
-          value={method.label}
-          right={<span className="kassa__logos">{method.logos}</span>}
-          onClick={() => setSheet('pay')}
-        />
-        <Row label={group.restaurantName} value={`${count} ${count === 1 ? 'tuote' : 'tuotetta'}`} onClick={() => setSheet('items')} />
-        {promo ? (
-          <div className="kassa__row">
-            <span className="kassa__row-text">
-              <small>Tarjouskoodi {promo.code}</small>
-              <strong>{promoApplies ? promo.label : 'Voimassa vain noudossa'}</strong>
-            </span>
-            <button type="button" className="kassa__link" onClick={removePromo}>
-              Poista
-            </button>
-          </div>
-        ) : (
-          <Row value="Lisää tarjouskoodi" onClick={() => setSheet('promo')} />
-        )}
+        <section>
+          <h2>{isDelivery ? 'Toimitustiedot' : 'Noutotiedot'}</h2>
+          <Row label={isDelivery ? times.delivery : times.pickup} value={isDelivery ? 'Toimitus' : 'Nouto'} onClick={() => setSheet('mode')} />
+          {isDelivery ? (
+            <>
+              <Row label={subtitle} value={title} missing={!delivery.address} onClick={onAddress} />
+              <label className="kassa__row kassa__toggle">
+                <strong>Jätä tilaus ovelle</strong>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={delivery.leaveAtDoor}
+                  onChange={(e) => setDelivery((d) => ({ ...d, leaveAtDoor: e.target.checked }))}
+                />
+              </label>
+              <Row
+                label={courierNotes || 'Esim. ovikoodi tai kerros'}
+                value={needsApartment ? 'Lisää asunnon numero' : 'Ohjeet kuljettajalle'}
+                missing={needsApartment}
+                onClick={() => setSheet('courier')}
+              />
+            </>
+          ) : (
+            <>
+              <div className="kassa__row">
+                <span className="kassa__row-text">
+                  <strong>{title}</strong>
+                  <small>{subtitle}</small>
+                </span>
+              </div>
+              <Row
+                label="Noutoaika"
+                value={pickupTime === 'asap' ? `Heti kun valmis, noin ${pickupClock}` : `Ajastettu, klo ${pickupTime}`}
+                onClick={() => setSheet('pickup')}
+              />
+            </>
+          )}
+        </section>
 
+        <section className="kassa__items">
+          <h2>Tilauksesi</h2>
+          {items}
+        </section>
+
+        <section>
+          <h2>Maksu</h2>
+          <Row value={method.label} right={<span className="kassa__logos">{method.logos}</span>} onClick={() => setSheet('pay')} />
+          {promo ? (
+            <div className="kassa__row">
+              <span className="kassa__row-text">
+                <strong>{promoApplies ? promo.label : 'Voimassa vain noudossa'}</strong>
+                <small>Tarjouskoodi {promo.code}</small>
+              </span>
+              <button type="button" className="kassa__link" onClick={removePromo}>
+                Poista
+              </button>
+            </div>
+          ) : (
+            <Row value="Lisää tarjouskoodi" onClick={() => setSheet('promo')} />
+          )}
+        </section>
+
+        <h2>Yhteenveto</h2>
         <dl className="kassa__sums">
           <SumRow label="Tuotteet" value={formatPrice(subtotalCents)} />
           {promoApplies && <SumRow label="Alennus" value={`−${formatPrice(discountCents)}`} className="is-discount" />}
@@ -254,12 +265,15 @@ export default function PhoneCheckout({
         {payButton}
       </div>
 
-      {sheet && (
+      {sheet === 'mode' && (
+        <OrderModeSheet times={times} onSelect={(value) => setDelivery((d) => ({ ...d, method: value }))} onClose={() => setSheet(null)} />
+      )}
+      {sheet && sheet !== 'mode' && (
         <BottomSheet compact key={sheet} onClose={() => setSheet(null)} labelledBy="kassa-sheet-title">
           {(close) => (
             <div className="kassa-sheet">
               <h2 id="kassa-sheet-title">
-                {{ courier: 'Kuljettajalle', pickup: 'Noutoaika', pay: 'Maksutapa', items: 'Tilauksesi', promo: 'Tarjouskoodi' }[sheet]}
+                {{ courier: 'Ohjeet kuljettajalle', pickup: 'Noutoaika', pay: 'Maksutapa', promo: 'Tarjouskoodi' }[sheet]}
               </h2>
 
               {sheet === 'courier' && (
@@ -278,18 +292,9 @@ export default function PhoneCheckout({
                     />
                   </div>
                   <div className="kassa__field">
-                    <label htmlFor="delivery-notes">Ohjeet kuljettajalle</label>
+                    <label htmlFor="delivery-notes">Lisätiedot</label>
                     <textarea id="delivery-notes" rows={2} placeholder="Esim. ovikoodi tai kerros" value={delivery.notes} onChange={updateDelivery('notes')} />
                   </div>
-                  <label className="kassa__toggle">
-                    Jätä tilaus ovelle
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      checked={delivery.leaveAtDoor}
-                      onChange={(e) => setDelivery((d) => ({ ...d, leaveAtDoor: e.target.checked }))}
-                    />
-                  </label>
                 </>
               )}
 
@@ -336,8 +341,6 @@ export default function PhoneCheckout({
                   ))}
                 </div>
               )}
-
-              {sheet === 'items' && items}
 
               {sheet === 'promo' && (
                 <form

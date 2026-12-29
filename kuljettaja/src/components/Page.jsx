@@ -17,6 +17,7 @@ export default function Page({ title, fallback, scrollRef, children }) {
         ref={scrollRef}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingTop: insets.top + BACK_BAR, paddingBottom: insets.bottom + 24 }]}
       >
         {children}

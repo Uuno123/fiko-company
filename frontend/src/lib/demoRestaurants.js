@@ -1,3 +1,5 @@
+import { demoOptionGroups } from './demoOptions.js'
+
 // TILAPÄINEN, esittelyä varten: tilattavissa oleva "feikki" McDonald's. Sitä ei ole
 // tietokannassa - getRestaurantById (lib/api.js) palauttaa sen täältä, joten
 // ravintolasivu, kori ja kassa toimivat sille kuten oikealle ravintolalle. Kassa
@@ -144,7 +146,7 @@ const DEMO_RESTAURANTS = {
     rating: 4.9,
     pickup_estimate_minutes: 15,
     free_delivery: false,
-    menu_items: MCDONALDS_DEMO_MENU,
+    menu_items: MCDONALDS_DEMO_MENU.map((item) => ({ ...item, menu_item_option_groups: demoOptionGroups(item) })),
     isDemo: true,
   },
 }

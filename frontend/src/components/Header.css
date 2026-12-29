@@ -1057,12 +1057,6 @@
   display: none;
 }
 
-@media (max-width: 780px) {
-  .cart-menu--empty:not(.is-always) {
-    display: none;
-  }
-}
-
 @media (min-width: 781px) {
   .site-header:not(.site-header--dark):not(.site-header--overlay) .site-header__inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr);
@@ -1574,7 +1568,6 @@
 /* Ostoskori ilman harmaata taustaa työpöydällä (käyttäjän pyyntö 10.11.2026). */
 @media (min-width: 781px) {
   .site-header .cart-menu,
-  .site-header .cart-menu--empty,
   .site-header .cart-menu:hover,
   .site-header .cart-menu > a,
   .site-header .cart-menu > button {
@@ -2002,10 +1995,16 @@ html body .site-header--overlay:not(.site-header--transparent) :is(.site-header_
 }
 
 /* Ravintolan nimi nuolen vieressä vieritettäessä (käyttäjä 25.12.2026). */
+/* Nimi keskellä palkkia, nuoli ja haku reunoilla (käyttäjä 29.12.2026). */
 .site-header__title {
-  flex: 1;
-  min-width: 0;
+  position: absolute;
+  top: 50%;
+  right: 68px;
+  left: 68px;
+  transform: translateY(-50%);
   overflow: hidden;
+  text-align: center;
+  pointer-events: none;
   color: #111;
   font-family: var(--font-body);
   font-size: 15px;
@@ -2022,6 +2021,7 @@ html body .site-header--overlay:not(.site-header--transparent) :is(.site-header_
 }
 
 html body .site-header__inner:has(.site-header__title) {
+  position: relative;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 5px;
 }

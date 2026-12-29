@@ -38,7 +38,7 @@
 }
 
 .map-pin--dest {
-  color: var(--color-favorite);
+  color: var(--delivo-black);
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
 }
 
@@ -48,7 +48,7 @@
 }
 
 /* Kuljettaja: oranssi pallo pyöräkuvakkeella, erottuu ravintolasta (musta)
-   ja kodista (punainen nuppineula). */
+   ja kodista (musta nuppineula). */
 .map-pin--courier span {
   border: 3px solid #fff;
   border-radius: 50%;

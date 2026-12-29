@@ -206,7 +206,15 @@ function LocationModal({ mode = 'change', onClose }) {
     >
       <div className="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
         <div className="location-modal__top">
-          {view !== 'list' && (
+          {/* Vasemmassa reunassa aina yksi nappi: ✕, tai alanäkymässä nuoli takaisin
+              (käyttäjä 29.12.2026). */}
+          {view === 'list' ? (
+            <button type="button" className="location-modal__icon-btn" aria-label="Sulje" onClick={dismiss}>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" width="24" height="24">
+                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : (
             <button
               type="button"
               className="location-modal__icon-btn"
@@ -220,11 +228,6 @@ function LocationModal({ mode = 'change', onClose }) {
           <h2 className="location-modal__title" id="location-modal-title">
             {view === 'list' ? 'Minne ruoka tuodaan?' : view === 'map' ? 'Valitse kartalta' : 'Lisää osoite'}
           </h2>
-          <button type="button" className="location-modal__icon-btn" aria-label="Sulje" onClick={dismiss}>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" width="18" height="18">
-              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
         </div>
 
         {view === 'list' ? (

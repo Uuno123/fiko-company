@@ -1,0 +1,88 @@
+/* Kuskit vasemmalla ja kartta laatikkona oikealla (käyttäjä 29.12.2026). */
+.map-box {
+  padding: 24px var(--gutter) 24px 24px;
+}
+
+.map {
+  position: sticky;
+  top: 24px;
+  height: 480px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--fill);
+  font-family: inherit;
+}
+
+.map:fullscreen {
+  border-radius: 0;
+}
+
+.map--failed {
+  height: auto;
+  margin: 0;
+  background: none;
+  color: var(--gray);
+}
+
+.pin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pin:hover,
+.pin:focus-visible {
+  z-index: 1;
+}
+
+.pin i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1fc864;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 35%);
+}
+
+.pin span {
+  padding: 7px 12px 8px;
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--gray);
+  font: 500 13px/18px Manrope, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 1px 8px rgb(0 0 0 / 16%);
+}
+
+.pin b {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.map .maplibregl-ctrl-group {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--page);
+  box-shadow: 0 1px 8px rgb(0 0 0 / 16%);
+}
+
+.map .maplibregl-ctrl-group button + button {
+  border-color: var(--line);
+}
+
+[data-theme='dark'] .map .maplibregl-ctrl-icon,
+[data-theme='dark'] .map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.map .maplibregl-ctrl-attrib {
+  background: var(--page);
+  color: var(--gray);
+}
+
+.map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}

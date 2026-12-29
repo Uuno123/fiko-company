@@ -626,7 +626,7 @@
 .item-modal__close {
   position: absolute;
   top: 14px;
-  right: 14px;
+  left: 14px;
   z-index: 1;
   width: 34px;
   height: 34px;
@@ -720,7 +720,7 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 12px 2px;
+  padding: 12px 0;
   border: none;
   border-bottom: 1px solid var(--border);
   background: none;
@@ -787,6 +787,26 @@
   height: 11px;
   border-radius: 50%;
   background: #fff;
+}
+
+.item-modal__note {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d9dad6;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+}
+
+.item-modal__note:focus {
+  border-color: #111;
+  outline: none;
 }
 
 .option-group__error {
@@ -1263,7 +1283,7 @@
 
 .featured-item__price {
   font-size: 0.88rem;
-  color: var(--text-muted);
+  color: var(--delivo-black);
 }
 
 /* Yläosa vasempaan reunaan keskityksen sijaan (käyttäjän pyyntö 30.10.2026). */
@@ -2721,6 +2741,12 @@ html body .featured-items .featured-item__add {
     row-gap: 14px;
   }
 
+  /* Ohut erotin rivien väliin (käyttäjä 29.12.2026). */
+  html body .menu--rows .menu-section .menu-grid > li + li {
+    padding-top: 14px;
+    border-top: 1px solid #ececea;
+  }
+
   html body .menu--rows .menu-section .menu-grid > li.is-wide .menu-card__media-wrap {
     flex-basis: 124px;
     width: 124px;
@@ -2740,7 +2766,8 @@ html body .featured-items .featured-item__add {
 }
 
 /* Tuote koko näytölle puhelimella (käyttäjä 25.12.2026): kuva ylhäällä isona,
-   määrä ja lisäysnappi kiinni alareunassa myös pitkillä lisävalinnoilla. */
+   määrä ja lisäysnappi kiinni alareunassa myös pitkillä lisävalinnoilla. Kuva
+   vierii pois sisällön mukana, vain x pysyy vasemmassa yläkulmassa (29.12.2026). */
 @media (max-width: 780px) {
   html body .item-modal__backdrop {
     padding: 0;
@@ -2767,15 +2794,14 @@ html body .featured-items .featured-item__add {
   html body .item-modal__media img {
     width: 100%;
     height: auto;
-    max-height: 52vh;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
   }
 
   html body .item-modal__close {
     position: fixed;
-    top: calc(8px + env(safe-area-inset-top, 0px));
-    right: 24px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 16px;
     z-index: 2;
     width: 40px;
     height: 40px;
@@ -2914,13 +2940,21 @@ html body .featured-items .featured-item__add {
     font-weight: 700;
   }
 
+  .restaurant-top__row {
+    display: flex;
+    align-self: stretch;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
   .restaurant-top__search {
     display: flex;
+    flex: 1;
     align-items: center;
-    align-self: stretch;
     gap: 10px;
+    min-width: 0;
     height: 48px;
-    margin-top: 18px;
+    white-space: nowrap;
     padding: 0 18px;
     border: 0;
     border-radius: 999px;

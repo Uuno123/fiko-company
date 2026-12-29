@@ -7,7 +7,7 @@ import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { formatDisplayAddress } from '../lib/format.js'
 import { ORDER_MODES, useOrderMode } from '../lib/orderMode.js'
-import BottomSheet from './BottomSheet.jsx'
+import OrderModeSheet from './OrderModeSheet.jsx'
 
 // Puhelimen osoiterivi headerin alla: osoite vasemmalla, haku, kello ja
 // ostoskori oikealla. Sama kuin etusivulla; hakusivulla myös (käyttäjän
@@ -16,7 +16,7 @@ export default function HomeMobileTop({ onSearch }) {
   const cart = useCart()
   const deliveryAddress = useDeliveryAddress()
   // Toimitus/Nouto kuten etusivulla (käyttäjä 23.12.2026): sama tallennettu valinta.
-  const [orderMode, changeOrderMode] = useOrderMode()
+  const [orderMode] = useOrderMode()
   const [modeSheetOpen, setModeSheetOpen] = useState(false)
 
   return (
@@ -57,43 +57,14 @@ export default function HomeMobileTop({ onSearch }) {
         {ORDER_MODES.find((mode) => mode.value === orderMode)?.label}
         <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
       </button>
-      {modeSheetOpen && (
-        <BottomSheet compact onClose={() => setModeSheetOpen(false)} labelledBy="mode-sheet-title">
-          {(close) => (
-            <div className="mode-sheet">
-              <h2 id="mode-sheet-title">Miten haluat tilata?</h2>
-              <div className="mode-sheet__list" role="radiogroup" aria-labelledby="mode-sheet-title">
-                {ORDER_MODES.map((mode) => (
-                  <button
-                    key={mode.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={orderMode === mode.value}
-                    className={`mode-sheet__opt${orderMode === mode.value ? ' is-active' : ''}`}
-                    onClick={() => {
-                      changeOrderMode(mode.value)
-                      close()
-                    }}
-                  >
-                    <span className="mode-sheet__text">
-                      <span className="mode-sheet__label">{mode.label}</span>
-                      <span className="mode-sheet__note">{mode.note}</span>
-                    </span>
-                    <span className="mode-sheet__radio" aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </BottomSheet>
-      )}
+      {modeSheetOpen && <OrderModeSheet onClose={() => setModeSheetOpen(false)} />}
       <div className="home-mobile-actions">
         <button type="button" className="home-mobile-icon" aria-label="Hae" onClick={onSearch}>
           <Search size={21} strokeWidth={2.2} aria-hidden="true" />
         </button>
         <CartLink className="home-mobile-icon home-mobile-cart">
           <CartIcon size={21} />
-          {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
+          <span className="home-mobile-cart__badge">{cart.count}</span>
         </CartLink>
       </div>
     </div>

@@ -2,36 +2,41 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { formatEuro } from '../lib/home'
 import { clock } from '../lib/now'
-import { colors, fonts, GUTTER } from '../theme'
+import { colors, fonts, GUTTER, texts } from '../theme'
 
-// Tehdyt keikat riveinä (Woltin "Deliveries", käyttäjä 28.12.2026): ravintola ja
-// kellonaika, alla osoite ja hinta. Napautus avaa keikan sivun.
-export default function Deliveries({ gigs }) {
+// Tehdyt keikat riveinä: ravintola, alla osoite ja kellonaika, oikealla hinta
+// (käyttäjän valinta demoista 29.12.2026). Napautus avaa keikan sivun. plain: ei
+// viivoja, kun keikat ovat avatun päivän alla.
+export default function Deliveries({ gigs, plain = false }) {
   const router = useRouter()
   return gigs.map((gig) => (
-    <Pressable key={gig.id} onPress={() => router.push(`/keikka/${gig.id}`)} accessibilityRole="button" style={({ pressed }) => [styles.delivery, pressed && styles.pressed]}>
-      <View style={styles.line}>
-        <Text style={styles.name} numberOfLines={1}>
+    <Pressable key={gig.id} onPress={() => router.push(`/keikka/${gig.id}`)} accessibilityRole="button" style={({ pressed }) => [styles.delivery, plain && styles.plain, pressed && styles.pressed]}>
+      <View style={styles.main}>
+        <Text style={texts.row} numberOfLines={1}>
           {gig.restaurant}
         </Text>
-        <Text style={styles.time}>{clock(gig.deliveredAt)}</Text>
+        {/* Pitkä osoite lyhenee, kellonaika näkyy aina. */}
+        <View style={styles.line}>
+          {Boolean(gig.street) && (
+            <Text style={[texts.small, styles.street]} numberOfLines={1}>
+              {gig.street}
+            </Text>
+          )}
+          <Text style={[texts.small, styles.time]} numberOfLines={1}>{`${gig.street ? ', ' : ''}${clock(gig.deliveredAt)}`}</Text>
+        </View>
       </View>
-      <View style={styles.line}>
-        <Text style={[styles.small, styles.fill]} numberOfLines={1}>
-          {gig.street || 'Sovittu hinta'}
-        </Text>
-        <Text style={styles.small}>{formatEuro(gig.cents)}</Text>
-      </View>
+      <Text style={styles.cents}>{formatEuro(gig.cents)}</Text>
     </Pressable>
   ))
 }
 
 const styles = StyleSheet.create({
-  delivery: { gap: 6, marginHorizontal: -GUTTER, paddingVertical: 16, paddingHorizontal: GUTTER, borderBottomWidth: 1, borderColor: colors.line },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  fill: { flex: 1 },
-  name: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, letterSpacing: -0.3, color: colors.black },
-  time: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.gray },
-  small: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.gray },
+  delivery: { flexDirection: 'row', alignItems: 'center', gap: 16, marginHorizontal: -GUTTER, paddingVertical: 15, paddingHorizontal: GUTTER, borderBottomWidth: 1, borderColor: colors.line },
+  plain: { paddingVertical: 11, borderBottomWidth: 0 },
+  main: { flex: 1, gap: 3 },
+  line: { flexDirection: 'row' },
+  street: { flexShrink: 1 },
+  time: { flexShrink: 0 },
+  cents: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.black },
   pressed: { opacity: 0.6 },
 })

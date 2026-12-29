@@ -1,5 +1,4 @@
 import { ICON_PATHS } from '../components/SolidIcon'
-import { colors } from '../theme'
 
 // Mapbox-kartta verkkonäkymän sisällä (käyttäjän valinta 27.12.2026): toimii
 // myös Expo Gossa. HTML ladataan kerran, koska jokainen lataus kuluttaa Mapboxin
@@ -9,8 +8,6 @@ const MAPBOX = 'https://api.mapbox.com/mapbox-gl-js/v3.37.1'
 const KUOPIO = [27.677, 62.8924]
 const ZOOM = 15.6
 const PITCH = 50
-// Kaaren korkeus (Arch.jsx): kartta näkyy sen yläpuolella.
-const ARCH = 26
 
 // Vain julkinen avain (pk.) saa mennä sovellukseen.
 export const hasMapToken = TOKEN.startsWith('pk.')
@@ -44,10 +41,10 @@ export const MAP_HTML = `<!doctype html>
 <script src="${MAPBOX}/mapbox-gl.js"></script>
 <style>
   html, body, #map { margin: 0; width: 100%; height: 100%; background: #f2f3f5; overflow: hidden; }
-  /* Logo ja tekijätiedot ovat Mapboxin ehto: ne jäävät kaaren yläpuolelle. */
-  .mapboxgl-ctrl-bottom-left { left: 14px; bottom: calc(32px + var(--covered, 0px)); transition: bottom .38s ease-in-out; }
+  /* Logo ja tekijätiedot ovat Mapboxin ehto: ne jäävät paneelin yläpuolelle, vierekkäin. */
+  .mapboxgl-ctrl-bottom-left { display: flex; flex-direction: row-reverse; align-items: center; left: 14px; bottom: calc(4px + var(--covered, 0px)); transition: bottom .38s ease-in-out; }
   .dragging .mapboxgl-ctrl-bottom-left { transition: none; }
-  .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl { margin: 0 0 6px; }
+  .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl { margin: 0 6px 0 0; }
   /* Himmennys talojen päälle, merkkien alle. */
   .shade { position: absolute; inset: 0; background: #14150f; opacity: 0; pointer-events: none; }
   .wave { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -73,7 +70,7 @@ export const MAP_HTML = `<!doctype html>
   .bubble.below::after { top: 1px; left: var(--tail); }
   .bubble.right::after { top: 50%; left: 1px; }
   .bubble.left::after { top: 50%; left: calc(100% - 1px); }
-  .bubble.area { padding-left: 14px; }
+  .bubble.area, .bubble.plain { padding-left: 14px; }
   .home svg { width: 19px; height: 19px; fill: #fff; }
   .bubble i { display: grid; width: 36px; height: 36px; margin-right: 9px; border-radius: 50%; background: #111; place-items: center; }
   .bubble svg { width: 18px; height: 18px; }
@@ -82,6 +79,12 @@ export const MAP_HTML = `<!doctype html>
   .has-offer .me b { display: grid; }
   .has-offer .me i { display: none; }
   .number { color: #fff; font: 700 16px/1 system-ui, sans-serif; }
+  /* Kaksi reittiä: kauppa on ravintola ja talo asiakas, molemmat reitin värillä. */
+  .pin.small { width: 30px; height: 30px; background: var(--color); }
+  .pin.small svg { width: 16px; height: 16px; }
+  /* Keikka, joka ei ole valittuna. */
+  .pin.faint { width: 24px; height: 24px; border-width: 2px; box-shadow: none; font-size: 13px; opacity: .55 !important; }
+  .pin.faint svg { width: 13px; height: 13px; }
   /* Vain oma sijainti, kun ei olla ajossa (käyttäjä 28.12.2026). */
   .has-route .shop, .dim .shop { display: none; }
   @keyframes pulse { from { opacity: .45; transform: scale(1); } 60% { opacity: .16; } to { opacity: 0; transform: scale(6); } }
@@ -103,7 +106,8 @@ export const MAP_HTML = `<!doctype html>
 
   // bottom: näin paljon paneeli peittää kartan alareunasta. auto: kartta kohdistuu
   // itse, kunnes kuljettaja siirtää sitä sormella.
-  let bottom = 0, auto = true, lastPoint = '';
+  // buttons: kartan yläkulmien napit peittävät tämän verran.
+  let bottom = 0, buttons = 0, auto = true, lastPoint = '';
   let me = null, position = null, shopKey = '', shops = [];
   const dot = (className, inner) => {
     const element = document.createElement('div');
@@ -179,39 +183,48 @@ export const MAP_HTML = `<!doctype html>
   }
   // Kuva ei saa jäädä paikalleen, jos kartta liikkuu sen alla.
   ['movestart', 'resize'].forEach((name) => map.on(name, stopWave));
-  // Keikan reitti: { stops: [{ lat, lng, label, min }], profile, driving, offer, demo, id }. label on
+  // Keikan reitti: { stops: [{ lat, lng, label, min }], profile, driving, offer, demo, id, pair, marked }. marked: ravintolalla on
+  // keikan värinen kuvake. pair: toinen
+  // samaan aikaan tullut tarjous { id, stops, color }. label on
   // merkin numero tai kuva (pickup, dropoff). Ilman profilea vain merkit.
   // Tarjouksissa matka noutoon on harmaa katkoviiva, ajon aikana myöhemmät osuudet pisteviiva.
-  const ICONS = {
-    pickup: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
-    dropoff: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  };
+  const ICONS = ${json({ pickup: ICON_PATHS.shop, dropoff: ICON_PATHS.house })};
   const VEHICLES = ${json({ driving: ICON_PATHS.car, cycling: ICON_PATHS.bike })};
   const SHOP = '<svg viewBox="0 0 24 24"><path fill="#fff" d="${ICON_PATHS.shop}"/></svg>';
   const HOUSE = '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${ICON_PATHS.house}"/></svg>';
   const vehicle = document.createElement('b');
-  let route = null, routeKey = 'null', pins = [], legs = [], streets = false, styleReady = false;
+  let route = null, routeKey = 'null', pins = [], legs = [], pairLegs = [], streets = false, styleReady = false;
   const xy = (p) => [p.lng, p.lat];
   function drawLegs() {
     if (!styleReady) return;
-    const data = { type: 'FeatureCollection', features: legs.map((coordinates, leg) => ({ type: 'Feature', properties: { kind: route.driving ? (leg > 0 ? 'later' : 'main') : leg === 0 ? 'approach' : 'main', offset: route.offer ? 3 : 0 }, geometry: { type: 'LineString', coordinates } })) };
+    const line = (coordinates, properties) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+    // Valittu tarjous: matka noutoon katkoviivana. Toinen tarjous on haalea viiva sen alla.
+    const offer = legs.map((coordinates, leg) => line(coordinates, { kind: leg === 0 ? 'approach' : 'main', color: (route && route.color) || '#111111', offset: route && route.offer ? 3 : 0 }));
+    const features = !route || route.driving ? legs.map((coordinates, leg) => line(coordinates, { kind: leg > 0 ? 'later' : 'main', color: '#111111', offset: 0 }))
+      : [...pairLegs.map((coordinates) => line(coordinates, { kind: 'other' })), ...offer];
+    const data = { type: 'FeatureCollection', features };
     if (map.getSource('gig')) { map.getSource('gig').setData(data); return; }
     map.addSource('gig', { type: 'geojson', data });
     // offset: tarjouksessa viiva on ajosuunnan oikealla puolella, joten samaa katua
     // edestakaisin kulkevat osuudet näkyvät vierekkäin.
-    [['approach', 'butt', { 'line-color': '${colors.gray}', 'line-dasharray': [1.6, 1.1] }], ['later', 'round', { 'line-dasharray': [0.2, 1.8] }], ['main', 'round', {}]].forEach(([kind, cap, paint]) => map.addLayer({
+    [['other', 'round', { 'line-color': '#777a80', 'line-width': 3.5, 'line-opacity': .85, 'line-offset': 0 }], ['approach', 'butt', { 'line-dasharray': [1.6, 1.1] }], ['later', 'round', { 'line-dasharray': [0.2, 1.8] }], ['main', 'round', {}]].forEach(([kind, cap, paint]) => map.addLayer({
       id: 'gig-' + kind, type: 'line', source: 'gig', slot: 'middle', filter: ['==', ['get', 'kind'], kind],
       layout: { 'line-cap': cap, 'line-join': 'round' },
-      paint: { 'line-color': '#111111', 'line-width': 5, 'line-offset': ['get', 'offset'], ...paint },
+      paint: { 'line-color': ['get', 'color'], 'line-width': 6, 'line-offset': ['get', 'offset'], ...paint },
     }));
   }
+  // Sovellus odottaa tätä: siihen asti kartan päällä on odotusnäkymä (MapWait).
+  map.once('load', () => tell(JSON.stringify({ drawn: true })));
   map.on('style.load', () => { styleReady = true; setTheme(); drawLegs(); });
   function fitRoute(duration) {
     const bounds = new mapboxgl.LngLatBounds();
     [xy(position), ...route.stops.map(xy), ...legs.flat()].forEach((point) => bounds.extend(point));
     // Reunoissa on tilaa kuplille ja kartan napeille. Tarjouksen reitti mahtuu pieneenkin väliin.
     const free = map.getContainer().clientHeight - bottom;
-    const padding = route.offer ? { top: Math.min(120, free * .36), bottom: Math.min(94, free * .32) + bottom, left: 48, right: 48 } : { top: 40, bottom: 54 + bottom, left: 90, right: 90 };
+    // Valitun keikan auto, nouto ja toimitus kokonaan nappien, kortin ja paneelin väliin.
+    // Kun tila on matala, logon vieressä on tilaa enemmän kuin sen yläpuolella.
+    const room = free - buttons, low = room < 170;
+    const padding = route.offer ? { top: buttons + (route.pair || low ? 24 : Math.min(60, room * .25)), bottom: bottom + (low ? 22 : route.pair ? 54 : Math.min(94, room * .32)), left: low ? 136 : 48, right: 48 } : { top: 40, bottom: 54 + bottom, left: 90, right: 90 };
     // Kuplat näkyvät taas, kun kartta on pysähtynyt (moveend).
     labels.forEach(({ element }) => element.classList.remove('placed'));
     map.fitBounds(bounds, { padding, pitch: 50, bearing: 0, maxZoom: 16, duration });
@@ -221,7 +234,7 @@ export const MAP_HTML = `<!doctype html>
   let labels = [];
   function placeLabels() {
     if (!route || !route.offer || !labels.length) return;
-    const width = map.getContainer().clientWidth, height = map.getContainer().clientHeight - bottom - ${ARCH};
+    const width = map.getContainer().clientWidth, height = map.getContainer().clientHeight - bottom;
     const line = [];
     legs.forEach((leg) => {
       const points = leg.map((point) => map.project(point));
@@ -233,7 +246,7 @@ export const MAP_HTML = `<!doctype html>
     const boxAt = (marker, r) => { const { x, y } = map.project(marker.getLngLat()); return { marker, box: [x - r, y - r, x + r, y + r] }; };
     // Mapboxin logon pitää näkyä, eikä kupla saa mennä yläkulmien nappien alle.
     const logo = document.querySelector('.mapboxgl-ctrl-bottom-left').getBoundingClientRect();
-    const taken = [boxAt(me, 18), ...pins.map((marker) => boxAt(marker, 20)), { marker: null, box: [logo.left, logo.top, logo.right, logo.bottom] }, { marker: null, box: [0, 0, width, 76] }];
+    const taken = [boxAt(me, 18), ...pins.map((marker) => boxAt(marker, 20)), { marker: null, box: [logo.left, logo.top, logo.right, logo.bottom] }, { marker: null, box: [0, 0, width, buttons + 8] }];
     labels.forEach(({ element, marker, size }) => {
       const at = map.project(marker.getLngLat()), w = element.offsetWidth, h = element.offsetHeight, r = size / 2 + 8;
       const places = [.5, .3, .7, .12, .88].flatMap((k) => [['above', at.x - w * k, at.y - r - h], ['below', at.x - w * k, at.y + r]]);
@@ -261,7 +274,7 @@ export const MAP_HTML = `<!doctype html>
   function focus(duration) {
     if (route && route.driving) wake();
     else if (route) fitRoute(duration);
-    else if (position) map.easeTo({ center: xy(position), zoom: ${ZOOM}, pitch: ${PITCH}, bearing: 0, padding: { bottom: bottom + ${ARCH} }, retainPadding: false, duration });
+    else if (position) map.easeTo({ center: xy(position), zoom: ${ZOOM}, pitch: ${PITCH}, bearing: 0, padding: { bottom }, retainPadding: false, duration });
   }
   map.on('resize', () => auto && focus(0));
 
@@ -429,6 +442,7 @@ export const MAP_HTML = `<!doctype html>
     pins = [];
     labels = [];
     legs = [];
+    pairLegs = [];
     streets = false;
     route = next;
     auto = true;
@@ -444,21 +458,29 @@ export const MAP_HTML = `<!doctype html>
       return;
     }
     const found = [];
-    pins = route.stops.map((stop) => {
-      const icon = ICONS[stop.label] && '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[stop.label] + '</svg>';
+    const both = route.pair ? [route, route.pair].flatMap(({ stops, color }, i) => stops.map((stop) => ({ ...stop, color, faint: i > 0 }))) : route.stops;
+    pins = both.map((stop) => {
+      const icon = ICONS[stop.label] && '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="' + ICONS[stop.label] + '"/></svg>';
       let element, label = null;
-      if (route.offer) {
+      if (route.pair) {
+        const size = 'pin small ' + (stop.faint ? 'faint ' : '');
+        element = stop.label === 'dropoff' ? dot(size + 'home', HOUSE) : dot(size + 'food', SHOP);
+        element.style.setProperty('--color', stop.color);
+      } else if (route.offer) {
         const home = stop.label === 'dropoff';
-        element = home ? dot('pin home', HOUSE) : dot('stop');
-        if (stop.min) label = dot('bubble', '<i>' + SHOP + '</i>Valmis ' + Number(stop.min) + ' min päästä');
+        element = home ? dot('pin home', HOUSE) : route.marked ? dot('pin food', SHOP) : dot('stop');
+        if (home || route.marked) element.style.background = route.color;
+        if (stop.min) label = dot(route.marked ? 'bubble plain' : 'bubble', (route.marked ? '' : '<i>' + SHOP + '</i>') + 'Valmis ' + Number(stop.min) + ' min päästä');
         if (stop.area) { label = dot('bubble area'); label.textContent = stop.area; }
         if (label) { label.dataset.name = label.className; element.append(label); }
       } else {
         element = dot('spot');
         element.append(icon ? dot('pin', icon) : dot('pin number', stop.label));
       }
+      // Valitun keikan merkit toisen päälle. Alle nollan merkki jäisi karttakuvan taakse.
+      if (!stop.faint) element.style.zIndex = 1;
       const marker = new mapboxgl.Marker({ element, anchor: 'center' }).setLngLat(xy(stop)).addTo(map);
-      if (label) found.push({ element: label, marker, size: stop.label === 'dropoff' ? 36 : 26 });
+      if (label) found.push({ element: label, marker, size: stop.label === 'dropoff' || route.marked ? 36 : 26 });
       return marker;
     });
     labels = found;
@@ -469,11 +491,49 @@ export const MAP_HTML = `<!doctype html>
     }
     // Suorat viivat heti, katuja pitkin kulkeva reitti kun se on haettu.
     const points = [from, ...route.stops.map(xy)];
-    legs = points.slice(1).map((point, index) => [points[index], point]);
+    const straight = (list) => list.slice(1).map((point, index) => [list[index], point]);
+    legs = straight(points);
+    if (route.pair) pairLegs = straight([from, ...route.pair.stops.map(xy)]);
     drawLegs();
     if (route.driving) lookAlongRoute();
     focus(600);
     loadRoute(from);
+    if (route.pair) loadPair(from);
+  }
+  // Reittihaku. Sama tarjouksen reitti haetaan vain kerran, vaikka keikat vaihtavat paikkaa.
+  // continue_straight=false: ravintolan pihassa voi kääntyä, eikä reitti jatku sen ohi.
+  const fetched = {};
+  function directions(points) {
+    const url = 'https://api.mapbox.com/directions/v5/mapbox/' + route.profile + '/' + points.map((p) => p.join(',')).join(';') +
+      '?geometries=geojson&overview=false&steps=true' + (route.offer ? '&continue_straight=false' : '') + '&access_token=' + mapboxgl.accessToken;
+    const load = () => fetch(url).then((response) => response.json());
+    if (!route.offer) return load();
+    if (!fetched[url]) fetched[url] = load().catch((error) => { delete fetched[url]; throw error; });
+    return fetched[url];
+  }
+  // Vaiheiden rajalla sama piste on kahdesti. Se tekisi viivaan piikin.
+  const streetLegs = (data) => data.routes[0].legs.map((leg) => leg.steps.flatMap((step) => step.geometry.coordinates).filter((p, i, all) => !i || p.join() !== all[i - 1].join()));
+  function snapPins(markers, lines, stops) {
+    markers.forEach((marker, i) => {
+      const end = lines[i][lines[i].length - 1];
+      if (distance(end, xy(stops[i])) < 60) marker.setLngLat(end);
+    });
+  }
+  const sendLegs = (id, found) => tell(JSON.stringify({ id, legs: found && found.map((leg) => ({ km: leg.distance / 1000, min: leg.duration / 60 })) }));
+  // Toisen tarjouksen reitti kaduille. Jos sitä ei saada, suorat viivat jäävät.
+  function loadPair(from) {
+    const key = routeKey;
+    directions([from, ...route.pair.stops.map(xy)])
+      .then((data) => {
+        if (key !== routeKey) return;
+        sendLegs(route.pair.id, data.routes?.[0]?.legs ?? null);
+        if (!data.routes?.[0]) return;
+        pairLegs = streetLegs(data);
+        snapPins(pins.slice(route.stops.length), pairLegs, route.pair.stops);
+        drawLegs();
+        if (auto) focus(400);
+      })
+      .catch(() => { if (key === routeKey) sendLegs(route.pair.id, null); });
   }
   // again: kuljettaja on poikennut reitiltä. Uusi haku enintään 20 s välein.
   let loadedAt = 0;
@@ -482,24 +542,17 @@ export const MAP_HTML = `<!doctype html>
     loadedAt = Date.now();
     const key = routeKey;
     // Tarjoukselle reitin oikeat osuudet: { id, legs: [{ km, min }] }. null: reittiä ei saatu.
-    const tellLegs = (found) => route && route.offer && tell(JSON.stringify({ id: route.id, legs: found && found.map((leg) => ({ km: leg.distance / 1000, min: leg.duration / 60 })) }));
+    const tellLegs = (found) => route && route.offer && sendLegs(route.id, found);
     const points = [from, ...route.stops.map(xy)];
-    // continue_straight=false: ravintolan pihassa voi kääntyä, eikä reitti jatku sen ohi.
-    fetch('https://api.mapbox.com/directions/v5/mapbox/' + route.profile + '/' + points.map((p) => p.join(',')).join(';') +
-      '?geometries=geojson&overview=false&steps=true' + (route.offer ? '&continue_straight=false' : '') + '&access_token=' + mapboxgl.accessToken)
-      .then((response) => response.json())
+    directions(points)
       .then((data) => {
         if (key !== routeKey) return;
         if (!data.routes?.[0]) { tellLegs(null); return; }
         tellLegs(data.routes[0].legs);
-        // Vaiheiden rajalla sama piste on kahdesti. Se tekisi viivaan piikin.
-        legs = data.routes[0].legs.map((leg) => leg.steps.flatMap((step) => step.geometry.coordinates).filter((p, i, all) => !i || p.join() !== all[i - 1].join()));
+        legs = streetLegs(data);
         streets = true;
         // Tarjouksen merkit reitin päihin kadulle, ettei viiva jatku merkin ohi.
-        if (route.offer) pins.forEach((marker, i) => {
-          const end = legs[i][legs[i].length - 1];
-          if (distance(end, xy(route.stops[i])) < 60) marker.setLngLat(end);
-        });
+        if (route.offer) snapPins(pins.slice(0, legs.length), legs, route.stops);
         drawLegs();
         if (route.driving) { lookAlongRoute(); tellLeft(); }
         if (auto) focus(400); else placeLabels();
@@ -536,6 +589,7 @@ export const MAP_HTML = `<!doctype html>
       // Vedon aikana sovelluksella on vielä vanha korkeus: vain uusi luku otetaan.
       let moved = state.bottom !== sentBottom;
       sentBottom = state.bottom;
+      buttons = state.top;
       if (moved) setBottom(state.bottom, false);
       if (!state.position) return;
       position = state.position;
@@ -543,9 +597,11 @@ export const MAP_HTML = `<!doctype html>
       if (!me) {
         const meDot = dot('me', '<i></i><i></i>');
         meDot.append(vehicle);
+        meDot.style.zIndex = 1;
         me = new mapboxgl.Marker({ element: meDot }).setLngLat(point).addTo(map);
         ball = point;
-        focus(0);
+        // Kun kartta on jo näkyvissä ja sijainti löytyy, kartta liukuu sen kohdalle.
+        focus(map.loaded() && distance(point, ${json(KUOPIO)}) < 6000 ? 1000 : 0);
       }
       // Ennen palloa, jotta uuden matkan suunta on heti oikea.
       // Esimerkissä pallo ajaa itse: jos matkalle tulee uusi keikka, se jatkaa siitä missä on.

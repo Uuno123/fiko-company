@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal } from 'lucide-react'
 import { useOrderMode } from '../lib/orderMode.js'
+import CategoryPills from '../components/CategoryPills.jsx'
 import MainHeader from '../components/MainHeader.jsx'
+import BackToTop from '../components/BackToTop.jsx'
 import Footer from '../components/Footer.jsx'
 import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { restaurantDistanceKm as distanceKm } from '../lib/distance.js'
@@ -70,6 +72,16 @@ function SearchResults() {
   // Etusivun rivin "Näytä kaikki" (?rivi=otsikko): listasivu rivin otsikolla,
   // ei hakua - hakukenttä tyhjänä ja piilossa (käyttäjän pyyntö 10.12.2026).
   const rowTitle = searchParams.get('rivi')
+  const headingRef = useRef(null)
+
+  // Kategoriarivistä vaihdettu lista alkaa alusta (sivu on sama, joten selain
+  // jättäisi sen keskelle). Ensimmäisellä kerralla paikkaan ei kosketa.
+  const shownRow = useRef(rowTitle)
+  useEffect(() => {
+    if (shownRow.current === rowTitle) return
+    shownRow.current = rowTitle
+    window.scrollTo(0, 0)
+  }, [rowTitle])
   const [listFilter, setListFilter] = useState('all')
   // Etusivun suodatinsivun valinnat (BrowseSheet, 7.11.2026) URL-parametreista.
   const browse = useMemo(() => browseFromParams(searchParams), [searchParams])
@@ -290,16 +302,19 @@ function SearchResults() {
       </div>
       )}
 
+      <CategoryPills watchRef={headingRef} active={rowTitle} />
+
       <main className={`search-results${rowTitle ? ' search-results--row' : ''}`}>
-        <div className="search-results__heading-row">
+        <div className="search-results__heading-row" ref={headingRef}>
           {/* Kiinteä otsikko kuten Woltissa - haettu sana näkyy jo hakukentässä
               (työpöydällä headerissa, mobiilissa yläpalkissa). Mobiilissa oikealla
               suodatinpainike, joka avaa lajittelun (käyttäjän kuva 28.10.2026);
               oranssi piste kertoo, että muu kuin oletuslajittelu on valittu. */}
           <div className="search-results__title-row">
             <h1 className="search-results__heading">{rowTitle || (quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset')}</h1>
-            {/* Listasivuilla ei suodatinnappia (käyttäjä 11.12.2026). */}
-            {status === 'ready' && !rowTitle && allRestaurants.length > 1 && (
+            {/* Ei suodatusta haussa eikä listasivuilla (käyttäjä 11.12. ja 29.12.2026).
+                Vain etusivun suodattimilla rajattu lista saa napin, jotta rajausta voi muuttaa. */}
+            {status === 'ready' && !rowTitle && browseActive && (
               <button
                 type="button"
                 className={`search-filter-btn${restaurantSort !== 'relevance' || activeFilters.length > 0 || browseActive ? ' is-active' : ''}`}
@@ -318,7 +333,7 @@ function SearchResults() {
               <p className="list-count">
                 {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
               </p>
-              <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
+              {(rowTitle || quickFilter) && <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
                 {LIST_FILTERS.filter((f) => (!f.needsAddress || deliveryAddress) && !(pickup && f.deliveryOnly)).map((f) => (
                   <button
                     key={f.key}
@@ -330,7 +345,7 @@ function SearchResults() {
                     {f.label}
                   </button>
                 ))}
-              </div>
+              </div>}
             </>
           )}
         </div>
@@ -357,7 +372,10 @@ function SearchResults() {
         {status === 'ready' && !query.trim() && <p className="state-message">Kirjoita jotain hakeaksesi.</p>}
 
         {status === 'ready' && query.trim() && allRestaurants.length === 0 && (
-          <p className="state-message">Haulla &quot;{query}&quot; ei löytyny mitään. Kokeile toista sanaa.</p>
+          <div className="search-none">
+            <h2>Ei tuloksia</h2>
+            <p>Tarkista kirjoitusasu tai kokeile toista sanaa.</p>
+          </div>
         )}
 
         {status === 'ready' && allRestaurants.length > 0 && (
@@ -415,6 +433,7 @@ function SearchResults() {
         )}
       </main>
 
+      <BackToTop />
       <Footer />
     </div>
   )

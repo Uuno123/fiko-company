@@ -19,10 +19,15 @@ export function useSecondsLeft(until) {
 // käy toisen tekstin sisään.
 export default function TimeLeft({ until }) {
   const seconds = useSecondsLeft(until)
-  return <Text style={styles.time}>{`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}</Text>
+  return (
+    <Text>
+      <Text style={styles.digits}>{Math.floor(seconds / 60)}</Text>:<Text style={styles.digits}>{String(seconds % 60).padStart(2, '0')}</Text>
+    </Text>
+  )
 }
 
 const styles = StyleSheet.create({
-  // Yhtä leveät numerot: teksti ei nyi.
-  time: { fontVariant: ['tabular-nums'] },
+  // Yhtä leveät numerot, jotta teksti ei nyi. Kaksoispiste on ilman niitä, muuten sen
+  // ympärille jää rako.
+  digits: { fontVariant: ['tabular-nums'] },
 })

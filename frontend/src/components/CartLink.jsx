@@ -5,16 +5,16 @@ import { useCart } from '../lib/CartContext.jsx'
 export const OPEN_CART_EVENT = 'bidrop:open-cart'
 
 // Ostoskorinappi (käyttäjä 26.12.2026): avaa aina ostoskoripaneelin, josta
-// jatketaan kassalle. Tyhjä kori vie ostoskorisivun tyhjään näkymään, samoin
-// jos sivulla ei ole paneelia (kukaan ei kuittaa tapahtumaa).
+// jatketaan kassalle, tai ostoskorisivun, jos sivulla ei ole paneelia. Tyhjää
+// koria ei näytetä, ei edes kirjautuneena (käyttäjä 29.12.2026).
 export default function CartLink({ children, ...rest }) {
   const { count } = useCart()
+  if (count === 0) return null
   return (
     <Link
       to="/ostoskori"
       aria-label={`Ostoskori, ${count} ${count === 1 ? 'tuote' : 'tuotetta'}`}
       onClick={(e) => {
-        if (count === 0) return
         const handled = !window.dispatchEvent(new Event(OPEN_CART_EVENT, { cancelable: true }))
         if (handled) e.preventDefault()
       }}

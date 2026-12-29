@@ -1,20 +1,21 @@
-import { useEffect } from 'react'
-import { BackHandler, Keyboard, Platform, StyleSheet, View } from 'react-native'
-import { splitAddress } from '../lib/address'
+import { useEffect, useState } from 'react'
+import { BackHandler, Keyboard, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { bidInputText, parseBidInput } from '../../../frontend/src/lib/deliveryTime'
 import { formatEuro } from '../lib/home'
-import { clock } from '../lib/now'
 import { measuredTrip, minuteRange } from '../lib/trip'
 import { colors, rowsBox } from '../theme'
 import Badge from './Badge'
 import DrivePanel from './DrivePanel'
-import { Place } from './GigParts'
 import { countText } from './Items'
+import OtherOffer from './OtherOffer'
 import Panel from './Panel'
 import PanelHead from './PanelHead'
 import PeekRow from './PeekRow'
 import PriceForm from './PriceForm'
 import Row, { formatKm } from './Row'
 import TimeLeft from './TimeLeft'
+import Stops from './Stops'
 import Timeline from './Timeline'
 import { Button, Pill, TextButton } from './ui'
 
@@ -67,9 +68,10 @@ function GigList({ offers, select, finish }) {
   )
 }
 
-function SentRow({ bidCents, expiresAt, withdraw, back }) {
+// place: kun keikkoja on kaksi, ravintola kertoo, kummasta on kyse.
+function SentRow({ bidCents, place, expiresAt, withdraw, back }) {
   return (
-    <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>Odotetaan asiakasta, <TimeLeft until={expiresAt} /></>}>
+    <PeekRow title={`Tarjosit ${formatEuro(bidCents)}`} text={<>{place ?? 'Odotetaan asiakasta'}, <TimeLeft until={expiresAt} /></>}>
       {back && <Pill title="Takaisin" onPress={back} />}
       <Pill title="Peru" label="Peru tarjous" onPress={withdraw} />
     </PeekRow>
@@ -84,27 +86,30 @@ function SmallOffer({ gig, whole, text, until }) {
   return <PeekRow title={restaurant.name} text={<>{text}, <TimeLeft until={until} /></>} value={time} note={note} />
 }
 
-// Matka ja aika vierekkäin: [otsikko, arvo]. Lisäkeikasta
-// kerrotaan, paljonko se pidentää matkaa. whole puuttuu, kun kartta vielä hakee reittiä.
-function gigFacts({ id, trip, together }, whole, now) {
-  if (together) {
-    const dropoff = together.stops.find((stop) => stop.gig.id === id && stop.kind === 'dropoff')
-    return [
-      ['Lisää matkaan', `+${together.extraMin} min`],
-      ['Perillä', clock(now + dropoff.arriveMin * 60_000)],
-    ]
-  }
-  const time = ['Aika-arvio', whole ? minuteRange(whole.totalMin) : '– min']
-  const km = whole ? formatKm(whole.km) : trip.deliveryKm != null && '– km'
-  return km ? [['Koko matka', km], time] : [time]
-}
+// Matalalla näytöllä jätetään pois kaikki, mikä ei ole pakollista: hinta ja
+// säädin näkyvät aina ilman vieritystä.
+const TIGHT_BELOW = 720
 
-// Uusi keikka käyttäjän valitseman kuvan mukaan (28.12.2026): oma hinta ylimpänä, ravintola,
-// osoite ja tuotteiden määrä, matka ja aika. Hylkää on kartan oikeassa yläkulmassa
-// (app/index.jsx). Asiakkaan tarjous näkyy samassa näkymässä.
+// Kuljettajan säätämä hinta tekstinä. Asiakkaan vastaus aloittaa hinnan siitä.
+const askedOf = (gig) => (gig.status === 'counter' ? gig.customerCents : null)
+const draftKey = (gig) => `${gig.id}-${askedOf(gig) ?? 'own'}`
+const startText = (gig) => bidInputText(askedOf(gig) ?? gig.bidCents)
+
+// Kokonaisaika ja matka: { totalMin, km }. null, kun kartta vielä hakee reittiä.
+const wholeOf = (gig, legs, now) => (legs === undefined ? null : measuredTrip(gig, legs, now))
+const estimateText = (whole) => (whole ? [minuteRange(whole.totalMin), formatKm(whole.km)].filter(Boolean).join(', ') : 'Haetaan reittiä')
+
+const factsOf = (whole) => [['Koko matka', whole ? formatKm(whole.km) : '– km'], ['Aika-arvio', whole ? minuteRange(whole.totalMin) : '– min']].filter(([, value]) => value)
+
+// Valittu keikka (käyttäjä 30.12.2026): oma hinta, nouto, toimitus, aika ja
+// säädin. Hylkää on kartan yläkulmassa. Toinen samaan aikaan tullut keikka on kortissa
+// yläpuolella. Asiakkaan tarjous näkyy samassa näkymässä.
 // Keikan tarjoukset: lista, oma hinta, odotus ja asiakkaan vastaus. Vaiheet: lib/gig.js.
-function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withdraw, acceptCustomerPrice, changePrice }) {
-  const canGoBack = trip.length > 0 || offers.length > 1
+function OfferPanel({ stage, gig, other, apart, otherActions, offers, trip, now, legs, otherLegs, back, placeBid, withdraw, acceptCustomerPrice, changePrice }) {
+  const insets = useSafeAreaInsets()
+  const tight = useWindowDimensions().height - insets.top - insets.bottom < TIGHT_BELOW
+  const [drafts, setDrafts] = useState({}) // { [keikka ja asiakkaan hinta]: "4,50" }
+  const canGoBack = trip.length > 0 || (!other && offers.length > 1)
   const backTitle = trip.length ? 'Takaisin matkalle' : 'Kaikki keikat'
   const backLink = canGoBack && <TextButton title={backTitle} onPress={back} />
 
@@ -118,7 +123,7 @@ function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withd
     return () => listener.remove()
   })
 
-  const { together, bidCents, customerCents, restaurant, items } = gig
+  const { together, bidCents, restaurant, items } = gig
   if (stage === 'fits') {
     return (
       <Panel appear key="fits">
@@ -135,37 +140,43 @@ function OfferPanel({ stage, gig, offers, trip, now, legs, back, placeBid, withd
   // Kuljettaja voi vetää tarjouksen pieneksi ja katsoa karttaa. Kun tarjous on
   // lähetetty, paneeli laskeutuu itse riviksi. Asiakkaan vastaus nostaa sen takaisin.
   const sent = stage === 'sent'
-  const asked = gig.status === 'counter' ? customerCents : null
-  // undefined: kartta hakee reittiä.
-  const whole = legs === undefined ? null : measuredTrip(gig, legs, now)
+  const asked = askedOf(gig)
+  const whole = wholeOf(gig, legs, now)
+  const textOf = (item) => drafts[draftKey(item)] ?? startText(item)
+  const card = other && <OtherOffer key={other.id} gig={other} cents={parseBidInput(textOf(other)) ?? other.bidCents} estimate={estimateText(wholeOf(other, otherLegs, now))} onPress={otherActions.enlarge} />
+  const hint = gig.blocked ? 'Voit tarjota, jos perut toisen tarjouksen' : apart ? 'Eri suunnissa, voit tarjota vain toiseen' : together ? null : 'Hintasi koko toimituksesta'
   return (
     <Panel
       appear
+      card={card}
       key={`bid-${gig.id}`}
       swipe={!sent}
       collapsed={sent}
       peek={
         sent ? (
-          <SentRow bidCents={bidCents} expiresAt={gig.expiresAt} withdraw={withdraw} back={canGoBack ? back : null} />
+          <SentRow bidCents={bidCents} place={gig.number && restaurant.name} expiresAt={gig.expiresAt} withdraw={withdraw} back={canGoBack ? back : null} />
         ) : (
           <SmallOffer gig={gig} whole={whole} text={asked ? 'Asiakas vastasi' : 'Uusi kuljetus'} until={gig.expiresAt} />
         )
       }
     >
-      {asked && <Badge icon="chat" title="Asiakas vastasi" color={colors.black} />}
-      {together && <Badge icon="plus" title="Sopii matkaasi" color={colors.green} />}
+      {asked && !tight && <Badge icon="chat" title="Asiakas vastasi" color={colors.black} />}
+      {together && <Badge icon="plus" title={`Sopii matkaasi, +${together.extraMin} min`} color={colors.green} />}
       <PriceForm
-        key={asked ?? 'own'}
+        text={textOf(gig)}
+        onText={(text) => setDrafts((all) => ({ ...all, [draftKey(gig)]: text }))}
         bidCents={bidCents}
         askedCents={asked}
         expiresAt={gig.expiresAt}
+        hint={hint}
+        blocked={gig.blocked && 'Ei sovi matkaasi'}
         onSubmit={(cents) => {
           Keyboard.dismiss()
           if (cents === asked) acceptCustomerPrice()
           else placeBid(cents)
         }}
       >
-        <Place title={restaurant.name} text={[splitAddress(restaurant.address).street, countText(items)].filter(Boolean).join(', ')} facts={gigFacts(gig, whole, now)} />
+        <Stops restaurant={restaurant} itemsText={countText(items)} area={gig.dropoff.area} facts={factsOf(whole)} tight={tight} />
       </PriceForm>
       {backLink}
     </Panel>

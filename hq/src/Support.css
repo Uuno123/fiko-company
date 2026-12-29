@@ -1,0 +1,157 @@
+/* Keskustelut täyttävät ikkunan loppuosan, ja viestit vierivät omassa palstassaan. */
+.support {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) 3fr;
+  height: max(440px, calc(100vh - var(--head) - 232px));
+}
+
+.support > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.support__list {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+/* Kuka ja viimeisin viesti samalla rivillä: viesti lyhenee, merkki ei. */
+.support__text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.support__text > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--line);
+}
+
+.chat header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 74px;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.chat header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat header strong,
+.chat header p {
+  margin: 0;
+}
+
+.chat header strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.chat header p {
+  color: var(--gray);
+}
+
+.chat header a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chat ol {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 24px var(--gutter);
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.chat ol:focus-visible {
+  outline-offset: -2px;
+}
+
+.chat li {
+  max-width: 78%;
+  width: fit-content;
+}
+
+.chat li + li {
+  margin-top: 16px;
+}
+
+.chat li p {
+  width: fit-content;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--fill);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.chat time {
+  display: block;
+  margin-top: 4px;
+  color: var(--gray);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Bidropin vastaukset oikealla. */
+.chat li.is-mine {
+  margin-left: auto;
+  text-align: right;
+}
+
+.chat li.is-mine p {
+  margin-left: auto;
+  background: var(--ink);
+  color: var(--page);
+  text-align: left;
+}
+
+.chat form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px var(--gutter);
+  border-top: 1px solid var(--line);
+}
+
+/* Kenttä kasvaa tekstin mukana. */
+.chat textarea {
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  min-height: 40px;
+  max-height: 140px;
+  padding: 9px 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  resize: none;
+}
+
+.chat textarea::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}

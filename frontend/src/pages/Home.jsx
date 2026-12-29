@@ -4,10 +4,9 @@ import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
-import SearchStart from '../components/SearchStart.jsx'
+import PhoneSearch from '../components/PhoneSearch.jsx'
 import SearchDialog from '../components/SearchDialog.jsx'
 import CartLink from '../components/CartLink.jsx'
-import { rememberSearch } from '../lib/recentSearches.js'
 import PromoCarousel from '../components/PromoCarousel.jsx'
 import CartIcon from '../components/CartIcon.jsx'
 import BottomSheet from '../components/BottomSheet.jsx'
@@ -17,13 +16,13 @@ import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
+import BackToTop from '../components/BackToTop.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
 import { posterFor } from '../components/PosterCard.jsx'
 import Skeleton from '../components/Skeleton.jsx'
-import SearchSuggest from '../components/SearchSuggest.jsx'
 import { getRestaurants } from '../lib/api.js'
 import {
   ALL,
@@ -405,6 +404,19 @@ function Home() {
   const [howSheetOpen, setHowSheetOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(() => Boolean(location.state?.openSearch))
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
+
+  // Toiselta sivulta avattu haku ei saa jäädä selaimen historiaan, muuten se
+  // aukeaisi uudelleen aina, kun etusivulle palataan (29.12.2026).
+  function closeSearch() {
+    setSearchOpen(false)
+    if (location.state?.openSearch) navigate('/ravintolat', { replace: true, state: null })
+  }
+
+  // Nuoli palaa sivulle, jolta haku avattiin.
+  function backFromSearch() {
+    if (location.state?.openSearch && window.history.state?.idx > 0) navigate(-1)
+    else closeSearch()
+  }
   // "Avaa sovellus" -napin paneeli (käyttäjän pyyntö 3.11.2026).
   const [appSheetOpen, setAppSheetOpen] = useState(false)
   // Työpöydän kategoriarivin vierityspainike.
@@ -752,77 +764,8 @@ function Home() {
         />
       )}
 
-      {/* Mobiilin koko ruudun hakunäkymä. Ehdotukset tulevat samasta
-          SearchSuggest-komponentista kuin headerin pudotusvalikossa. */}
-      {searchOpen && (
-        <div className="home-search-overlay home-search-overlay--v2">
-          <div className="home-search-overlay__bar">
-            <div className="home-search">
-              {/* Takaisin-nuoli kentän sisällä (käyttäjän mallikuva 22.12.2026). */}
-              <button
-                type="button"
-                className="home-search-overlay__back"
-                aria-label="Sulje haku"
-                onClick={() => setSearchOpen(false)}
-              >
-                <ArrowLeft size={24} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-              <input
-                type="search"
-                aria-label="Hae Bidropista"
-                placeholder="Hae Bidropista"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && searchQuery.trim()) {
-                    rememberSearch(searchQuery)
-                    setSearchOpen(false)
-                    navigate(`/haku?q=${encodeURIComponent(searchQuery.trim())}`)
-                  }
-                }}
-              />
-              {searchQuery && (
-                <button type="button" aria-label="Tyhjennä haku" onClick={() => setSearchQuery('')}>
-                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  </svg>
-                </button>
-              )}
-            </div>
-            {/* ×-sulkunappi (käyttäjän pyyntö 10.11.2026, ei Peruuta-tekstiä). */}
-            <button
-              type="button"
-              className="home-search-overlay__close"
-              aria-label="Sulje haku"
-              onClick={() => setSearchOpen(false)}
-            >
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-              </svg>
-            </button>
-          </div>
-
-          {searchQuery.trim() ? (
-            <SearchSuggest query={searchQuery} variant="fullscreen" onNavigate={() => setSearchOpen(false)} />
-          ) : (
-            // Suosituimmat luokat listana ikoneineen (käyttäjän mallikuva 22.12.2026).
-            <div className="home-search-cats">
-              <p className="home-search-cats__title">Mitä tekis mieli?</p>
-              <ul>
-                {FLAT_CATEGORY_TILES.map((tile) => (
-                  <li key={tile.label}>
-                    <Link to={tile.href} className="home-search-cats__row" onClick={() => setSearchOpen(false)}>
-                      <img src={tile.icon} alt="" aria-hidden="true" />
-                      <span>{tile.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {/* Ravintolakorttien vaakarivi poistettu hakunäkymästä (käyttäjä 23.12.2026). */}
-            </div>
-          )}
-        </div>
-      )}
+      {/* Puhelimen koko ruudun haku (Woltin mallin mukaan 29.12.2026). */}
+      {searchOpen && <PhoneSearch onClose={closeSearch} onBack={backFromSearch} />}
 
       <Header
         search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae Bidropista...' }}
@@ -833,7 +776,6 @@ function Home() {
         // Kirjautumattomalle vain, kun korissa on tuotteita.
         // Työpöydällä kori-pilleri aina (mallikuva 6.11.2026); puhelimella
         // tyhjä kori vain kirjautuneelle (Home.css piilottaa muilta).
-        cartAlways
         // Puhelimella haku avautuu headerin suurennuslasista (käyttäjän pyyntö
         // 3.11.2026, hakupalkki poistettu). Työpöydällä piilossa (Home.css).
         onMenu={() => setMenuOpen(true)}
@@ -854,13 +796,10 @@ function Home() {
                   Liity
                 </Link>
               )}
-              {/* Kirjautumattomalle kori vasta, kun siinä on jotain (käyttäjä 25.12.2026). */}
-              {(isAuthenticated || cart.count > 0) && (
-                <CartLink className="hm-btn">
-                  <CartIcon size={19} />
-                  {cart.count > 0 && <span className="hm-btn__badge">{cart.count}</span>}
-                </CartLink>
-              )}
+              <CartLink className="hm-btn">
+                <CartIcon size={19} />
+                <span className="hm-btn__badge">{cart.count}</span>
+              </CartLink>
             </div>
             <button
               type="button"
@@ -1006,7 +945,7 @@ function Home() {
               </button>
               <CartLink className="home-mobile-icon home-mobile-cart">
                 <CartIcon size={21} />
-                {cart.count > 0 && <span className="home-mobile-cart__badge">{cart.count}</span>}
+                <span className="home-mobile-cart__badge">{cart.count}</span>
               </CartLink>
             </div>
           </div>
@@ -1433,6 +1372,7 @@ function Home() {
       )}
 
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
+      <BackToTop />
       <Footer />
       {!searchOpen && <AdBar />}
     </div>

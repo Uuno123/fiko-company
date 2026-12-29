@@ -1,0 +1,54 @@
+/* "Palaa ylös" sivun lopussa, vain puhelimella (BackToTop.jsx, 29.12.2026). */
+.back-to-top {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .back-to-top {
+    position: fixed;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    z-index: 43;
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    translate: -50% 0;
+    cursor: pointer;
+    animation: back-to-top-in 0.2s ease;
+  }
+
+  /* Mustan alapalkin yläpuolella, ja alempana, kun palkki on väistynyt. */
+  body:has(.ad-bar) .back-to-top {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    transition: translate 0.25s ease;
+  }
+
+  html.bottom-bar-away body:has(.ad-bar) .back-to-top {
+    translate: -50% 64px;
+  }
+}
+
+@keyframes back-to-top-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none !important;
+    animation: none !important;
+  }
+}

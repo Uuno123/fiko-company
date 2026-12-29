@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { Minus, Plus, Trash2, X } from 'lucide-react'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { useCart } from '../lib/CartContext.jsx'
+import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
+import { formatDisplayAddress, headerName } from '../lib/format.js'
 import './CartDrawer.css'
 
 const linePrice = (line) => line.unitPriceCents ?? line.item.price_cents
-const countText = (count) => `${count} ${count === 1 ? 'tuote' : 'tuotetta'}`
 
 function CartLine({ line, restaurantId, formatPrice }) {
   const { setQuantity } = useCart()
   const { item, quantity } = line
+  // Toive ravintolalle omalle rivilleen lisien alle.
+  const extras = (line.selectedOptions ?? []).filter((o) => o.groupId !== 'toive')
+  const note = line.selectedOptions?.find((o) => o.groupId === 'toive')
   const change = (next) => setQuantity(restaurantId, item.id, next, line.optionsKey ?? null)
   return (
     <li className="cart-side__line">
@@ -21,7 +25,8 @@ function CartLine({ line, restaurantId, formatPrice }) {
       <span className="cart-side__info">
         {/* Sitova tavuviiva: "-ateria" ei katkea viivan kohdalta. */}
         <span className="cart-side__name">{item.name.replace(/(\s)-/g, '$1\u2011')}</span>
-        {line.selectedOptions?.length > 0 && <small>{line.selectedOptions.map((o) => o.name).join(', ')}</small>}
+        {extras.length > 0 && <small>{extras.map((o) => o.name).join(', ')}</small>}
+        {note && <small>{note.name}</small>}
         <strong>{formatPrice(quantity * linePrice(line))}</strong>
       </span>
       <span className="cart-side__stepper">
@@ -39,22 +44,24 @@ function CartLine({ line, restaurantId, formatPrice }) {
 
 // Ostoskoripaneeli (käyttäjä 27.12.2026): tuoterivit ja summat ohuin viivoin kuten
 // kassalla, kassanappi kiinni alareunassa ja tyhjennys ylhäällä, kaukana siitä.
+// Yläosassa vain ✕, ravintolan nimi ja minne tilaus tuodaan (käyttäjä 29.12.2026).
 export default function CartDrawer({ cart, serviceFeeCents, pickup, onClose }) {
-  const [confirmClear, setConfirmClear] = useState(false)
   const single = cart.groups.length === 1
+  const address = useDeliveryAddress()
+  // Katu ja kaupunki ilman postinumeroa, kuten yläpalkissa.
+  const addressText = address ? formatDisplayAddress(address.full)?.replace(/,?\s*\d{5}\s+/, ', ') || address.label : null
 
-  // Tyhjennys vaatii toisen painalluksen; varmistus peruuntuu itsestään.
-  useEffect(() => {
-    if (!confirmClear) return undefined
-    const timer = setTimeout(() => setConfirmClear(false), 3000)
-    return () => clearTimeout(timer)
-  }, [confirmClear])
+  // Vieritettäessä ravintolan nimi siirtyy yläpalkin keskelle, ✕ vasemmalla ja
+  // Tyhjennä oikealla (käyttäjä 29.12.2026). Monta ravintolaa: ylimpänä näkyvä.
+  const [topName, setTopName] = useState('')
+  function onScroll(e) {
+    const edge = e.currentTarget.getBoundingClientRect().top
+    const passed = [...e.currentTarget.querySelectorAll('h2')].filter((title) => title.getBoundingClientRect().bottom <= edge)
+    setTopName(passed.at(-1)?.textContent ?? '')
+  }
 
+  // Tyhjennys heti yhdellä painalluksella, ei varmistusta (käyttäjä 29.12.2026).
   function clear() {
-    if (!confirmClear) {
-      setConfirmClear(true)
-      return
-    }
     cart.onClear()
     onClose()
   }
@@ -71,30 +78,39 @@ export default function CartDrawer({ cart, serviceFeeCents, pickup, onClose }) {
     <>
       <div className="cart-side-backdrop" onClick={onClose} />
       <aside className="cart-side" role="dialog" aria-label="Ostoskori">
-        <header className="cart-side__head">
-          <h2>Ostoskorisi</h2>
-          <p>
-            {countText(cart.count)}
-            <button type="button" className={confirmClear ? 'is-confirm' : undefined} onClick={clear}>
-              {confirmClear ? 'Tyhjennetäänkö?' : 'Tyhjennä'}
-            </button>
-          </p>
+        <header className={`cart-side__head${topName ? ' is-scrolled' : ''}`}>
           <button type="button" className="cart-side__close" aria-label="Sulje ostoskori" onClick={onClose}>
-            <X size={18} strokeWidth={2} aria-hidden="true" />
+            <X size={22} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <span className={`cart-side__top-name${topName ? ' is-visible' : ''}`} aria-hidden="true">
+            {headerName(topName)}
+          </span>
+          <button type="button" className="cart-side__clear" onClick={clear}>
+            Tyhjennä
           </button>
         </header>
 
-        <div className="cart-side__body">
+        <div className="cart-side__body" onScroll={onScroll}>
           {cart.groups.map((group) => (
             <section key={group.restaurantId} className="cart-side__group">
               <div className="cart-side__place">
-                <h3>{group.restaurantName}</h3>
+                <h2>{group.restaurantName}</h2>
                 {!single && (
                   <button type="button" aria-label={`Tyhjennä ${group.restaurantName} korista`} onClick={() => cart.onClearRestaurant(group.restaurantId)}>
                     Poista
                   </button>
                 )}
               </div>
+              {pickup ? (
+                <p className="cart-side__where">Nouto ravintolasta</p>
+              ) : (
+                <p className="cart-side__where">
+                  {addressText && 'Kuljetetaan: '}
+                  <button type="button" onClick={openAddressPicker}>
+                    {addressText ?? 'Lisää toimitusosoite'}
+                  </button>
+                </p>
+              )}
               <ul>
                 {group.lines.map((line) => (
                   <CartLine
@@ -136,6 +152,9 @@ export default function CartDrawer({ cart, serviceFeeCents, pickup, onClose }) {
               <span>{cart.formatPrice(cart.totalCents + cart.groups.length * serviceFeeCents)}</span>
             </p>
           )}
+          <button type="button" className="cart-side__continue" onClick={onClose}>
+            Jatka ostoksia
+          </button>
         </footer>
       </aside>
     </>,

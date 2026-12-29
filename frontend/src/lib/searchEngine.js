@@ -7,7 +7,7 @@
 //   jokin nimen sana alkaa hakusanalla           85
 //   lempinimi / tunnettu kirjoitusasu alkaa      80  (ALIASES, template.keywords)
 //   hakusana esiintyy nimen sisällä              60
-//   kirjoitusvirhe (1-2 merkkiä) nimen sanassa   45  (vähintään 3 merkkiä)
+//   kirjoitusvirhe (1 / 2 merkkiä) nimen sanassa 50 / 45  (vähintään 3 merkkiä)
 //   kategoria tai ruokasana osuu                 30
 // Saman pistemäärän sisällä parempi arvio ensin.
 
@@ -66,13 +66,18 @@ function levenshtein(a, b, max) {
   return prev[b.length]
 }
 
-// Kirjoitusvirheen salliminen: 1 virhe 3–4 merkin hauissa, 2 pidemmissä.
-function fuzzyHit(term, word) {
-  if (term.length < 3) return false
-  const max = term.length >= 5 ? 2 : 1
+// Kirjoitusvirheiden määrä tai Infinity: 1 virhe 3–4 merkin hauissa, 2 pidemmissä.
+// Kaksi virhettä vain, kun ensimmäinen kirjain on oikein: muuten "heburger"
+// löysi sanan "burger" ja Burger Kingin ennen Hesburgeria (29.12.2026).
+function typos(term, word) {
+  if (term.length < 3) return Infinity
+  const max = term.length >= 5 && term[0] === word[0] ? 2 : 1
   const prefix = word.slice(0, term.length)
-  return levenshtein(term, prefix, max) <= max || levenshtein(term, word, max) <= max
+  const errors = Math.min(levenshtein(term, prefix, max), levenshtein(term, word, max))
+  return errors <= max ? errors : Infinity
 }
+
+const fuzzyHit = (term, word) => typos(term, word) !== Infinity
 
 function aliasesFor(name, extra) {
   const n = normalize(name)
@@ -93,7 +98,8 @@ export function scoreRestaurant(restaurant, rawTerm) {
   if (words.some((w) => w.startsWith(term))) return 85
   if (aliasesFor(restaurant.name, restaurant.keywords).some((a) => a.startsWith(term) || (term.length >= 3 && term.startsWith(a)))) return 80
   if (term.length >= 2 && (name.includes(term) || compact.includes(termCompact))) return 60
-  if (words.some((w) => fuzzyHit(term, w)) || fuzzyHit(termCompact, compact)) return 45
+  const errors = Math.min(typos(termCompact, compact), ...words.map((w) => typos(term, w)))
+  if (errors !== Infinity) return errors <= 1 ? 50 : 45
   if (term.length >= 3) {
     const catWords = [restaurant.category, ...(CATEGORY_WORDS[restaurant.category] ?? [])].map(normalize)
     if (catWords.some((c) => c.split(' ').some((w) => w.startsWith(term) || fuzzyHit(term, w)))) return 30
@@ -113,7 +119,12 @@ export function searchRestaurants(restaurants, term, limit = Infinity) {
       byName.set(key, { r, score })
     }
   }
-  return [...byName.values()]
+  const hits = [...byName.values()]
+  // Kun jokin nimi osuu kunnolla ("mac" -> McDonald's), kirjoitusvirheosumat
+  // ("Maido", "Matkus") jäävät pois. Ruokalajiosumat (30) pysyvät.
+  const sure = hits.some((hit) => hit.score >= 80)
+  return hits
+    .filter((hit) => !sure || hit.score >= 60 || hit.score === 30)
     .sort((a, b) => b.score - a.score || (b.r.rating ?? 0) - (a.r.rating ?? 0))
     .slice(0, limit)
     .map((hit) => hit.r)
