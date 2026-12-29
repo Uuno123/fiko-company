@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { LogOut, Mail, MapPin, Phone, Trash2, User } from 'lucide-react'
+import { Mail, MapPin, NotebookPen, Phone, Trash2, User } from 'lucide-react'
 import SettingsLayout from '../components/SettingsLayout.jsx'
 import { SettingsRow } from '../components/SettingsRow.jsx'
 import ProfileEditSheet from '../components/ProfileEditSheet.jsx'
@@ -14,27 +13,16 @@ import './Settings.css'
 // toimitusosoite ja tili (lempipaikat poistettu 8.12.2026). Nimen, puhelimen ja osoitteen rivi avaa
 // muokkausikkunan keskelle näyttöä (ProfileEditSheet, käyttäjän pyyntö).
 function SettingsProfile() {
-  const { customer, signOut } = useAuth()
-  const navigate = useNavigate()
+  const { customer } = useAuth()
   // Avoinna oleva muokkausikkuna: 'name' | 'phone' | 'address' | null.
   const [editField, setEditField] = useState(null)
   // Viimeksi tallennettu: ilmoitus sivun ylälaitaan.
   const [savedField, setSavedField] = useState(null)
 
-  async function handleSignOut() {
-    await signOut()
-    navigate('/ravintolat')
-  }
-
   function openEditor(field) {
     setSavedField(null)
     setEditField(field)
   }
-
-  const addressHints = [
-    savedAddressSummary(customer),
-    customer?.courier_instructions && `Ohjeet: ${customer.courier_instructions}`,
-  ]
 
   return (
     <SettingsLayout title="Omat tiedot">
@@ -80,11 +68,19 @@ function SettingsProfile() {
               icon={MapPin}
               label="Osoite"
               value={formatDisplayAddress(customer.address)}
-              hint={addressHints}
+              hint={savedAddressSummary(customer)}
               onClick={() => openEditor('address')}
             />
           ) : (
-            <SettingsRow icon={MapPin} label="Lisää toimitusosoite" onClick={() => openEditor('address')} />
+            <SettingsRow icon={MapPin} label="Osoite" value="Lisää toimitusosoite" onClick={() => openEditor('address')} />
+          )}
+          {customer?.courier_instructions && (
+            <SettingsRow
+              icon={NotebookPen}
+              label="Ohjeet kuljettajalle"
+              value={customer.courier_instructions}
+              onClick={() => openEditor('address')}
+            />
           )}
         </div>
       </section>
@@ -95,7 +91,6 @@ function SettingsProfile() {
           <h2>Tili</h2>
         </div>
         <div className="settings-panel">
-          <SettingsRow icon={LogOut} label="Kirjaudu ulos" onClick={handleSignOut} />
           <SettingsRow
             icon={Trash2}
             label="Pyydä tilin poistoa"

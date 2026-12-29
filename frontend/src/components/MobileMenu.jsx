@@ -138,7 +138,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
         { to: '/omat-tilaukset', label: 'Tilaukset' },
         { to: '/asetukset/maksutavat', label: 'Maksutavat' },
         { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
-        { href: 'mailto:tuki@bidrop.fi', label: 'Ohje' },
+        { to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu' },
       ]
     : [
         { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille' },

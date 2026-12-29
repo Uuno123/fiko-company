@@ -1,19 +1,15 @@
-/* Puhelimen tilisivu (AccountHub.jsx). Sama ilme kuin sivuvalikossa
-   (MobileMenu.css, 26.12.2026). */
-.hub-hello {
-  display: block;
-  padding-top: 12px;
-  color: #111;
-  text-decoration: none;
+/* Puhelimen tilisivu (AccountHub.jsx). Sama ilme kuin kassassa (29.12.2026). */
+.hub-hello :is(h2, p) {
+  margin: 0;
 }
 
-.hub-hello strong {
-  display: block;
-  margin-bottom: 14px;
+.hub-hello h2 {
+  margin-bottom: 6px;
+  color: #111;
   font-family: var(--font-body);
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
@@ -23,114 +19,66 @@
   font-style: normal;
 }
 
-.hub-hello span {
-  display: block;
+.hub-hello p {
   overflow: hidden;
   color: #6b6d68;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hub-list {
-  margin: 44px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .hub-link {
-  display: block;
-  padding: 17px 0;
+  display: flex;
+  width: 100%;
+  min-height: 58px;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #111;
   font-family: var(--font-body);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.hub-link svg {
+  flex: none;
+  margin-left: auto;
+  color: #8a8c86;
 }
 
 .hub-link:active,
-.hub-hello:active {
+.hub-signout:active {
   opacity: 0.5;
 }
 
 .hub-signout {
-  align-self: flex-start;
-  justify-self: start;
   display: block;
-  width: auto;
-  text-align: left;
-  margin-top: 32px;
-  padding: 12px 0;
+  margin-top: 16px;
+  padding: 14px 0;
   border: 0;
   background: none;
   color: #6b6d68;
   font: inherit;
   font-size: 15px;
+  text-align: left;
   cursor: pointer;
 }
 
-.hub-hello:focus-visible,
 .hub-link:focus-visible,
 .hub-signout:focus-visible {
   border-radius: 6px;
   outline: 2px solid #111;
   outline-offset: 2px;
-}
-
-/* Iso musta nappi "Ota yhteyttä" -linkin alla (käyttäjä 26.12.2026). */
-.hub-problem {
-  width: 100%;
-  min-height: 56px;
-  margin-top: 24px;
-  border: 0;
-  border-radius: 999px;
-  background: #111;
-  color: #fff;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.hub-problem:active {
-  opacity: 0.8;
-}
-
-.hub-problem:focus-visible {
-  outline: 2px solid #111;
-  outline-offset: 3px;
-}
-
-/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
-@media (max-width: 780px) {
-  .hub-hello strong {
-    font-size: 24px;
-  }
-
-  .hub-link {
-    font-size: 16px;
-  }
-
-  .hub-problem {
-    font-size: 16px;
-  }
-}
-
-/* Sähköposti ja osoite aivan nimen alla (käyttäjä 26.12.2026). */
-@media (max-width: 860px) {
-  html body .page .account--hub {
-    padding-top: 0;
-  }
-
-  .hub-hello {
-    padding-top: 0;
-  }
-
-  html body .settings-topbar--hub:has(+ .account--hub) {
-    height: 56px;
-    padding-top: 4px;
-  }
 }

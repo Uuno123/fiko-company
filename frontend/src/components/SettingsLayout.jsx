@@ -12,13 +12,14 @@ const NAV = [
   { to: '/asetukset/maksutavat', label: 'Maksutavat', Icon: CreditCard },
   { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset', Icon: Bell },
   { to: '/asetukset/salasana', label: 'Salasana', Icon: Lock },
+  { to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu', Icon: MessageCircle },
 ]
 
 // Mobiilissa navigaatio on tilisivu (variant="hub", pages/AccountHub.jsx):
 // alasivuilla ei ole pilleririviä, vaan yläpalkin nuoli vie takaisin tilisivulle.
 // Tilisivulta nuoli vie etusivulle. Työpöydällä sivupalkki kuten ennenkin.
-// Puhelimessa otsikko on vasemmalla ja ruksi oikealla samalla rivillä (käyttäjä
-// 26.12.2026: ei nuolta). barTitle: yläpalkin oma otsikko.
+// Puhelimessa sama yläpalkki kuin kassalla: ruksi vasemmalla, otsikko keskellä
+// (29.12.2026). barTitle: yläpalkin oma otsikko.
 // backTo: puhelimen takaisin-nuolen kohde (esim. tilausnäkymästä tilauslistaan).
 function SettingsLayout({ title, description, children, variant, backTo, barTitle }) {
   const { isAuthenticated, status, customer, signOut } = useAuth()
@@ -49,13 +50,13 @@ function SettingsLayout({ title, description, children, variant, backTo, barTitl
   return (
     <div className="page">
       {isMobile ? (
-        <div className="settings-topbar settings-topbar--hub">
+        <div className="settings-topbar">
           <Link
             to={backTo ?? (isHub ? '/ravintolat' : '/asetukset')}
             className="settings-topbar__back"
             aria-label={isHub ? 'Takaisin etusivulle' : 'Takaisin tilisivulle'}
           >
-            <X size={20} strokeWidth={2.2} aria-hidden="true" />
+            <X size={22} strokeWidth={2.2} aria-hidden="true" />
           </Link>
           <h1 className="settings-topbar__title">{barTitle ?? title}</h1>
         </div>
@@ -87,10 +88,6 @@ function SettingsLayout({ title, description, children, variant, backTo, barTitl
             </nav>
 
             <div className="account-side__footer">
-              <a href="mailto:tuki@bidrop.fi" className="account-side__action">
-                <MessageCircle size={18} strokeWidth={1.75} aria-hidden="true" />
-                Ota yhteyttä
-              </a>
               <button type="button" className="account-side__action" onClick={handleSignOut}>
                 <LogOut size={18} strokeWidth={1.75} aria-hidden="true" />
                 Kirjaudu ulos

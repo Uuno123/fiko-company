@@ -28,6 +28,7 @@ import SettingsProfile from './pages/SettingsProfile.jsx'
 import SettingsPassword from './pages/SettingsPassword.jsx'
 import SettingsPayments from './pages/SettingsPayments.jsx'
 import SettingsNotifications from './pages/SettingsNotifications.jsx'
+import CustomerService from './pages/CustomerService.jsx'
 import OrderHistory from './pages/OrderHistory.jsx'
 import OrderDetail from './pages/OrderDetail.jsx'
 import PartnerLogin from './pages/PartnerLogin.jsx'
@@ -125,6 +126,7 @@ function AppRoutes() {
         <Route path="/asetukset/salasana" element={<SettingsPassword />} />
         <Route path="/asetukset/maksutavat" element={<SettingsPayments />} />
         <Route path="/asetukset/ilmoitukset" element={<SettingsNotifications />} />
+        <Route path="/asetukset/asiakaspalvelu" element={<CustomerService />} />
         <Route path="/omat-tilaukset" element={<OrderHistory />} />
         <Route path="/omat-tilaukset/:id" element={<OrderDetail />} />
         <Route path="/__preview-account" element={<PreviewAccount />} />

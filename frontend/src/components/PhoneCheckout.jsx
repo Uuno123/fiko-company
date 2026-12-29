@@ -4,7 +4,7 @@ import BottomSheet from './BottomSheet.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import OrderModeSheet from './OrderModeSheet.jsx'
 import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
-import { formatDisplayAddress, formatPrice, splitAddress } from '../lib/format.js'
+import { doorLine, formatDisplayAddress, formatPrice, splitAddress } from '../lib/format.js'
 import './PhoneCheckout.css'
 
 function Row({ label, value, right, missing = false, onClick }) {
@@ -95,7 +95,7 @@ export default function PhoneCheckout({
   const slots = sheet === 'pickup' ? pickupSlots(pickupMinutes) : []
 
   const title = isDelivery
-    ? [delivery.street, office ? '' : delivery.staircase, office ? '' : delivery.apartment].map((part) => part?.trim()).filter(Boolean).join(' ') ||
+    ? [delivery.street?.trim(), office ? '' : doorLine(delivery.staircase, delivery.apartment)].filter(Boolean).join(' ') ||
       'Lisää toimitusosoite'
     : place.street || group.restaurantName
   const subtitle = isDelivery

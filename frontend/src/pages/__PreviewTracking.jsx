@@ -34,7 +34,7 @@ const MOCK_ORDER = {
 // tallennettu simuloitu tilaus avaimella delivo-demo-order-mock-customer-1).
 const MOCK_AUTH_VALUE = {
   session: { user: { id: 'mock-customer-1' } },
-  customer: { id: 'mock-customer-1', name: 'Uuno Testaaja' },
+  customer: { id: 'mock-customer-1', name: 'Testi Asiakas' },
   isAuthenticated: true,
   status: 'ready',
 }
