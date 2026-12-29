@@ -91,15 +91,17 @@ async function allowedMapbox() {
   }
 }
 
-// Samat värit ja paikat kuin kuljettajasovelluksessa, mutta suoraan ylhäältä
-// ilman 3D-taloja: osoitteen kohdan pitää näkyä tarkasti.
+// Samat värit, paikat, 3D-talot ja kallistus kuin kuljettajasovelluksessa
+// (käyttäjä 29.12.2026: "käytä 3d karttaa").
+const PITCH = 50
 const MAPBOX_OPTIONS = {
   style: 'mapbox://styles/mapbox/standard',
   config: {
-    basemap: { theme: 'default', lightPreset: 'day', show3dObjects: false, showPointOfInterestLabels: true, showTransitLabels: false },
+    basemap: { theme: 'default', lightPreset: 'day', show3dObjects: true, showPointOfInterestLabels: true, showTransitLabels: false },
   },
   language: 'fi',
   projection: 'mercator',
+  pitch: PITCH,
   attributionControl: false,
 }
 
@@ -126,7 +128,7 @@ function createView(gl, container, { center, zoom, maxZoom, controls, gestures }
     zoom,
     maxZoom,
     interactive,
-    // Ruoan toimituksessa kartta pysyy pohjoinen ylöspäin: ei kiertoa eikä kallistusta.
+    // Pohjoinen pysyy ylhäällä, eikä kallistusta voi muuttaa.
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
@@ -196,7 +198,7 @@ function createView(gl, container, { center, zoom, maxZoom, controls, gestures }
     fitBounds(points, padding, nextMaxZoom) {
       const bounds = new gl.LngLatBounds()
       points.forEach((point) => bounds.extend(lngLat(point)))
-      map.fitBounds(bounds, { padding, maxZoom: nextMaxZoom, animate: false })
+      map.fitBounds(bounds, { padding, maxZoom: nextMaxZoom, animate: false, ...(isMapbox && { pitch: PITCH }) })
     },
     addPin(point, kind, title) {
       const pin = PINS[kind]

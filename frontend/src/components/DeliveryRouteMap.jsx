@@ -6,6 +6,7 @@ import './DeliveryRouteMap.css'
 const AVERAGE_SPEED_KMH = 22 // karkea arvio: mopo/pyörälähetti kaupunkiliikenteessä
 const PREP_TIME_MIN = 8 // arvioitu keittiön valmistusaika ennen kuin kuljetus edes lähtee
 const DEFAULT_CENTER = { lat: 62.8924, lng: 27.677 } // Kuopio - delivon esimerkkidatan kaupunki
+const NEAR_ZOOM = 16.5 // yksi paikka kartalla: niin lähellä, että 3D-talot näkyvät
 
 function estimateEtaMinutes(distanceKm) {
   const travelMin = (distanceKm / AVERAGE_SPEED_KMH) * 60
@@ -65,7 +66,7 @@ function DeliveryRouteMap({
     const courierPoint = courierPointRef.current
     if (courierPoint) mapView.fitBounds([courierPoint, dest], { top: 28, right: 28, bottom: 28 + bottomInset, left: 28 }, 16)
     else {
-      mapView.setView(dest, 15)
+      mapView.setView(dest, NEAR_ZOOM)
       if (bottomInset) mapView.panBy(0, bottomInset / 2)
     }
     return () => destPin.remove()
@@ -77,7 +78,7 @@ function DeliveryRouteMap({
 
     if (hasRestaurantOnly) {
       const storePin = mapView.addPin(store, 'store', restaurant.name)
-      mapView.setView(store, 15)
+      mapView.setView(store, NEAR_ZOOM)
       if (bottomInset) mapView.panBy(0, bottomInset / 2)
       return () => storePin.remove()
     }
@@ -124,7 +125,7 @@ function DeliveryRouteMap({
     if (hasRestaurantCoords && !hideRestaurant) points.push({ lat: Number(restaurant.lat), lng: Number(restaurant.lng) })
     if (hasDestination) points.push({ lat: Number(destination.lat), lng: Number(destination.lng) })
     if (points.length > 1) mapView.fitBounds(points, { top: 28, right: 28, bottom: 28 + bottomInset, left: 28 }, 16)
-    else mapView.setView(point, 15)
+    else mapView.setView(point, NEAR_ZOOM)
     // Rajaus vain ensimmäisellä kerralla - sen jälkeen merkki vain liikkuu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mapView, hasCourier, courierLat, courierLng])
