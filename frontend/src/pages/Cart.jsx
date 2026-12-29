@@ -1579,7 +1579,7 @@ function Cart() {
                   {activeGroup.restaurantName}
                 </p>
                 {/* Kartta ravintolasta (ja toimituksessa reitti kotiin) otsikon alla
-                    (käyttäjän pyyntö 10.11.2026). OpenFreeMap, ei maksullinen. */}
+                    (käyttäjän pyyntö 10.11.2026). */}
                 {activeRestaurant?.lat && activeRestaurant?.lng && (
                   <div className="checkout-map">
                     <DeliveryRouteMap

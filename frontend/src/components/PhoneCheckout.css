@@ -49,7 +49,7 @@
   border-radius: 0;
 }
 
-.kassa__map .maplibregl-ctrl-bottom-right {
+.kassa__map :is(.maplibregl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-left) {
   bottom: 26px;
 }
 

@@ -25,7 +25,7 @@
 }
 
 /* Kartan lähdemerkintä kaaren yläpuolelle. */
-.courier-tracking__map .maplibregl-ctrl-bottom-right {
+.courier-tracking__map :is(.maplibregl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-right, .mapboxgl-ctrl-bottom-left) {
   bottom: 26px;
 }
 

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
+import 'mapbox-gl/dist/mapbox-gl.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './mapView.css'
+import { blockMapbox, isMapboxBlocked, mapboxToken, takeMapLoad } from './mapQuota.js'
 import { tuneMapStyle } from './mapStyle.js'
 
 // Yhteinen karttapohja osoitevalitsimelle, sijainnin tarkennukselle ja
-// reittikartalle: MapLibre GL + OpenFreeMapin "Positron"-vektorikartta
-// (käyttäjän valinta: ilmainen, ei avainta, ei käyttörajaa, ei koskaan laskua)
-// delivon väreillä (lib/mapStyle.js).
-// Aiemmin Google Maps Demo Keyllä (100 latausta päivässä) ja varalla
-// OpenStreetMapin raskas perustaso, joka näkyi aina kun päiväraja täyttyi.
+// reittikartalle. Kaksi karttaa, sama rajapinta:
+//   1. Mapbox Standard, sama kartta kuin kuljettajasovelluksessa (käyttäjän
+//      valinta 29.12.2026). Vain, jos käyttörajaa on jäljellä (lib/mapQuota.js).
+//   2. MapLibre + OpenFreeMap (lib/mapStyle.js): ilmainen, ei avainta eikä
+//      käyttörajaa. Tähän vaihdetaan itsestään, kun raja on täynnä tai Mapbox
+//      ei vastaa.
 //
 // Googlen osoitehaku (lib/geocode.js) jatkaa ennallaan. Googlen ETA-alueen
 // ehdoista on poistettu kielto käyttää Googlen tietoja muiden kuin Googlen
@@ -61,17 +64,49 @@ const PINS = {
   },
 }
 
-// MapLibre (noin megatavu JavaScriptiä) ladataan vasta kun ensimmäinen kartta
-// tarvitaan - omana tiedostonaan eikä pääpaketissa, joten etusivu ja
-// ravintolasivut eivät lataa sitä turhaan.
+// Karttakirjastot ovat isoja, joten ne ladataan vasta, kun ensimmäinen kartta
+// tarvitaan. Etusivu ja ravintolasivut eivät lataa niitä turhaan.
 let maplibrePromise = null
+let mapboxPromise = null
 
 function loadMapLibre() {
   maplibrePromise ??= import('maplibre-gl').then((mod) => mod.default ?? mod)
   return maplibrePromise
 }
 
-// MapLibre käyttää järjestystä [lng, lat], ja koordinaatit voivat tulla
+function loadMapbox() {
+  mapboxPromise ??= import('mapbox-gl').then((mod) => mod.default ?? mod)
+  return mapboxPromise
+}
+
+// Mapbox, jos sille saa luvan, muuten null.
+async function allowedMapbox() {
+  if (isMapboxBlocked()) return null
+  try {
+    const [mapboxgl, allowed] = await Promise.all([loadMapbox(), takeMapLoad()])
+    return allowed ? mapboxgl : null
+  } catch {
+    blockMapbox()
+    return null
+  }
+}
+
+// Samat värit ja paikat kuin kuljettajasovelluksessa, mutta suoraan ylhäältä
+// ilman 3D-taloja: osoitteen kohdan pitää näkyä tarkasti.
+const MAPBOX_OPTIONS = {
+  style: 'mapbox://styles/mapbox/standard',
+  config: {
+    basemap: { theme: 'default', lightPreset: 'day', show3dObjects: false, showPointOfInterestLabels: true, showTransitLabels: false },
+  },
+  language: 'fi',
+  projection: 'mercator',
+  attributionControl: false,
+}
+
+// Tekijätiedot ovat karttojen lisenssiehto, joten ne näkyvät aina, tiiviinä i-nappina.
+const MAPLIBRE_OPTIONS = { attributionControl: { compact: true } }
+
+// Kartat käyttävät järjestystä [lng, lat], ja koordinaatit voivat tulla
 // tietokannasta merkkijonoina.
 function lngLat(point) {
   return [Number(point.lng), Number(point.lat)]
@@ -79,9 +114,13 @@ function lngLat(point) {
 
 let lineCounter = 0
 
-function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, gestures }) {
+// gl: mapbox-gl tai maplibre-gl, joiden rajapinta on lähes sama. onFail: Mapbox
+// ei auennut (avain estetty, raja täynnä, ei yhteyttä). onReady: Mapbox aukesi.
+function createView(gl, container, { center, zoom, maxZoom, controls, gestures }, { onReady, onFail } = {}) {
+  const isMapbox = Boolean(onFail)
   const interactive = gestures !== 'none'
-  const map = new maplibregl.Map({
+  const map = new gl.Map({
+    ...(isMapbox ? { ...MAPBOX_OPTIONS, accessToken: mapboxToken } : MAPLIBRE_OPTIONS),
     container,
     center: lngLat(center),
     zoom,
@@ -92,15 +131,25 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
     pitchWithRotate: false,
     touchPitch: false,
     scrollZoom: gestures === 'greedy',
-    // Tekijätiedot (OpenFreeMap, OpenMapTiles, OpenStreetMap) ovat karttojen
-    // lisenssiehto, joten ne näkyvät aina - tiiviinä i-nappina.
-    attributionControl: { compact: true },
     locale: LOCALE,
   })
-  // Tyyli ladataan erikseen, jotta värit vaihtuvat ennen ensimmäistä piirtoa.
-  map.setStyle(STYLE_URL, { transformStyle: (_previous, next) => tuneMapStyle(next) })
+  let isDestroyed = false
+  let styleReady = false
+  map.once('style.load', () => {
+    styleReady = true
+    onReady?.()
+  })
+  if (isMapbox) {
+    map.addControl(new gl.AttributionControl({ compact: true }), 'bottom-right')
+    map.on('error', ({ error }) => {
+      if (!styleReady || [401, 403, 429].includes(error?.status)) onFail()
+    })
+  } else {
+    // Tyyli ladataan erikseen, jotta värit vaihtuvat ennen ensimmäistä piirtoa.
+    map.setStyle(STYLE_URL, { transformStyle: (_previous, next) => tuneMapStyle(next) })
+  }
   if (interactive) map.touchZoomRotate.disableRotation()
-  if (controls) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
+  if (controls) map.addControl(new gl.NavigationControl({ showCompass: false }), 'bottom-right')
 
   // Tiivis tekijätietonappi alkaa MapLibressa auki (ja sulkeutuu vasta karttaa
   // vedettäessä), jolloin pitkä teksti peitti kartan alareunan. Suljetaan se
@@ -113,8 +162,8 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
 
   // Viivat ovat karttatyylin tasoja, joten ne voi lisätä vasta kun tyyli on ladattu.
   function whenStyleReady(callback) {
-    if (map.isStyleLoaded()) callback()
-    else map.once('load', callback)
+    if (styleReady) callback()
+    else map.once('style.load', callback)
   }
 
   return {
@@ -145,7 +194,7 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
       map.panBy([x, y], { animate: false })
     },
     fitBounds(points, padding, nextMaxZoom) {
-      const bounds = new maplibregl.LngLatBounds()
+      const bounds = new gl.LngLatBounds()
       points.forEach((point) => bounds.extend(lngLat(point)))
       map.fitBounds(bounds, { padding, maxZoom: nextMaxZoom, animate: false })
     },
@@ -158,7 +207,7 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
       element.style.height = `${pin.size}px`
       if (title) element.title = title
       // anchor top-left + negatiivinen siirto: merkin kärki (pin.anchor) osuu pisteeseen.
-      const marker = new maplibregl.Marker({ element, anchor: 'top-left', offset: [-pin.anchor[0], -pin.anchor[1]] })
+      const marker = new gl.Marker({ element, anchor: 'top-left', offset: [-pin.anchor[0], -pin.anchor[1]] })
         .setLngLat(lngLat(point))
         .addTo(map)
       return { remove: () => marker.remove(), move: (next) => marker.setLngLat(lngLat(next)) }
@@ -177,6 +226,8 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
           id,
           type: 'line',
           source: id,
+          // Mapboxissa viiva kulkee katujen päällä ja nimien alla.
+          ...(isMapbox && { slot: 'middle' }),
           paint: { 'line-color': LINE_COLOR, 'line-width': 3, 'line-opacity': 0.55, 'line-dasharray': [2, 2.7] },
         })
       })
@@ -192,14 +243,16 @@ function maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, 
         },
       }
     },
+    // Voi kutsua kahdesti.
     destroy() {
-      map.remove()
+      if (!isDestroyed) map.remove()
+      isDestroyed = true
     },
   }
 }
 
 // Luo kartan containerRef-elementtiin ja palauttaa sen rajapinnan, tai null
-// kun kartta ei ole vielä valmis (MapLibre latautuu). Asetukset luetaan vain
+// kun kartta ei ole vielä valmis (kirjasto latautuu). Asetukset luetaan vain
 // luonnissa.
 export function useMapView(containerRef, { center, zoom, maxZoom = 18, controls = true, gestures = 'auto' }) {
   const [mapView, setMapView] = useState(null)
@@ -209,23 +262,74 @@ export function useMapView(containerRef, { center, zoom, maxZoom = 18, controls 
     if (!container) return undefined
     let cancelled = false
     let created = null
+    let isShown = false
+    let isReplaced = false
 
-    loadMapLibre().then(
-      (maplibregl) => {
-        if (cancelled) return
-        created = maplibreView(maplibregl, container, { center, zoom, maxZoom, controls, gestures })
-        setMapView(created)
-      },
-      (err) => console.error('[delivo] Kartan lataus epäonnistui:', err),
-    )
+    const options = { center, zoom, maxZoom, controls, gestures }
+    const report = (err) => console.error('[delivo] Kartan lataus epäonnistui:', err)
+
+    async function openFreeMap() {
+      const maplibregl = await loadMapLibre()
+      if (cancelled) return
+      created = createView(maplibregl, container, options)
+      setMapView(created)
+    }
+
+    // Mapbox ei auennut: tilalle ilmainen kartta.
+    function replaceMapbox() {
+      if (cancelled || isReplaced) return
+      isReplaced = true
+      blockMapbox()
+      // Käytössä oleva kartta puretaan vasta alla, kun merkit on poistettu siitä.
+      if (!isShown) created?.destroy()
+      created = null
+      setMapView(null)
+      openFreeMap().catch(report)
+    }
+
+    async function open() {
+      const mapboxgl = await allowedMapbox()
+      if (cancelled) return
+      if (!mapboxgl) {
+        await openFreeMap()
+        return
+      }
+      try {
+        // Merkit lisätään vasta, kun Mapbox on auennut: muuten ne menisivät karttaan,
+        // joka vaihdetaan pois.
+        created = createView(mapboxgl, container, options, {
+          onReady() {
+            if (cancelled || isReplaced) return
+            isShown = true
+            setMapView(created)
+          },
+          onFail: replaceMapbox,
+        })
+      } catch {
+        replaceMapbox()
+      }
+    }
+
+    // Kartta avataan vasta, kun sen paikka näkyy: piilossa oleva (tietokoneen kassa)
+    // kuluttaisi käyttörajaa turhaan.
+    const visible = new ResizeObserver(() => {
+      if (!container.clientWidth) return
+      visible.disconnect()
+      open().catch(report)
+    })
+    visible.observe(container)
 
     return () => {
       cancelled = true
+      visible.disconnect()
       created?.destroy()
       setMapView(null)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Vaihdettu kartta puretaan, kun komponentti on lakannut käyttämästä sitä.
+  useEffect(() => () => mapView?.destroy(), [mapView])
 
   return mapView
 }
