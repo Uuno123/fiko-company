@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
-import { formatPrice } from '../lib/format.js'
+import { formatPrice, headerName } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { listPageHref } from '../lib/listPage.js'
 import { offerBadge } from '../lib/offers.js'
@@ -183,7 +183,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
           </button>
         )}
       </div>
-      <h3 className="hf-card__name">{name}</h3>
+      <h3 className="hf-card__name">{headerName(name)}</h3>
       <p className="hf-card__meta" aria-label={metaLabel}>
         {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
         {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}
@@ -474,6 +474,8 @@ function HomeFeed({
   // bannersAfterFirstRow: bannerit ensimmäisen rivin alla kaikilla leveyksillä (23.12.2026).
   bannersAfterFirstRow = false,
   showOffers = false,
+  // ad: musta mainos toisen rivin jälkeen (30.12.2026).
+  ad = null,
   allRestaurants = [],
   // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
   orderMode = "delivery",
@@ -537,6 +539,7 @@ function HomeFeed({
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}
+            {groupIndex === Math.min(1, visibleGroups.length - 1) && ad}
           </div>
         ))}
 

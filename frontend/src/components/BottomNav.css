@@ -1,0 +1,83 @@
+/* Puhelimen alapalkki (BottomNav.jsx). Mitat Bolt Foodin mallista: ohut viiva,
+   24 px kuvakkeet ilman tekstejä (käyttäjä 30.12.2026). */
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .bottom-nav {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 46;
+    display: flex;
+    height: calc(50px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid #ececea;
+    background: #fff;
+  }
+
+  .bottom-nav .bottom-nav__item {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1b1f1e;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bottom-nav__item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .bottom-nav__badge {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 4px);
+    display: grid;
+    min-width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font: 700 10px/1 var(--font-body);
+    place-items: center;
+  }
+
+  /* Sivun loppu ei jää palkin alle, ja muut alareunan palkit ovat tämän päällä. */
+  body:has(.bottom-nav) .page {
+    padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.bottom-nav):has(.ad-bar--order) .page {
+    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.bottom-nav) .ad-bar--order {
+    bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 12px;
+  }
+
+  body:has(.bottom-nav) .back-to-top {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.bottom-nav):has(.ad-bar--order) .back-to-top {
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.bottom-nav) .hm-toast {
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+}

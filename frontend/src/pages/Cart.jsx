@@ -30,6 +30,7 @@ import AccountMenu from '../components/AccountMenu.jsx'
 import DelivoLogo from '../components/DelivoLogo.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import MainHeader from '../components/MainHeader.jsx'
+import BottomNav from '../components/BottomNav.jsx'
 import { HRow, ItemResultCard } from '../components/SearchSuggest.jsx'
 import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
@@ -59,6 +60,7 @@ import {
   joinAddress,
   nationalPhone,
   splitAddress,
+  headerName,
 } from '../lib/format.js'
 import { addressTypeLabel, hasSavedAddress, savedApartmentParts, savedCourierNotes } from '../lib/customerAddress.js'
 import './RegisterAddress.css'
@@ -579,7 +581,10 @@ function EmptyCart() {
         {FLAT_CATEGORY_TILES.map((tile) => (
           <Link key={tile.label} to={tile.href} className="empty-cart__tile">
             <span className="empty-cart__art" aria-hidden="true">
-              <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
+              <picture>
+                <source media="(max-width: 780px)" srcSet={tile.icon3d} />
+                <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
+              </picture>
             </span>
             <span className="empty-cart__label">{tile.label}</span>
           </Link>
@@ -1277,7 +1282,7 @@ function Cart() {
           )}
         </span>
         <span className="checkout-resto__text">
-          <strong>{activeGroup.restaurantName}</strong>
+          <strong>{headerName(activeGroup.restaurantName)}</strong>
           <small>
             {groupCount(activeGroup)} {groupCount(activeGroup) === 1 ? 'tuote' : 'tuotetta'}
             {` · ${formatPrice(activeSubtotal)}`}
@@ -1554,7 +1559,10 @@ function Cart() {
         className={`cart-page${hasMobileFixedCta ? ' cart-page--fixed-cta' : ''}`}
       >
         {step === 'review' && cart.count === 0 && (
-          <EmptyCart />
+          <>
+            <EmptyCart />
+            <BottomNav />
+          </>
         )}
 
         {/* Kassa "Flat lista" -mallilla (käyttäjän valinta 30.10.2026): ei laatikoita,
@@ -1624,7 +1632,7 @@ function Cart() {
                             className={`checkout-tab${selected ? ' checkout-tab--active' : ''}`}
                             onClick={() => setActiveRestaurantId(group.restaurantId)}
                           >
-                            {group.restaurantName}
+                            {headerName(group.restaurantName)}
                             <span className="checkout-tab__count">{groupCount(group)}</span>
                           </button>
                         )
@@ -1655,7 +1663,7 @@ function Cart() {
                     )}
                   </span>
                   {/* Vain ravintolan nimi, ei toimitusaikaa (käyttäjän pyyntö 10.11.2026). */}
-                  {activeGroup.restaurantName}
+                  {headerName(activeGroup.restaurantName)}
                 </p>
                 {/* Kartta ravintolasta (ja toimituksessa reitti kotiin) otsikon alla
                     (käyttäjän pyyntö 10.11.2026). */}
@@ -1930,7 +1938,7 @@ function Cart() {
                       <span className="checkout-group__field">
                         <span>Noutopaikka</span>
                         <span className="pickup-row__value">
-                          {activeGroup.restaurantName}
+                          {headerName(activeGroup.restaurantName)}
                           {activeRestaurant?.address ? ` · ${formatDisplayAddress(activeRestaurant.address)}` : ''}
                         </span>
                       </span>
