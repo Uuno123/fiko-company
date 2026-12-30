@@ -1,7 +1,6 @@
-import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, useNavigate } from 'react-router-dom'
 import { Bell, CreditCard, Lock, LogOut, MessageCircle, ReceiptText, User, X } from 'lucide-react'
 import MainHeader from './MainHeader.jsx'
-import BottomNav from './BottomNav.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useIsMobile } from '../lib/useIsMobile.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
@@ -25,7 +24,6 @@ const NAV = [
 function SettingsLayout({ title, description, children, variant, backTo, barTitle }) {
   const { isAuthenticated, status, customer, signOut } = useAuth()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const isMobile = useIsMobile()
   const isHub = variant === 'hub'
 
@@ -109,9 +107,6 @@ function SettingsLayout({ title, description, children, variant, backTo, barTitl
           {children}
         </main>
       </div>
-
-      {/* Alapalkki vain pääsivuilla, alasivuilta palataan ruksista. */}
-      {isMobile && (isHub || pathname === '/omat-tilaukset') && <BottomNav />}
     </div>
   )
 }

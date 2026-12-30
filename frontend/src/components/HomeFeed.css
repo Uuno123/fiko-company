@@ -1123,3 +1123,30 @@ button.hf-row__all {
     font-size: 15px;
   }
 }
+
+/* Tiiviimmät rivit puhelimella (käyttäjä 30.12.2026): ei viivoja, osioiden väli
+   32 px ja otsikon tekstistä kortteihin 16 px. */
+@media (max-width: 780px) {
+  .hf > .hf-group > section,
+  .hf > .hf-all {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .hf .hf-row__track {
+    padding-bottom: 0;
+  }
+
+  .hf .hf-row__head {
+    margin-bottom: 16px;
+  }
+
+  .hf .hf-all .hf-row__head {
+    margin-bottom: 12px;
+  }
+
+  /* Nuoli ei kasvata otsikkoriviä. */
+  .hf .hf-row__all {
+    margin: -11px -4px;
+  }
+}

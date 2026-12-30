@@ -30,7 +30,6 @@ import AccountMenu from '../components/AccountMenu.jsx'
 import DelivoLogo from '../components/DelivoLogo.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import MainHeader from '../components/MainHeader.jsx'
-import BottomNav from '../components/BottomNav.jsx'
 import { HRow, ItemResultCard } from '../components/SearchSuggest.jsx'
 import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { estimatedArrivalAt } from '../lib/orderStatus.js'
@@ -60,7 +59,6 @@ import {
   joinAddress,
   nationalPhone,
   splitAddress,
-  headerName,
 } from '../lib/format.js'
 import { addressTypeLabel, hasSavedAddress, savedApartmentParts, savedCourierNotes } from '../lib/customerAddress.js'
 import './RegisterAddress.css'
@@ -1279,7 +1277,7 @@ function Cart() {
           )}
         </span>
         <span className="checkout-resto__text">
-          <strong>{headerName(activeGroup.restaurantName)}</strong>
+          <strong>{activeGroup.restaurantName}</strong>
           <small>
             {groupCount(activeGroup)} {groupCount(activeGroup) === 1 ? 'tuote' : 'tuotetta'}
             {` · ${formatPrice(activeSubtotal)}`}
@@ -1556,10 +1554,7 @@ function Cart() {
         className={`cart-page${hasMobileFixedCta ? ' cart-page--fixed-cta' : ''}`}
       >
         {step === 'review' && cart.count === 0 && (
-          <>
-            <EmptyCart />
-            <BottomNav />
-          </>
+          <EmptyCart />
         )}
 
         {/* Kassa "Flat lista" -mallilla (käyttäjän valinta 30.10.2026): ei laatikoita,
@@ -1629,7 +1624,7 @@ function Cart() {
                             className={`checkout-tab${selected ? ' checkout-tab--active' : ''}`}
                             onClick={() => setActiveRestaurantId(group.restaurantId)}
                           >
-                            {headerName(group.restaurantName)}
+                            {group.restaurantName}
                             <span className="checkout-tab__count">{groupCount(group)}</span>
                           </button>
                         )
@@ -1660,7 +1655,7 @@ function Cart() {
                     )}
                   </span>
                   {/* Vain ravintolan nimi, ei toimitusaikaa (käyttäjän pyyntö 10.11.2026). */}
-                  {headerName(activeGroup.restaurantName)}
+                  {activeGroup.restaurantName}
                 </p>
                 {/* Kartta ravintolasta (ja toimituksessa reitti kotiin) otsikon alla
                     (käyttäjän pyyntö 10.11.2026). */}
@@ -1935,7 +1930,7 @@ function Cart() {
                       <span className="checkout-group__field">
                         <span>Noutopaikka</span>
                         <span className="pickup-row__value">
-                          {headerName(activeGroup.restaurantName)}
+                          {activeGroup.restaurantName}
                           {activeRestaurant?.address ? ` · ${formatDisplayAddress(activeRestaurant.address)}` : ''}
                         </span>
                       </span>
