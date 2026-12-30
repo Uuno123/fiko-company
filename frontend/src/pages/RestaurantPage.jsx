@@ -597,7 +597,7 @@ function RestaurantPage() {
                   )}
                 </span>
                 <h1 className="restaurant-mhead__name" ref={nameRef}>
-                  {headerName(restaurant.name)}
+                  {restaurant.name}
                   {/* Piste nimen perästä poistettu (käyttäjä 23.12.2026). */}
                 </h1>
                 {!compactLayout && (

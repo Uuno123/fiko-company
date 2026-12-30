@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
-import { formatPrice, headerName } from '../lib/format.js'
+import { formatPrice } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { listPageHref } from '../lib/listPage.js'
 import { offerBadge } from '../lib/offers.js'
@@ -183,7 +183,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
           </button>
         )}
       </div>
-      <h3 className="hf-card__name">{headerName(name)}</h3>
+      <h3 className="hf-card__name">{name}</h3>
       <p className="hf-card__meta" aria-label={metaLabel}>
         {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
         {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}

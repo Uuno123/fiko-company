@@ -16,7 +16,6 @@ import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
-import BottomNav from '../components/BottomNav.jsx'
 import BackToTop from '../components/BackToTop.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
@@ -786,7 +785,7 @@ function Home() {
         actions={
           <>
             {/* Puhelimen headerin pyöreät napit Woltin tapaan (käyttäjän mallikuva
-                23.12.2026): haku ja tili. Ostoskori on alapalkissa (30.12.2026). */}
+                23.12.2026): haku, tili ja ostoskori. Vain puhelimella (Home.css). */}
             <div className="hm-actions">
               <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
                 <Search size={19} strokeWidth={2.3} aria-hidden="true" />
@@ -800,6 +799,10 @@ function Home() {
                   Liity
                 </Link>
               )}
+              <CartLink className="hm-btn">
+                <CartIcon size={19} />
+                <span className="hm-btn__badge">{cart.count}</span>
+              </CartLink>
             </div>
             <button
               type="button"
@@ -1375,9 +1378,7 @@ function Home() {
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
       <BackToTop />
       <Footer />
-      {/* Musta mainos leijuu alapalkin yläpuolella (käyttäjä 30.12.2026). */}
       {!searchOpen && <AdBar />}
-      {!searchOpen && !desktop && <BottomNav onSearch={() => setSearchOpen(true)} />}
     </div>
   )
 }

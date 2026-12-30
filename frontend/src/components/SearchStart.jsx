@@ -1,4 +1,3 @@
-import { headerName } from '../lib/format.js'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronRight, Clock, X } from 'lucide-react'
@@ -91,7 +90,7 @@ export default function SearchStart({ restaurants, categories, onNavigate }) {
                     )}
                   </span>
                   <span className="search-start__info">
-                    <strong>{headerName(r.name)}</strong>
+                    <strong>{r.name}</strong>
                     <span>
                       {[
                         // Sama muoto kuin ravintolakorteissa (9.12.2026).

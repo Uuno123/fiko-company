@@ -1,5 +1,5 @@
 import BottomSheet from './BottomSheet.jsx'
-import { formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
+import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { serviceFeeFor } from '../lib/delivery.js'
 import './RestaurantInfoSheet.css'
 
@@ -33,7 +33,7 @@ function RestaurantInfoSheet({ restaurant, times, onClose }) {
   return (
     <BottomSheet compact onClose={onClose} labelledBy="restaurant-facts-title">
       <div className="restaurant-facts">
-        <h2 id="restaurant-facts-title">{headerName(restaurant.name)}</h2>
+        <h2 id="restaurant-facts-title">{restaurant.name}</h2>
         <dl>
           {facts.map(([label, value]) => (
             <div key={label}>
