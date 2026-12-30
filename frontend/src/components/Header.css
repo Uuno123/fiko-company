@@ -1759,8 +1759,8 @@ html body .site-header--overlay:not(.site-header--transparent) :is(.site-header_
 .site-header__title {
   position: absolute;
   top: 50%;
-  right: 68px;
-  left: 68px;
+  right: 64px;
+  left: 64px;
   transform: translateY(-50%);
   overflow: hidden;
   text-align: center;
@@ -1796,5 +1796,55 @@ html body .site-header__left:has(.site-header__title) {
 @media (max-width: 780px) {
   html body:has(.main-header__mobile-top) .site-header.site-header:not(.site-header--dark):not(.site-header--overlay) {
     border-bottom: 0 !important;
+  }
+}
+
+/* Nimikirjaimet ravintolan kuvan päällä: sama musta ympyrä kuin etusivulla (käyttäjä 30.12.2026). */
+html body .site-header.site-header--overlay .site-header__round-btn.site-header__round-btn--avatar {
+  background: #111;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html body .site-header--overlay .site-header__round-actions {
+  gap: 8px;
+}
+
+/* Nuoli ja haku kuvan päällä lasimaisella taustalla, valkoinen kuvake (käyttäjä 30.12.2026).
+   Vieritettynä harmaa ympyrä kuten muillakin sivuilla. */
+html body .site-header.site-header--transparent :is(.site-header__back, .site-header__round-btn--glass) {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: none;
+  color: #fff;
+}
+
+html body .site-header.site-header--transparent :is(.site-header__back, .site-header__round-btn--glass) svg {
+  stroke-width: 2.4;
+}
+
+/* Käyttäjä kuvan päällä: lasi kuten nuolessa ja haussa, ei reunusta. */
+html body .site-header.site-header--overlay.site-header--transparent .site-header__round-btn.site-header__round-btn--avatar {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: none;
+}
+
+/* Ravintolan sivun yläpalkki samoilla mitoilla kuin etusivulla (käyttäjä 30.12.2026).
+   Osoite: .restaurant-address (RestaurantPage.css). */
+@media (max-width: 780px) {
+  html body .page .site-header.site-header--overlay .site-header__inner {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  html body .site-header--overlay .city-select {
+    display: none;
   }
 }

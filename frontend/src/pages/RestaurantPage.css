@@ -2282,7 +2282,7 @@
    tasattuina allekkain. Pyöreät napit valkoisina varjolla. */
 @media (max-width: 780px) {
   .restaurant-info--banner {
-    --rp-hero-h: calc(50vw + 22px);
+    --rp-hero-h: calc(58vw + 22px);
     padding-top: var(--rp-hero-h);
   }
 
@@ -2315,7 +2315,7 @@
     margin: 10px 0 0;
     font-family: var(--font-body);
     font-size: 27px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 31px;
     letter-spacing: -0.6px;
   }
@@ -2547,14 +2547,36 @@ html body .featured-items .featured-item__add {
 }
 
 @media (max-width: 780px) {
+  /* 156 -> 128 px (käyttäjä 30.12.2026). */
   html body .featured-items .featured-item {
-    flex-basis: 156px;
-    width: 156px;
+    flex-basis: 128px;
+    width: 128px;
   }
 
   html body .featured-items .featured-item__media {
-    width: 156px;
-    height: 156px;
+    width: 128px;
+    height: 128px;
+  }
+
+  /* Vähemmän tekstiä: nimi yhdellä rivillä, ei vanhaa hintaa (näkyy tuotteessa). */
+  html body .featured-items .featured-item__name {
+    display: block;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .featured-items .featured-item__price {
+    font-size: 14px;
+  }
+
+  html body .featured-items .featured-item .deal-price__was {
+    display: none;
+  }
+
+  html body .featured-items .featured-item__add {
+    right: 4px;
+    bottom: 4px;
   }
 
   /* Osiot pillereinä kuten kategoriasivun suodattimet. */
@@ -2911,6 +2933,12 @@ html body .featured-items .featured-item__add {
     text-wrap: balance;
   }
 
+  .restaurant-top__links {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
   .restaurant-top__info {
     display: inline-flex;
     align-items: center;
@@ -2939,33 +2967,75 @@ html body .featured-items .featured-item__add {
     color: #e3262f;
     font-weight: 700;
   }
+}
 
-  .restaurant-top__row {
-    display: flex;
-    align-self: stretch;
-    gap: 8px;
-    margin-top: 18px;
+/* Puhelimen yläkuva läheltä ja hieman tummempana (käyttäjä 30.12.2026). */
+@media (max-width: 780px) {
+  html body .restaurant-info--banner::before {
+    background-position: 42% 31%;
+    background-size: 140% auto;
   }
 
-  .restaurant-top__search {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-    height: 48px;
-    white-space: nowrap;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 999px;
-    background: #f3f3f1;
-    color: #6b6d68;
-    font: inherit;
-    font-size: 16px;
-    cursor: pointer;
+  html body .restaurant-info--banner::after {
+    /* Yläreuna tummempi, jotta valkoinen logo erottuu vaaleistakin kuvista. */
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0.14) 100px);
   }
+}
 
-  .restaurant-top__search svg {
-    color: #111;
+/* Toimitusosoite yläpalkissa nuolen ja haun välissä (käyttäjä 30.12.2026).
+   Vasen reuna: 16 + nuoli 40 + 10, oikea: 16 + käyttäjä 40 + 8 + haku 40 + 8. */
+.restaurant-address {
+  position: absolute;
+  top: 50%;
+  left: 66px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 66px - 112px);
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.site-header--transparent .restaurant-address {
+  color: #fff;
+}
+
+.restaurant-address__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restaurant-address > svg {
+  flex: none;
+}
+
+/* Suosituimpien numerolappu, sama tyyli kuin etusivun tarjouslapussa (käyttäjä 30.12.2026). */
+.featured-item__tag {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: var(--offer-pill);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Enemmän väliä suosituimpien ja ruokalistan ensimmäisen osion välissä (käyttäjä 30.12.2026). */
+@media (max-width: 780px) {
+  html body .featured-items {
+    margin-bottom: 22px;
   }
 }

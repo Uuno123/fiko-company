@@ -20,16 +20,19 @@ export const OFFER_BADGES = [
   { value: '−15%', note: 'noudosta', text: '−15 % noudosta (max 5 €)', amount: '−15 %', detail: 'noudosta · max 5 €', tone: 'black', variant: 'pickup' },
 ]
 
+// McDonald'sin merkki sama kuin sen kuvassa oleva -20 % (käyttäjä 30.12.2026).
+// Esimerkkitarjous: 20 %:n alennusta ei vielä ole kassalla eikä backendissä.
+const MCDONALDS_BADGE = { value: '−20%', note: 'valituista', text: '−20 % valituista', amount: '−20 %', detail: 'valituista', tone: 'orange', variant: 'hot' }
+
 // Sama ravintola saa aina saman merkin. Jokaisella ravintolalla on tarjous
 // (käyttäjä 16.12.2026: "jokaiseen joku tarjous", hetken oli vain osalla).
-// Teksti enintään McDonald'sin "−30 % tilauksesta (max 7 €)" pituinen.
-// Burgereilla −30 %.
+// Teksti enintään "−30 % tilauksesta (max 7 €)" pituinen.
 export function offerBadge(restaurant) {
   const key = String(restaurant.id ?? restaurant.name ?? '')
   let hash = 0
   for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   // Tarjous vain osalla ravintoloista, McDonald'silla aina (käyttäjä 22.12.2026).
-  if (/mcdonald/i.test(restaurant.name ?? '')) return OFFER_BADGES[0]
+  if (/mcdonald/i.test(restaurant.name ?? '')) return MCDONALDS_BADGE
   if (hash % 4 !== 0) return null
   return OFFER_BADGES[Math.floor(hash / 5) % OFFER_BADGES.length]
 }

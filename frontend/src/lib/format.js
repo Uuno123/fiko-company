@@ -106,3 +106,10 @@ export function formatDistance(km) {
   if (!Number.isFinite(km)) return ''
   return km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${km.toFixed(1).replace('.', ',')} km`
 }
+
+// Nimikirjaimet tilinappiin: "Testi Asiakas" -> "TA", muuten sähköpostin alkukirjain.
+export function customerInitials(customer) {
+  const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
+  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  return (parts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
+}
