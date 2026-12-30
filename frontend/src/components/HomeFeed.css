@@ -264,7 +264,7 @@
   left: 8px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: var(--hf-red);
+  background: var(--offer-pill);
   color: #fff;
   font-size: 12px;
   font-weight: 600;
@@ -741,7 +741,7 @@ html body .hf-banner__title {
 
 /* Kortti mallikuvan mukaan (käyttäjä 23.12.2026). */
 .hf-card__name {
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 

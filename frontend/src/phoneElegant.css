@@ -4,30 +4,6 @@
    evästeet, tuoteikkuna, arvostelut, haku, suodatin, kuljettajan profiili,
    tilauksen seuranta, tilausvalinta ja tilausvahvistus. Työpöytä on ennallaan. */
 
-/* Toimitus / Nouto ravintolasivulla: nappi haun vieressä, samaa harmaata kuin haku
-   (käyttäjän valinta 29.12.2026, demo 81). Avaa saman valinnan kuin etusivulla. */
-.restaurant-mode {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  height: 48px;
-  padding: 0 14px 0 17px;
-  border: 0;
-  border-radius: 999px;
-  background: #f3f3f1;
-  color: #111;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.restaurant-mode:active {
-  background: #e6e6e3;
-}
-
 @media (max-width: 780px) {
   /* ── Otsikot ── */
   html body :is(

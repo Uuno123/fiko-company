@@ -228,6 +228,8 @@ button {
    10.12.2026, aiemmin osa oransseja). Sama punainen kuin korttien pillereissä. */
 :root {
   --offer-red: #e3262f;
+  /* Tarjouslappu kuvan päällä: kirkkaampi punainen (käyttäjä 30.12.2026). */
+  --offer-pill: #ff1a2e;
 }
 
 html body .offer-badge--orange,

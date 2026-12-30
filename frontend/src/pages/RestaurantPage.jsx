@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, User, X } from 'lucide-react'
 import RestaurantInfoSheet from '../components/RestaurantInfoSheet.jsx'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { formatStars } from '../lib/score.js'
@@ -12,16 +12,15 @@ import Skeleton from '../components/Skeleton.jsx'
 import RestaurantAvatarPlaceholder from '../components/RestaurantAvatarPlaceholder.jsx'
 import MenuSearch, { matchesMenuQuery } from '../components/MenuSearch.jsx'
 import { OPEN_CART_EVENT } from '../components/CartLink.jsx'
-import OrderModeSheet from '../components/OrderModeSheet.jsx'
 import ReviewsModal from '../components/ReviewsModal.jsx'
 import { getRestaurantById } from '../lib/api.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favorites.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { formatEta, serviceFeeFor } from '../lib/delivery.js'
-import { formatDistance, restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
-import { formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
+import { splitAddress, customerInitials, formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
 import { useOrderMode } from '../lib/orderMode.js'
+import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
 import { getDemoReviews, reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { getTodayHours, formatHoursRange } from '../lib/openingHours.js'
@@ -139,25 +138,29 @@ function RestaurantPage() {
   // vieritetään - silloin header muuttuu valkoiseksi.
   const compactLayout = useCompactLayout()
   const [orderMode] = useOrderMode()
+  const deliveryAddress = useDeliveryAddress()
+  // Katu ja kaupunki ilman postinumeroa, jotta mahtuu kapeaankin yläpalkkiin.
+  const addressLine = deliveryAddress ? splitAddress(deliveryAddress.full) : null
+  const shortAddress = addressLine
+    ? [addressLine.street || deliveryAddress.label, addressLine.city].filter(Boolean).join(', ')
+    : ''
   const pickup = orderMode === 'pickup'
   const [restaurant, setRestaurant] = useState(null)
   const [status, setStatus] = useState('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [activeCategory, setActiveCategory] = useState(null)
-  const deliveryAddress = useDeliveryAddress()
   const [selectedItem, setSelectedItem] = useState(null)
   const [quantity, setQuantity] = useState(1)
   const [optionSelections, setOptionSelections] = useState({})
   const [itemNote, setItemNote] = useState('')
   const [justAdded, setJustAdded] = useState(false)
   const [addPulse, setAddPulse] = useState(false)
-  const { customer } = useAuth()
+  const { customer, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [isFavorite, setIsFavorite] = useState(false)
   const [menuSearchOpen, setMenuSearchOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
-  const [modeSheetOpen, setModeSheetOpen] = useState(false)
   const closeMenuSearch = useCallback(() => setMenuSearchOpen(false), [])
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const closeReviews = useCallback(() => setReviewsOpen(false), [])
@@ -256,7 +259,8 @@ function RestaurantPage() {
   // Ketjun logo puhelimen yläosan pyöreään logoon (lib/brandLogos.js).
   const brand = restaurant ? brandLogoFor(restaurant.name) : null
   // Suosituimmat tuotteet puhelimen vaakarivinä: ruokalistan ensimmäiset
-  // saatavilla olevat kuvalliset tuotteet (ei keksittyjä myyntisijoja).
+  // saatavilla olevat kuvalliset tuotteet. Kolmella ensimmäisellä pilleri "#1 suosittu" (käyttäjä 30.12.2026).
+  // ESIMERKKI: järjestys laskettava oikeista tykkäyksistä tai tilauksista ennen julkaisua.
   const featuredItems = allMenuItems.filter((item) => item.is_available !== false && item.image_url).slice(0, 8)
   const tabsRef = useRef(null)
   // Onko osiorivillä vieritettävää vasemmalle/oikealle (häivytys ja nuoli).
@@ -273,14 +277,20 @@ function RestaurantPage() {
   const nameRef = useRef(null)
   const [nameHidden, setNameHidden] = useState(false)
   useEffect(() => {
-    const el = nameRef.current
-    if (!el || !compactLayout) return undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => setNameHidden(!entry.isIntersecting && entry.boundingClientRect.top < 60),
-      { rootMargin: '-56px 0px 0px 0px' },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
+    if (!compactLayout) return undefined
+    // Paikka lasketaan joka vierityksellä: IntersectionObserver ei huomannut hyppyä
+    // ylös matalassa ikkunassa, ja nimi jäi kuvan päälle (30.12.2026).
+    const update = () => {
+      const el = nameRef.current
+      setNameHidden(Boolean(el) && window.scrollY > 40 && el.getBoundingClientRect().bottom <= 56)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [compactLayout, restaurant?.id])
   const [menuView, setMenuView] = useState(readMenuView)
   function changeMenuView(next) {
@@ -340,7 +350,6 @@ function RestaurantPage() {
     pickup: pickupMinutes ? `${pickupMinutes} min` : null,
   }
   const etaRange = modeTimes[orderMode]
-  const distance = restaurant ? formatDistance(restaurantDistanceKm(restaurant, deliveryAddress)) : null
 
   // Korostaa välilehden sen osion mukaan, jonka kohdalla ollaan: viimeinen osio,
   // jonka yläreuna on ohittanut headerin ja välilehtirivin.
@@ -463,7 +472,7 @@ function RestaurantPage() {
     }
   }
 
-  // Sydän: mobiilissa headerissa, työpöydällä tietojen tasolla hakukentän vieressä.
+  // Sydän: vain työpöydällä, tietojen tasolla hakukentän vieressä.
   const favoriteButton = (
     <button
       type="button"
@@ -482,31 +491,58 @@ function RestaurantPage() {
           13.11.2026), puhelimella entinen kuvan päällä oleva header. */}
       {compactLayout ? (
         <Header
-          // Takaisin-nuoli vain kapealla näytöllä. Työpöydällä headerissa on Bidrop-logo
-          // kuten muillakin sivuilla (käyttäjän pyyntö 28.10.2026) - logo vie
-          // etusivulle, ja selaimen oma takaisin-nappi riittää.
-          back={compactLayout}
+          // Takaisin-nuoli lasitaustalla, ei logoa (käyttäjä 30.12.2026).
+          back
           title={nameHidden ? headerName(restaurant?.name) : ''}
-          showAddress
           variant={compactLayout ? 'overlay' : undefined}
-          // Kapealla näytöllä sydän ja haku headerissa tilivalikon tilalla (Woltin
-          // malli). Työpöydällä ne ovat ravintolan tietojen tasolla oikealla
+          // Kapealla näytöllä haku headerissa tilivalikon tilalla. Työpöydällä ne ovat ravintolan tietojen tasolla oikealla
           // (hakukenttä + sydän), ja headerissa on tilivalikko.
           actions={
             compactLayout && restaurant ? (
               <div className="site-header__round-actions">
-                {/* Vieritettäessä vain nuoli, nimi ja haku (käyttäjä 29.12.2026). */}
-                {!nameHidden && favoriteButton}
-                {nameHidden && (
+                {/* Osoite nuolen ja haun välissä ilman neulaa (käyttäjä 30.12.2026).
+                    Vieritettäessä paikalle tulee ravintolan nimi. */}
+                {!nameHidden && (
                   <button
                     type="button"
-                    className="site-header__round-btn"
-                    aria-label="Hae ruokalistasta"
-                    onClick={() => setMenuSearchOpen(true)}
+                    className="restaurant-address"
+                    aria-haspopup="dialog"
+                    aria-label={deliveryAddress ? `Toimitusosoite: ${deliveryAddress.full}. Vaihda osoite` : 'Lisää toimitusosoite'}
+                    onClick={openAddressPicker}
                   >
-                    <Search size={18} strokeWidth={2} aria-hidden="true" />
+                    <span className="restaurant-address__text">{shortAddress || 'Lisää toimitusosoite'}</span>
+                    <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
                   </button>
                 )}
+                {/* Kuvan päällä haku ja käyttäjä, ei sydäntä (käyttäjä 30.12.2026).
+                    Vieritettäessä nuoli, nimi ja haku (käyttäjä 29.12.2026). */}
+                <button
+                  type="button"
+                  className="site-header__round-btn site-header__round-btn--glass"
+                  aria-label="Hae ruokalistasta"
+                  onClick={() => setMenuSearchOpen(true)}
+                >
+                  <Search size={18} strokeWidth={2} aria-hidden="true" />
+                </button>
+                {!nameHidden &&
+                  (isAuthenticated ? (
+                    <Link
+                      to="/asetukset"
+                      className="site-header__round-btn site-header__round-btn--avatar"
+                      aria-label="Oma tili"
+                    >
+                      {customerInitials(customer)}
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/login"
+                      state={{ from: `/ravintola/${restaurant.id}` }}
+                      className="site-header__round-btn site-header__round-btn--glass"
+                      aria-label="Kirjaudu"
+                    >
+                      <User size={18} strokeWidth={2} aria-hidden="true" />
+                    </Link>
+                  ))}
               </div>
             ) : undefined
           }
@@ -587,12 +623,8 @@ function RestaurantPage() {
                   </span>
                 </p>
                 )}
-                {!compactLayout && (restaurant.address || distance) && (
-                  <p className="restaurant-mhead__address">
-                    {[restaurant.address && formatDisplayAddress(restaurant.address), distance]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
+                {!compactLayout && restaurant.address && (
+                  <p className="restaurant-mhead__address">{formatDisplayAddress(restaurant.address)}</p>
                 )}
                 {!compactLayout && hoursStatus && (
                   <p className={`restaurant-mhead__hours${hoursStatus.closed ? ' is-closed' : ''}`}>
@@ -626,15 +658,21 @@ function RestaurantPage() {
                         </span>
                       )}
                     </p>
-                    <p className="restaurant-top__about">
-                      {[restaurant.category, restaurant.address && formatDisplayAddress(restaurant.address), distance]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </p>
-                    <button type="button" className="restaurant-top__info" onClick={() => setInfoOpen(true)}>
-                      Ravintolan tiedot
-                      <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
-                    </button>
+                    {/* Vain osoite: ei kategoriaa eikä matkaa (käyttäjä 30.12.2026). */}
+                    {restaurant.address && (
+                      <p className="restaurant-top__about">{formatDisplayAddress(restaurant.address)}</p>
+                    )}
+                    <div className="restaurant-top__links">
+                      <button type="button" className="restaurant-top__info" onClick={() => setInfoOpen(true)}>
+                        Ravintolan tiedot
+                        <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                      {/* Ei vielä toimintoa (käyttäjä 30.12.2026): sisältö tulee myöhemmin. */}
+                      <button type="button" className="restaurant-top__info">
+                        Myyjän tiedot
+                        <ChevronRight size={16} strokeWidth={2.2} aria-hidden="true" />
+                      </button>
+                    </div>
                     <p className="restaurant-top__note">
                       {etaRange && `${etaRange} · `}
                       {pickup ? (
@@ -647,22 +685,6 @@ function RestaurantPage() {
                         `sovit hinnan itse · palvelumaksu ${formatPrice(serviceFeeFor(orderMode))}`
                       )}
                     </p>
-                    <div className="restaurant-top__row">
-                      <button type="button" className="restaurant-top__search" onClick={() => setMenuSearchOpen(true)}>
-                        <Search size={18} strokeWidth={2} aria-hidden="true" />
-                        Hae ruokalistasta
-                      </button>
-                      <button
-                        type="button"
-                        className="restaurant-mode"
-                        aria-label={`Tilaustapa: ${pickup ? 'Nouto' : 'Toimitus'}${etaRange ? `, ${etaRange}` : ''}. Vaihda`}
-                        aria-haspopup="dialog"
-                        onClick={() => setModeSheetOpen(true)}
-                      >
-                        {pickup ? 'Nouto' : 'Toimitus'}
-                        <ChevronDown size={15} strokeWidth={2.4} aria-hidden="true" />
-                      </button>
-                    </div>
                   </>
                 ) : (
                 <p className="restaurant-mhead__delivery">
@@ -732,10 +754,11 @@ function RestaurantPage() {
                       Suosituimmat
                     </h2>
                     <div className="featured-items__row">
-                      {featuredItems.map((item) => (
+                      {featuredItems.map((item, index) => (
                         <button type="button" key={item.id} className="featured-item" onClick={() => openItem(item)}>
                           <span className="featured-item__media">
                             <img src={item.image_url} alt="" loading="lazy" />
+                            {index < 3 && <span className="featured-item__tag">#{index + 1} suosittu</span>}
                             <span className="featured-item__add" aria-hidden="true">
                               <Plus size={17} strokeWidth={2.5} />
                             </span>
@@ -753,7 +776,9 @@ function RestaurantPage() {
                 <div className="restaurant-menu-layout">
                 {/* Ruokalistan oikeat osiot sivuttain vieritettävänä rivinä - klikkaus
                     vierittää osioon, ja vieritys korostaa osion jossa ollaan.
-                    Kiinnittyy headerin alle. */}
+                    Kiinnittyy headerin alle. Vain työpöydällä: puhelimelta poistettu
+                    (käyttäjä 30.12.2026). */}
+                {!compactLayout && (
                 <div
                   className={`restaurant-menu-tabs-wrap${tabsOverflow.left ? ' can-scroll-left' : ''}${tabsOverflow.right ? ' can-scroll-right' : ''}`}
                 >
@@ -799,6 +824,7 @@ function RestaurantPage() {
                     </button>
                   )}
                 </div>
+                )}
 
                 <div className={`menu menu--${menuView}`}>
                   {groupedMenu.length === 0 && (
@@ -913,7 +939,6 @@ function RestaurantPage() {
         />
       )}
 
-      {modeSheetOpen && <OrderModeSheet times={modeTimes} onClose={() => setModeSheetOpen(false)} />}
       {infoOpen && restaurant && (
         <RestaurantInfoSheet restaurant={restaurant} times={modeTimes} onClose={() => setInfoOpen(false)} />
       )}

@@ -973,7 +973,7 @@ html body .page .restaurant-card--bidrop .restaurant-card__meta--bidrop .restaur
   z-index: 2;
   overflow: hidden;
   padding: 4px 10px;
-  background: #e3262f;
+  background: var(--offer-pill);
   color: #fff;
   font: 700 0.76rem/1.25 'DM Sans', sans-serif;
   text-overflow: ellipsis;
