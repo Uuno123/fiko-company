@@ -1,49 +1,7 @@
 /* Mainospalkki ja koko näytön mainos, vain puhelimella (käyttäjä 25.12.2026). */
 .ad-bar,
-.ad-inline,
 .ad-full {
   display: none;
-}
-
-/* Mainos ravintolarivien välissä (30.12.2026). */
-@media (max-width: 780px) {
-  .ad-inline {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: var(--hf-section, 28px);
-    padding: 16px;
-    border: 0;
-    border-radius: 12px;
-    background: #111;
-    color: #fff;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .ad-inline__text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    color: #b9b9b5;
-    font-size: 13px;
-    line-height: 1.4;
-  }
-
-  .ad-inline__text strong {
-    color: #fff;
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-
-  .ad-inline svg {
-    flex: none;
-  }
 }
 
 @media (max-width: 780px) {

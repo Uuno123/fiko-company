@@ -90,7 +90,7 @@ export default function PhoneSearch({ onClose, onBack = onClose }) {
             {FLAT_CATEGORY_TILES.map((tile) => (
               <li key={tile.label}>
                 <Link to={tile.href} onClick={onClose}>
-                  <img src={tile.icon3d} alt="" />
+                  <img src={tile.icon} alt="" />
                   {tile.label}
                 </Link>
               </li>

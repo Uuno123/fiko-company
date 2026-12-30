@@ -474,8 +474,6 @@ function HomeFeed({
   // bannersAfterFirstRow: bannerit ensimmäisen rivin alla kaikilla leveyksillä (23.12.2026).
   bannersAfterFirstRow = false,
   showOffers = false,
-  // ad: musta mainos toisen rivin jälkeen (30.12.2026).
-  ad = null,
   allRestaurants = [],
   // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
   orderMode = "delivery",
@@ -539,7 +537,6 @@ function HomeFeed({
             {groupIndex === 0 && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}
-            {groupIndex === Math.min(1, visibleGroups.length - 1) && ad}
           </div>
         ))}
 
