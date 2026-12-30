@@ -581,10 +581,7 @@ function EmptyCart() {
         {FLAT_CATEGORY_TILES.map((tile) => (
           <Link key={tile.label} to={tile.href} className="empty-cart__tile">
             <span className="empty-cart__art" aria-hidden="true">
-              <picture>
-                <source media="(max-width: 780px)" srcSet={tile.icon3d} />
-                <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
-              </picture>
+              <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
             </span>
             <span className="empty-cart__label">{tile.label}</span>
           </Link>

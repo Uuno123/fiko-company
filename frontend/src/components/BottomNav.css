@@ -60,21 +60,26 @@
     padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
 
-  body:has(.bottom-nav):has(.ad-bar--order) .page {
-    padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px));
+  /* Musta palkki (mainos tai käynnissä oleva tilaus) leijuu omana korttinaan
+     alapalkin yläpuolella (käyttäjä 30.12.2026). */
+  body:has(.bottom-nav):has(.ad-bar) .page {
+    padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px));
   }
 
-  body:has(.bottom-nav) .ad-bar--order {
-    bottom: calc(50px + env(safe-area-inset-bottom, 0px));
+  body:has(.bottom-nav) .ad-bar {
+    right: 8px;
+    bottom: calc(59px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
     padding-bottom: 12px;
+    border-radius: 16px;
   }
 
   body:has(.bottom-nav) .back-to-top {
     bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   }
 
-  body:has(.bottom-nav):has(.ad-bar--order) .back-to-top {
-    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  body:has(.bottom-nav):has(.ad-bar) .back-to-top {
+    bottom: calc(139px + env(safe-area-inset-bottom, 0px));
   }
 
   body:has(.bottom-nav) .hm-toast {
