@@ -35,7 +35,7 @@ export default function CategoryPills({ watchRef, active }) {
     <nav ref={navRef} className={`home-pills${visible ? ' is-visible' : ''}`} aria-label="Kategoriat, pikavalinta">
       {FLAT_CATEGORY_TILES.map((tile) => (
         <Link key={tile.label} to={tile.href} className="home-pills__pill" aria-current={tile.label === active ? 'page' : undefined}>
-          <img src={tile.icon} alt="" aria-hidden="true" />
+          <img src={tile.icon3d} alt="" aria-hidden="true" />
           {tile.label}
         </Link>
       ))}

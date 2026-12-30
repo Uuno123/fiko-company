@@ -94,7 +94,7 @@ export default function CartDrawer({ cart, serviceFeeCents, pickup, onClose }) {
           {cart.groups.map((group) => (
             <section key={group.restaurantId} className="cart-side__group">
               <div className="cart-side__place">
-                <h2>{group.restaurantName}</h2>
+                <h2>{headerName(group.restaurantName)}</h2>
                 {!single && (
                   <button type="button" aria-label={`Tyhjennä ${group.restaurantName} korista`} onClick={() => cart.onClearRestaurant(group.restaurantId)}>
                     Poista

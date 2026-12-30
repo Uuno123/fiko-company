@@ -8016,3 +8016,106 @@ html body .home-address .home-address__label {
     transition: none;
   }
 }
+
+/* Hakukenttä osoiterivin alla puhelimella (käyttäjän malli 30.12.2026). */
+.home-find {
+  display: flex;
+  height: 48px;
+  margin: -4px 0 4px;
+  border-radius: 8px;
+  background: #edf0ef;
+}
+
+.home-find button {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1b1f1e;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-find .home-find__search {
+  flex: 1;
+  gap: 11px;
+  min-width: 0;
+  padding: 0 0 1px 12px;
+  color: #5e6663;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.home-find__search svg {
+  flex: none;
+  color: #1b1f1e;
+}
+
+.home-find .home-find__filter {
+  flex: none;
+  justify-content: center;
+  width: 49px;
+}
+
+.home-find__filter svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Otsikko kategorioiden yllä puhelimella (käyttäjä 30.12.2026). */
+@media (max-width: 780px) {
+  .home-cats__title {
+    margin: 0 0 12px;
+    color: #111;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em !important;
+  }
+}
+
+/* Kategoriapillerit otsikon alla puhelimella: mitat Bolt Foodin mallista ja
+   käyttäjän korjauksista (kuva 27, pilleri 38, 30.12.2026). */
+.home-cat-pills {
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-cat-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.home-cat-pills__row {
+  display: flex;
+  width: max-content;
+  gap: 8px;
+}
+
+.home-cat-pills__row + .home-cat-pills__row {
+  margin-top: 8px;
+}
+
+.home-cat-pills a {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px 0 8px;
+  border-radius: 19px;
+  background: #edf0ef;
+  color: #1b1f1e;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-cat-pills img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}

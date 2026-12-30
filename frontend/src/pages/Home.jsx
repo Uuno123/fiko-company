@@ -16,6 +16,7 @@ import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
+import BottomNav from '../components/BottomNav.jsx'
 import BackToTop from '../components/BackToTop.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
@@ -85,7 +86,9 @@ const ROW_TITLES = { [NEARBY_ROW]: 'Aivan nurkan takana', ...CATEGORY_SLOGANS }
 const THEME_ROWS = [
   // Otsikot Bidropin omalla, vähän savolaisella äänellä (käyttäjän pyyntö
   // 3.11.2026: persoonaa).
-  { id: 'Suosikit', title: 'Kuopiolaisten suosikit', compare: SORT_COMPARATORS.rating, seeAll: 'Arvio 4,5+' },
+  // second: puhelimella McDonald'sin viereen ravintola, jonka oma kuva on samaa
+  // tyyliä, yksi tuote tasaisella värillä (käyttäjä 30.12.2026).
+  { id: 'Suosikit', title: 'Kuopiolaisten suosikit', compare: SORT_COMPARATORS.rating, seeAll: 'Arvio 4,5+', second: 'Subway Vuorikatu' },
   { id: 'Nopeat', title: 'Tulloo vauhilla', compare: SORT_COMPARATORS.eta, seeAll: 'Alle 30 min' },
   // McDonald'sin tilalla Hesburger (käyttäjän pyyntö 3.11.2026): exclude pois
   // riviltä, first rivin ensimmäiseksi.
@@ -278,6 +281,8 @@ const SHOW_HOME_CATEGORIES = true
 // lisää kategorioita sitä mukaa kun kuvakkeita tulee.
 // Kategorioiden määrä etusivulla ja haun kategorialistassa.
 const HOME_CATEGORY_COUNT = 8
+// Puhelimen kategoriapillerit kahteen riviin.
+const CATEGORY_ROWS = [0, 1].map((row) => FLAT_CATEGORY_TILES.filter((_, i) => i % 2 === row))
 
 const HOME_ADS = [
   {
@@ -564,6 +569,7 @@ function Home() {
     title: row.title,
     seeAll: row.seeAll,
     first: row.first,
+    second: desktop ? undefined : row.second,
     items: rankRestaurants(
       allRowRestaurants.filter(
         (r) => (!row.categories || row.categories.includes(r.category)) && !row.exclude?.includes(r.name),
@@ -576,6 +582,7 @@ function Home() {
     )
       // first mukaan rivin alkuun ennen rajausta, ettei se putoa pois.
       .sort((x, y) => (y.name === row.first) - (x.name === row.first))
+      .sort((x, y) => (desktop ? 0 : (y.name === row.second) - (x.name === row.second)))
       .slice(0, THEME_ROW_COUNT),
   })).filter((group) => group.items.length > 0)
 
@@ -588,6 +595,8 @@ function Home() {
     const items = mixCategories(group.items)
     const firstIndex = group.first ? items.findIndex((r) => r.name === group.first) : -1
     if (firstIndex > 0) items.unshift(...items.splice(firstIndex, 1))
+    const secondIndex = group.second ? items.findIndex((r) => r.name === group.second) : -1
+    if (secondIndex >= 0) items.splice(1, 0, ...items.splice(secondIndex, 1))
     return { ...group, items }
   })
 
@@ -785,11 +794,8 @@ function Home() {
         actions={
           <>
             {/* Puhelimen headerin pyöreät napit Woltin tapaan (käyttäjän mallikuva
-                23.12.2026): haku, tili ja ostoskori. Vain puhelimella (Home.css). */}
+                23.12.2026): tili. Haku on hakukentässä ja ostoskori alapalkissa (30.12.2026). */}
             <div className="hm-actions">
-              <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
-                <Search size={19} strokeWidth={2.3} aria-hidden="true" />
-              </button>
               {isAuthenticated ? (
                 <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
                   {customerInitials}
@@ -799,10 +805,6 @@ function Home() {
                   Liity
                 </Link>
               )}
-              <CartLink className="hm-btn">
-                <CartIcon size={19} />
-                <span className="hm-btn__badge">{cart.count}</span>
-              </CartLink>
             </div>
             <button
               type="button"
@@ -992,6 +994,23 @@ function Home() {
           </div>
           </div>
 
+          {/* Hakukenttä osoiterivin alla puhelimella (käyttäjän malli 30.12.2026). */}
+          {!desktop && (
+            <div className="home-find">
+              <button type="button" className="home-find__search" aria-haspopup="dialog" onClick={() => setSearchOpen(true)}>
+                <Search size={25} strokeWidth={1.9} aria-hidden="true" />
+                Ruokaa, ravintoloita...
+              </button>
+              <button type="button" className="home-find__filter" aria-label="Suodata ravintolat" aria-haspopup="dialog" onClick={() => setBrowseOpen(true)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3 6.3h9.8M18.2 6.3H21M3 17.7h2.8M11.2 17.7H21" />
+                  <circle cx="15.5" cy="6.3" r="2.7" />
+                  <circle cx="8.5" cy="17.7" r="2.7" />
+                </svg>
+              </button>
+            </div>
+          )}
+
           {/* Hintalupaus osoiterivin alla (käyttäjä 23.12.2026): yksi tiivis rivi,
               ei korttia eikä ikonia. Linkki avaa lyhyen ohjeen alhaalta. */}
           {/* Rivi poistettu 23.12.2026: tilalla HomeFeedin "Sinä päätät toimituksen hinnan" -osio. */}
@@ -1027,25 +1046,19 @@ function Home() {
           {!desktop && (
           <>
           <div className="home-cats-wrap" ref={catsWrapRef} hidden={!SHOW_HOME_CATEGORIES}>
-            {/* Kategoriat piirrettyinä kuvakkeina vaakarivissä (CATEGORY_TILE_META)
-                ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
-                työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
-                (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
-            <nav className="home-cats" aria-label="Kategoriat">
-              {FLAT_CATEGORY_TILES.map((tile) => (
-                <Link
-                  key={tile.label}
-                  to={tile.href}
-                  className="home-cat-tile"
-                  aria-label={tile.label}
-                >
-                  <span className="home-cat-tile__art home-cat-tile__art--icon" aria-hidden="true">
-                    <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
-                  </span>
-                  <span className="home-cat-tile__label" aria-hidden="true">
-                    {tile.label}
-                  </span>
-                </Link>
+            {/* Pillerit kahdessa vierivässä rivissä käyttäjän 3D-kuvilla, Bolt Foodin
+                malli (käyttäjä 30.12.2026). Joka toinen kategoria alarivillä. */}
+            <h2 className="home-cats__title" id="home-cats-title">Mitä tekis mieli?</h2>
+            <nav className="home-cat-pills" aria-labelledby="home-cats-title">
+              {CATEGORY_ROWS.map((row) => (
+                <div className="home-cat-pills__row" key={row[0].label}>
+                  {row.map((tile) => (
+                    <Link key={tile.label} to={tile.href}>
+                      <img src={tile.icon3d} alt="" width="27" height="27" />
+                      {tile.label}
+                    </Link>
+                  ))}
+                </div>
               ))}
             </nav>
           </div>
@@ -1110,6 +1123,8 @@ function Home() {
               showHero={false}
               bannersAfterFirstRow
               showOffers
+              // Musta mainos rivien välissä, koska alareunassa on alapalkki (30.12.2026).
+              ad={desktop ? null : <AdBar />}
           orderMode={orderMode}
           pickupOrigin={pickupOrigin}
               allRestaurants={allRowRestaurants}
@@ -1378,7 +1393,7 @@ function Home() {
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
       <BackToTop />
       <Footer />
-      {!searchOpen && <AdBar />}
+      {!searchOpen && !desktop && <BottomNav onSearch={() => setSearchOpen(true)} />}
     </div>
   )
 }

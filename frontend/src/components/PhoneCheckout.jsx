@@ -4,7 +4,7 @@ import BottomSheet from './BottomSheet.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import OrderModeSheet from './OrderModeSheet.jsx'
 import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
-import { doorLine, formatDisplayAddress, formatPrice, splitAddress } from '../lib/format.js'
+import { doorLine, formatDisplayAddress, formatPrice, headerName, splitAddress } from '../lib/format.js'
 import './PhoneCheckout.css'
 
 function Row({ label, value, right, missing = false, onClick }) {
@@ -118,7 +118,7 @@ export default function PhoneCheckout({
         </button>
         <h1>
           Kassa
-          <small>{group.restaurantName}</small>
+          <small>{headerName(group.restaurantName)}</small>
         </h1>
       </header>
       {showMap && (
@@ -150,7 +150,7 @@ export default function PhoneCheckout({
                 aria-selected={item.restaurantId === group.restaurantId}
                 onClick={() => onGroup(item.restaurantId)}
               >
-                {item.restaurantName}
+                {headerName(item.restaurantName)}
               </button>
             ))}
           </div>

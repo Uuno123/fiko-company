@@ -9,7 +9,7 @@ import { FeedCard } from './HomeFeed.jsx'
 import { getRestaurants } from '../lib/api.js'
 import { formatEta } from '../lib/delivery.js'
 import { CHEAPEST_COURIER_CENTS } from '../lib/demoCouriers.js'
-import { formatPrice } from '../lib/format.js'
+import { formatPrice, headerName } from '../lib/format.js'
 import { useOrderMode } from '../lib/orderMode.js'
 import { formatStars } from '../lib/score.js'
 import { allFillerRestaurants } from '../lib/categories.js'
@@ -117,7 +117,7 @@ function ItemResultRow({ item, restaurant, pickup, onNavigate }) {
       <span className="psearch-item__text">
         <DealPrice item={item} className="psearch-item__price" />
         <span className="psearch-item__name">{item.name}</span>
-        <span className="psearch-item__shop">{restaurant?.name ?? item.restaurant_name}</span>
+        <span className="psearch-item__shop">{headerName(restaurant?.name ?? item.restaurant_name)}</span>
         <span className="psearch-item__shop">
           {details.join(' · ')}
           {rating != null && ` · ${formatStars(rating)} ★`}
@@ -141,7 +141,7 @@ export function ItemResultCard({ item, onNavigate }) {
       </span>
       <span className="search-suggest-product__name">{item.name}</span>
       <DealPrice item={item} className="search-suggest-product__price" />
-      <span className="search-suggest-product__shop">{item.restaurant_name}</span>
+      <span className="search-suggest-product__shop">{headerName(item.restaurant_name)}</span>
     </Link>
   )
 }
