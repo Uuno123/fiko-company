@@ -23,6 +23,17 @@ const TILES = [
 
 const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.category, tile.label) })
 
+// Aiemmat piirrokset, etusivun versio /kokeilu2 (lib/homeTrial.js).
+export const DRAWN_CATEGORY_TILES = [
+  { label: 'Pizzat', icon: '/category-pizza-flat-4.webp', category: 'Kebab & Pizza' },
+  { label: 'Burgerit', icon: '/category-burger-flat-4.webp', category: 'Burgerit' },
+  { label: 'Kebab', icon: '/category-kebab-flat-4.webp', to: '/haku?q=kebab&rivi=Kebab' },
+  { label: 'Sushit', icon: '/category-sushi-flat-4.webp', to: '/haku?q=sushi&rivi=Sushit' },
+  { label: 'Pastat', icon: '/category-pasta-flat-4.webp', category: 'Italialainen' },
+  { label: 'Siivet', icon: '/category-chicken-flat-4.webp', to: '/haku?q=siivet&rivi=Siivet' },
+  { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot' },
+].map(withHref)
+
 // Omat piirrokset: julkaistu versio ja tietokoneen sivupalkki.
 export const OWN_CATEGORY_TILES = TILES.map(withHref)
 

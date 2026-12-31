@@ -21,8 +21,7 @@
   height: 26px;
   margin-left: -4px;
   flex: none;
-  /* Logon punainen (käyttäjä 31.12.2026). */
-  color: var(--delivo-orange);
+  color: #111;
 }
 
 .phone-address__text {

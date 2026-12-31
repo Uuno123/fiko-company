@@ -1,6 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { withEarlierPicture } from '../lib/earlierPictures.js'
+import { DRAWN_CATEGORY_TILES, FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { useHomeClassic, useHomeEarlier } from '../lib/homeTrial.js'
+import './HomeEarlier.css'
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
@@ -718,6 +721,15 @@ function Home() {
 
   // Hakuehdotukset ovat datassa oikeasti esiintyviä kategorioita, yleisimmät
   // ensin - ei käsin keksittyä listaa, joka vanhenisi kun valikoima muuttuu.
+  // Etusivun versio /kokeilu2 (lib/homeTrial.js): piirretyt kategoriat ja aiemmat ravintolakuvat.
+  const classic = useHomeClassic()
+  // Versio /kokeilu3: lisäksi Manrope-fontti (HomeEarlier.css).
+  const earlier = useHomeEarlier()
+  useEffect(() => {
+    document.documentElement.classList.toggle('home-earlier', earlier)
+    return () => document.documentElement.classList.remove('home-earlier')
+  }, [earlier])
+
   const popularSearches = useMemo(() => {
     const counts = new Map()
     for (const restaurant of restaurants) {
@@ -1009,9 +1021,9 @@ function Home() {
                 ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
                 työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
-            {!desktop && SHOW_CATEGORY_PILLS ? <PhoneCategoryPills /> : (
+            {!desktop && SHOW_CATEGORY_PILLS && !classic ? <PhoneCategoryPills /> : (
             <nav className="home-cats" aria-label="Kategoriat">
-              {FLAT_CATEGORY_TILES.map((tile) => (
+              {(classic ? DRAWN_CATEGORY_TILES : FLAT_CATEGORY_TILES).map((tile) => (
                 <Link
                   key={tile.label}
                   to={tile.href}
@@ -1084,7 +1096,8 @@ function Home() {
               // Rivit tässä järjestyksessä (käyttäjä 23.12.2026).
               groups={['Suosikit', 'free-delivery-row', 'Nopeat', 'Maailma']
                 .map((key) => feedGroups.find((group) => group.key === key))
-                .filter(Boolean)}
+                .filter(Boolean)
+                .map((group) => (classic ? { ...group, items: group.items.map(withEarlierPicture) } : group))}
               banners={AD_BANNERS}
               showBanners={activeCategory === ALL}
               showHero={false}
@@ -1092,7 +1105,7 @@ function Home() {
               showOffers
           orderMode={orderMode}
           pickupOrigin={pickupOrigin}
-              allRestaurants={allRowRestaurants}
+              allRestaurants={classic ? allRowRestaurants.map(withEarlierPicture) : allRowRestaurants}
               favoriteIds={favoriteIds}
               onToggleFavorite={toggleFavorite}
             />
