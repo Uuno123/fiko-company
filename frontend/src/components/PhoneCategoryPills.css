@@ -50,16 +50,22 @@
 }
 
 /* Kuvarivi ilman taustaa: kuva ylhäällä, nimi alla, tiiviisti (käyttäjä 31.12.2026). */
+/* Tiivis rivi (käyttäjä 31.12.2026): vähemmän tyhjää ylä- ja alapuolella. */
+.cat-pills--big {
+  margin: -8px -16px;
+  padding: 2px 0 2px 16px;
+}
+
 .cat-pills--big .cat-pills__row {
-  gap: 6px;
+  gap: 2px;
 }
 
 .cat-pills--big .cat-pills__pill {
   width: auto;
-  min-width: 64px;
+  min-width: 58px;
   height: auto;
   flex-direction: column;
-  gap: 5px;
+  gap: 3px;
   padding: 2px 0;
   border-radius: 0;
   background: none;
