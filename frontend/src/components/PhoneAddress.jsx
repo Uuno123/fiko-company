@@ -13,7 +13,8 @@ export default function PhoneAddress() {
   const pickup = orderMode === 'pickup'
 
   const line = address ? street || address.label : pickup ? 'Kuopion keskusta' : 'Lisää toimitusosoite'
-  const place = [postalCode, city].filter(Boolean).join(' ')
+  // Ilman osoitettakin kaksi riviä, jottei rivi muuta korkeuttaan.
+  const place = address ? [postalCode, city].filter(Boolean).join(' ') : 'Näet ravintolat lähelläsi'
 
   return (
     <button
