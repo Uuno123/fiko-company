@@ -6,15 +6,19 @@ import { listPageHref } from './listPage.js'
 // scale: kuvat tasattu näkyvän pinta-alan mukaan (käyttäjä 23.12.2026):
 // täyteläiset pienemmiksi, ohuet isommiksi.
 const TILES = [
-  // Järjestys käyttäjän ohjeen mukaan (23.12.2026). Aasia, Vartaat ja Ilmainen
-  // kuljetus poistettu samana päivänä; scale: kuvan koon hienosäätö.
-  { label: 'Pizzat', icon: '/category-pizza-flat-4.webp', category: 'Kebab & Pizza', scale: 1 },
-  { label: 'Burgerit', icon: '/category-burger-flat-4.webp', category: 'Burgerit', scale: 1 },
-  { label: 'Kebab', icon: '/category-kebab-flat-4.webp', to: '/haku?q=kebab&rivi=Kebab', scale: 1 },
-  { label: 'Sushit', icon: '/category-sushi-flat-4.webp', to: '/haku?q=sushi&rivi=Sushit', scale: 1 },
-  { label: 'Pastat', icon: '/category-pasta-flat-4.webp', category: 'Italialainen', scale: 1 },
-  { label: 'Siivet', icon: '/category-chicken-flat-4.webp', to: '/haku?q=siivet&rivi=Siivet', scale: 1 },
-  { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot', scale: 1 },
+  // Kategoriat valittu kuvien mukaan (käyttäjä 31.12.2026): kaikki Icons8:n samaa sarjaa (Windows 11 Color).
+  // Lupaehdot (linkki Icons8:aan) tarkistettava ennen avausta. Vanhat piirrokset: category-*-flat-4.webp.
+  // Kymmenen, jotta puhelimen kaksi pilleririviä menevät tasan (joka toinen ylä-, joka toinen alariville).
+  { label: 'Pikaruoka', icon: '/category-fries-icons8-1.png', to: '/haku?q=pikaruoka&rivi=Pikaruoka', scale: 0.95 },
+  { label: 'Pizzat', icon: '/category-pizza-icons8-1.png', category: 'Kebab & Pizza', scale: 0.95 },
+  { label: 'Burgerit', icon: '/category-burger-icons8-1.png', category: 'Burgerit', scale: 0.95 },
+  { label: 'Kebab', icon: '/category-wrap-icons8-1.png', to: '/haku?q=kebab&rivi=Kebab', scale: 0.95 },
+  { label: 'Sushit', icon: '/category-sushi-icons8-1.png', to: '/haku?q=sushi&rivi=Sushit', scale: 0.95 },
+  { label: 'Kana', icon: '/category-chicken-icons8-1.png', to: '/haku?q=siivet&rivi=Kana', scale: 0.95 },
+  { label: 'Tacot', icon: '/category-taco-icons8-1.png', category: 'Tacot', scale: 0.95 },
+  { label: 'Salaatit', icon: '/category-bowl-icons8-1.png', category: 'Salaatit', scale: 0.95 },
+  { label: 'Jälkiruoat', icon: '/category-cake-icons8-1.png', to: '/haku?q=kakku&rivi=J%C3%A4lkiruoat', scale: 0.95 },
+  { label: 'Aamiainen', icon: '/category-croissant-icons8-1.png', category: 'Aamiainen', scale: 0.95 },
 ]
 
 const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.category, tile.label) })

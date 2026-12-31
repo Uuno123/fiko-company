@@ -806,7 +806,7 @@ function Home() {
                 </Link>
               ) : (
                 <Link to="/login" state={{ from: '/ravintolat' }} className="hm-join">
-                  Liity
+                  Kirjaudu
                 </Link>
               )}
               <CartLink className="hm-btn">

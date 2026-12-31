@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import './PhoneCategoryPills.css'
 
-// Kategoriat pillereinä: pois käytöstä, piirretty rivi palautettu (käyttäjä 31.12.2026).
-export const SHOW_CATEGORY_PILLS = false
+// Puhelimen kategoriat pillereinä (käyttäjä 31.12.2026, Icons8-kuvien kanssa). Iso kuvarivi takaisin: false.
+export const SHOW_CATEGORY_PILLS = true
 
 // Kaksi riviä vuorotellen, jotta tärkeimmät ovat alussa molemmilla riveillä.
 const ROWS = [0, 1].map((row) => FLAT_CATEGORY_TILES.filter((_, index) => index % 2 === row))

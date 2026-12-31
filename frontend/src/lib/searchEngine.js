@@ -21,6 +21,8 @@ const ALIASES = [
   { match: /pizzeria|pizza/, words: ['pitsa', 'pitsat', 'pizzat'] },
   { match: /sushi/, words: ['susi', 'sushit'] },
   { match: /kebab/, words: ['kebap', 'kepab', 'kebu'] },
+  // Pikaruoka-kategoria (käyttäjä 31.12.2026).
+  { match: /mcdonald|hesburger|burger king|hook|chitir|subway/, words: ['pikaruoka', 'pikaruokaa'] },
   { match: /espresso house/, words: ['espressohouse', 'eh'] },
 ]
 
