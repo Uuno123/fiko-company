@@ -1,11 +1,12 @@
 /* Puhelimen osoite kahdella rivillä (käyttäjä 31.12.2026): katu lihavoituna,
-   postinumero ja kaupunki pienellä harmaalla. Ei neulaa. */
+   postinumero ja kaupunki pienellä harmaalla, edessä täytetty neula. */
 .phone-address {
   display: flex;
   min-width: 0;
   min-height: 44px;
   flex: 1 1 auto;
   align-items: center;
+  gap: 11px;
   padding: 0;
   border: 0;
   background: none;
@@ -13,6 +14,12 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+.phone-address__pin {
+  width: 18px;
+  height: 22px;
+  flex: none;
 }
 
 .phone-address__text {

@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { useScrolledPast } from '../lib/useScrolledPast.js'
 import './PhoneShortcuts.css'
 
@@ -12,6 +13,8 @@ const trial = (file) =>
 
 const SHORTCUTS = [
   { label: 'Ravintolat', to: '/haku?q=Kaikki+ravintolat', image: '/ravintolat-pilleri-1.webp', trial: trial('Restaurants') },
+  // Ruokalajit omilla piirroksilla, myös julkaistussa versiossa.
+  ...FLAT_CATEGORY_TILES.map(({ label, href, icon }) => ({ label, to: href, image: icon })),
   // Kauppoja ei ole vielä, joten nämä pillerit eivät vie mihinkään (to puuttuu).
   { label: 'Kaupat', trial: trial('Stores') },
   { label: 'Elintarvikkeet', trial: trial('Groceries') },
