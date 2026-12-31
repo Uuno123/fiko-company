@@ -7482,8 +7482,8 @@ html body .home-address .home-address__label {
     height: 40px;
     padding: 0 16px;
     border-radius: 20px;
-    /* Sama punainen kuin osoiterivin pinnissä ja logossa (käyttäjä 31.12.2026). */
-    background: var(--delivo-orange);
+    /* Musta kuten alapalkki (käyttäjä 31.12.2026). */
+    background: #111;
     color: #fff;
     font-size: 14px;
     font-weight: 600;

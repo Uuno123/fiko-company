@@ -113,6 +113,7 @@ function AdBar() {
       >
         <span className="ad-bar__text">
           <strong>Sovi itse toimituksen hinta</strong>
+          <span>Kuljettajat tarjoavat, sinä valitset</span>
         </span>
         <span className="ad-bar__arrow" aria-hidden="true">
           <ChevronUp size={18} strokeWidth={2.2} />
