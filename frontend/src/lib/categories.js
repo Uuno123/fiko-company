@@ -1,22 +1,23 @@
 import { MCDONALDS_IMAGE } from './mcdonaldsImage.js'
+import { TRIAL_LOOK } from './trialLook.js'
 import { getDemoRestaurant } from './demoRestaurants.js'
 import { searchRestaurants } from './searchEngine.js'
 
 // Maidon kuva (käyttäjä 31.12.2026): taustakuvasivustolta, tekijä ei tiedossa,
-// joten vain omalla koneella. Julkaistussa entinen kuva.
-const MAIDO_IMAGE = import.meta.env.DEV
+// joten näkyvyys lib/trialLook.js:n mukaan (muuten entinen kuva).
+const MAIDO_IMAGE = TRIAL_LOOK
   ? 'https://images3.alphacoders.com/108/1088623.jpg'
   : 'https://imageproxy.wolt.com/assets/6968c27738b41bac5ad3f942'
 
-// Marmaran kuva (käyttäjä 31.12.2026): Dreamstimen maksullisen kuvan esikatselu. Vain omalla koneella,
-// ei saa julkaista ostamatta. Julkaistussa entinen kuva.
-const MARMARA_IMAGE = import.meta.env.DEV
+// Marmaran kuva (käyttäjä 31.12.2026): Dreamstimen maksullisen kuvan esikatselu. Näkyvyys lib/trialLook.js,
+// ostettava ennen avausta. Muuten entinen kuva.
+const MARMARA_IMAGE = TRIAL_LOOK
   ? 'https://thumbs.dreamstime.com/b/pepperoni-pizza-closeup-appetizing-background-filling-frame-42216621.jpg'
   : 'https://imageproxy.wolt.com/assets/6735db0c9a62d71e30a74cfa'
 
 // Lentävän Kalakukon kuva (käyttäjä 31.12.2026). Googlen kuvahaun kuvan tekijää ei
-// tiedetä, joten se näkyy vain omalla koneella; julkaistussa Pexelsin ilmainen kuva.
-const KALAKUKKO_IMAGE = import.meta.env.DEV
+// tiedetä: näkyvyys lib/trialLook.js, muuten Pexelsin ilmainen kuva.
+const KALAKUKKO_IMAGE = TRIAL_LOOK
   ? { image_url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9OlRrzrI8UpZwGtv30tg97TCI8NQrjUTtvzOrEyvbbzGm9HFyM-gHuFph&s=10', image_position: '69% 50%' }
   : { image_url: 'https://images.pexels.com/photos/12118979/pexels-photo-12118979.jpeg?auto=compress&w=1260&h=750&dpr=1' }
 

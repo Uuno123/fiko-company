@@ -1,3 +1,4 @@
+import { TRIAL_LOOK } from './trialLook.js'
 import { listPageHref } from './listPage.js'
 
 // Flätit kategoriakuvakkeet (käyttäjän kuvat 11.12.2026): etusivun kategoriarivi
@@ -22,7 +23,7 @@ const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.catego
 // Omat piirrokset: julkaistu versio ja tietokoneen sivupalkki.
 export const OWN_CATEGORY_TILES = TILES.map(withHref)
 
-// KOKEILU (käyttäjä 31.12.2026): DoorDashin kuvakkeet vain omalla koneella
+// KOKEILU (käyttäjä 31.12.2026): DoorDashin kuvakkeet (näkyvyys lib/trialLook.js)
 // puhelimen kategorioissa. Vain ne, joille on uusi kuva: Kebab ja Sushit
 // puuttuvat, kunnes käyttäjä antaa niille kuvat.
 const trialIcon = (file) =>
@@ -39,4 +40,4 @@ const trialTiles = () => [
   { label: 'Salaatit', icon: trialIcon('salad'), category: 'Salaatit' },
 ]
 
-export const FLAT_CATEGORY_TILES = import.meta.env.DEV ? trialTiles().map(withHref) : OWN_CATEGORY_TILES
+export const FLAT_CATEGORY_TILES = TRIAL_LOOK ? trialTiles().map(withHref) : OWN_CATEGORY_TILES
