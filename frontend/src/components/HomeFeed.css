@@ -1106,6 +1106,8 @@ button.hf-row__all {
 @media (max-width: 780px) {
   .hf {
     --hf-poster-width: 156px;
+    /* Osioiden väli puhelimella (käyttäjä 31.12.2026; ennen 32 px). */
+    --hf-section: 50px;
   }
 
   .hf .poster-card__price {
@@ -1124,8 +1126,8 @@ button.hf-row__all {
   }
 }
 
-/* Tiiviimmät rivit puhelimella (käyttäjä 30.12.2026): ei viivoja, osioiden väli
-   32 px ja otsikon tekstistä kortteihin 16 px. */
+/* Tiiviimmät rivit puhelimella (käyttäjä 30.12.2026): ei viivoja, otsikon
+   tekstistä kortteihin 16 px. */
 @media (max-width: 780px) {
   .hf > .hf-group > section,
   .hf > .hf-all {
