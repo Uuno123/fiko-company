@@ -16,6 +16,13 @@ import { CHEAPEST_COURIER_CENTS } from '../lib/demoCouriers.js'
 // Noutotila (käyttäjä 23.12.2026): kortit näyttävät etäisyyden ja valmistusajan
 // toimitustiedon sijaan. origin = osoite, josta etäisyydet lasketaan.
 export const PickupContext = createContext({ pickup: false, origin: null })
+// Puhelimen etusivun leveä kortti (käyttäjä 31.12.2026): iso ruokakuva, nimi ja
+// arvio samalla rivillä, alla yksi rivi. Muilla sivuilla entinen kortti.
+const WideCardContext = createContext(false)
+
+// Kuvan kohta, kun leveä rajaus osuisi kuvaan upotettuun tekstiin (McDonald'sin -20 %).
+const IMAGE_FOCUS = { 'b42ac227-e8eb-4086-8de4-f2d7043465fd': '50% 0%' }
+
 import './HomeFeed.css'
 
 // Etusivun sisältö headerin ja kategorioiden alla (uusi ulkoasu 23.12.2026).
@@ -115,6 +122,12 @@ function FeedRow({ title, subtitle, seeAllTo, variant, arrowScrolls = false, chi
   )
 }
 
+const Star = () => (
+  <svg className="hf-card__star" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.8-4.84 4.6 1.24 6.6L12 17.4l-5.9 3.2 1.24-6.6L2.5 9.4l6.56-.8z" />
+  </svg>
+)
+
 // Käytössä myös hakusivulla (SearchResults), jotta kortit ovat samat kuin etusivulla.
 export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const {
@@ -129,6 +142,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   } = restaurant
   const [loaded, setLoaded] = useState(false)
   const { pickup, origin } = useContext(PickupContext)
+  const wide = useContext(WideCardContext)
   const distance = pickup ? formatDistance(restaurantDistanceKm(restaurant, origin)) : null
 
   const eta = pickup ? (minutes ? `Valmis ${minutes} min` : null) : formatEta(minutes)
@@ -148,7 +162,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const wrapperProps = isPlaceholder ? { 'aria-disabled': true } : { to: `/ravintola/${id}` }
 
   return (
-    <Wrapper className={`hf-card${closed ? ' is-closed' : ''}`} {...wrapperProps}>
+    <Wrapper className={`hf-card${wide ? ' hf-card--wide' : ''}${closed ? ' is-closed' : ''}`} {...wrapperProps}>
       <div className="hf-card__media">
         {imageUrl ? (
           <img
@@ -158,6 +172,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
             className={loaded ? 'is-loaded' : undefined}
             src={imageUrl}
             alt=""
+            style={wide && IMAGE_FOCUS[id] ? { objectPosition: IMAGE_FOCUS[id] } : undefined}
             loading="lazy"
             decoding="async"
             onLoad={() => setLoaded(true)}
@@ -183,8 +198,21 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
           </button>
         )}
       </div>
-      <h3 className="hf-card__name">{name}</h3>
+      {wide ? (
+        <div className="hf-card__top">
+          <h3 className="hf-card__name">{name}</h3>
+          {rating != null && (
+            <span className="hf-card__score" aria-label={`Arvio ${formatStars(rating)}`}>
+              {formatStars(rating)}
+              <Star />
+            </span>
+          )}
+        </div>
+      ) : (
+        <h3 className="hf-card__name">{name}</h3>
+      )}
       <p className="hf-card__meta" aria-label={metaLabel}>
+        {wide && eta && <span aria-hidden="true">{eta} · </span>}
         {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
         {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}
         {pickup ? (
@@ -195,16 +223,14 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
           <span aria-hidden="true">Kuljettajat {fee}</span>
         )}
       </p>
-      {(rating != null || eta) && (
+      {!wide && (rating != null || eta) && (
         <p className="hf-card__rating">
           {rating != null && (
             <>
               <span className="hf-card__score" aria-label={`Arvio ${formatStars(rating)}, ${roundedReviewCount(reviewCountFor(restaurant))} arviota`}>
                 {formatStars(rating)}
               </span>
-              <svg className="hf-card__star" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M12 2.5l2.94 6.1 6.56.8-4.84 4.6 1.24 6.6L12 17.4l-5.9 3.2 1.24-6.6L2.5 9.4l6.56-.8z" />
-              </svg>
+              <Star />
               <span className="hf-card__count" aria-hidden="true">({roundedReviewCount(reviewCountFor(restaurant))})</span>
             </>
           )}
@@ -224,7 +250,7 @@ function bannerHref(item, restaurants) {
   return match ? `/ravintola/${match.id}` : `/haku?q=${encodeURIComponent(item.title)}`
 }
 
-function FeedBanners({ items, placement, restaurants = [] }) {
+export function FeedBanners({ items, placement, restaurants = [] }) {
   const scroller = useScroller()
   const indexRef = useRef(0)
   const pausedRef = useRef(false)
@@ -459,6 +485,10 @@ function FeedSkeleton() {
   )
 }
 
+// Ravintolakortit ja bannerit pois puhelimen etusivulta (käyttäjä 31.12.2026:
+// viimeistelty versio rakennetaan osio kerrallaan). Takaisin: true.
+const SHOW_HOME_FEED = false
+
 // showHero: työpöydän iso otsikko. bannersFirst: bannerit heti kategorioiden
 // alla myös puhelimella (käytössä, kun rivejä ei vielä näytetä, 23.12.2026).
 function HomeFeed({
@@ -495,8 +525,11 @@ function HomeFeed({
   const visibleGroups = modeGroups.filter((group) => group.items.length > 0)
   const bannerItems = showBanners ? banners : []
 
+  if (!SHOW_HOME_FEED) return null
+
   return (
     <PickupContext.Provider value={pickupValue}>
+    <WideCardContext.Provider value>
     <div className="hf">
       {showHero && (
       <div className="hf-hero">
@@ -544,6 +577,7 @@ function HomeFeed({
         <AllRestaurants key={orderMode} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
       )}
     </div>
+    </WideCardContext.Provider>
     </PickupContext.Provider>
   )
 }

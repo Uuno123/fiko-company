@@ -1,0 +1,38 @@
+/* Suodatinrivi viimeisen rivin ja Kaikki ravintolat -listan välissä (käyttäjä 31.12.2026):
+   matala ja vaaleampi kuin kategoriapillerit, sama harmaa kuin listasivun suodattimissa. */
+.phone-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -16px -8px;
+  padding: 0 16px;
+  scrollbar-width: none;
+}
+
+.phone-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.phone-filters__chip {
+  display: inline-flex;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: #f3f3f2;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone-filters__chip:active {
+  background: #e6e6e4;
+}

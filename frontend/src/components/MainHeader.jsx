@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Search, Smartphone } from 'lucide-react'
+import { Search, Smartphone, User } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
 import CartLink from './CartLink.jsx'
 import Header from './Header.jsx'
@@ -29,12 +29,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   // Ostoskorisivulla ei ostoskorinappia (käyttäjä 24.12.2026).
   const location = useLocation()
   const onCartPage = location.pathname.startsWith('/ostoskori')
-  const { customer, isAuthenticated } = useAuth()
-  const customerInitials = (() => {
-    const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
-    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    return (parts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
-  })()
+  const { isAuthenticated } = useAuth()
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [appSheetOpen, setAppSheetOpen] = useState(false)
@@ -118,8 +113,8 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
                 <Search size={19} strokeWidth={2.3} aria-hidden="true" />
               </button>
               {isAuthenticated ? (
-                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
-                  {customerInitials}
+                <Link to="/asetukset" className="hm-btn" aria-label="Oma tili">
+                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
                 </Link>
               ) : (
                 <Link to="/login" state={{ from: location.pathname + location.search }} className="hm-join">

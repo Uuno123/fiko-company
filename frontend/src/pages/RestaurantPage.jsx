@@ -18,7 +18,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favorites.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { formatEta, serviceFeeFor } from '../lib/delivery.js'
-import { splitAddress, customerInitials, formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
+import { splitAddress, formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
 import { useOrderMode } from '../lib/orderMode.js'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
@@ -528,10 +528,10 @@ function RestaurantPage() {
                   (isAuthenticated ? (
                     <Link
                       to="/asetukset"
-                      className="site-header__round-btn site-header__round-btn--avatar"
+                      className="site-header__round-btn site-header__round-btn--glass"
                       aria-label="Oma tili"
                     >
-                      {customerInitials(customer)}
+                      <User size={18} strokeWidth={2} aria-hidden="true" />
                     </Link>
                   ) : (
                     <Link
