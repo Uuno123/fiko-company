@@ -7475,15 +7475,16 @@ html body .home-address .home-address__label {
     cursor: pointer;
   }
 
-  /* Kirjautumattoman "Liity" profiilinapin paikalla (käyttäjä 25.12.2026). */
+  /* Kirjautumattoman "Kirjaudu" profiilinapin paikalla (käyttäjä 31.12.2026; ennen "Liity"). */
   .hm-join {
     display: inline-flex;
     align-items: center;
     height: 40px;
     padding: 0 16px;
     border-radius: 20px;
-    background: #111;
-    color: #fff;
+    /* Haalea punainen ja punainen teksti (käyttäjä 31.12.2026), sama kuin tilin nimikirjaimet. */
+    background: #fbe3e4;
+    color: #c41d26;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
@@ -7985,7 +7986,7 @@ html body .home-address .home-address__label {
     height: 32px;
     padding: 0 12px 0 8px;
     border-radius: 16px;
-    background: #f3f3f2;
+    background: #f1f0eb;
     color: #111;
     font-size: 13px;
     font-weight: 600;
@@ -8044,4 +8045,9 @@ html body .home-address .home-address__label {
    omat piirrokset (lib/trialLook.js). */
 img[src*="cuisine-icons-v2"] {
   scale: 1.42;
+}
+
+/* Kategoriapiirrosten kulmia ei pyöristetä: pyöristys leikkasi mukin pillin ja pizzan kärjen (käyttäjä 31.12.2026). */
+html body .page--home .home-cats .home-cat-tile__art img {
+  border-radius: 0 !important;
 }

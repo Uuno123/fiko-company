@@ -339,7 +339,7 @@
   }
 }
 
-/* Puhelimella käyttäjäikoni + Liity (käyttäjän mallikuva 3.11.2026). */
+/* Puhelimella käyttäjäikoni + Kirjaudu-pilleri (käyttäjän mallikuva 3.11.2026). */
 @media (max-width: 640px) {
   .auth-login-btn {
     gap: 8px;
@@ -366,8 +366,8 @@
     height: 34px;
     padding: 0 14px;
     border-radius: 999px;
-    background: var(--delivo-black);
-    color: #fff;
+    background: #fbe3e4;
+    color: #c41d26;
     font-size: 0.84rem;
     font-weight: 600;
     text-decoration: none;
@@ -375,7 +375,7 @@
 }
 
 /* Käyttäjäikoni pois puhelimen headerista (käyttäjän pyyntö 4.11.2026):
-   jäljelle jää Liity, jonka sivulta pääsee myös kirjautumaan. */
+   jäljelle jää Kirjaudu-pilleri, jonka sivulta pääsee myös rekisteröitymään. */
 @media (max-width: 640px) {
   .auth-login-btn__icon {
     display: none;

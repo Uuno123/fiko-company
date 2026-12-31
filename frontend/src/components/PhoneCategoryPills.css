@@ -28,7 +28,8 @@
   gap: 7px;
   padding: 0 13px 0 10px;
   border-radius: 20px;
-  background: #f1f1f1;
+  /* Harmaa, jossa on vain aavistus lämpöä (käyttäjä 31.12.2026). Sama: .home-pills__pill (Home.css). */
+  background: #f1f0eb;
   color: #111;
   font-size: 14px;
   font-weight: 600;
@@ -38,7 +39,7 @@
 }
 
 .cat-pills__pill:active {
-  background: #e6e6e6;
+  background: #e6e4dd;
 }
 
 .cat-pills__pill img {

@@ -123,7 +123,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
                 </Link>
               ) : (
                 <Link to="/login" state={{ from: location.pathname + location.search }} className="hm-join">
-                  Liity
+                  Kirjaudu
                 </Link>
               )}
               {!onCartPage && (

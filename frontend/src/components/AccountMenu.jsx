@@ -75,7 +75,7 @@ function AccountMenu({ currentPath, variant }) {
         </div>
 
         {/* Mobiili: harmaa pyöreä käyttäjäikoni (kirjautuminen) ja musta
-            Liity-pilleri (rekisteröityminen), käyttäjän mallikuva 3.11.2026. */}
+            Kirjaudu-pilleri (käyttäjä 31.12.2026; ennen "Liity"). */}
         <div className={`auth-login-btn${variant === 'overlay' ? ' auth-login-btn--overlay' : ''}`}>
           <Link to="/login" state={{ from: currentPath }} className="auth-login-btn__text">
             Kirjaudu
@@ -86,8 +86,8 @@ function AccountMenu({ currentPath, variant }) {
               <path d="M4 20.2C4 16.5 7.6 14 12 14s8 2.5 8 6.2c0 .45-.35.8-.8.8H4.8a.8.8 0 0 1-.8-.8Z" />
             </svg>
           </Link>
-          <Link to="/register" state={{ from: currentPath }} className="auth-login-btn__join">
-            Liity
+          <Link to="/login" state={{ from: currentPath }} className="auth-login-btn__join">
+            Kirjaudu
           </Link>
         </div>
       </>
