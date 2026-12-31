@@ -16,7 +16,7 @@ const TILES = [
   { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot', scale: 1 },
 ]
 
-// Icons8-kuvat vain etusivun vertailuversiossa /kokeilu (lib/homeTrial.js).
+// Icons8-kuvat: pääsivun vieritettäessä näkyvät kategoriat (CategoryPills) ja vertailuversio /kokeilu.
 const ICON_TILES = [
   // Kategoriat valittu kuvien mukaan (käyttäjä 31.12.2026): kaikki Icons8:n samaa sarjaa (Windows 11 Color).
   // Lupaehdot (linkki Icons8:aan) tarkistettava ennen avausta.

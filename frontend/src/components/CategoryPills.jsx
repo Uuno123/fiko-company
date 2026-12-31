@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES, ICON_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { useHomeIcons } from '../lib/homeTrial.js'
+import { useHomeClassic } from '../lib/homeTrial.js'
 
 // Puhelimen kategoriapillerit, jotka kiinnittyvät logorivin alle, kun sivun
 // omat kategoriakuvakkeet (watchRef) ovat vierineet pois (käyttäjä 25.12.2026).
@@ -32,7 +32,8 @@ export default function CategoryPills({ watchRef, active }) {
     return () => observer.disconnect()
   }, [watchRef])
 
-  const tiles = useHomeIcons() ? ICON_CATEGORY_TILES : FLAT_CATEGORY_TILES
+  // Icons8-kuvat (käyttäjä 31.12.2026); vertailuversioissa /kokeilu2 ja /kokeilu3 piirretyt.
+  const tiles = useHomeClassic() ? FLAT_CATEGORY_TILES : ICON_CATEGORY_TILES
 
   return (
     <nav ref={navRef} className={`home-pills${visible ? ' is-visible' : ''}`} aria-label="Kategoriat, pikavalinta">

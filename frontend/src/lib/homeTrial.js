@@ -1,8 +1,8 @@
 import { useLocation } from 'react-router-dom'
 
-// Puhelimen pääsivu (käyttäjä 31.12.2026): piirretyt kategoriat yhtenä kuvarivinä, osoite ilman pinniä.
+// Puhelimen pääsivu (käyttäjä 31.12.2026): hakupalkki kategorioiden tilalla, osoite ilman pinniä.
 // Vertailuversiot omissa osoitteissaan:
-// - /kokeilu: kuten pääsivu, mutta kategorioissa Icons8-kuvat.
+// - /kokeilu: kuten pääsivu, mutta hakupalkin tilalla kategoriat Icons8-kuvilla.
 // - /kokeilu2: aiempi versio käyttäjän kuvakaappauksesta: musta pinni, aiemmat ravintolakuvat.
 // - /kokeilu3: 30.12. versio toisesta kuvakaappauksesta: kuten /kokeilu2, mutta Manrope-fontti, osoite yhdellä
 //   rivillä harmaan pinniympyrän vieressä ja palkissa vedin ja pyöreä nuoli. Tyylit pages/HomeEarlier.css.
