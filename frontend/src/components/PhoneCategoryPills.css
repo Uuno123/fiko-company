@@ -1,14 +1,5 @@
 /* Kategoriat pillereinä kahdella rivillä puhelimen etusivulla (käyttäjä
    31.12.2026). Rivit vierivät yhdessä ruudun reunaan asti. */
-.cat-pills-title {
-  margin: -4px 0 8px;
-  color: #111;
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 20px;
-}
-
 .cat-pills {
   display: grid;
   gap: 8px;

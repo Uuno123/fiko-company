@@ -5,10 +5,21 @@ import { listPageHref } from './listPage.js'
 // Ilmainen kuljetus vie samaan listaan kuin etusivun Ilmaiset kuljetukset -rivi.
 // scale: kuvat tasattu näkyvän pinta-alan mukaan (käyttäjä 23.12.2026):
 // täyteläiset pienemmiksi, ohuet isommiksi.
+// Käyttäjän piirrokset, käytössä kaikkialla (käyttäjä 31.12.2026: "tee siitä pääsivu").
 const TILES = [
+  { label: 'Pizzat', icon: '/category-pizza-flat-4.webp', category: 'Kebab & Pizza', scale: 1 },
+  { label: 'Burgerit', icon: '/category-burger-flat-4.webp', category: 'Burgerit', scale: 1 },
+  { label: 'Kebab', icon: '/category-kebab-flat-4.webp', to: '/haku?q=kebab&rivi=Kebab', scale: 1 },
+  { label: 'Sushit', icon: '/category-sushi-flat-4.webp', to: '/haku?q=sushi&rivi=Sushit', scale: 1 },
+  { label: 'Pastat', icon: '/category-pasta-flat-4.webp', category: 'Italialainen', scale: 1 },
+  { label: 'Siivet', icon: '/category-chicken-flat-4.webp', to: '/haku?q=siivet&rivi=Siivet', scale: 1 },
+  { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot', scale: 1 },
+]
+
+// Icons8-kuvat vain etusivun vertailuversiossa /kokeilu (lib/homeTrial.js).
+const ICON_TILES = [
   // Kategoriat valittu kuvien mukaan (käyttäjä 31.12.2026): kaikki Icons8:n samaa sarjaa (Windows 11 Color).
-  // Lupaehdot (linkki Icons8:aan) tarkistettava ennen avausta. Vanhat piirrokset: category-*-flat-4.webp.
-  // Kymmenen, jotta puhelimen kaksi pilleririviä menevät tasan (joka toinen ylä-, joka toinen alariville).
+  // Lupaehdot (linkki Icons8:aan) tarkistettava ennen avausta.
   { label: 'Pikaruoka', icon: '/category-fries-icons8-1.png', to: '/haku?q=pikaruoka&rivi=Pikaruoka', scale: 0.95 },
   { label: 'Pizzat', icon: '/category-pizza-icons8-1.png', category: 'Kebab & Pizza', scale: 0.95 },
   { label: 'Burgerit', icon: '/category-burger-icons8-1.png', category: 'Burgerit', scale: 0.95 },
@@ -23,19 +34,10 @@ const TILES = [
 
 const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.category, tile.label) })
 
-// Aiemmat piirrokset, etusivun versio /kokeilu2 (lib/homeTrial.js).
-export const DRAWN_CATEGORY_TILES = [
-  { label: 'Pizzat', icon: '/category-pizza-flat-4.webp', category: 'Kebab & Pizza' },
-  { label: 'Burgerit', icon: '/category-burger-flat-4.webp', category: 'Burgerit' },
-  { label: 'Kebab', icon: '/category-kebab-flat-4.webp', to: '/haku?q=kebab&rivi=Kebab' },
-  { label: 'Sushit', icon: '/category-sushi-flat-4.webp', to: '/haku?q=sushi&rivi=Sushit' },
-  { label: 'Pastat', icon: '/category-pasta-flat-4.webp', category: 'Italialainen' },
-  { label: 'Siivet', icon: '/category-chicken-flat-4.webp', to: '/haku?q=siivet&rivi=Siivet' },
-  { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot' },
-].map(withHref)
-
 // Omat piirrokset: julkaistu versio ja tietokoneen sivupalkki.
 export const OWN_CATEGORY_TILES = TILES.map(withHref)
 
 // Puhelimessakin omat piirrokset: emojimaiset kuvakkeet poistettu (käyttäjä 31.12.2026).
 export const FLAT_CATEGORY_TILES = OWN_CATEGORY_TILES
+
+export const ICON_CATEGORY_TILES = ICON_TILES.map(withHref)

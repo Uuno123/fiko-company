@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withEarlierPicture } from '../lib/earlierPictures.js'
-import { DRAWN_CATEGORY_TILES, FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { useHomeClassic, useHomeEarlier } from '../lib/homeTrial.js'
 import './HomeEarlier.css'
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
@@ -1023,7 +1023,7 @@ function Home() {
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
             {!desktop && SHOW_CATEGORY_PILLS && !classic ? <PhoneCategoryPills /> : (
             <nav className="home-cats" aria-label="Kategoriat">
-              {(classic ? DRAWN_CATEGORY_TILES : FLAT_CATEGORY_TILES).map((tile) => (
+              {FLAT_CATEGORY_TILES.map((tile) => (
                 <Link
                   key={tile.label}
                   to={tile.href}
