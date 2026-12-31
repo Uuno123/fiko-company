@@ -1150,3 +1150,12 @@ button.hf-row__all {
     margin: -11px -4px;
   }
 }
+
+/* Puhelimen otsikot ja ravintoloiden nimet paksulla Figtreellä (käyttäjä 31.12.2026). */
+@media (max-width: 780px) {
+  .hf .hf-row__title,
+  .hf .hf-card .hf-card__name {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+}

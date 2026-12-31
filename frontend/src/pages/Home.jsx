@@ -588,6 +588,10 @@ function Home() {
     const items = mixCategories(group.items)
     const firstIndex = group.first ? items.findIndex((r) => r.name === group.first) : -1
     if (firstIndex > 0) items.unshift(...items.splice(firstIndex, 1))
+    // McDonald's on puhelimella aina Suosikit-rivin ensimmäinen (käyttäjä 31.12.2026).
+    // Muuten piilossa oleva Lähimmät-rivi siirtää sen loppuun läheisissä osoitteissa.
+    const pinned = !desktop && group.category === 'Suosikit' && allRowRestaurants.find((r) => r.name.startsWith("McDonald's"))
+    if (pinned) return { ...group, items: [pinned, ...items.filter((r) => r.name !== pinned.name)] }
     return { ...group, items }
   })
 
@@ -752,7 +756,8 @@ function Home() {
             title: 'Ilmaiset kuljetukset',
             seeAllTo: rowPageHref('Ilmainen kuljetus', 'Ilmaiset kuljetukset'),
             items: freeDeliveryItems,
-            posters: true,
+            // Puhelimella tavalliset kortit (käyttäjä 31.12.2026), tietokoneella julisteet.
+            posters: desktop,
           },
         ]
       : []),
