@@ -13,7 +13,7 @@ import AuthFullscreen from './components/AuthFullscreen.jsx'
 import { useIsMobile } from './lib/useIsMobile.js'
 import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
-import { HOME_CLASSIC_PATH, HOME_EARLIER_PATH, HOME_TRIAL_PATH } from './lib/homeTrial.js'
+import { HOME_CLASSIC_PATH, HOME_EARLIER_PATH, HOME_ICONS_PATH } from './lib/homeTrial.js'
 import SearchResults from './pages/SearchResults.jsx'
 import RestaurantPage from './pages/RestaurantPage.jsx'
 // Vanha CategoryPage korvattu listasivulla (11.12.2026), tiedosto jätetty talteen.
@@ -110,7 +110,7 @@ function AppRoutes() {
         <Route path="/" element={<Navigate to={{ pathname: '/ravintolat', search: location.search, hash: location.hash }} replace />} />
         <Route path="/ravintolat" element={<Home />} />
         {/* Etusivun kokeiluversiot omissa osoitteissaan (lib/homeTrial.js). */}
-        <Route path={HOME_TRIAL_PATH} element={<Home />} />
+        <Route path={HOME_ICONS_PATH} element={<Home />} />
         <Route path={HOME_CLASSIC_PATH} element={<Home />} />
         <Route path={HOME_EARLIER_PATH} element={<Home />} />
         {/* Jaettu demolinkki: demo 2A on nyt etusivu (24.12.2026). */}
