@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { splitAddress } from '../lib/format.js'
+import { useHomeTrial } from '../lib/homeTrial.js'
 import { useOrderMode } from '../lib/orderMode.js'
 import './PhoneAddress.css'
 
@@ -8,6 +9,7 @@ import './PhoneAddress.css'
 // Napautus avaa osoiteikkunan.
 export default function PhoneAddress() {
   const address = useDeliveryAddress()
+  const trial = useHomeTrial()
   const [orderMode] = useOrderMode()
   const { street, postalCode, city } = splitAddress(address?.full)
   const pickup = orderMode === 'pickup'
@@ -25,13 +27,15 @@ export default function PhoneAddress() {
       onClick={openAddressPicker}
     >
       {/* Täytetty neula: ohut ääriviivaneula ei kelvannut (käyttäjä 31.12.2026). */}
-      <svg className="phone-address__pin" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.4 20 10a8 8 0 0 0-8-8Z"
-          fill="currentColor"
-        />
-        <circle cx="12" cy="10" r="3" fill="#fff" />
-      </svg>
+      {!trial && (
+        <svg className="phone-address__pin" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.4 20 10a8 8 0 0 0-8-8Z"
+            fill="currentColor"
+          />
+          <circle cx="12" cy="10" r="3" fill="#fff" />
+        </svg>
+      )}
       <span className="phone-address__text">
         <span className="phone-address__street">
           <span>{line}</span>
