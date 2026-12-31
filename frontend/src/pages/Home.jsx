@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, User } from 'lucide-react'
+import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import PhoneSearch from '../components/PhoneSearch.jsx'
@@ -16,11 +17,8 @@ import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
 import BackToTop from '../components/BackToTop.jsx'
-import PhoneAddress from '../components/PhoneAddress.jsx'
-import PhoneCategories from '../components/PhoneCategories.jsx'
-import PhoneShortcuts from '../components/PhoneShortcuts.jsx'
-import HomeFeed, { FeedBanners } from '../components/HomeFeed.jsx'
-import PhoneRestaurants from '../components/PhoneRestaurants.jsx'
+import CategoryPills from '../components/CategoryPills.jsx'
+import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
 import { posterFor } from '../components/PosterCard.jsx'
@@ -45,13 +43,14 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { ORDER_MODES, SHOW_MODE_CHOICE, useDeliveryOnDesktop, useOrderMode } from '../lib/orderMode.js'
 import {
   isInServiceArea,
+  openAddressPicker,
   saveDeliveryAddress,
   useDeliveryAddress,
   withDistance,
 } from '../lib/deliveryAddress.js'
 import { SERVICE_AREA } from '../lib/deliveryAddress.js'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
-import { formatPrice } from '../lib/format.js'
+import { formatDisplayAddress, formatPrice } from '../lib/format.js'
 import { BRAND_LOGOS } from '../lib/brandLogos.js'
 import './Home.css'
 
@@ -271,13 +270,9 @@ const NEW_HOME_FEED = true
 // sisältö alusta). Sisältö ja footer takaisin: true.
 const SHOW_HOME_CONTENT = false
 
-// Puhelimen etusivun kategoriat (PhoneCategories).
+// KOKEILU 3.11.2026 (käyttäjän pyyntö): kategoriakuvakkeet pois etusivulta.
 // Takaisin: SHOW_HOME_CATEGORIES = true.
-const SHOW_HOME_CATEGORIES = false
-
-// Musta "Sovi itse toimituksen hinta" -palkki puhelimen alareunassa (poistettu,
-// käyttäjä 31.12.2026). Aktiivisen tilauksen palkki on erillinen. Takaisin: true.
-const SHOW_PRICE_BAR = false
+const SHOW_HOME_CATEGORIES = true
 
 // Uusi flätti kuvakesarja (käyttäjän pyyntö 11.12.2026): aluksi vain pizza,
 // lisää kategorioita sitä mukaa kun kuvakkeita tulee.
@@ -362,6 +357,12 @@ function Home() {
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
   const deliveryAddress = useDeliveryAddress()
   const { customer, isAuthenticated } = useAuth()
+  // Nimikirjaimet puhelimen headerin tilinappiin (sama logiikka kuin AccountMenu).
+  const customerInitials = (() => {
+    const parts = customer?.name?.trim().split(/\s+/).filter(Boolean) ?? []
+    if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    return (parts[0]?.[0] || customer?.email?.[0] || '?').toUpperCase()
+  })()
   // Kirjautuneen tiliin tallennettu osoite toimitusosoitteeksi, jos selaimessa
   // ei vielä ole osoitetta (esim. kirjautuminen ensikäynnin näkymästä).
   useEffect(() => {
@@ -445,6 +446,7 @@ function Home() {
   // Puhelimella kiinnittyvä hakukenttä saa varjon vasta, kun se on ylälaidassa.
   // Puhelimella logorivi pysyy ylhäällä, osoiterivi ja kategoriakuvakkeet
   // vierivät pois ja logorivin alle kiinnittyy pilleririvi (käyttäjä 25.12.2026).
+  const catsWrapRef = useRef(null)
   const navigate = useNavigate()
   const adTrackRef = useRef(null)
   // Ohjelmallinen scrollTo laukaisee itse scroll-tapahtumia koko animaation ajan
@@ -789,8 +791,8 @@ function Home() {
                 <Search size={19} strokeWidth={2.3} aria-hidden="true" />
               </button>
               {isAuthenticated ? (
-                <Link to="/asetukset" className="hm-btn" aria-label="Oma tili">
-                  <User size={19} strokeWidth={2.3} aria-hidden="true" />
+                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
+                  {customerInitials}
                 </Link>
               ) : (
                 <Link to="/login" state={{ from: '/ravintolat' }} className="hm-join">
@@ -894,7 +896,39 @@ function Home() {
               (käyttäjän valinta 3.11.2026). Napautus avaa saman osoiteikkunan
               kuin työpöydän headerissa. */}
           <div className="home-mobile-top">
-            <PhoneAddress />
+            <button
+              type="button"
+              className="home-address"
+              aria-haspopup="dialog"
+              aria-label={deliveryAddress ? `Toimitusosoite: ${deliveryAddress.full}. Vaihda osoite` : 'Lisää toimitusosoite'}
+              onClick={openAddressPicker}
+            >
+              {/* Woltin tapaan pieni "Toimita nyt" ja lihava osoite (käyttäjän mallikuva 3.11.2026). */}
+              {/* Omalla äänellä (käyttäjän pyyntö 3.11.2026). */}
+              <span className="home-address__label">Tuodaan heti</span>
+              <span className="home-address__value">
+                {/* Sijainti-ikoni näkyy vain kiinnitettynä (vieritettäessä), jolloin
+                    osoite tiivistyy yhdelle riville (käyttäjän pyyntö 4.11.2026). */}
+                {/* Täytetty sijaintineula valkoisella pisteellä (käyttäjän mallikuva 4.11.2026). */}
+                <svg className="home-address__stuck-pin" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.4 20 10a8 8 0 0 0-8-8Z"
+                    fill="currentColor"
+                  />
+                  <circle cx="12" cy="10" r="3" fill="#fff" />
+                </svg>
+                {/* Koko osoite postinumeron ja kaupungin kanssa (käyttäjän pyyntö
+                    4.11.2026), esim. "Metsurintie 5, 70150 Kuopio". */}
+                <span>
+                  {orderMode === 'pickup'
+                    ? `Lähellä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
+                    : deliveryAddress
+                      ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
+                      : 'Lisää toimitusosoite'}
+                </span>
+                <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
+              </span>
+            </button>
             {/* Toimitus/Nouto osoiterivin oikeassa reunassa (käyttäjä 23.12.2026). */}
             {/* Yksi nappi: näkyy valittu tapa, painallus avaa alhaalta valintapaneelin (käyttäjä 23.12.2026). */}
             {SHOW_MODE_CHOICE && <button
@@ -990,28 +1024,34 @@ function Home() {
             />
           )}
 
-          {!desktop && SHOW_HOME_CATEGORIES && (
-            <div className="home-cats-wrap">
-              <PhoneCategories />
-            </div>
-          )}
-          {!desktop && <PhoneShortcuts />}
-
           {!desktop && (
-            <PhoneRestaurants
-              status={status}
-              errorMessage={errorMessage}
-              groups={['Suosikit', 'free-delivery-row', 'Nopeat', 'Maailma']
-                .map((key) => feedGroups.find((group) => group.key === key))
-                .filter(Boolean)}
-              restaurants={allRowRestaurants}
-              onOpenFilters={() => setBrowseOpen(true)}
-              banner={
-                <div className="hf phone-rest__banner">
-                  <FeedBanners items={AD_BANNERS} placement="after" restaurants={allRowRestaurants} />
-                </div>
-              }
-            />
+          <>
+          <div className="home-cats-wrap" ref={catsWrapRef} hidden={!SHOW_HOME_CATEGORIES}>
+            {/* Kategoriat piirrettyinä kuvakkeina vaakarivissä (CATEGORY_TILE_META)
+                ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
+                työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
+                (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
+            <nav className="home-cats" aria-label="Kategoriat">
+              {FLAT_CATEGORY_TILES.map((tile) => (
+                <Link
+                  key={tile.label}
+                  to={tile.href}
+                  className="home-cat-tile"
+                  aria-label={tile.label}
+                >
+                  <span className="home-cat-tile__art home-cat-tile__art--icon" aria-hidden="true">
+                    <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
+                  </span>
+                  <span className="home-cat-tile__label" aria-hidden="true">
+                    {tile.label}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <CategoryPills watchRef={catsWrapRef} />
+          </>
           )}
 
           {desktop ? (
@@ -1338,7 +1378,7 @@ function Home() {
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
       <BackToTop />
       <Footer />
-      {SHOW_PRICE_BAR && !searchOpen && <AdBar />}
+      {!searchOpen && <AdBar />}
     </div>
   )
 }

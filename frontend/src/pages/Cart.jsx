@@ -66,11 +66,11 @@ import { getOrderMode, saveOrderMode } from '../lib/orderMode.js'
 import './Cart.css'
 
 // Stripen korttikentät (kukin oma iframe) saavat saman tekstityylin kuin muut kentät.
-const STRIPE_FONTS = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap' }]
+const STRIPE_FONTS = [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap' }]
 const STRIPE_FIELD_STYLE = {
   base: {
     color: '#111111',
-    fontFamily: 'Figtree, system-ui, sans-serif',
+    fontFamily: 'Manrope, system-ui, sans-serif',
     // Sama koko kuin nimikentässä. Isompana kortin viimeinen numero leikkautui
     // selaimen puhelinesikatselussa (piirtää kentästä enintään 170 px).
     fontSize: '16px',
