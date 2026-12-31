@@ -8041,7 +8041,7 @@ html body .home-address .home-address__label {
 }
 
 /* Kokeilukuvakkeissa on leveät tyhjät reunat: suurennetaan samankokoisiksi kuin
-   omat piirrokset (vain omalla koneella, lib/flatCategories.js). */
+   omat piirrokset (lib/trialLook.js). */
 img[src*="cuisine-icons-v2"] {
   scale: 1.42;
 }
