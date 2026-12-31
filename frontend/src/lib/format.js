@@ -101,6 +101,11 @@ export function headerName(name) {
   return (name ?? '').replace(/ Kuopio (?=\S)/, ' ')
 }
 
+// Kortin ja ravintolasivun nimi: McDonald'sista "Kuopio" pois (käyttäjä 31.12.2026).
+export function restaurantTitle(name) {
+  return /^McDonald's/.test(name ?? '') ? headerName(name) : name
+}
+
 // Matka: "800 m" tai "1,6 km". Tyhjä, jos matkaa ei tiedetä.
 export function formatDistance(km) {
   if (!Number.isFinite(km)) return ''

@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { CircleUserRound, House, ReceiptText, TextSearch } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { listPageHref } from '../lib/listPage.js'
-import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { OWN_CATEGORY_TILES } from '../lib/flatCategories.js'
 import './HomeSidebar.css'
 
 // Työpöydän navigaatiosivupalkki etusivulla (käyttäjän valinta 6.11.2026,
@@ -71,7 +71,7 @@ export default function HomeSidebar() {
       </nav>
 
       <nav className="home-sidebar__group home-sidebar__group--cats" aria-label="Kategoriat">
-        {FLAT_CATEGORY_TILES.map((tile) => (
+        {OWN_CATEGORY_TILES.map((tile) => (
           <CategoryLink key={tile.label} {...tile} />
         ))}
       </nav>

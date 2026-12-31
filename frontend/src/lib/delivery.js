@@ -9,7 +9,7 @@ export const DELIVERY_PRICE_RANGE = `${euros(DELIVERY_BID.minCents)}–${euros(D
 // Lyhyt muoto hakutuloksiin: "alk. 1,99 €" (käyttäjän pyyntö 8.12.2026).
 // Premium-kuljetus (8.12.2026): kiinteä lisämaksu kuljettajalle, sama kuin backendissä.
 export const PREMIUM_FEE_CENTS = 199
-// 23.12.2026: halvimman saatavilla olevan kuljettajan hinta (lib/demoCouriers.js).
+// Tarjousten alaraja (lib/demoCouriers.js).
 export const DELIVERY_PRICE_FROM = `alk. ${euros(CHEAPEST_COURIER_CENTS)} €`
 // Asiakkaan palvelumaksu tilausta kohden (0,99 €, käyttäjä 26.12.2026) - sama arvo oltava backendin payments.js:ssä.
 export const SERVICE_FEE_CENTS = 99

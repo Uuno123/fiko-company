@@ -8039,3 +8039,9 @@ html body .home-address .home-address__label {
     font-weight: 700 !important;
   }
 }
+
+/* Kokeilukuvakkeissa on leveät tyhjät reunat: suurennetaan samankokoisiksi kuin
+   omat piirrokset (vain omalla koneella, lib/flatCategories.js). */
+img[src*="cuisine-icons-v2"] {
+  scale: 1.42;
+}

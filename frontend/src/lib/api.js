@@ -1,4 +1,5 @@
 import { getDemoRestaurant } from './demoRestaurants.js'
+import { withMcdonaldsImage } from './mcdonaldsImage.js'
 import { supabase } from './supabaseClient.js'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
@@ -12,8 +13,9 @@ async function request(path, options) {
   return res.json()
 }
 
-export function getRestaurants() {
-  return request('/api/restaurants')
+export async function getRestaurants() {
+  const list = await request('/api/restaurants')
+  return list.map(withMcdonaldsImage)
 }
 
 export async function getRestaurantById(id) {

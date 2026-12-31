@@ -2972,8 +2972,8 @@ html body .featured-items .featured-item__add {
 /* Puhelimen yläkuva läheltä ja hieman tummempana (käyttäjä 30.12.2026). */
 @media (max-width: 780px) {
   html body .restaurant-info--banner::before {
-    background-position: 42% 31%;
-    background-size: 140% auto;
+    background-position: var(--rp-banner-pos, 42% 31%);
+    background-size: var(--rp-banner-size, 140% auto);
   }
 
   html body .restaurant-info--banner::after {

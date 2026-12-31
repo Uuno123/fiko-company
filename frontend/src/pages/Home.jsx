@@ -16,6 +16,8 @@ import BrowseSheet from '../components/BrowseSheet.jsx'
 import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
+import PhoneAddress from '../components/PhoneAddress.jsx'
+import PhoneCategoryPills, { SHOW_CATEGORY_PILLS } from '../components/PhoneCategoryPills.jsx'
 import BackToTop from '../components/BackToTop.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
@@ -43,14 +45,13 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { ORDER_MODES, SHOW_MODE_CHOICE, useDeliveryOnDesktop, useOrderMode } from '../lib/orderMode.js'
 import {
   isInServiceArea,
-  openAddressPicker,
   saveDeliveryAddress,
   useDeliveryAddress,
   withDistance,
 } from '../lib/deliveryAddress.js'
 import { SERVICE_AREA } from '../lib/deliveryAddress.js'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
-import { formatDisplayAddress, formatPrice } from '../lib/format.js'
+import { formatPrice } from '../lib/format.js'
 import { BRAND_LOGOS } from '../lib/brandLogos.js'
 import './Home.css'
 
@@ -265,6 +266,10 @@ const SHOW_HOME_ADS = false
 
 // Uusi etusivun sisältö (HomeFeed, 23.12.2026). Takaisin vanhaan: false.
 const NEW_HOME_FEED = true
+
+// Hintapalkki alareunassa pienenä ja mustana (käyttäjä 31.12.2026). Käynnissä
+// olevan tilauksen palkki (ActiveOrderBubble) on erillinen.
+const SHOW_PRICE_BAR = true
 
 // Etusivulla vain header ja kategoriat (käyttäjä 23.12.2026: rakennetaan
 // sisältö alusta). Sisältö ja footer takaisin: true.
@@ -901,39 +906,7 @@ function Home() {
               (käyttäjän valinta 3.11.2026). Napautus avaa saman osoiteikkunan
               kuin työpöydän headerissa. */}
           <div className="home-mobile-top">
-            <button
-              type="button"
-              className="home-address"
-              aria-haspopup="dialog"
-              aria-label={deliveryAddress ? `Toimitusosoite: ${deliveryAddress.full}. Vaihda osoite` : 'Lisää toimitusosoite'}
-              onClick={openAddressPicker}
-            >
-              {/* Woltin tapaan pieni "Toimita nyt" ja lihava osoite (käyttäjän mallikuva 3.11.2026). */}
-              {/* Omalla äänellä (käyttäjän pyyntö 3.11.2026). */}
-              <span className="home-address__label">Tuodaan heti</span>
-              <span className="home-address__value">
-                {/* Sijainti-ikoni näkyy vain kiinnitettynä (vieritettäessä), jolloin
-                    osoite tiivistyy yhdelle riville (käyttäjän pyyntö 4.11.2026). */}
-                {/* Täytetty sijaintineula valkoisella pisteellä (käyttäjän mallikuva 4.11.2026). */}
-                <svg className="home-address__stuck-pin" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M12 2a8 8 0 0 0-8 8c0 5.4 6.6 11.3 7.3 11.9a1 1 0 0 0 1.4 0C13.4 21.3 20 15.4 20 10a8 8 0 0 0-8-8Z"
-                    fill="currentColor"
-                  />
-                  <circle cx="12" cy="10" r="3" fill="#fff" />
-                </svg>
-                {/* Koko osoite postinumeron ja kaupungin kanssa (käyttäjän pyyntö
-                    4.11.2026), esim. "Metsurintie 5, 70150 Kuopio". */}
-                <span>
-                  {orderMode === 'pickup'
-                    ? `Lähellä: ${deliveryAddress ? deliveryAddress.label : 'Kuopion keskusta'}`
-                    : deliveryAddress
-                      ? formatDisplayAddress(deliveryAddress.full) || deliveryAddress.label
-                      : 'Lisää toimitusosoite'}
-                </span>
-                <ChevronDown size={16} strokeWidth={2.4} aria-hidden="true" />
-              </span>
-            </button>
+            <PhoneAddress />
             {/* Toimitus/Nouto osoiterivin oikeassa reunassa (käyttäjä 23.12.2026). */}
             {/* Yksi nappi: näkyy valittu tapa, painallus avaa alhaalta valintapaneelin (käyttäjä 23.12.2026). */}
             {SHOW_MODE_CHOICE && <button
@@ -1036,6 +1009,7 @@ function Home() {
                 ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
                 työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
+            {!desktop && SHOW_CATEGORY_PILLS ? <PhoneCategoryPills /> : (
             <nav className="home-cats" aria-label="Kategoriat">
               {FLAT_CATEGORY_TILES.map((tile) => (
                 <Link
@@ -1053,6 +1027,7 @@ function Home() {
                 </Link>
               ))}
             </nav>
+            )}
           </div>
 
           <CategoryPills watchRef={catsWrapRef} />
@@ -1383,7 +1358,7 @@ function Home() {
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
       <BackToTop />
       <Footer />
-      {!searchOpen && <AdBar />}
+      {SHOW_PRICE_BAR && !searchOpen && <AdBar />}
     </div>
   )
 }
