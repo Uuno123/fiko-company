@@ -1,0 +1,35 @@
+/* Etusivun versio /kokeilu3 (lib/homeTrial.js): 30.12.2026 ilme käyttäjän
+   kuvakaappauksesta. Luokka on html-elementissä vain tämän version ajan. */
+html.home-earlier {
+  --site-font: 'Manrope', system-ui, sans-serif;
+}
+
+@media (max-width: 780px) {
+  html.home-earlier .phone-address {
+    gap: 8px;
+  }
+
+  html.home-earlier .phone-address__pin {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    margin-left: 0;
+    padding: 11px;
+    border-radius: 50%;
+    background: #ececec;
+  }
+
+  html.home-earlier .phone-address__street {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  html.home-earlier .hf .hf-row__title {
+    font-weight: var(--hf-title-weight);
+  }
+
+  html.home-earlier .hf .hf-card .hf-card__name {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
