@@ -1,0 +1,52 @@
+/* Puhelimen osoite kahdella rivillä (käyttäjä 31.12.2026): katu lihavoituna,
+   postinumero ja kaupunki pienellä harmaalla. Ei neulaa. */
+.phone-address {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.phone-address__text {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.phone-address__street {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.phone-address__street > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-address__street > svg {
+  flex: none;
+}
+
+.phone-address__city {
+  overflow: hidden;
+  color: #6b6b6b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

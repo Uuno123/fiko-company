@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
+import { useScrolledPast } from '../lib/useScrolledPast.js'
 
 // Puhelimen kategoriapillerit, jotka kiinnittyvät logorivin alle, kun sivun
 // omat kategoriakuvakkeet (watchRef) ovat vierineet pois (käyttäjä 25.12.2026).
@@ -8,7 +9,7 @@ import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 // on avoinna oleva kategoria. Tyylit Home.css (.home-pills); 56 = logorivin
 // korkeus, sama kuin tyylien top.
 export default function CategoryPills({ watchRef, active }) {
-  const [visible, setVisible] = useState(false)
+  const visible = useScrolledPast(watchRef)
   const navRef = useRef(null)
 
   // Avoinna oleva kategoria keskelle, jos se ei muuten näy kokonaan.
@@ -19,17 +20,6 @@ export default function CategoryPills({ watchRef, active }) {
     const fits = pill.offsetLeft + pill.offsetWidth <= nav.clientWidth - 16
     nav.scrollLeft = fits ? 0 : pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2
   }, [active, visible])
-
-  useEffect(() => {
-    const el = watchRef.current
-    if (!el) return undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(!entry.isIntersecting && entry.boundingClientRect.bottom <= 56),
-      { rootMargin: '-56px 0px 0px 0px' },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [watchRef])
 
   return (
     <nav ref={navRef} className={`home-pills${visible ? ' is-visible' : ''}`} aria-label="Kategoriat, pikavalinta">
