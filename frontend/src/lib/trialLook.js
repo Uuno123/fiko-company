@@ -1,4 +1,3 @@
-// Kokeilukuvat ja kategoriapillerit myös julkaistulla sivulla (käyttäjä 31.12.2026:
-// sivua vain katsotaan, sitä ei käytetä mihinkään). Kuviin EI ole lupaa.
-// ENNEN OIKEAA AVAUSTA: vaihda arvoksi import.meta.env.DEV, niin ne jäävät vain omalle koneelle.
-export const TRIAL_LOOK = true
+// Kokeilukuvat (McDonald's, Lentävä Kalakukko, Maido, Marmara) vain omalla koneella:
+// kuviin ei ole lupaa, joten julkaistu sivu käyttää muita kuvia (käyttäjä 31.12.2026).
+export const TRIAL_LOOK = import.meta.env.DEV
