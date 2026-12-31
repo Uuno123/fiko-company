@@ -1106,8 +1106,8 @@ button.hf-row__all {
 @media (max-width: 780px) {
   .hf {
     --hf-poster-width: 156px;
-    /* Osioiden väli puhelimella (käyttäjä 31.12.2026; ennen 32 px). */
-    --hf-section: 50px;
+    /* Osioiden väli puhelimella (käyttäjä 31.12.2026: 50 px oli liikaa). */
+    --hf-section: 32px;
   }
 
   .hf .poster-card__price {
