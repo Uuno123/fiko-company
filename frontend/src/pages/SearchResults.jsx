@@ -15,6 +15,7 @@ import { getRestaurants } from '../lib/api.js'
 import { QUICK_FILTERS, quickFilterForQuery } from '../lib/quickFilters.js'
 import { restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
+import { withMcdonaldsImage } from '../lib/mcdonaldsImage.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { browseFromParams, browseToParams, hasBrowseFilters, matchesBrowse } from '../lib/browseFilters.js'
 import BrowseSheet from '../components/BrowseSheet.jsx'
@@ -211,7 +212,7 @@ function SearchResults() {
         pickup_estimate_minutes: item.restaurant_pickup_estimate_minutes,
       })
     }
-    const real = [...restaurants, ...fromItems].map((r) => ({ ...rankingDetails.get(r.id), ...r }))
+    const real = [...restaurants, ...fromItems].map((r) => withMcdonaldsImage({ ...rankingDetails.get(r.id), ...r }))
     const realNames = new Set(real.map((r) => r.name?.toLowerCase()))
     // Tarjoukset-laatikko (kategoriarivi) ja etusivun tarjousrivi hakevat sanalla
     // "Tarjoukset": tuloksissa kaikki, joiden kortissa on tarjousmerkki.

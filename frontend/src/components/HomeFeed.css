@@ -1159,3 +1159,10 @@ button.hf-row__all {
     letter-spacing: -0.02em;
   }
 }
+
+/* Nimi 14 px etusivun riveillä, jotta "McDonald's Tehdaskatu" mahtuu kokonaan (31.12.2026). */
+@media (max-width: 780px) {
+  .hf > .hf-group > .hf-row:not(.hf-row--posters) .hf-card .hf-card__name {
+    font-size: 14px;
+  }
+}

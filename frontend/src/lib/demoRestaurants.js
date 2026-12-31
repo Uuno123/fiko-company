@@ -1,3 +1,4 @@
+import { MCDONALDS_IMAGE } from './mcdonaldsImage.js'
 import { demoOptionGroups } from './demoOptions.js'
 
 // TILAPÄINEN, esittelyä varten: tilattavissa oleva "feikki" McDonald's. Sitä ei ole
@@ -133,7 +134,7 @@ const DEMO_RESTAURANTS = {
     // Ravintolan nimi sijainnin kanssa (käyttäjän pyyntö 3.11.2026).
     name: "McDonald's Kuopio Tehdaskatu",
     category: 'Burgerit',
-    image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg',
+    image_url: MCDONALDS_IMAGE,
     description: 'Esittelyravintola - tilaukset ovat oikeita, maksu on simuloitu.',
     // Kuvitteellinen osoite Kuopion keskustassa, jotta etäisyys, reittikartta
     // ja tilauksen seuranta toimivat.

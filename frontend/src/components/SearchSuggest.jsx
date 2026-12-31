@@ -14,6 +14,7 @@ import { useOrderMode } from '../lib/orderMode.js'
 import { formatStars } from '../lib/score.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import { searchRestaurants } from '../lib/searchEngine.js'
+import { withMcdonaldsImage } from '../lib/mcdonaldsImage.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
@@ -232,7 +233,7 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
         if (!cancelled) setItemResults(data ?? [])
       })
       supabase.rpc('search_restaurants', { search_term: term }).then(({ data }) => {
-        if (!cancelled) setRestaurantResults(data ?? [])
+        if (!cancelled) setRestaurantResults((data ?? []).map(withMcdonaldsImage))
       })
     }, 250)
     return () => {
@@ -265,7 +266,7 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
     // ravintolat (esim. "kinkkupizza") perään.
     const engine = searchRestaurants([...allRestaurants, ...restaurantResults, ...allFillerRestaurants()], query ?? '')
     const engineNames = new Set(engine.map((r) => r.name?.toLowerCase()))
-    return [...engine, ...fromItems.filter((r) => !engineNames.has(r.name?.toLowerCase()))]
+    return [...engine, ...fromItems.filter((r) => !engineNames.has(r.name?.toLowerCase())).map(withMcdonaldsImage)]
   }, [restaurantResults, itemResults, query, allRestaurants])
 
   // Hakuun osuvien oikeiden ravintoloiden kuvalliset tuotteet: "burger" ei osu

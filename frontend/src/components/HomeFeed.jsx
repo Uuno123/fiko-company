@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
-import { formatPrice } from '../lib/format.js'
+import { formatPrice, restaurantTitle } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { listPageHref } from '../lib/listPage.js'
 import { offerBadge } from '../lib/offers.js'
@@ -139,7 +139,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const fee = freeDelivery ? formatPrice(0) : `alk. ${formatPrice(CHEAPEST_COURIER_CENTS)}`
   const metaLabel = (pickup
     ? [distance ? `Nouto, ${distance}` : "Nouto", eta]
-    : [eta && `Toimitusaika ${eta}`, freeDelivery ? "ilmainen toimitus" : `kuljettajat alkaen ${formatPrice(CHEAPEST_COURIER_CENTS)}`])
+    : [eta && `Toimitusaika ${eta}`, freeDelivery ? "ilmainen toimitus" : `toimitus alkaen ${formatPrice(CHEAPEST_COURIER_CENTS)}`])
     .filter(Boolean)
     .join(', ')
   const closed = isOpen === false
@@ -157,6 +157,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
             }}
             className={loaded ? 'is-loaded' : undefined}
             src={imageUrl}
+            style={restaurant.image_position ? { objectPosition: restaurant.image_position } : undefined}
             alt=""
             loading="lazy"
             decoding="async"
@@ -183,16 +184,16 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
           </button>
         )}
       </div>
-      <h3 className="hf-card__name">{name}</h3>
+      <h3 className="hf-card__name">{restaurantTitle(name)}</h3>
       <p className="hf-card__meta" aria-label={metaLabel}>
         {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
-        {/* "Kuljettajat alk." kertoo, että kuljettajat tarjoavat hinnan (käyttäjä 23.12.2026). */}
+        {/* "Toimitus alk." (käyttäjä 31.12.2026; ennen "Kuljettajat alk."). */}
         {pickup ? (
           <span aria-hidden="true">{distance ? `Nouto · ${distance}` : "Nouto"}</span>
         ) : freeDelivery ? (
           <span className="hf-card__free" aria-hidden="true">Ilmainen toimitus</span>
         ) : (
-          <span aria-hidden="true">Kuljettajat {fee}</span>
+          <span aria-hidden="true">Toimitus {fee}</span>
         )}
       </p>
       {(rating != null || eta) && (

@@ -1,5 +1,24 @@
+import { MCDONALDS_IMAGE } from './mcdonaldsImage.js'
 import { getDemoRestaurant } from './demoRestaurants.js'
 import { searchRestaurants } from './searchEngine.js'
+
+// Maidon kuva (käyttäjä 31.12.2026): taustakuvasivustolta, tekijä ei tiedossa,
+// joten vain omalla koneella. Julkaistussa entinen kuva.
+const MAIDO_IMAGE = import.meta.env.DEV
+  ? 'https://images3.alphacoders.com/108/1088623.jpg'
+  : 'https://imageproxy.wolt.com/assets/6968c27738b41bac5ad3f942'
+
+// Marmaran kuva (käyttäjä 31.12.2026): Dreamstimen maksullisen kuvan esikatselu. Vain omalla koneella,
+// ei saa julkaista ostamatta. Julkaistussa entinen kuva.
+const MARMARA_IMAGE = import.meta.env.DEV
+  ? 'https://thumbs.dreamstime.com/b/pepperoni-pizza-closeup-appetizing-background-filling-frame-42216621.jpg'
+  : 'https://imageproxy.wolt.com/assets/6735db0c9a62d71e30a74cfa'
+
+// Lentävän Kalakukon kuva (käyttäjä 31.12.2026). Googlen kuvahaun kuvan tekijää ei
+// tiedetä, joten se näkyy vain omalla koneella; julkaistussa Pexelsin ilmainen kuva.
+const KALAKUKKO_IMAGE = import.meta.env.DEV
+  ? { image_url: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9OlRrzrI8UpZwGtv30tg97TCI8NQrjUTtvzOrEyvbbzGm9HFyM-gHuFph&s=10', image_position: '69% 50%' }
+  : { image_url: 'https://images.pexels.com/photos/12118979/pexels-photo-12118979.jpeg?auto=compress&w=1260&h=750&dpr=1' }
 
 // Kategorian nimi URL-muotoon. Jaettu, koska etusivu luo linkit ja
 // kategoriasivu tulkitsee ne - eri toteutukset ajautuisivat erilleen.
@@ -24,12 +43,12 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
   Burgerit: [
     // demoId: tilattavissa esittelyä varten (lib/demoRestaurants.js), ei pelkkä täytekortti.
     // McDonald's 9,8 / 10 (käyttäjän pyyntö 28.10.2026; tallennettu 1–5-asteikolla 4.9).
-    { name: "McDonald's Kuopio Tehdaskatu", keywords: ['mäkkäri', 'mäkki', 'mcd'], rating: 4.9, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg', demoId: 'b42ac227-e8eb-4086-8de4-f2d7043465fd' },
+    { name: "McDonald's Kuopio Tehdaskatu", keywords: ['mäkkäri', 'mäkki', 'mcd'], rating: 4.9, pickup_estimate_minutes: 15, free_delivery: false, image_url: MCDONALDS_IMAGE, demoId: 'b42ac227-e8eb-4086-8de4-f2d7043465fd' },
     { name: 'Hesburger Kuopio Puijonkatu', keywords: ['hese'], rating: 4.0, pickup_estimate_minutes: 14, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd' },
     { name: 'Burger King Kuopio Kauppakatu', rating: 4.2, pickup_estimate_minutes: 16, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/673206fbae168d77add71220' },
-    { name: 'Hook Kuopio', rating: 4.6, pickup_estimate_minutes: 18, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/697ca18d8d71993ce3310d3c' },
+    { name: 'Hook Kuopio', keywords: ['siivet', 'wings'], rating: 4.6, pickup_estimate_minutes: 18, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/697ca18d8d71993ce3310d3c' },
     { name: "Barot's Kuopio", rating: 4.5, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6732147ca94945236d40b602' },
-    { name: "Chitir Chicken Kuopio", rating: 4.4, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/692d7d6a6e49547bd7f44458' },
+    { name: "Chitir Chicken Kuopio", keywords: ['siivet', 'wings'], rating: 4.4, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/692d7d6a6e49547bd7f44458' },
   ],
   // Liitä oma kuvalinkki lainausmerkkien väliin (image_url: 'https://...') -
   // sama tyhjä-kelpaa-periaate kuin Burgerit-listalla.
@@ -37,14 +56,14 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
     { name: 'Kuopion Volkan Ravintola', rating: 4.5, pickup_estimate_minutes: 25, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/68a57621e6b217110a27d3ea' },
     { name: 'Kruunu Kebab', rating: 4.6, pickup_estimate_minutes: 20, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/673214b4d626ac704e40c07d' },
     { name: 'Marina Pizzeria', rating: 4.4, pickup_estimate_minutes: 18, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/6810cc1ab4526c355f4c532e' },
-    { name: 'Marmara Pizzeria', rating: 4.4, pickup_estimate_minutes: 22, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/6735db0c9a62d71e30a74cfa' },
+    { name: 'Marmara Pizzeria', rating: 4.4, pickup_estimate_minutes: 22, free_delivery: true, image_url: MARMARA_IMAGE },
     { name: 'Kuopion Pizzatori', rating: 4.6, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6900e59a1c0a709b4414269a' },
   ],
   // Lisää Kuopion ravintoloita Woltin listalta kuvineen (käyttäjän pyyntö
   // 3.11.2026). Kuvat ja nimet vain suunnittelua varten - luvat ennen julkaisua.
   Aasialainen: [
     { name: "Ozaki Sushi", rating: 4.5, pickup_estimate_minutes: 20, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67332fbb149445354de03f5c' },
-    { name: "Maido Restaurant", rating: 4.7, pickup_estimate_minutes: 20, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6968c27738b41bac5ad3f942' },
+    { name: "Maido Restaurant", rating: 4.7, pickup_estimate_minutes: 20, free_delivery: false, image_url: MAIDO_IMAGE },
     { name: "CaiJi Noodle House", rating: 4.6, pickup_estimate_minutes: 20, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/67335eb4a7cc62434f9d9b99' },
     { name: "Kickin Korean Kauppakatu", rating: 4.3, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6928177df7880d70c7d25991' },
     { name: "SEOUL GOOD Matkus", rating: 4.7, pickup_estimate_minutes: 40, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67c56e69bbc4b81204a2fe41' },
@@ -68,12 +87,12 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
     { name: "Espresso House Carlson", rating: 4.6, pickup_estimate_minutes: 10, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/68ac0080b9fd37e9e940a5c2' },
     { name: "Kahvila Houkutus Kuopio", rating: 4.5, pickup_estimate_minutes: 10, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67332fc129cd4b694e529c63' },
     { name: "Arnolds Matkus", rating: 4.7, pickup_estimate_minutes: 40, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6908589e172128e180fba8f8' },
-    { name: "Lentävä Kalakukko", rating: 4.9, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/686cc6ce6155cf1e51168479' },
+    { name: "Lentävä Kalakukko", rating: 4.9, pickup_estimate_minutes: 15, free_delivery: true, ...KALAKUKKO_IMAGE },
   ],
   Salaatit: [
-    { name: "Subway Vuorikatu", rating: 4.4, pickup_estimate_minutes: 10, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/68a861195a13d705dbfaa783' },
+    { name: "Subway Vuorikatu", keywords: ['leivät', 'leipä', 'sandwich'], rating: 4.4, pickup_estimate_minutes: 10, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/68a861195a13d705dbfaa783' },
     { name: "SalaCavala", rating: 4.6, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/678926a69573123c59b6e3c0' },
-    { name: "Picnic Matkus", rating: 4.6, pickup_estimate_minutes: 35, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/67c9a41c150e92790bee97e8' },
+    { name: "Picnic Matkus", keywords: ['leivät', 'leipä', 'sandwich'], rating: 4.6, pickup_estimate_minutes: 35, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/67c9a41c150e92790bee97e8' },
   ],
   Kotiruoka: [
     { name: "Muikkuravintola Sampo", rating: 4.5, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/673208c4b5de01710c50a83a' },
@@ -102,6 +121,7 @@ export function buildFillerRestaurant(category, index, template) {
     name: template.name,
     category,
     image_url: template.image_url,
+    image_position: template.image_position,
     is_open: true,
     rating: template.rating,
     menu_items: [],

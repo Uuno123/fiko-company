@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, User, X } from 'lucide-react'
 import RestaurantInfoSheet from '../components/RestaurantInfoSheet.jsx'
 import { ScoreSmiley } from '../components/Smiley.jsx'
+import { MCDONALDS_BANNER, MCDONALDS_ID } from '../lib/mcdonaldsImage.js'
 import { formatStars } from '../lib/score.js'
 import { brandLogoFor } from '../lib/brandLogos.js'
 import Header from '../components/Header.jsx'
@@ -18,7 +19,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import { addFavorite, isRestaurantFavorited, removeFavorite } from '../lib/favorites.js'
 import { useCart } from '../lib/CartContext.jsx'
 import { formatEta, serviceFeeFor } from '../lib/delivery.js'
-import { splitAddress, customerInitials, formatDisplayAddress, formatPrice, headerName } from '../lib/format.js'
+import { splitAddress, customerInitials, formatDisplayAddress, formatPrice, headerName, restaurantTitle } from '../lib/format.js'
 import { useOrderMode } from '../lib/orderMode.js'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { MCDONALDS_DEMO_MENU } from '../lib/demoRestaurants.js'
@@ -578,7 +579,7 @@ function RestaurantPage() {
                 mobiilissa headerissa. */}
             <div
               className={`restaurant-info${restaurant.image_url ? ' restaurant-info--banner' : ''}`}
-              style={restaurant.image_url ? { '--restaurant-banner': `url("${restaurant.image_url}")` } : undefined}
+              style={restaurant.image_url ? { '--restaurant-banner': `url("${restaurant.image_url}")`, ...(restaurant.id === MCDONALDS_ID && MCDONALDS_BANNER) } : undefined}
             >
               {/* Käyttäjän mallikuvan mukaan (28.10.2026): nimi ja tiedot ikoneineen.
                   Työpöydällä tiedot yhdellä rivillä nimen alla, puhelimella allekkain
@@ -597,7 +598,7 @@ function RestaurantPage() {
                   )}
                 </span>
                 <h1 className="restaurant-mhead__name" ref={nameRef}>
-                  {restaurant.name}
+                  {restaurantTitle(restaurant.name)}
                   {/* Piste nimen perästä poistettu (käyttäjä 23.12.2026). */}
                 </h1>
                 {!compactLayout && (

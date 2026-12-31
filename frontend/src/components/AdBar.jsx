@@ -99,7 +99,7 @@ function AdBar() {
     return (
       <button
         type="button"
-        className="ad-bar"
+        className="ad-bar ad-bar--small"
         aria-label="Avaa mainos: sovi itse toimituksen hinta"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragging ? 'none' : undefined }}
         onPointerDown={onPointerDown}
@@ -113,10 +113,9 @@ function AdBar() {
       >
         <span className="ad-bar__text">
           <strong>Sovi itse toimituksen hinta</strong>
-          <span>Kuljettajat tarjoavat, sinä valitset</span>
         </span>
         <span className="ad-bar__arrow" aria-hidden="true">
-          <ChevronUp size={22} strokeWidth={2.2} />
+          <ChevronUp size={18} strokeWidth={2.2} />
         </span>
       </button>
     )

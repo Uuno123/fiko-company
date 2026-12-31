@@ -14,8 +14,5 @@ export const DEMO_COURIERS = [
   { name: 'Emma', reviews: 72, photo: '/demo-couriers/emma.jpg', priceCents: 320, rating: '4,9', vehicle: 'Mopo', deliveries: 201, since: '2025' },
 ].map((courier) => ({ ...courier, price: formatPrice(courier.priceCents) }))
 
-// Ravintolakortin "Kuljettajat alk." = halvimman saatavilla olevan kuljettajan
-// hinta (DEMO: yllä oleva lista; oikeassa datassa aktiivisten kuljettajien hinnat).
-export const CHEAPEST_COURIER_CENTS = DEMO_COURIERS.length
-  ? Math.min(...DEMO_COURIERS.map((courier) => courier.priceCents))
-  : DELIVERY_BID.minCents
+// Ravintolakortin "Toimitus alk." = tarjousten alaraja 1,99 € (käyttäjä 31.12.2026).
+export const CHEAPEST_COURIER_CENTS = DELIVERY_BID.minCents
