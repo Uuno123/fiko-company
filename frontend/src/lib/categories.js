@@ -27,9 +27,9 @@ export const FILLER_TEMPLATES_BY_CATEGORY = {
     { name: "McDonald's Kuopio Tehdaskatu", keywords: ['mäkkäri', 'mäkki', 'mcd'], rating: 4.9, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://tb-static.uber.com/prod/image-proc/processed_images/80b8b1fc8fc45837929d905c5fd2666c/5e48b5818af0117f322d7c4ae77977a8.jpeg', demoId: 'b42ac227-e8eb-4086-8de4-f2d7043465fd' },
     { name: 'Hesburger Kuopio Puijonkatu', keywords: ['hese'], rating: 4.0, pickup_estimate_minutes: 14, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/67ea79d0e3aca1debaea9cdd' },
     { name: 'Burger King Kuopio Kauppakatu', rating: 4.2, pickup_estimate_minutes: 16, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/673206fbae168d77add71220' },
-    { name: 'Hook Kuopio', keywords: ['siivet', 'wings', 'kanansiivet'], rating: 4.6, pickup_estimate_minutes: 18, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/697ca18d8d71993ce3310d3c' },
+    { name: 'Hook Kuopio', rating: 4.6, pickup_estimate_minutes: 18, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/697ca18d8d71993ce3310d3c' },
     { name: "Barot's Kuopio", rating: 4.5, pickup_estimate_minutes: 15, free_delivery: false, image_url: 'https://imageproxy.wolt.com/assets/6732147ca94945236d40b602' },
-    { name: "Chitir Chicken Kuopio", keywords: ['siivet', 'wings', 'kanansiivet'], rating: 4.4, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/692d7d6a6e49547bd7f44458' },
+    { name: "Chitir Chicken Kuopio", rating: 4.4, pickup_estimate_minutes: 15, free_delivery: true, image_url: 'https://imageproxy.wolt.com/assets/692d7d6a6e49547bd7f44458' },
   ],
   // Liitä oma kuvalinkki lainausmerkkien väliin (image_url: 'https://...') -
   // sama tyhjä-kelpaa-periaate kuin Burgerit-listalla.

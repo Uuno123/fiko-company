@@ -8016,3 +8016,26 @@ html body .home-address .home-address__label {
     transition: none;
   }
 }
+
+/* Osoitteen edessä pelkkä neula ilman harmaata ympyrää (käyttäjä 31.12.2026).
+   Korkeus pidetään 40 px:nä, jotta rivin korkeus ei muutu. */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top.is-stuck .home-address__stuck-pin,
+  html body .page--home .home-sticky-top .home-address__stuck-pin {
+    width: 26px !important;
+    margin-right: 0 !important;
+    margin-left: -4px;
+    padding: 0;
+    border-radius: 0;
+    background: none !important;
+  }
+}
+
+/* Osoite paksulla fontilla kuten ravintoloiden nimet (käyttäjä 31.12.2026). */
+@media (max-width: 780px) {
+  html body .page--home .home-sticky-top .home-address .home-address__value > span,
+  html body .page--home .home-sticky-top.is-stuck .home-address .home-address__value > span {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+  }
+}
