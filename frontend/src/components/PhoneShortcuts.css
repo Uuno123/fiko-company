@@ -77,3 +77,11 @@ a.phone-shortcuts__pill:active {
   width: 26px;
   height: 26px;
 }
+
+/* Piirretyt ruokalajit täyttävät kuvansa reunasta reunaan: pienempinä ne ovat
+   samankokoisia kuin muut kuvat. */
+.phone-shortcuts img[src*="-flat-"] {
+  height: 34px;
+  margin: 0 1px;
+  width: 40px;
+}
