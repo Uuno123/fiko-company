@@ -366,8 +366,8 @@
     height: 34px;
     padding: 0 14px;
     border-radius: 999px;
-    background: #fbe3e4;
-    color: #c41d26;
+    background: var(--delivo-orange);
+    color: #fff;
     font-size: 0.84rem;
     font-weight: 600;
     text-decoration: none;

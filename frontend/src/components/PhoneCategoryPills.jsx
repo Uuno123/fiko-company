@@ -10,17 +10,21 @@ const ROWS = [0, 1].map((row) => FLAT_CATEGORY_TILES.filter((_, index) => index 
 
 export default function PhoneCategoryPills() {
   return (
-    <nav className="cat-pills" aria-label="Kategoriat">
-      {ROWS.map((row) => (
-        <div key={row[0].label} className="cat-pills__row">
-          {row.map(({ label, href, icon }) => (
-            <Link key={label} to={href} className="cat-pills__pill">
-              <img src={icon} alt="" />
-              {label}
-            </Link>
-          ))}
-        </div>
-      ))}
-    </nav>
+    <>
+      {/* Pieni, huomaamaton teksti; sama kuin puhelimen haussa (käyttäjä 31.12.2026). */}
+      <p className="cat-pills-title">Mitä tekis mieli?</p>
+      <nav className="cat-pills" aria-label="Kategoriat">
+        {ROWS.map((row) => (
+          <div key={row[0].label} className="cat-pills__row">
+            {row.map(({ label, href, icon }) => (
+              <Link key={label} to={href} className="cat-pills__pill">
+                <img src={icon} alt="" />
+                {label}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </>
   )
 }

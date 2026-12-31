@@ -7482,9 +7482,9 @@ html body .home-address .home-address__label {
     height: 40px;
     padding: 0 16px;
     border-radius: 20px;
-    /* Haalea punainen ja punainen teksti (käyttäjä 31.12.2026), sama kuin tilin nimikirjaimet. */
-    background: #fbe3e4;
-    color: #c41d26;
+    /* Sama punainen kuin osoiterivin pinnissä ja logossa (käyttäjä 31.12.2026). */
+    background: var(--delivo-orange);
+    color: #fff;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
