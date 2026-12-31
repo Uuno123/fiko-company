@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { withEarlierPicture } from '../lib/earlierPictures.js'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { useHomeClassic, useHomeEarlier } from '../lib/homeTrial.js'
+import { useHomeClassic, useHomeEarlier, useHomeIcons } from '../lib/homeTrial.js'
 import './HomeEarlier.css'
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
@@ -20,6 +20,7 @@ import { browseToParams } from '../lib/browseFilters.js'
 import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
 import PhoneAddress from '../components/PhoneAddress.jsx'
+import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
 import PhoneCategoryPills, { SHOW_CATEGORY_PILLS } from '../components/PhoneCategoryPills.jsx'
 import BackToTop from '../components/BackToTop.jsx'
 import CategoryPills from '../components/CategoryPills.jsx'
@@ -723,6 +724,9 @@ function Home() {
   // ensin - ei käsin keksittyä listaa, joka vanhenisi kun valikoima muuttuu.
   // Etusivun versio /kokeilu2 (lib/homeTrial.js): piirretyt kategoriat ja aiemmat ravintolakuvat.
   const classic = useHomeClassic()
+  // Pääsivulla hakupalkki; kategoriat tulevat esiin vieritettäessä (CategoryPills). Kategoriarivi vain vertailuversioissa.
+  const homeIcons = useHomeIcons()
+  const showCategories = classic || homeIcons
   // Versio /kokeilu3: lisäksi Manrope-fontti (HomeEarlier.css).
   const earlier = useHomeEarlier()
   useEffect(() => {
@@ -1021,7 +1025,9 @@ function Home() {
                 ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
                 työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
                 (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
-            {!desktop && SHOW_CATEGORY_PILLS && !classic ? <PhoneCategoryPills /> : (
+            {!showCategories ? (
+              <PhoneSearchBar onSearch={() => setSearchOpen(true)} onFilter={() => setBrowseOpen(true)} />
+            ) : SHOW_CATEGORY_PILLS && !classic ? <PhoneCategoryPills /> : (
             <nav className="home-cats" aria-label="Kategoriat">
               {FLAT_CATEGORY_TILES.map((tile) => (
                 <Link
