@@ -69,6 +69,10 @@
   white-space: nowrap;
 }
 
+.phone-search-bar__open .is-value {
+  color: #111;
+}
+
 .phone-search-bar__filter {
   width: 48px;
   flex: none;

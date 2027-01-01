@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { Minus, Plus, Trash2, X } from 'lucide-react'
+import { Minus, Plus, Trash2, ArrowLeft } from 'lucide-react'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { useCart } from '../lib/CartContext.jsx'
 import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
@@ -80,7 +80,7 @@ export default function CartDrawer({ cart, serviceFeeCents, pickup, onClose }) {
       <aside className="cart-side" role="dialog" aria-label="Ostoskori">
         <header className={`cart-side__head${topName ? ' is-scrolled' : ''}`}>
           <button type="button" className="cart-side__close" aria-label="Sulje ostoskori" onClick={onClose}>
-            <X size={22} strokeWidth={2} aria-hidden="true" />
+            <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
           </button>
           <span className={`cart-side__top-name${topName ? ' is-visible' : ''}`} aria-hidden="true">
             {headerName(topName)}

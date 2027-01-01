@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, User, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronRight, Clock, Heart, LayoutGrid, LayoutPanelTop, Plus, Rows3, Search, ReceiptText, Truck, User, X } from 'lucide-react'
 import RestaurantInfoSheet from '../components/RestaurantInfoSheet.jsx'
 import { ScoreSmiley } from '../components/Smiley.jsx'
 import { MCDONALDS_BANNER, MCDONALDS_ID } from '../lib/mcdonaldsImage.js'
@@ -958,9 +958,7 @@ function RestaurantPage() {
         <div className="item-modal__backdrop" onClick={closeModal}>
           <div className="item-modal" onClick={(e) => e.stopPropagation()}>
             <button type="button" className="item-modal__close" aria-label="Sulje" onClick={closeModal}>
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+              <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
             </button>
 
             <div className="item-modal__media">

@@ -21,7 +21,6 @@ import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
 import HomeFilterChips from '../components/HomeFilterChips.jsx'
 import OfferBanner from '../components/OfferBanner.jsx'
 import { HOME_QUICK_FILTERS } from '../lib/homeQuickFilters.js'
-import BackToTop from '../components/BackToTop.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
@@ -792,7 +791,7 @@ function Home() {
       )}
 
       {/* Puhelimen koko ruudun haku (Woltin mallin mukaan 29.12.2026). */}
-      {searchOpen && <PhoneSearch onClose={closeSearch} onBack={backFromSearch} />}
+      {searchOpen && <PhoneSearch popular={feedGroups.find((group) => group.key === 'Suosikit')} restaurants={allRowRestaurants} onClose={closeSearch} onBack={backFromSearch} />}
 
       <Header
         search={{ value: searchQuery, onChange: setSearchQuery, placeholder: 'Hae ravintoloita...' }}
@@ -1105,6 +1104,7 @@ function Home() {
               boxCards={phoneMain && homeBoxes}
               listTitle={quick?.title}
               listEmptyText={quick?.empty}
+              onClearList={() => setQuickId(null)}
               bannersAfterFirstRow
               showOffers
           orderMode={orderMode}
@@ -1375,7 +1375,6 @@ function Home() {
       )}
 
       {/* Footer takaisin uuden etusivun alle (käyttäjä 23.12.2026). */}
-      <BackToTop />
       <Footer />
       {SHOW_PRICE_BAR && !searchOpen && <AdBar />}
     </div>

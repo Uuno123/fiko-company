@@ -20,20 +20,42 @@
   position: sticky;
   top: 0;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 10px;
   background: #fff;
 }
 
+/* Sama kenttä kuin etusivulla (PhoneSearchBar.css). */
 .psearch__field {
   display: flex;
   height: 44px;
+  min-width: 0;
+  flex: 1;
   align-items: center;
-  border-radius: 22px;
-  background: #f3f3f1;
+  border-radius: 10px;
+  background: #eef0ef;
 }
 
-.psearch__back,
+.psearch__field > svg {
+  flex: none;
+  margin: 0 10px 0 14px;
+}
+
+.psearch__cancel {
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #111;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .psearch__clear {
   display: grid;
   width: 44px;
@@ -91,36 +113,152 @@
   list-style: none;
 }
 
-/* ── Tyhjä kenttä: ruokalajit listana ── */
+/* ── Tyhjä kenttä: suositut paikat ja ruokalajit laattoina (käyttäjän mallikuva 1.1.2027) ── */
 .psearch__start {
-  padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 0 calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
-.psearch__start h2 {
-  margin: 6px 0 8px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+.psearch__start section + section {
+  margin-top: 26px;
 }
 
-.psearch__start a {
-  display: flex;
-  height: 62px;
+.psearch__start .psearch__head h2 {
+  color: rgb(42 27 18);
+  font-weight: 800;
+}
+
+.psearch__start .psearch__head h2::after {
+  color: #e3262f;
+  content: '.';
+}
+
+/* Kysymysmerkin perään ei pistettä. */
+.psearch__start section:last-child .psearch__head h2::after {
+  content: none;
+}
+
+.psearch__start .psearch__head a {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
-  margin-left: 4px;
-  font-size: 16px;
-  font-weight: 600;
+  gap: 2px;
+  margin: -10px 0;
+  padding: 10px 0;
 }
 
-.psearch__start img {
-  width: 30px;
-  height: 30px;
+.psearch__places {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px !important;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.psearch__places::-webkit-scrollbar {
+  display: none;
+}
+
+.psearch__places li {
+  width: 88px;
   flex: none;
+}
+
+.psearch-place__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 88px;
+  height: 88px;
+  border-radius: 12px;
+  background: #eef0ef;
+}
+
+/* Ohut reuna, jotta valkopohjaiset logotkin näyttävät neliöiltä. */
+.psearch-place__media::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+}
+
+.psearch-place__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.psearch-place__media.is-logo img {
+  box-sizing: border-box;
+  padding: 14px;
   object-fit: contain;
 }
 
-/* ── Kirjoittaessa (käyttäjän kuva Woltista 29.12.2026) ── */
+.psearch-place__offer {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #e3262f;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  place-items: center;
+}
+
+.psearch-place__name {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 6px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+
+.psearch__tiles {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  padding: 0 16px !important;
+}
+
+.psearch__tiles a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 92px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eef0ef;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.psearch__tiles a:active {
+  background: #e4e6e5;
+}
+
+/* Kuva alakulmassa, hieman laatan reunan yli. */
+.psearch__tiles img {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+
+/* ── Kirjoittaessa: tulokset ravintoloittain (ShopResults.css) ── */
 .psearch__results {
   padding: 8px 0 calc(32px + env(safe-area-inset-bottom, 0px));
 }
@@ -190,64 +328,4 @@
 
 .psearch__results .search-suggest-large {
   padding: 0 16px;
-}
-
-.psearch-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 8px 16px;
-}
-
-.psearch-item__media {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  width: 148px;
-  height: 96px;
-  flex: none;
-  border: 1px solid #ececea;
-  border-radius: 12px;
-}
-
-.psearch-item__media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.psearch-item__text {
-  display: block;
-  min-width: 0;
-  flex: 1;
-}
-
-.psearch-item__text > * {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.psearch-item__text > :not(.deal-price) {
-  display: block;
-}
-
-.psearch-item__price {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-}
-
-.psearch-item__name {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-}
-
-.psearch-item__shop {
-  color: #6b6d68;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 19px;
 }

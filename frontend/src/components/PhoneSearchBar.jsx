@@ -4,8 +4,9 @@ import './PhoneSearchBar.css'
 
 // Puhelimen pääsivun hakupalkki kategorioiden tilalla (käyttäjän mallikuva 31.12.2026).
 // Palkki avaa haun (PhoneSearch), jossa on myös kategorialista; oikean reunan kuvake suodattimet (BrowseSheet), jos onFilter on annettu.
+// value: haettu sana näkyy kentässä hakutulossivulla.
 // Palkki jää ylälaitaan vieritettäessä (käyttäjä 1.1.2027: vain hakukenttä jää ylös).
-export default function PhoneSearchBar({ onSearch, onFilter }) {
+export default function PhoneSearchBar({ onSearch, onFilter, value = '' }) {
   const stickRef = useRef(null)
   const [stuck, setStuck] = useState(false)
 
@@ -24,7 +25,7 @@ export default function PhoneSearchBar({ onSearch, onFilter }) {
     <div className="phone-search-bar">
       <button type="button" className="phone-search-bar__open" aria-haspopup="dialog" onClick={onSearch}>
         <Search size={19} strokeWidth={2} aria-hidden="true" />
-        <span>Hae ravintoloita ja ruokia</span>
+        <span className={value ? 'is-value' : undefined}>{value || 'Hae ravintoloita ja ruokia'}</span>
       </button>
       {onFilter && <button type="button" className="phone-search-bar__filter" aria-label="Suodata ravintoloita" aria-haspopup="dialog" onClick={onFilter}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

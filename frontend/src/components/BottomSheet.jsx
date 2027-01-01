@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
 import './BottomSheet.css'
 
 const LEAVE_MS = 280
@@ -12,18 +11,21 @@ const DRAG_SLOP_PX = 6
 // Alhaalta liukuva paneeli (käyttäjän pyyntö 23.10.2026, kirjautuminen):
 // puhelimella lähes koko näytön korkuinen - ylhäällä näkyy himmennettynä sivu,
 // jonka päällä paneeli on. Paneelin saa kiinni pyyhkäisemällä alas (kahvasta
-// tai mistä tahansa, kun sisältö on vieritetty ylös), taustaa napauttamalla,
-// ✕:llä tai Escillä. Työpöydällä keskitetty ikkuna. footer: aina näkyvä
+// tai mistä tahansa, kun sisältö on vieritetty ylös), taustaa tai kahvaa
+// napauttamalla tai Escillä. Ei ✕:ää (käyttäjä 1.1.2027). Työpöydällä keskitetty ikkuna. footer: aina näkyvä
 // alapalkki (esim. hinta ja hyväksyntä), joka ei vierity sisällön mukana.
+// full: puhelimella koko näyttö (valikko).
 // compact: puhelimella sisällön korkuinen (lyhyet lomakkeet, esim. nimen muokkaus).
 // children voi olla funktio, joka saa close-funktion: tallennuksen jälkeen
 // paneeli sulkeutuu animaation kautta.
-function BottomSheet({ onClose, labelledBy, footer, compact = false, children }) {
+function BottomSheet({ onClose, labelledBy, footer, compact = false, full = false, children }) {
   const [leaving, setLeaving] = useState(false)
   const sheetRef = useRef(null)
   const bodyRef = useRef(null)
   const contentRef = useRef(null)
   const handleRef = useRef(null)
+  // Hiirellä vetäminen päättyy klikkaukseen: silloin kahva ei sulje.
+  const draggedRef = useRef(false)
   const onCloseRef = useRef(onClose)
   useEffect(() => {
     onCloseRef.current = onClose
@@ -115,6 +117,7 @@ function BottomSheet({ onClose, labelledBy, footer, compact = false, children })
     function begin(y, time, fromHandle) {
       if (!phone.matches) return
       start = { y, time, fromHandle }
+      draggedRef.current = false
       dragging = false
       offset = 0
     }
@@ -125,6 +128,7 @@ function BottomSheet({ onClose, labelledBy, footer, compact = false, children })
       if (!dragging) {
         if (dy > DRAG_SLOP_PX && (start.fromHandle || body.scrollTop <= 0)) {
           dragging = true
+          draggedRef.current = true
         } else if (Math.abs(dy) > DRAG_SLOP_PX) {
           start = null
           return
@@ -190,17 +194,15 @@ function BottomSheet({ onClose, labelledBy, footer, compact = false, children })
       <div className={`bottom-sheet__backdrop${leaving ? ' is-leaving' : ''}`} onClick={close} aria-hidden="true" />
       <div
         ref={sheetRef}
-        className={`bottom-sheet${compact ? ' bottom-sheet--compact' : ''}${leaving ? ' is-leaving' : ''}`}
+        className={`bottom-sheet${compact ? ' bottom-sheet--compact' : ''}${full ? ' bottom-sheet--full' : ''}${leaving ? ' is-leaving' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
       >
-        <div ref={handleRef} className="bottom-sheet__handle" aria-hidden="true">
+        <div ref={handleRef} className="bottom-sheet__handle" aria-hidden="true" onClick={() => draggedRef.current || close()}>
           <span />
         </div>
-        <button type="button" className="bottom-sheet__close" aria-label="Sulje" onClick={close}>
-          <X size={22} strokeWidth={2} aria-hidden="true" />
-        </button>
+        <button type="button" className="hidden-close" aria-label="Sulje" onClick={close} />
         <div ref={bodyRef} className="bottom-sheet__body">
           <div ref={contentRef} className="bottom-sheet__content">
             {typeof children === 'function' ? children(close) : children}

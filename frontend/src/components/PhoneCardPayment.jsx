@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { SumRow } from './PhoneCheckout.jsx'
 import { DELIVERY_PRICE_RANGE } from '../lib/delivery.js'
 import { formatPrice } from '../lib/format.js'
@@ -12,7 +12,7 @@ export default function PhoneCardPayment({ restaurantName, intent, isDelivery, d
     <div className="kassa kassa--card">
       <header className="kassa__top">
         <button type="button" className="kassa__close" aria-label="Takaisin kassalle" disabled={busy} onClick={onBack}>
-          <X size={22} strokeWidth={2} aria-hidden="true" />
+          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
         <h1>
           Maksu

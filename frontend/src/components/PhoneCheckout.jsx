@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, X } from 'lucide-react'
+import { ChevronRight, ArrowLeft } from 'lucide-react'
 import BottomSheet from './BottomSheet.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
 import OrderModeSheet from './OrderModeSheet.jsx'
@@ -114,7 +114,7 @@ export default function PhoneCheckout({
     <div className="kassa">
       <header className="kassa__top">
         <button type="button" className="kassa__close" aria-label="Sulje kassa" onClick={onClose}>
-          <X size={22} strokeWidth={2} aria-hidden="true" />
+          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
         <h1>
           Kassa

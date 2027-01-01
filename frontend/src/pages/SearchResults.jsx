@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal } from 'lucide-react'
 import { useDeliveryOnDesktop, useOrderMode } from '../lib/orderMode.js'
-import CategoryPills from '../components/CategoryPills.jsx'
 import MainHeader from '../components/MainHeader.jsx'
-import BackToTop from '../components/BackToTop.jsx'
+import PhoneSearch from '../components/PhoneSearch.jsx'
+import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
+import ScrollUpArrow from '../components/ScrollUpArrow.jsx'
 import Footer from '../components/Footer.jsx'
 import { FeedCard, PickupContext } from '../components/HomeFeed.jsx'
 import { restaurantDistanceKm as distanceKm } from '../lib/distance.js'
@@ -16,6 +17,8 @@ import { QUICK_FILTERS, quickFilterForQuery } from '../lib/quickFilters.js'
 import { restaurantDistanceKm, useDeliveryAddress } from '../lib/deliveryAddress.js'
 import { SORT_COMPARATORS, rankRestaurants, useRankingSignals } from '../lib/ranking.js'
 import { withMcdonaldsImage } from '../lib/mcdonaldsImage.js'
+import { useFavorites } from '../lib/useFavorites.js'
+import { useIsMobile } from '../lib/useIsMobile.js'
 import { supabase } from '../lib/supabaseClient.js'
 import { browseFromParams, browseToParams, hasBrowseFilters, matchesBrowse } from '../lib/browseFilters.js'
 import BrowseSheet from '../components/BrowseSheet.jsx'
@@ -73,7 +76,25 @@ function SearchResults() {
   // Etusivun rivin "Näytä kaikki" (?rivi=otsikko): listasivu rivin otsikolla,
   // ei hakua - hakukenttä tyhjänä ja piilossa (käyttäjän pyyntö 10.12.2026).
   const rowTitle = searchParams.get('rivi')
-  const headingRef = useRef(null)
+  const listRef = useRef(null)
+  // Puhelimella sama ilme kuin etusivulla (käyttäjä 1.1.2027): yläosa, hakukenttä ja leveät kortit.
+  const phone = useIsMobile('(max-width: 780px)')
+  const { favoriteIds, toggleFavorite } = useFavorites()
+  const [searchOpen, setSearchOpen] = useState(false)
+  // Haun Suositut paikat -rivin ravintolat, haetaan vasta kun haku avataan.
+  const [searchPool, setSearchPool] = useState(allFillerRestaurants)
+  useEffect(() => {
+    if (!searchOpen) return undefined
+    let cancelled = false
+    getRestaurants()
+      .then((all) => {
+        if (!cancelled) setSearchPool([...all, ...allFillerRestaurants()].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)))
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [searchOpen])
 
   // Kategoriarivistä vaihdettu lista alkaa alusta (sivu on sama, joten selain
   // jättäisi sen keskelle). Ensimmäisellä kerralla paikkaan ei kosketa.
@@ -97,16 +118,6 @@ function SearchResults() {
   // Suodattimet paneelista (Alle 30 min, Ilmainen kuljetus, Arvio 9+), useampi
   // kerrallaan - siirretty etusivun pillereistä 29.10.2026.
   const [activeFilters, setActiveFilters] = useState([])
-  // Mobiilin yläpalkki madaltuu heti kun sivua vieritetään.
-  const [topbarCompact, setTopbarCompact] = useState(() => window.scrollY > 8)
-
-  useEffect(() => {
-    function handleScroll() {
-      setTopbarCompact(window.scrollY > 8)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
   const navigate = useNavigate()
   const deliveryAddress = useDeliveryAddress()
   // Toimitus/Nouto (käyttäjä 23.12.2026): noudossa kortit näyttävät etäisyyden ja
@@ -256,15 +267,22 @@ function SearchResults() {
 
   // Noudossa piilotettu välilehti (Ilmainen kuljetus) ei jää valituksi.
   const activeListFilter = LIST_FILTERS.some((f) => f.key === listFilter && !(pickup && f.deliveryOnly)) ? listFilter : 'all'
+  const isSearch = !rowTitle && quickFilter?.id !== 'all'
+  const listTitle = rowTitle || (quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset')
+  // Puhelimella otsikkona haettu sana.
+  const phoneTitle = isSearch && query.trim() ? query.trim()[0].toUpperCase() + query.trim().slice(1) : rowTitle || !browseActive ? listTitle : 'Suodatetut'
 
   return (
     <div className="page page--search">
-      {/* Työpöydällä normaali delivo-header (logo, haku, tili, kori) - sama kuin
-          etusivulla. Mobiilissa kevyt search-topbar riittää; kumpikin renderöityy
-          aina, CSS näyttää oikean leveyden mukaan (sama tapa kuin Home.jsx:n
-          home-mobile-top / restaurant-grid--desktop). */}
+      {searchOpen && (
+        <PhoneSearch initialQuery={isSearch ? query : ''} restaurants={searchPool} onClose={() => setSearchOpen(false)} />
+      )}
+
+      {/* Sama header kuin etusivulla. */}
       <MainHeader
         alwaysHome
+        homeLook
+        onPhoneSearch={() => setSearchOpen(true)}
         flatUntilScroll
         search={{
           value: inputValue,
@@ -273,47 +291,17 @@ function SearchResults() {
         }}
       />
 
-      {!rowTitle && (
-      <div className={`search-topbar${topbarCompact ? ' search-topbar--compact' : ''}`}>
-        <button type="button" className="search-topbar__back" aria-label="Takaisin" onClick={() => navigate('/ravintolat')}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M12 5 7 10l5 5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-
-        <div className="search-topbar__field">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="2.2" />
-            <path d="m17.5 17.5-4-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-          </svg>
-          <input
-            type="search"
-            aria-label="Hae Bidropista"
-            placeholder="Hae Bidropista"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-          />
-          {inputValue && (
-            <button type="button" aria-label="Tyhjennä haku" onClick={() => setInputValue('')}>
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </div>
-      )}
-
-      <CategoryPills watchRef={headingRef} active={rowTitle} />
+      {phone && <PhoneSearchBar value={isSearch ? query : ''} onSearch={() => setSearchOpen(true)} />}
 
       <main className={`search-results${rowTitle ? ' search-results--row' : ''}`}>
-        <div className="search-results__heading-row" ref={headingRef}>
-          {/* Kiinteä otsikko kuten Woltissa - haettu sana näkyy jo hakukentässä
-              (työpöydällä headerissa, mobiilissa yläpalkissa). Mobiilissa oikealla
-              suodatinpainike, joka avaa lajittelun (käyttäjän kuva 28.10.2026);
-              oranssi piste kertoo, että muu kuin oletuslajittelu on valittu. */}
+        <div className="search-results__heading-row">
           <div className="search-results__title-row">
-            <h1 className="search-results__heading">{rowTitle || (quickFilter?.id === 'all' ? (browseActive ? 'Suodatetut ravintolat' : 'Kaikki ravintolat') : 'Hakutulokset')}</h1>
+            <h1 className="search-results__heading">{phone ? phoneTitle : listTitle}</h1>
+            {phone && status === 'ready' && allRestaurants.length > 0 && (
+              <span className="search-results__count">
+                {shownRestaurants.length} {shownRestaurants.length === 1 ? 'tulos' : 'tulosta'}
+              </span>
+            )}
             {/* Ei suodatusta haussa eikä listasivuilla (käyttäjä 11.12. ja 29.12.2026).
                 Vain etusivun suodattimilla rajattu lista saa napin, jotta rajausta voi muuttaa. */}
             {status === 'ready' && !rowTitle && browseActive && (
@@ -325,16 +313,23 @@ function SearchResults() {
                 onClick={() => setSortSheetOpen(true)}
               >
                 {/* Sama ikoni kuin etusivun hakupalkissa (7.11.2026). */}
-                <SlidersHorizontal size={20} strokeWidth={1.9} aria-hidden="true" />
+                <SlidersHorizontal size={phone ? 17 : 20} strokeWidth={1.9} aria-hidden="true" />
+              </button>
+            )}
+            {phone && !rowTitle && (
+              <button type="button" className="hf-clear" onClick={() => navigate('/ravintolat')}>
+                Tyhjennä
               </button>
             )}
           </div>
-          {query && !rowTitle && quickFilter?.id !== 'all' && <p className="search-results__heading-sub">haulle &quot;{query}&quot;</p>}
+          {!phone && query && isSearch && <p className="search-results__heading-sub">haulle &quot;{query}&quot;</p>}
           {status === 'ready' && query.trim() && allRestaurants.length > 0 && (
             <>
-              <p className="list-count">
-                {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
-              </p>
+              {!phone && (
+                <p className="list-count">
+                  {shownRestaurants.length} {shownRestaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
+                </p>
+              )}
               {(rowTitle || quickFilter) && <div className="list-filters" role="group" aria-label="Suodata ravintoloita">
                 {LIST_FILTERS.filter((f) => (!f.needsAddress || deliveryAddress) && !(pickup && f.deliveryOnly)).map((f) => (
                   <button
@@ -381,8 +376,9 @@ function SearchResults() {
         )}
 
         {status === 'ready' && allRestaurants.length > 0 && (
-          <section className="search-results__section">
-            <div className="search-results__section-header">
+          <section className="search-results__section" ref={listRef}>
+            {phone && <ScrollUpArrow targetRef={listRef} />}
+            {!phone && <div className="search-results__section-header">
               {!rowTitle && <h2>Ravintolat ja kaupat</h2>}
 
               {/* Lajittelu vaikuttaa oikeasti järjestykseen - "Paras arvio" ja
@@ -419,14 +415,19 @@ function SearchResults() {
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
 
             {/* Samat kortit kuin etusivulla (käyttäjä 23.12.2026). */}
-            <PickupContext.Provider value={{ pickup, origin: pickupOrigin }}>
-              <div className="hf search-results__feed">
+            <PickupContext.Provider value={{ pickup, origin: pickupOrigin, wide: phone }}>
+              <div className={`hf${phone ? ' hf--wide' : ''} search-results__feed`}>
                 <div className="hf-all__grid">
                   {shownRestaurants.map((r) => (
-                    <FeedCard key={r.id} restaurant={r} />
+                    <FeedCard
+                      key={r.id}
+                      restaurant={r}
+                      isFavorite={favoriteIds.has(r.id)}
+                      onToggleFavorite={phone ? toggleFavorite : undefined}
+                    />
                   ))}
                 </div>
               </div>
@@ -435,7 +436,6 @@ function SearchResults() {
         )}
       </main>
 
-      <BackToTop />
       <Footer />
     </div>
   )

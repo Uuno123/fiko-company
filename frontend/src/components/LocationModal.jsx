@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, House, MapPin, Navigation, Pencil, Plus, Search } from 'lucide-react'
+import { ArrowLeft, Check, House, LocateFixed, MapPin, Navigation, Pencil, Plus, Search } from 'lucide-react'
 import {
   SEARCH_DEBOUNCE_MS,
   currentPosition,
@@ -15,8 +15,17 @@ import {
   saveDeliveryAddress,
 } from '../lib/deliveryAddress.js'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { splitAddress } from '../lib/format.js'
+import { useIsMobile } from '../lib/useIsMobile.js'
 import AddressPinMap from './AddressPinMap.jsx'
+import LocationArrow from './LocationArrow.jsx'
 import './LocationModal.css'
+
+// Pyyhkäisy alas sulkee ikkunan puhelimella (käyttäjä 1.1.2027), samat rajat kuin BottomSheetissä.
+const LEAVE_MS = 260
+const CLOSE_DRAG_PX = 90
+const CLOSE_VELOCITY = 0.5 // px/ms
+const DRAG_SLOP_PX = 6
 
 // Toimitusosoitteen valinta. Kaksi tilaa:
 //   welcome - aukeaa itsestään kun ravintola avataan ilman tallennettua
@@ -45,6 +54,10 @@ function LocationModal({ mode = 'change', onClose }) {
   const debounceRef = useRef(null)
   const inputRef = useRef(null)
   const isWelcome = mode === 'welcome'
+  // Puhelimella etusivun ilme (käyttäjä 1.1.2027): katu ja kaupunki eri riveillä kuten osoiterivillä.
+  const phone = useIsMobile('(max-width: 560px)')
+  const currentParts = splitAddress(current?.full)
+  const currentCity = [currentParts.postalCode, currentParts.city].filter(Boolean).join(' ')
 
   // Hakunäkymässä kenttä kohdistetaan heti.
   useEffect(() => {
@@ -67,9 +80,92 @@ function LocationModal({ mode = 'change', onClose }) {
     }
   }, [])
 
+  const sheetRef = useRef(null)
+  const [leaving, setLeaving] = useState(false)
+
+  // Puhelimella ikkuna liukuu ensin alas.
   function dismiss() {
-    onClose()
+    if (phone) setLeaving(true)
+    else onClose()
   }
+
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  useEffect(() => {
+    if (!leaving) return undefined
+    const timer = setTimeout(() => onCloseRef.current(), LEAVE_MS)
+    return () => clearTimeout(timer)
+  }, [leaving])
+
+  // Ikkuna seuraa sormea alaspäin. Karttaa vedetään sormella, joten siitä ei suljeta,
+  // eikä silloin, kun ikkunan omaa sisältöä on vieritetty.
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!phone || !sheet) return undefined
+    let start = null
+    let dragging = false
+    let offset = 0
+
+    const place = (y, transition) => {
+      sheet.style.animation = 'none'
+      sheet.style.transition = transition
+      sheet.style.transform = y ? `translateY(${y}px)` : ''
+    }
+    const onStart = (e) => {
+      const blocked = e.touches.length !== 1 || sheet.scrollTop > 0 || e.target.closest('.address-pin-map__frame')
+      start = blocked ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp }
+      dragging = false
+      offset = 0
+    }
+    const onMove = (e) => {
+      if (!start) return
+      const dx = e.touches[0].clientX - start.x
+      const dy = e.touches[0].clientY - start.y
+      if (!dragging) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) <= DRAG_SLOP_PX) return
+        if (dy < 0 || Math.abs(dx) > Math.abs(dy)) {
+          start = null
+          return
+        }
+        dragging = true
+      }
+      if (e.cancelable) e.preventDefault()
+      offset = Math.max(0, dy)
+      place(offset, 'none')
+    }
+    const onEnd = (e) => {
+      if (!start) return
+      const velocity = offset / Math.max(1, e.timeStamp - start.time)
+      start = null
+      if (!dragging) return
+      dragging = false
+      if (e.type === 'touchend' && (offset > CLOSE_DRAG_PX || velocity > CLOSE_VELOCITY)) setLeaving(true)
+      else place(0, 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)')
+    }
+
+    sheet.addEventListener('touchstart', onStart, { passive: true })
+    sheet.addEventListener('touchmove', onMove, { passive: false })
+    sheet.addEventListener('touchend', onEnd)
+    sheet.addEventListener('touchcancel', onEnd)
+    return () => {
+      sheet.removeEventListener('touchstart', onStart)
+      sheet.removeEventListener('touchmove', onMove)
+      sheet.removeEventListener('touchend', onEnd)
+      sheet.removeEventListener('touchcancel', onEnd)
+    }
+  }, [phone])
+
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!leaving || !sheet) return
+    sheet.style.animation = 'none'
+    sheet.style.transition = `transform ${LEAVE_MS}ms cubic-bezier(0.4, 0, 1, 1)`
+    sheet.getBoundingClientRect() // alkuasento ennen siirtymää
+    sheet.style.transform = 'translateY(100%)'
+  }, [leaving])
 
   function openSearch(prefill = '') {
     setQuery(prefill)
@@ -199,21 +295,18 @@ function LocationModal({ mode = 'change', onClose }) {
 
   return (
     <div
-      className="location-modal-backdrop"
+      className={`location-modal-backdrop${leaving ? ' is-leaving' : ''}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) dismiss()
       }}
     >
-      <div className="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
+      <div ref={sheetRef} className="location-modal" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
+        {/* Puhelimella ei ✕:ää (käyttäjä 1.1.2027): ikkuna suljetaan pyyhkäisemällä, kahvasta tai taustasta. */}
+        {phone && <button type="button" className="location-modal__handle" aria-label="Sulje" onClick={dismiss} />}
         <div className="location-modal__top">
-          {/* Vasemmassa reunassa aina yksi nappi: ✕, tai alanäkymässä nuoli takaisin
-              (käyttäjä 29.12.2026). */}
+          {/* Ei ✕:ää (käyttäjä 1.1.2027): suljetaan taustasta, Escillä tai pyyhkäisemällä. */}
           {view === 'list' ? (
-            <button type="button" className="location-modal__icon-btn" aria-label="Sulje" onClick={dismiss}>
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" width="24" height="24">
-                <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-              </svg>
-            </button>
+            !phone && <button type="button" className="hidden-close" aria-label="Sulje" onClick={dismiss} />
           ) : (
             <button
               type="button"
@@ -236,14 +329,14 @@ function LocationModal({ mode = 'change', onClose }) {
               {current && (
                 <div className="location-modal__saved-row">
                   <span className="location-modal__pin" aria-hidden="true">
-                    <MapPin size={18} strokeWidth={2.2} />
+                    {phone ? <LocationArrow /> : <MapPin size={18} strokeWidth={2.2} />}
                   </span>
                   <span className="location-modal__saved-text">
                     <strong>
-                      {current.label || 'Nykyinen'}
+                      <span>{(phone && currentCity && currentParts.street) || current.label || 'Nykyinen'}</span>
                       <Check size={14} strokeWidth={2.6} aria-label="Valittu" />
                     </strong>
-                    <span>{current.full}</span>
+                    <span>{(phone && currentCity) || current.full}</span>
                   </span>
                   <button
                     type="button"
@@ -298,7 +391,7 @@ function LocationModal({ mode = 'change', onClose }) {
                   {locating ? (
                     <span className="location-modal__spinner" />
                   ) : (
-                    <Navigation size={19} strokeWidth={2.2} />
+                    phone ? <LocateFixed size={21} strokeWidth={2.2} /> : <Navigation size={19} strokeWidth={2.2} />
                   )}
                 </span>
                 <span className="location-modal__action-text">

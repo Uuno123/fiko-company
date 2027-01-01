@@ -305,3 +305,17 @@ html :is(#root, body) *:not(.pd, .pd *) {
 html :is(#root, body) :is(h1, h2, h3, h4, .site-header, .site-header *, .home-mobile-top, .home-mobile-top *, .home-cats, .home-cats *, .home-sidebar, .home-sidebar *, .promo-carousel, .promo-carousel *, .poster-card *, .hf-banner *):not(.pd, .pd *):not(.restaurant-card *, .hf-card *) {
   font-family: var(--site-font) !important;
 }
+
+/* Ikkunan sulkunappi vain ruudunlukijalle ja näppäimistölle: näkyvää ✕:ää ei käytetä
+   missään (käyttäjä 1.1.2027). Ikkunat suljetaan pyyhkäisemällä, kahvasta tai taustasta. */
+.hidden-close {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

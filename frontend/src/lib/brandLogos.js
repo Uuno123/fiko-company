@@ -72,6 +72,10 @@ export function cardLogoFor(restaurantName) {
   return own ? { src: `/logos/kuopio/${own[1]}.webp`, full: true } : null
 }
 
+// Ravintolan itse lataama logo ensin, sitten tunnettu logo, muuten null.
+export const restaurantLogo = (restaurant) =>
+  restaurant.logo_url ? { src: restaurant.logo_url, full: true } : cardLogoFor(restaurant.name)
+
 // Pienet ravintolakuvat (haun ehdotukset, ostoskori, suosikit, tilaukset):
 // ketjun logo kuvan sijaan (käyttäjän pyyntö 30.10.2026). Ravintolakorteissa
 // ja ravintolasivun kuvassa käytetään edelleen ruokakuvaa.

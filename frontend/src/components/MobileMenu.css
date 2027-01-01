@@ -1,5 +1,5 @@
-/* Puhelimen hamburger-valikko (MobileMenu.jsx). Kirjoitettu uusiksi 26.12.2026:
-   isot tekstilinkit, punainen piste tervehdyksessä, ei ikoneita eikä laatikoita. */
+/* Valikko (MobileMenu.jsx) käyttäjän mallikuvan mukaan (1.1.2027): otsikko, harmaa
+   kirjautumiskortti ja kuvakkeelliset rivit ryhmissä. Kortissa Bidropin lepakkomaskotti (käyttäjän kuva). */
 .mobile-menu {
   position: fixed;
   inset: 0;
@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   width: min(86vw, 330px);
-  padding: calc(32px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -48,85 +48,143 @@
   animation: mobile-menu-out 0.24s ease both;
 }
 
-.mobile-menu__hello {
-  display: block;
-  margin: 0;
-  color: inherit;
-  text-decoration: none;
+.mobile-menu__title {
+  flex: none;
+  margin: 6px 0 14px;
+  color: rgb(42 27 18);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: -0.02em;
 }
 
-.mobile-menu__hello strong {
-  display: block;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-}
-
-.mobile-menu__hello i {
-  color: var(--delivo-orange);
+.mobile-menu__title i {
+  color: #e3262f;
   font-style: normal;
 }
 
-.mobile-menu__hello span {
+.mobile-menu__card {
+  position: relative;
   display: block;
-  margin-top: 10px;
-  color: #6b6d68;
-  font-size: 15px;
+  flex: none;
+  margin-bottom: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f3f3f2;
+  color: #111;
+  text-decoration: none;
+}
+
+.mobile-menu__card > strong {
+  display: block;
+  padding-right: 132px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 24px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.mobile-menu__card ul {
+  margin: 6px 0 0;
+  padding: 0 120px 0 18px;
+  list-style: disc;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.mobile-menu__card img {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  width: 124px;
+  height: 84px;
+  object-fit: contain;
+}
+
+a.mobile-menu__card img {
+  top: 50%;
+  width: 84px;
+  height: 58px;
+  transform: translateY(-50%);
+}
+
+.mobile-menu__manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
 }
 
 .mobile-menu__join {
   display: grid;
-  flex: none;
-  height: 50px;
-  margin-top: 20px;
-  border-radius: 25px;
+  height: 44px;
+  margin-top: 14px;
+  border-radius: 22px;
   background: #111;
   color: #fff;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   place-items: center;
 }
 
-.mobile-menu__list {
-  margin: 32px 0 0;
-  padding: 0;
+.mobile-menu__group {
+  flex: none;
+  margin: 0;
+  padding: 6px 0;
   list-style: none;
 }
 
+.mobile-menu__group + .mobile-menu__group {
+  border-top: 1px solid #ececea;
+}
+
 .mobile-menu__link {
-  display: block;
+  display: flex;
   width: 100%;
-  padding: 14px 0;
+  min-height: 46px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: #111;
   font: inherit;
-  font-size: 20px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  line-height: 20px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
 
-.mobile-menu__link:active {
-  opacity: 0.5;
+.mobile-menu__link svg {
+  flex: none;
 }
 
-.mobile-menu__signout {
-  align-self: flex-start;
-  margin-top: 14px;
-  padding: 12px 0;
-  border: 0;
-  background: none;
-  color: #6b6d68;
-  font: inherit;
-  font-size: 15px;
-  cursor: pointer;
+.mobile-menu__label {
+  flex: none;
+}
+
+.mobile-menu__value {
+  overflow: hidden;
+  min-width: 0;
+  margin-left: auto;
+  color: #6b6b6b;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-menu__link:active {
+  opacity: 0.5;
 }
 
 .mobile-menu__app {
@@ -245,13 +303,15 @@
   }
 }
 
-/* Puhelimen tekstit etusivun kokoon (käyttäjä 26.12.2026) */
-@media (max-width: 780px) {
-  .mobile-menu__hello strong {
-    font-size: 24px;
+/* Tietokoneen kapeassa valikossa pienempi lepakko, jotta rivit eivät katkea. */
+@media (min-width: 781px) {
+  div.mobile-menu__card img {
+    width: 100px;
+    height: 68px;
   }
 
-  .mobile-menu__link {
-    font-size: 16px;
+  .mobile-menu__card ul {
+    padding-right: 90px;
   }
 }
+

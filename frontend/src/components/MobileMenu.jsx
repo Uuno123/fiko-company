@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
+import { Bell, Bike, ChevronRight, CreditCard, Info, Lock, LogOut, MapPin, ReceiptText, Search, Store, User } from 'lucide-react'
+import BottomSheet from './BottomSheet.jsx'
 import DelivoLogo from './DelivoLogo.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { openAddressPicker, useDeliveryAddress } from '../lib/deliveryAddress.js'
+import { splitAddress } from '../lib/format.js'
+import { useIsMobile } from '../lib/useIsMobile.js'
 import './MobileMenu.css'
 
 const LEAVE_MS = 240
-// Pyyhkäisy reunaa kohti sulkee valikon (käyttäjä 29.12.2026): näin pitkä veto
-// tai nopea liike riittää, muuten valikko palaa auki.
-const CLOSE_DRAG_PX = 90
-const CLOSE_VELOCITY = 0.25 // px/ms
-const DRAG_SLOP_PX = 6
+// Osoiteikkuna avataan vasta, kun valikko on liukunut pois (BottomSheet 280 ms).
+const AFTER_CLOSE_MS = 300
 
 const STORES = [
   {
@@ -38,19 +41,29 @@ const STORES = [
   },
 ]
 
-// Puhelimen hamburger-valikko. Uusi ilme 26.12.2026 (käyttäjä: "elegantti
-// Bidrop-tyyli"): tervehdys punaisella pisteellä, isot tekstilinkit ilman
-// ikoneita ja laatikoita, alareunassa sovellus ja uloskirjautuminen.
-// side: valikko aukeaa siltä reunalta, jolla sen nappi on (etusivulla oikealta, 1.1.2027).
-export default function MobileMenu({ onClose, onOpenApp, onOpenSearch, side = 'left' }) {
-  const direction = side === 'right' ? 1 : -1
-  const { isAuthenticated, customer, signOut } = useAuth()
-  const location = useLocation()
+// Valikon rivi: linkki, sähköpostilinkki tai toiminto. value näkyy rivin oikeassa reunassa.
+function MenuRow({ icon: Icon, label, value, to, href, action, onClose }) {
+  const content = (
+    <>
+      <Icon size={22} strokeWidth={1.9} aria-hidden="true" />
+      <span className="mobile-menu__label">{label}</span>
+      {value && <span className="mobile-menu__value">{value}</span>}
+    </>
+  )
+  if (to) return <Link to={to} className="mobile-menu__link" onClick={onClose}>{content}</Link>
+  if (href) return <a href={href} className="mobile-menu__link" onClick={onClose}>{content}</a>
+  return (
+    <button type="button" className="mobile-menu__link" onClick={() => { onClose(); action() }}>
+      {content}
+    </button>
+  )
+}
+
+// Leveällä näytöllä valikko on sivupaneeli, joka suljetaan taustasta tai Escillä.
+// side: paneeli aukeaa siltä reunalta, jolla sen nappi on.
+function SidePanel({ side, onClose, children }) {
   const [leaving, setLeaving] = useState(false)
   const close = () => setLeaving(true)
-  const rootRef = useRef(null)
-  const panelRef = useRef(null)
-  const backdropRef = useRef(null)
 
   useEffect(() => {
     if (!leaving) return undefined
@@ -69,153 +82,113 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch, side = 'l
     }
   }, [])
 
-  // Valikko seuraa sormea suoraan tyylin kautta. Liikkeen suunta ratkaistaan
-  // alussa: pystysuunta vierittää valikkoa, reunaa kohti vetää sitä kiinni.
-  useEffect(() => {
-    const root = rootRef.current
-    const panel = panelRef.current
-    const backdrop = backdropRef.current
-    let start = null
-    let dragging = false
-    let offset = 0
+  return (
+    <div className={`mobile-menu${side === 'right' ? ' mobile-menu--right' : ''}${leaving ? ' is-leaving' : ''}`}>
+      <div className="mobile-menu__backdrop" onClick={close} />
+      <nav className="mobile-menu__panel" aria-label="Valikko">
+        <button type="button" className="hidden-close" aria-label="Sulje valikko" onClick={close} />
+        {children(close)}
+      </nav>
+    </div>
+  )
+}
 
-    const place = (x, opacity, transition) => {
-      for (const el of [panel, backdrop]) {
-        el.style.animation = 'none'
-        el.style.transition = transition
-      }
-      panel.style.transform = `translateX(${x}px)`
-      backdrop.style.opacity = opacity
-    }
-    const onStart = (e) => {
-      start = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, time: e.timeStamp } : null
-      dragging = false
-      offset = 0
-    }
-    const onMove = (e) => {
-      if (!start) return
-      const dx = (e.touches[0].clientX - start.x) * direction // + = kohti reunaa
-      const dy = e.touches[0].clientY - start.y
-      if (!dragging) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) <= DRAG_SLOP_PX) return
-        if (dx < 0 || Math.abs(dy) > Math.abs(dx)) {
-          start = null
-          return
-        }
-        dragging = true
-      }
-      if (e.cancelable) e.preventDefault()
-      offset = Math.max(0, dx)
-      place(offset * direction, Math.max(0, 1 - offset / panel.offsetWidth), 'none')
-    }
-    const onEnd = (e) => {
-      if (!start) return
-      const velocity = offset / Math.max(1, e.timeStamp - start.time)
-      start = null
-      if (!dragging) return
-      dragging = false
-      const away = offset > CLOSE_DRAG_PX || velocity > CLOSE_VELOCITY
-      place(away ? panel.offsetWidth * direction : 0, away ? 0 : 1, `transform ${LEAVE_MS}ms ease, opacity ${LEAVE_MS}ms ease`)
-      if (away) setLeaving(true)
-    }
+// Puhelimella valikko täyttää näytön ja suljetaan kuten muutkin ikkunat: pyyhkäisy alas
+// tai kahva (käyttäjä 1.1.2027). Sisältö käyttäjän mallikuvan mukaan: kirjautumiskortti,
+// kuvakkeelliset rivit ryhmissä ja alareunassa sovellus.
+export default function MobileMenu({ onClose, side = 'left', ...props }) {
+  const phone = useIsMobile('(max-width: 639px)')
+  const content = (close) => <MenuContent {...props} close={close} />
+  // Portaali bodyyn: valikko avataan myös headerin sisältä.
+  return createPortal(
+    phone ? (
+      <BottomSheet full onClose={onClose} labelledBy="menu-title">
+        {content}
+      </BottomSheet>
+    ) : (
+      <SidePanel side={side} onClose={onClose}>
+        {content}
+      </SidePanel>
+    ),
+    document.body,
+  )
+}
 
-    root.addEventListener('touchstart', onStart, { passive: true })
-    root.addEventListener('touchmove', onMove, { passive: false })
-    root.addEventListener('touchend', onEnd)
-    root.addEventListener('touchcancel', onEnd)
-    return () => {
-      root.removeEventListener('touchstart', onStart)
-      root.removeEventListener('touchmove', onMove)
-      root.removeEventListener('touchend', onEnd)
-      root.removeEventListener('touchcancel', onEnd)
-    }
-  }, [direction])
-
+function MenuContent({ close, onOpenApp, onOpenSearch }) {
+  const { isAuthenticated, customer, signOut } = useAuth()
+  const location = useLocation()
   const firstName = customer?.name?.split(' ')[0]
-  // Haku avaa sivun oman hakunäkymän. Yrityksille ja Kumppaneille avaavat
-  // sähköpostin, koska omia sivuja ei vielä ole.
-  const links = isAuthenticated
+  const address = useDeliveryAddress()
+  const street = address ? splitAddress(address.full).street || address.label : 'Lisää osoite'
+  const addressRow = { icon: MapPin, label: 'Toimitusosoite', value: street, action: () => setTimeout(openAddressPicker, AFTER_CLOSE_MS) }
+  // Kuljettajaksi ja ravintolan lisäys avaavat sähköpostin, koska omia sivuja ei vielä ole.
+  // "Yrityksille" poistettu (käyttäjä 1.1.2027): yritystilauksia ei ole vielä.
+  const groups = isAuthenticated
     ? [
         // Profiilin linkit ylimpinä (käyttäjä 1.1.2027), samat kuin Oma tili -sivulla (AccountHub).
-        { to: '/asetukset/tiedot', label: 'Omat tiedot' },
-        { to: '/omat-tilaukset', label: 'Tilaukset' },
-        { to: '/asetukset/maksutavat', label: 'Maksutavat' },
-        { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
-        { to: '/asetukset/salasana', label: 'Salasana' },
-        { to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu' },
-        ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku' }] : []),
+        [
+          { icon: User, to: '/asetukset/tiedot', label: 'Omat tiedot' },
+          { icon: ReceiptText, to: '/omat-tilaukset', label: 'Tilaukset' },
+          { icon: CreditCard, to: '/asetukset/maksutavat', label: 'Maksutavat' },
+          { icon: Bell, to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
+          { icon: Lock, to: '/asetukset/salasana', label: 'Salasana' },
+        ],
+        [addressRow],
+        [
+          { icon: Info, to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu' },
+          ...(onOpenSearch ? [{ icon: Search, action: onOpenSearch, label: 'Haku' }] : []),
+          { icon: LogOut, action: signOut, label: 'Kirjaudu ulos' },
+        ],
       ]
     : [
-        { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille' },
-        { href: 'mailto:tuki@bidrop.fi?subject=Kumppaniksi%20Bidropiin', label: 'Kumppaneille' },
-        { href: 'mailto:tuki@bidrop.fi', label: 'Asiakastuki' },
+        [{ icon: Info, href: 'mailto:tuki@bidrop.fi', label: 'Tarvitsetko apua?' }],
+        [addressRow],
+        [
+          { icon: Bike, href: 'mailto:tuki@bidrop.fi?subject=Kuljettajaksi%20Bidropiin', label: 'Ryhdy kuljettajaksi' },
+          { icon: Store, href: 'mailto:tuki@bidrop.fi?subject=Kumppaniksi%20Bidropiin', label: 'Lisää ravintolasi' },
+        ],
       ]
 
   return (
-    <div ref={rootRef} className={`mobile-menu${side === 'right' ? ' mobile-menu--right' : ''}${leaving ? ' is-leaving' : ''}`}>
-      <div ref={backdropRef} className="mobile-menu__backdrop" onClick={close} />
-      <nav ref={panelRef} className="mobile-menu__panel" aria-label="Valikko">
+    <>
+        <h2 className="mobile-menu__title" id="menu-title">
+          Oma tili<i>.</i>
+        </h2>
+
         {isAuthenticated ? (
-          <Link to="/asetukset" className="mobile-menu__hello" onClick={close}>
-            <strong>
-              Hei{firstName ? ` ${firstName}` : ''}
-              <i>.</i>
-            </strong>
-            <span>Hallinnoi tiliä</span>
+          <Link to="/asetukset" className="mobile-menu__card" onClick={close}>
+            <strong>Hei{firstName ? ` ${firstName}` : ''}</strong>
+            <span className="mobile-menu__manage">
+              Hallinnoi tiliä
+              <ChevronRight size={15} strokeWidth={2.6} aria-hidden="true" />
+            </span>
+            <img src="/bidrop-lepakko.webp" alt="" />
           </Link>
         ) : (
-          <>
-            <p className="mobile-menu__hello">
-              <strong>
-                Tervetuloa<i>.</i>
-              </strong>
-            </p>
+          <div className="mobile-menu__card">
+            <strong>Liity Bidropiin</strong>
+            <ul>
+              <li>Tilaa nopeammin</li>
+              <li>Seuraa tilausta kartalla</li>
+              <li>Tallenna suosikit</li>
+            </ul>
+            <img src="/bidrop-lepakko.webp" alt="" />
             {/* Kirjautuminen ja rekisteröityminen ovat samalla sivulla (26.12.2026). */}
             <Link to="/login" state={{ from: location.pathname + location.search }} className="mobile-menu__join" onClick={close}>
               Kirjaudu tai liity
             </Link>
-          </>
+          </div>
         )}
 
-        <ul className="mobile-menu__list">
-          {links.map(({ to, href, action, label }) => (
-            <li key={label}>
-              {action ? (
-                <button
-                  type="button"
-                  className="mobile-menu__link"
-                  onClick={() => {
-                    close()
-                    action()
-                  }}
-                >
-                  {label}
-                </button>
-              ) : href ? (
-                <a href={href} className="mobile-menu__link" onClick={close}>
-                  {label}
-                </a>
-              ) : (
-                <Link to={to} className="mobile-menu__link" onClick={close}>
-                  {label}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-
-        {isAuthenticated && (
-          <button
-            type="button"
-            className="mobile-menu__signout"
-            onClick={() => {
-              close()
-              signOut()
-            }}
-          >
-            Kirjaudu ulos
-          </button>
-        )}
+        {groups.map((rows) => (
+          <ul key={rows[0].label} className="mobile-menu__group">
+            {rows.map((row) => (
+              <li key={row.label}>
+                <MenuRow {...row} onClose={close} />
+              </li>
+            ))}
+          </ul>
+        ))}
 
         {/* Sovellus ei ole vielä kaupoissa: napit avaavat "tulossa pian" -ikkunan. */}
         <div className="mobile-menu__app">
@@ -250,7 +223,6 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch, side = 'l
             </div>
           )}
         </div>
-      </nav>
-    </div>
+    </>
   )
 }

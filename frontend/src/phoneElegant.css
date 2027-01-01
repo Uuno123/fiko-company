@@ -1,13 +1,12 @@
 /* Kuluttajan verkkosivun yhteinen puhelinilme (käyttäjä 26.12.2026): iso otsikko
    punaisella pisteellä, iso teksti, harmaat selitteet, mustat pillerit ja vain
    kevyet erottimet. Tässä ovat näkymät, joilla ei ole omaa uudistettua tyyliä:
-   evästeet, tuoteikkuna, arvostelut, haku, suodatin, kuljettajan profiili,
+   evästeet, tuoteikkuna, arvostelut, haku, kuljettajan profiili,
    tilauksen seuranta, tilausvalinta ja tilausvahvistus. Työpöytä on ennallaan. */
 
 @media (max-width: 780px) {
   /* ── Otsikot ── */
   html body :is(
-      .browse-sheet h2,
       .mode-sheet h2,
       .order-picker__title,
       .reviews-modal__head h2,
@@ -27,7 +26,6 @@
   }
 
   html body :is(
-      .browse-sheet h2,
       .mode-sheet h2,
       .order-picker__title,
       .reviews-modal__head h2,
@@ -45,7 +43,7 @@
     background: var(--delivo-orange);
   }
 
-  html body .bottom-sheet :is(.browse-sheet, .mode-sheet, .order-picker) h2 {
+  html body .bottom-sheet :is(.mode-sheet, .order-picker) h2 {
     margin-bottom: 20px;
     padding-right: 48px;
   }
@@ -225,70 +223,6 @@
 
   html body .order-picker__chevron {
     color: #111;
-  }
-
-  /* ── Suodatin ── */
-  html body .browse-sheet .browse-section {
-    padding: 14px 0;
-    border: 0;
-  }
-
-  html body .browse-sheet .browse-section h3 {
-    margin-bottom: 12px;
-    color: #6b6d68;
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  html body .browse-sheet .browse-slider__head {
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  html body .browse-sheet .browse-segment {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 0;
-    background: none;
-  }
-
-  html body .browse-sheet :is(.browse-segment__btn, .browse-chip) {
-    height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 999px;
-    background: #f2f2f0;
-    box-shadow: none;
-    color: #111;
-    font-size: 15px;
-    font-weight: 600;
-  }
-
-  html body .browse-sheet :is(.browse-segment__btn, .browse-chip).is-active {
-    background: #111;
-    color: #fff;
-  }
-
-  html body .browse-footer button {
-    height: 56px;
-    border-radius: 999px;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  html body .browse-footer__reset {
-    background: #f2f2f0;
-  }
-
-  html body .browse-footer__apply:not(:disabled) {
-    background: #111;
-  }
-
-  html body .bottom-sheet__footer:has(.browse-footer) {
-    border-top: 0;
   }
 
   html body .reviews-modal .rating-star path {
@@ -695,7 +629,6 @@
 
   html body :is(
       .hub-list li + li,
-      .mobile-menu__list li + li,
       .account--mobile .srow,
       .account--mobile .past-order + .past-order,
       .account--mobile .order-history-card__lines,
@@ -713,7 +646,6 @@
       .location-modal .location-modal__results li + li,
       .mode-sheet .mode-sheet__opt + .mode-sheet__opt,
       .order-picker__list li + li,
-      .browse-sheet .browse-section + .browse-section,
       .cookie-consent__row + .cookie-consent__row,
       .item-modal .option-row + .option-row,
       .tracking .tracking__fact + .tracking__fact,

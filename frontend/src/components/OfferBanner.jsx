@@ -3,9 +3,8 @@ import './OfferBanner.css'
 
 // Banneri pillerien alla (käyttäjä 1.1.2027): asiakas ehdottaa itse toimituksen hinnan.
 // Painallus avaa lyhyen ohjeen (Home.jsx, how-sheet).
-// Kuva: Pexels 4008586 (ilmainen myös kaupalliseen käyttöön), puhelimen näytölle vaihdettu
-// Bidropin näkymä ja Unsplashin vapaat ruokakuvat (lib/categories.js).
-const IMAGE = '/tarjous-banneri.webp'
+// Kuva: käyttäjän Geminillä tekemä (1.1.2027), kuljettaja antaa ruokakassin ovella.
+const IMAGE = '/tarjous-banneri-kassi.webp'
 
 export default function OfferBanner({ onOpen }) {
   return (

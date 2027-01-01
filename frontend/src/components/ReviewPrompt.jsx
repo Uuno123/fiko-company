@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { X } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { courierPhotoUrl } from '../lib/deliveryBids.js'
 import {
@@ -163,9 +162,7 @@ function ReviewPrompt() {
         >
           <span />
         </div>
-        <button type="button" className="review-prompt__close" aria-label="Sulje" onClick={dismiss}>
-          <X size={22} strokeWidth={2} aria-hidden="true" />
-        </button>
+        <button type="button" className="hidden-close" aria-label="Sulje" onClick={dismiss} />
 
         {stage === 'thanks' ? (
           <div className="review-prompt__thanks" role="status">

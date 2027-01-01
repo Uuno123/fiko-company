@@ -1,5 +1,5 @@
 import { Link, Navigate, NavLink, useNavigate } from 'react-router-dom'
-import { Bell, CreditCard, Lock, LogOut, MessageCircle, ReceiptText, User, X } from 'lucide-react'
+import { Bell, CreditCard, Lock, LogOut, MessageCircle, ReceiptText, User, ArrowLeft } from 'lucide-react'
 import MainHeader from './MainHeader.jsx'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { useIsMobile } from '../lib/useIsMobile.js'
@@ -56,7 +56,7 @@ function SettingsLayout({ title, description, children, variant, backTo, barTitl
             className="settings-topbar__back"
             aria-label={isHub ? 'Takaisin etusivulle' : 'Takaisin tilisivulle'}
           >
-            <X size={22} strokeWidth={2.2} aria-hidden="true" />
+            <ArrowLeft size={22} strokeWidth={2.2} aria-hidden="true" />
           </Link>
           <h1 className="settings-topbar__title">{barTitle ?? title}</h1>
         </div>

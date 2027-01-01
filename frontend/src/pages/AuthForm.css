@@ -263,10 +263,6 @@
     background 0.2s ease, opacity 0.2s ease;
 }
 
-.auth-submit:hover:not(:disabled) {
-  background: var(--delivo-orange-dark);
-}
-
 .auth-submit:disabled {
   opacity: 0.6;
   cursor: not-allowed;

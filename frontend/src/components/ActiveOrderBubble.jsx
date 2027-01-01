@@ -186,8 +186,7 @@ function ActiveOrderBubble() {
   // Musta alapalkki joka sivulla, kun tilaus on käynnissä (käyttäjä 26.12.2026;
   // yläpalkin kello poistettu). Ei kumppanipuolella eikä kassalla, jossa
   // alareunassa on maksunappi ja tilauksen jälkeen oma seurantanäkymä.
-  const onPartnerSide =
-    location.pathname.startsWith('/kumppani') || location.pathname.startsWith('/__preview-dashboard')
+  const onPartnerSide = location.pathname.startsWith('/kumppani')
   const noticeElement = notice && !onPartnerSide ? <OrderChangeNotice notice={notice} onClose={dismissNotice} /> : null
 
   if (!order || onPartnerSide || location.pathname === '/ostoskori') return noticeElement
