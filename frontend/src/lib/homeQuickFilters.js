@@ -6,7 +6,6 @@ import { searchRestaurants } from './searchEngine.js'
 const food = (label, { term, category }) => ({
   id: `food-${label.toLowerCase()}`,
   label,
-  food: true,
   title: label,
   empty: 'Ei ravintoloita tässä kategoriassa juuri nyt.',
   test: category ? (r) => r.category === category : (r) => searchRestaurants([r], term).length > 0,

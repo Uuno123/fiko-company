@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useHomeBoxes, useHomeEmojis } from '../lib/homeTrial.js'
+import { useHomeBoxes } from '../lib/homeTrial.js'
 import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, User } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
@@ -18,7 +18,6 @@ import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
 import PhoneAddress from '../components/PhoneAddress.jsx'
 import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
-import MainCategories from '../components/MainCategories.jsx'
 import HomeFilterChips from '../components/HomeFilterChips.jsx'
 import { HOME_QUICK_FILTERS } from '../lib/homeQuickFilters.js'
 import BackToTop from '../components/BackToTop.jsx'
@@ -720,10 +719,8 @@ function Home() {
   // ensin - ei käsin keksittyä listaa, joka vanhenisi kun valikoima muuttuu.
   // Puhelimessa hakupalkki ja suodatinnapit; vieritettäessä vain hakupalkki jää ylös.
   const phoneMain = !desktop
-  // Versiot /kokeilu ja /kokeilu3: ravintolat neliökortteina.
+  // Versio /kokeilu: ravintolat neliökortteina.
   const homeBoxes = useHomeBoxes()
-  // Versiot /kokeilu2 ja /kokeilu3: kategoriat piirroksina, ei tekstipillereinä.
-  const homeEmojis = useHomeEmojis()
   // Noudossa ei ole toimitusta eikä kirjautumattomalla suosikkeja: suodatin ei jää päälle.
   const quick =
     (phoneMain &&
@@ -816,7 +813,7 @@ function Home() {
                   <Search size={19} strokeWidth={2.3} aria-hidden="true" />
                 </button>
               )}
-              {/* Pääsivulla harmaa käyttäjäkuvake nimikirjainympyrän tilalla (käyttäjä 1.1.2027). */}
+              {/* Pääsivulla harmaa käyttäjäkuvake nimikirjainympyrän tilalla (käyttäjä 1.1.2027; "Avaa sovellus" -nappi hylättiin). */}
               {phoneMain && (
                 <Link
                   to={isAuthenticated ? '/asetukset' : '/login'}
@@ -1037,9 +1034,7 @@ function Home() {
           {/* Kehyksen ulkopuolella, jotta kiinnittyy koko sivun ajan. */}
           {phoneMain && <PhoneSearchBar onSearch={() => setSearchOpen(true)} />}
           <div className="home-cats-wrap" hidden={!SHOW_HOME_CATEGORIES}>
-            {homeEmojis && <MainCategories />}
             <HomeFilterChips
-              foods={!homeEmojis}
               active={quick?.id ?? null}
               pickup={orderMode === 'pickup'}
               signedIn={isAuthenticated}

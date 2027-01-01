@@ -1,21 +1,12 @@
 import { useLocation } from 'react-router-dom'
 
-// Puhelimen etusivun kokeiluversiot omissa osoitteissaan:
+// Puhelimen etusivun kokeiluversio omassa osoitteessaan:
 // - /kokeilu: kuten pääsivu, mutta ravintolat pieninä neliökortteina (käyttäjä 1.1.2027).
-// - /kokeilu2: kuten pääsivu, mutta ruokakategoriat piirroksina (MainCategories) eikä tekstipillereinä.
-// - /kokeilu3: molemmat, neliökortit ja piirroskategoriat.
-// Aiemmat versiot /kokeilu, /kokeilu2 ja /kokeilu3 poistettu 1.1.2027 (versiohistoriassa 09c42ea).
-// Kun vertailu on ohi: poista reitit App.jsx:stä, näiden ehdot ja tämä tiedosto.
+// Poistettu 1.1.2027: piirroskategoriat /kokeilu2 ja /kokeilu3 (versiohistoriassa aa9df8c)
+// ja sitä vanhemmat versiot (09c42ea).
+// Kun vertailu on ohi: poista reitti App.jsx:stä, boxCards HomeFeedistä ja tämä tiedosto.
 export const HOME_BOXES_PATH = '/kokeilu'
-export const HOME_EMOJIS_PATH = '/kokeilu2'
-export const HOME_BOXES_EMOJIS_PATH = '/kokeilu3'
 
 export function useHomeBoxes() {
-  const { pathname } = useLocation()
-  return pathname === HOME_BOXES_PATH || pathname === HOME_BOXES_EMOJIS_PATH
-}
-
-export function useHomeEmojis() {
-  const { pathname } = useLocation()
-  return pathname === HOME_EMOJIS_PATH || pathname === HOME_BOXES_EMOJIS_PATH
+  return useLocation().pathname === HOME_BOXES_PATH
 }
