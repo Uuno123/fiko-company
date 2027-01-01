@@ -1346,11 +1346,6 @@ button.hf-row__all {
     gap: 20px 10px;
   }
 
-  .hf.hf--wide.hf--box .hf-card .hf-card__top .hf-card__name {
-    font-size: 14px;
-    line-height: 20px;
-  }
-
   .hf--box .hf-card__top {
     gap: 4px;
   }
@@ -1372,5 +1367,30 @@ button.hf-row__all {
 
   .hf--box .hf-card__delivery {
     display: block;
+  }
+}
+
+/* Pitkä nimi jatkuu toiselle riville (käyttäjä 1.1.2027); sydän pysyy ensimmäisen rivin kohdalla. */
+@media (max-width: 780px) {
+  .hf.hf--wide .hf-card .hf-card__top {
+    align-items: flex-start;
+  }
+
+  .hf.hf--wide .hf-card .hf-card__top .hf-card__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .hf.hf--wide.hf--box .hf-all .hf-card .hf-card__name,
+  .hf.hf--wide.hf--box > .hf-group > .hf-row:not(.hf-row--posters) .hf-card .hf-card__name {
+    padding-top: 1px;
+    font-size: 14px;
+    line-height: 18px;
   }
 }
