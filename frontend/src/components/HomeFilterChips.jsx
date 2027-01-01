@@ -6,10 +6,9 @@ import './HomeFilterChips.css'
 // Puhelimen pääsivun suodatinnapit kategorioiden alla (käyttäjän mallikuva 1.1.2027):
 // pyöreä nappi avaa kaikki suodattimet (BrowseSheet), muut suodattavat etusivun heti.
 // Suosikit on kirjautumattomalla harmaa ja vie kirjautumaan.
-// foods: näytetäänkö ruokakategoriat tekstipillereinä.
-export default function HomeFilterChips({ active, foods = true, pickup, signedIn, onFilter, onSelect }) {
+export default function HomeFilterChips({ active, pickup, signedIn, onFilter, onSelect }) {
   const navigate = useNavigate()
-  const filters = HOME_QUICK_FILTERS.filter((f) => !(pickup && f.deliveryOnly) && (foods || !f.food))
+  const filters = HOME_QUICK_FILTERS.filter((f) => !(pickup && f.deliveryOnly))
 
   return (
     <div className="home-chips" role="group" aria-label="Suodata ravintoloita">

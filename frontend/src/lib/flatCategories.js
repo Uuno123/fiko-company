@@ -34,7 +34,7 @@ const ICON_TILES = [
 
 const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.category, tile.label) })
 
-// Omat piirrokset: pääsivun kategoriaruudut (MainCategories, käyttäjä 1.1.2027) ja tietokoneen sivupalkki.
+// Omat piirrokset: tietokoneen sivupalkki, puhelimen haku ja tyhjä kori.
 export const OWN_CATEGORY_TILES = TILES.map(withHref)
 
 // Puhelimessakin omat piirrokset: emojimaiset kuvakkeet poistettu (käyttäjä 31.12.2026).
