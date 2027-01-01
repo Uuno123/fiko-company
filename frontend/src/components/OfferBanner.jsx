@@ -3,14 +3,14 @@ import './OfferBanner.css'
 
 // Banneri pillerien alla (käyttäjä 1.1.2027): asiakas ehdottaa itse toimituksen hinnan.
 // Painallus avaa lyhyen ohjeen (Home.jsx, how-sheet).
-// KUVA: iStock 1370737264, vain omalla koneella (tiedosto ei ole gitissä). Ei julkaista ilman lisenssiä,
-// joten julkisella sivulla banneri on musta ilman kuvaa, kunnes vapaa kuva on valittu.
-const IMAGE = import.meta.env.DEV ? '/__malli-banneri.webp' : null
+// Kuva: Pexels 4008586 (ilmainen myös kaupalliseen käyttöön), puhelimen näytölle vaihdettu
+// Bidropin näkymä ja Unsplashin vapaat ruokakuvat (lib/categories.js).
+const IMAGE = '/tarjous-banneri.webp'
 
 export default function OfferBanner({ onOpen }) {
   return (
     <button type="button" className="offer-banner" aria-haspopup="dialog" onClick={onOpen}>
-      {IMAGE && <img src={IMAGE} alt="" />}
+      <img src={IMAGE} alt="" />
       <span className="offer-banner__text">
         <strong>Tee oma tarjouksesi</strong>
         <span>Ehdota itse toimituksen hinta.</span>
