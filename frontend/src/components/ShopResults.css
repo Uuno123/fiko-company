@@ -1,0 +1,173 @@
+/* Hakutulos ravintoloittain (ShopResults.jsx). --gutter = ikkunan sivumarginaali. */
+.shop-result {
+  --gutter: 0px;
+  min-width: 0;
+  color: #111;
+  font-family: var(--font-body);
+}
+
+.psearch .shop-result {
+  --gutter: 16px;
+}
+
+.shop-result + .shop-result {
+  margin-top: 28px;
+}
+
+.shop-result a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-result__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 var(--gutter) 12px;
+}
+
+.shop-result__logo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 10px;
+  background: #eef0ef;
+}
+
+.shop-result__logo::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: inherit;
+  content: '';
+}
+
+.shop-result__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-result__logo.is-logo img {
+  box-sizing: border-box;
+  padding: 7px;
+  object-fit: contain;
+}
+
+.shop-result__text {
+  display: block;
+  min-width: 0;
+}
+
+.shop-result__text strong {
+  display: block;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 21px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-result__meta {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: #6b6b6b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-result__meta b {
+  color: #111;
+  font-weight: 600;
+}
+
+.shop-result__meta svg {
+  margin: 0 4px;
+  color: #111;
+  vertical-align: -1px;
+}
+
+.shop-result .search-suggest-hrow {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0 var(--gutter);
+}
+
+.shop-result__item {
+  position: relative;
+  display: block;
+  width: 132px;
+  flex: none;
+}
+
+.shop-result__media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 132px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: #f3f3f2;
+}
+
+/* Kuvissa on leveät tyhjät reunat: rajaus tuo ruoan isommaksi. */
+.shop-result__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.shop-result__price {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+/* Alennus kuvan kulmaan, hinta pysyy yhdellä rivillä. */
+.shop-result__price.deal-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.shop-result__price .deal-price__tag {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  margin: 0;
+}
+
+.shop-result__name {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 1px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+@media (min-width: 781px) {
+  .shop-result__item {
+    width: 156px;
+  }
+
+  .shop-result__media {
+    height: 156px;
+  }
+}

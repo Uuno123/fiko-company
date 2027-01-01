@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { formatReviewAge } from '../lib/demoReviews.js'
 import {
@@ -161,7 +161,7 @@ function ReviewsModal({ restaurantId, restaurantName, rating, reviewCount, demoR
       >
         <header className="reviews-modal__head">
           <button type="button" className="reviews-modal__close" aria-label="Sulje" onClick={onClose}>
-            <X size={22} strokeWidth={2} aria-hidden="true" />
+            <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
           </button>
           <h2>Arvostelut</h2>
         </header>

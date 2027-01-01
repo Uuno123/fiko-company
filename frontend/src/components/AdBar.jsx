@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronUp, X } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import { CONSENT_CHANGED_EVENT, getCookieConsent } from '../lib/cookieConsent.js'
 import { useOrderBar } from '../lib/orderBar.js'
 import { useBottomBarSlide } from '../lib/useBottomBarSlide.js'
@@ -125,7 +125,7 @@ function AdBar() {
   return (
     <div className="ad-full" role="dialog" aria-modal="true" aria-labelledby="ad-full-title">
       <button type="button" className="ad-full__close" aria-label="Pienennä mainos" ref={closeRef} onClick={minimize}>
-        <X size={22} strokeWidth={2.2} aria-hidden="true" />
+        <ChevronDown size={22} strokeWidth={2.2} aria-hidden="true" />
       </button>
       <h2 id="ad-full-title" className="ad-full__title">
         Sovi itse toimituksen hinta

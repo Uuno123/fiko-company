@@ -770,6 +770,36 @@ html body .hf-banner__title {
   font-size: 14px;
 }
 
+/* Sama harmaa tekstilinkki kuin suodatinikkunan "Tyhjennä" (BrowseSheet.css). */
+.hf-clear {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6b6b6b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Painettava alue 44 px. */
+.hf-clear::after {
+  position: absolute;
+  inset: -12px -10px;
+  content: '';
+}
+
+.hf-clear--inline {
+  margin-left: 6px;
+  color: #111;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .hf-all__sorts {
   display: flex;
   gap: 8px;

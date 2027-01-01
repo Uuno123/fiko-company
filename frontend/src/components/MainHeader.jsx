@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Search, Smartphone } from 'lucide-react'
+import { Search, Smartphone, User } from 'lucide-react'
 import CartIcon from './CartIcon.jsx'
 import CartLink from './CartLink.jsx'
 import Header from './Header.jsx'
@@ -23,8 +23,10 @@ const COMPACT_QUERY = '(max-width: 780px)'
 
 // search: sivun oma hakukenttä (hakutulokset, kategoria), muuten paikallinen.
 // slideAddress: osoiterivi piiloon alas ja esiin ylös vieritettäessä (tyhjä kori).
+// homeLook: puhelimella etusivun uusi yläosa (1.1.2027): Kirjaudu ja valikko oikealla,
+// osoite nuolella. onPhoneSearch: sivun oma koko ruudun haku.
 // alwaysHome: myös puhelimella etusivun header (hakusivu, käyttäjän pyyntö 10.12.2026).
-export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true, slideAddress = false }) {
+export default function MainHeader({ search, flatUntilScroll, alwaysHome = false, mobileTop = true, slideAddress = false, homeLook = false, onPhoneSearch }) {
   const cart = useCart()
   // Ostoskorisivulla ei ostoskorinappia (käyttäjä 24.12.2026).
   const location = useLocation()
@@ -87,11 +89,14 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
     }
   }, [showMobileTop])
 
+  const main = compact && homeLook
+  const openSearch = () => (compact && onPhoneSearch ? onPhoneSearch() : setSearchOpen(true))
+
   // Puhelimen osoiterivin haku: sivun oma hakukenttä, jos on, muuten hakuikkuna.
   const focusPageSearch = () => {
     const field = document.querySelector('.search-topbar input')
     if (field && field.offsetParent) field.focus()
-    else setSearchOpen(true)
+    else openSearch()
   }
 
   if (compact && !alwaysHome) {
@@ -103,7 +108,7 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
   }
 
   return (
-    <div className={`page--home main-header${isAuthenticated ? '' : ' is-guest'}`} style={{ display: 'contents' }}>
+    <div className={`page--home main-header${main ? ' page--main' : ''}${isAuthenticated ? '' : ' is-guest'}`} style={{ display: 'contents' }}>
       <Header
         search={search ?? { value: query, onChange: setQuery, placeholder: 'Hae ravintoloita...' }}
         flatUntilScroll={flatUntilScroll}
@@ -113,13 +118,15 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
         actions={
           <>
             {/* Puhelimen pyöreät napit kuten etusivulla (käyttäjä 23.12.2026). */}
-            <div className="hm-actions">
-              <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
-                <Search size={19} strokeWidth={2.3} aria-hidden="true" />
-              </button>
+            <div className={`hm-actions${main ? ' hm-actions--main' : ''}`}>
+              {!main && (
+                <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
+                  <Search size={19} strokeWidth={2.3} aria-hidden="true" />
+                </button>
+              )}
               {isAuthenticated ? (
-                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
-                  {customerInitials}
+                <Link to="/asetukset" className={`hm-btn ${main ? 'hm-btn--user' : 'hm-btn--avatar'}`} aria-label="Oma tili">
+                  {main ? <User size={19} strokeWidth={2.2} aria-hidden="true" /> : customerInitials}
                 </Link>
               ) : (
                 <Link to="/login" state={{ from: location.pathname + location.search }} className="hm-join">
@@ -152,13 +159,13 @@ export default function MainHeader({ search, flatUntilScroll, alwaysHome = false
           ref={mobileTopRef}
           style={{ top: headerHeight }}
         >
-          <HomeMobileTop onSearch={focusPageSearch} />
+          <HomeMobileTop onSearch={focusPageSearch} streetOnly={main} />
         </div>
       )}
 
       {searchOpen && <SearchDialog onClose={() => setSearchOpen(false)} />}
 
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onOpenApp={() => setAppSheetOpen(true)} onOpenSearch={() => setSearchOpen(true)} />}
+      {menuOpen && <MobileMenu side={main ? 'right' : 'left'} onClose={() => setMenuOpen(false)} onOpenApp={() => setAppSheetOpen(true)} onOpenSearch={openSearch} />}
 
       {appSheetOpen && (
         <BottomSheet compact onClose={() => setAppSheetOpen(false)} labelledBy="app-sheet-title">

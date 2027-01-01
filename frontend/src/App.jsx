@@ -9,7 +9,7 @@ import ReviewPrompt from './components/ReviewPrompt.jsx'
 import CookieConsent from './components/CookieConsent.jsx'
 import AddressGate from './components/AddressGate.jsx'
 import BottomSheet from './components/BottomSheet.jsx'
-import AuthFullscreen from './components/AuthFullscreen.jsx'
+import './components/AuthSheet.css'
 import { useIsMobile } from './lib/useIsMobile.js'
 import DelivoLogo from './components/DelivoLogo.jsx'
 import Home from './pages/Home.jsx'
@@ -34,12 +34,6 @@ import OrderHistory from './pages/OrderHistory.jsx'
 import OrderDetail from './pages/OrderDetail.jsx'
 import PartnerLogin from './pages/PartnerLogin.jsx'
 import PartnerDashboard from './partner-dashboard/PartnerDashboard.jsx'
-import PreviewDashboard from './pages/__PreviewDashboard.jsx'
-import PreviewAccount from './pages/__PreviewAccount.jsx'
-import PreviewCart from './pages/__PreviewCart.jsx'
-import PreviewTracking from './pages/__PreviewTracking.jsx'
-import PreviewBids from './pages/__PreviewBids.jsx'
-import PreviewRegister from './pages/__PreviewRegister.jsx'
 import FloatingCart from './components/FloatingCart.jsx'
 import './phoneElegant.css'
 
@@ -81,7 +75,7 @@ function AppRoutes() {
   const navigate = useNavigate()
   const isAuth = AUTH_PATHS.includes(location.pathname)
   const isSheet = isAuth
-  // Puhelimella koko näyttö, työpöydällä keskitetty ikkuna (22.12.2026).
+  // Puhelimella alhaalta nouseva ikkuna kuten Woltilla (1.1.2027), työpöydällä keskitetty.
   const isPhone = useIsMobile('(max-width: 639px)')
   const [lastPage, setLastPage] = useState(isAuth ? null : location)
   if (!isAuth && lastPage !== location) setLastPage(location)
@@ -132,11 +126,6 @@ function AppRoutes() {
         <Route path="/asetukset/asiakaspalvelu" element={<CustomerService />} />
         <Route path="/omat-tilaukset" element={<OrderHistory />} />
         <Route path="/omat-tilaukset/:id" element={<OrderDetail />} />
-        <Route path="/__preview-account" element={<PreviewAccount />} />
-        <Route path="/__preview-cart" element={<PreviewCart />} />
-        <Route path="/__preview-tracking" element={<PreviewTracking />} />
-        <Route path="/__preview-bids" element={<PreviewBids />} />
-        <Route path="/__preview-register" element={<PreviewRegister />} />
 
         <Route
           element={
@@ -145,7 +134,6 @@ function AppRoutes() {
             </PartnerAuthProvider>
           }
         >
-          <Route path="/__preview-dashboard/*" element={<PreviewDashboard />} />
           {/* Kumppani- ja kuljettajasivut poistettu 14.12.2026 (ei hyväksytty):
               vanhat osoitteet etusivulle. */}
           <Route path="/kumppanina/*" element={<Navigate to="/" replace />} />
@@ -161,8 +149,14 @@ function AppRoutes() {
             }
           />
         </Route>
+        {/* Poistetut demosivut ja muut tuntemattomat osoitteet etusivulle (1.1.2027). */}
+        <Route path="*" element={<Navigate to="/ravintolat" replace />} />
       </Routes>
-      {isSheet && isPhone && <AuthFullscreen onClose={closeSheet}>{authContent}</AuthFullscreen>}
+      {isSheet && isPhone && (
+        <BottomSheet compact onClose={closeSheet} labelledBy="auth-title">
+          <div className="auth-sheet">{authContent}</div>
+        </BottomSheet>
+      )}
       {isSheet && !isPhone && (
         <BottomSheet onClose={closeSheet} labelledBy="auth-title">
           {/* Logo vain työpöydän ponnahdusikkunassa (index.css). */}

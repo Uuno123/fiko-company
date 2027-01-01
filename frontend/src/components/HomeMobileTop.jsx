@@ -11,7 +11,7 @@ import PhoneAddress from './PhoneAddress.jsx'
 // Puhelimen osoiterivi headerin alla: osoite vasemmalla, haku, kello ja
 // ostoskori oikealla. Sama kuin etusivulla; hakusivulla myös (käyttäjän
 // pyyntö 10.12.2026 "osoite ja kaikki myös"). Tyylit Home.css:ssä.
-export default function HomeMobileTop({ onSearch }) {
+export default function HomeMobileTop({ onSearch, streetOnly = false }) {
   const cart = useCart()
   // Toimitus/Nouto kuten etusivulla (käyttäjä 23.12.2026): sama tallennettu valinta.
   const [orderMode] = useOrderMode()
@@ -19,7 +19,7 @@ export default function HomeMobileTop({ onSearch }) {
 
   return (
     <div className="home-mobile-top">
-      <PhoneAddress />
+      <PhoneAddress streetOnly={streetOnly} />
       {SHOW_MODE_CHOICE && <button
         type="button"
         className="hm-mode"

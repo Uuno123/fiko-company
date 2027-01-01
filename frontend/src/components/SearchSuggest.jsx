@@ -3,23 +3,22 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCart } from '../lib/CartContext.jsx'
 import DealPrice from './DealPrice.jsx'
+import ShopResults from './ShopResults.jsx'
 import { dealPriceCents } from '../lib/dailyDeals.js'
 import { areAllGroupsValid, buildSelectedOptionsPayload, getDefaultSelection, getOptionGroups } from '../lib/menuOptions.js'
-import { FeedCard } from './HomeFeed.jsx'
+import { FeedCard, PickupContext } from './HomeFeed.jsx'
 import { getRestaurants } from '../lib/api.js'
-import { formatEta } from '../lib/delivery.js'
-import { CHEAPEST_COURIER_CENTS } from '../lib/demoCouriers.js'
-import { formatPrice } from '../lib/format.js'
+import { useIsMobile } from '../lib/useIsMobile.js'
 import { useOrderMode } from '../lib/orderMode.js'
-import { formatStars } from '../lib/score.js'
 import { allFillerRestaurants } from '../lib/categories.js'
 import { searchRestaurants } from '../lib/searchEngine.js'
 import { withMcdonaldsImage } from '../lib/mcdonaldsImage.js'
 import { supabase } from '../lib/supabaseClient.js'
 import './SearchSuggest.css'
 
-const FIRST_ROW_COUNT = 4
-const PHONE_ITEMS = 5
+// Ravintoloita, joiden tuotteet haetaan tuloksiin, ja tuotteita enintään rivillä.
+const SHOP_COUNT = 6
+const ROW_ITEMS = 12
 
 // Hakuehdotukset: ravintolat ja niiden alla kuvalliset tuotteet (6.12.2026). Sama toteutus
 // sekä headerin hakunäkymässä että mobiilin koko ruudun haussa, jotta
@@ -31,11 +30,11 @@ const PHONE_ITEMS = 5
 
 // Ravintolat samoilla korteilla kuin etusivulla, puhelimen neliökoossa
 // (käyttäjä 24.12.2026). Kortin linkistä haku sulkeutuu (onNavigate).
-function RestaurantCards({ restaurants, onNavigate, grid = false, large = false }) {
+function RestaurantCards({ restaurants, onNavigate, grid = false, large = false, wide = false }) {
   const cards = restaurants.map((r) => <FeedCard key={r.id} restaurant={r} />)
   return (
     <div
-      className={`hf ${large ? 'search-suggest-large' : 'search-suggest-cards'}`}
+      className={`hf ${wide ? 'hf--wide ' : ''}${large ? 'search-suggest-large' : 'search-suggest-cards'}`}
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => {
         if (e.target.closest('a')) onNavigate?.()
@@ -86,7 +85,7 @@ function useQuickAdd(item, onNavigate) {
   return { state, add }
 }
 
-function AddButton({ item, onNavigate }) {
+export function AddButton({ item, onNavigate }) {
   const { state, add } = useQuickAdd(item, onNavigate)
   return (
     <button
@@ -97,34 +96,6 @@ function AddButton({ item, onNavigate }) {
     >
       {state === 'added' ? <Check size={15} strokeWidth={2.6} /> : <Plus size={16} strokeWidth={2.4} />}
     </button>
-  )
-}
-
-// Tuote rivinä puhelimen haussa (käyttäjän kuva Woltista 29.12.2026): kuva
-// vasemmalla, oikealla hinta, nimi, ravintola ja toimituksen tiedot.
-function ItemResultRow({ item, restaurant, pickup, onNavigate }) {
-  const free = restaurant?.free_delivery ?? item.restaurant_free_delivery
-  const rating = restaurant?.rating ?? item.restaurant_rating
-  const details = [
-    pickup ? 'Nouto' : free ? 'Ilmainen toimitus' : `alk. ${formatPrice(CHEAPEST_COURIER_CENTS)}`,
-    formatEta(restaurant?.pickup_estimate_minutes ?? item.restaurant_pickup_estimate_minutes),
-  ].filter(Boolean)
-  return (
-    <Link to={`/ravintola/${item.restaurant_id}`} className="psearch-item" onClick={onNavigate}>
-      <span className="psearch-item__media">
-        <img src={item.image_url} alt="" loading="lazy" />
-        <AddButton item={item} onNavigate={onNavigate} />
-      </span>
-      <span className="psearch-item__text">
-        <DealPrice item={item} className="psearch-item__price" />
-        <span className="psearch-item__name">{item.name}</span>
-        <span className="psearch-item__shop">{restaurant?.name ?? item.restaurant_name}</span>
-        <span className="psearch-item__shop">
-          {details.join(' · ')}
-          {rating != null && ` · ${formatStars(rating)} ★`}
-        </span>
-      </span>
-    </Link>
   )
 }
 
@@ -229,7 +200,7 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
     }
     let cancelled = false
     const timer = setTimeout(() => {
-      supabase.rpc('search_menu_items', { search_term: term }).then(({ data }) => {
+      supabase.rpc('search_menu_items', { search_term: term, result_limit: 24 }).then(({ data }) => {
         if (!cancelled) setItemResults(data ?? [])
       })
       supabase.rpc('search_restaurants', { search_term: term }).then(({ data }) => {
@@ -273,7 +244,7 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
   // tuotenimeen "Big Arch", mutta McDonald's osuu hakuun (6.12.2026).
   const [shopItems, setShopItems] = useState([])
   const realShopIds = useMemo(
-    () => shownRestaurants.filter((r) => !r.isPlaceholder && r.id && !String(r.id).startsWith('demo')).slice(0, 6).map((r) => r.id),
+    () => shownRestaurants.filter((r) => !r.isPlaceholder && r.id && !String(r.id).startsWith('demo')).slice(0, SHOP_COUNT).map((r) => r.id),
     [shownRestaurants],
   )
   const shopKey = realShopIds.join(',')
@@ -288,7 +259,7 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
       .select('id, name, price_cents, image_url, restaurant_id, restaurants(name)')
       .in('restaurant_id', shopKey.split(','))
       .not('image_url', 'is', null)
-      .limit(12)
+      .limit(120)
       .then(({ data }) => {
         if (!cancelled)
           setShopItems((data ?? []).map((i) => ({ ...i, restaurant_name: i.restaurants?.name ?? '' })))
@@ -298,34 +269,34 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
     }
   }, [shopKey])
 
-  // Vain kuvalliset tuotteet (käyttäjän pyyntö 6.12.2026), enintään 10:
-  // ensin nimellä osuvat, sitten osuvien ravintoloiden tuotteet.
-  const shownItems = useMemo(() => {
-    const seen = new Set()
-    return [...itemResults, ...shopItems]
-      .filter((i) => i.image_url && i.restaurant_id && !seen.has(i.id) && seen.add(i.id))
-      .slice(0, 10)
-  }, [itemResults, shopItems])
+  // Tulokset ravintoloittain (käyttäjän mallikuva 1.1.2027): vain kuvalliset tuotteet,
+  // nimellä osuvat ensin. Pelkän tuotteen takia löytyneestä ravintolasta vain osuvat.
+  const groups = useMemo(() => {
+    const term = (query ?? '').trim()
+    const list = shownRestaurants
+      .filter((r) => !r.isPlaceholder)
+      .map((restaurant) => {
+        const matched = itemResults.filter((i) => i.image_url && i.restaurant_id === restaurant.id)
+        const ids = new Set(matched.map((i) => i.id))
+        const others = shopItems.filter((i) => i.restaurant_id === restaurant.id && !ids.has(i.id))
+        const shopMatches = searchRestaurants([restaurant], term).length > 0
+        return { restaurant, hits: matched.length, items: (shopMatches || !matched.length ? [...matched, ...others] : matched).slice(0, ROW_ITEMS) }
+      })
+      .filter((group) => group.items.length > 0)
+    return [...list.filter((g) => g.hits), ...list.filter((g) => !g.hits)]
+  }, [shownRestaurants, itemResults, shopItems, query])
 
-  // Kun haussa on tuotteita (käyttäjä 24.12.2026): neliörivi, tuotelaatikot ja
-  // loput ravintolat isoina kortteina. Jos ravintoloita ei jää yli, isoihin
-  // tulee muita auki olevia suosittuja, ettei sama ravintola näy kahdesti.
-  const hasItems = shownItems.length > 0
-  const rowRestaurants = hasItems ? shownRestaurants.slice(0, FIRST_ROW_COUNT) : shownRestaurants
-  const largeRestaurants = useMemo(() => {
-    if (!hasItems) return []
-    const rest = shownRestaurants.slice(FIRST_ROW_COUNT)
-    if (rest.length > 0) return rest
-    const shown = new Set(shownRestaurants.map((r) => r.name?.toLowerCase()))
-    return allRestaurants
-      .filter((r) => r.is_open !== false && !shown.has(r.name?.toLowerCase()))
-      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
-      .slice(0, 4)
-  }, [hasItems, shownRestaurants, allRestaurants])
+  // Loput ravintolat isoina kortteina tuotteiden alla.
+  const otherRestaurants = useMemo(() => {
+    const ids = new Set(groups.map((group) => group.restaurant.id))
+    return shownRestaurants.filter((r) => !ids.has(r.id))
+  }, [groups, shownRestaurants])
 
   const [mode] = useOrderMode()
-  const [allItems, setAllItems] = useState(false)
-  useEffect(() => setAllItems(false), [query])
+  const pickup = mode === 'pickup'
+  const isMobile = useIsMobile()
+  // Puhelimella samat leveät kortit kuin etusivulla.
+  const cardContext = useMemo(() => ({ pickup, origin: null, wide: isMobile }), [pickup, isMobile])
 
   const hasResults = shownRestaurants.length > 0
   const trimmed = query?.trim() ?? ''
@@ -352,44 +323,26 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
 
   const seeAllHref = `/haku?q=${encodeURIComponent(trimmed)}`
 
-  // Puhelimen haku Woltin mallilla (käyttäjän kuva 29.12.2026): ravintolat
-  // vaakarivinä ja tuotteet allekkain. Ilman tuotteita ravintolat isoina.
   if (variant === 'phone' && hasResults) {
-    const phoneItems = allItems ? shownItems : shownItems.slice(0, PHONE_ITEMS)
     return (
       <div className="psearch__results">
-        <section>
-          <div className="psearch__head">
-            <h2>Ravintolat ja kaupat</h2>
-            <Link to={seeAllHref} onClick={onNavigate}>
-              Katso kaikki
-            </Link>
-          </div>
-          <RestaurantCards
-            restaurants={hasItems ? shownRestaurants.slice(0, 10) : shownRestaurants}
-            onNavigate={onNavigate}
-            large={!hasItems}
-          />
-        </section>
-        {hasItems && (
-          <section>
-            <div className="psearch__head">
-              <h2>Hakutulokset</h2>
-              {shownItems.length > phoneItems.length && (
-                <button type="button" onClick={() => setAllItems(true)}>
-                  Katso kaikki
-                </button>
-              )}
-            </div>
-            {phoneItems.map((item) => (
-              <ItemResultRow
-                key={item.id}
-                item={item}
-                restaurant={allRestaurants.find((r) => r.id === item.restaurant_id)}
-                pickup={mode === 'pickup'}
-                onNavigate={onNavigate}
-              />
-            ))}
+        <div className="psearch__head">
+          <h2>Hakutulokset</h2>
+          <Link to={seeAllHref} onClick={onNavigate}>
+            Katso kaikki
+          </Link>
+        </div>
+        <ShopResults groups={groups} pickup={pickup} onNavigate={onNavigate} />
+        {otherRestaurants.length > 0 && (
+          <section className="psearch__others">
+            {groups.length > 0 && (
+              <div className="psearch__head">
+                <h2>Lisää ravintoloita</h2>
+              </div>
+            )}
+            <PickupContext.Provider value={cardContext}>
+              <RestaurantCards restaurants={otherRestaurants} onNavigate={onNavigate} large wide />
+            </PickupContext.Provider>
           </section>
         )}
       </div>
@@ -398,40 +351,29 @@ function SearchSuggest({ query, variant = 'dropdown', onNavigate }) {
 
   return (
     <div className={`search-suggest-panel search-suggest-panel--${variant}`}>
-      {shownRestaurants.length > 0 && (
+      {groups.length > 0 && (
         <div className="search-suggest-section">
           <div className="search-suggest-section__header">
-            <h3 className="search-suggest-section__title">Ravintolat ja kaupat</h3>
+            <h3 className="search-suggest-section__title">Hakutulokset</h3>
             <Link to={seeAllHref} className="search-suggest-section__all" onClick={onNavigate}>
               Katso kaikki
             </Link>
           </div>
-          <RestaurantCards restaurants={rowRestaurants} onNavigate={onNavigate} />
+          <ShopResults groups={groups} pickup={pickup} onNavigate={onNavigate} />
         </div>
       )}
 
-      {shownItems.length > 0 && (
+      {otherRestaurants.length > 0 && (
         <div className="search-suggest-section">
           <div className="search-suggest-section__header">
-            <h3 className="search-suggest-section__title">Tuotteet</h3>
-            <Link to={seeAllHref} className="search-suggest-section__all" onClick={onNavigate}>
-              Katso kaikki
-            </Link>
+            <h3 className="search-suggest-section__title">{groups.length > 0 ? 'Lisää ravintoloita' : 'Ravintolat ja kaupat'}</h3>
+            {groups.length === 0 && (
+              <Link to={seeAllHref} className="search-suggest-section__all" onClick={onNavigate}>
+                Katso kaikki
+              </Link>
+            )}
           </div>
-          <HRow count={shownItems.length}>
-            {shownItems.map((item) => (
-              <ItemResultCard key={item.id} item={item} onNavigate={onNavigate} />
-            ))}
-          </HRow>
-        </div>
-      )}
-
-      {largeRestaurants.length > 0 && (
-        <div className="search-suggest-section">
-          <div className="search-suggest-section__header">
-            <h3 className="search-suggest-section__title">Lisää ravintoloita</h3>
-          </div>
-          <RestaurantCards restaurants={largeRestaurants} onNavigate={onNavigate} large />
+          <RestaurantCards restaurants={otherRestaurants} onNavigate={onNavigate} />
         </div>
       )}
 

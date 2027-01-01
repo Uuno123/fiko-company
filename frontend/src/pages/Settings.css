@@ -1659,31 +1659,31 @@ a.past-order__summary {
   }
 
   .profile-edit.auth-form,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form {
     gap: 28px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field {
     gap: 4px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field label,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__label,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__types legend {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field label,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__label,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__types legend {
     margin-bottom: 0;
     color: #6b6d68;
     font-size: 15px;
     font-weight: 400;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__types legend {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__types legend {
     margin-bottom: 12px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field input,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__instructions,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__place,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-phone {
     width: 100%;
     min-width: 0;
     padding: 6px 0 10px;
@@ -1700,32 +1700,32 @@ a.past-order__summary {
     letter-spacing: -0.015em;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone__prefix {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-phone__prefix {
     padding-left: 0;
     font-size: 16px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone input {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-phone input {
     padding: 0 0 0 12px;
     border: 0;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input:focus,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions:focus,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-phone:focus-within,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place:focus-visible {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field input:focus,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__instructions:focus,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-phone:focus-within,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__place:focus-visible {
     border-color: #111;
     outline: none;
     box-shadow: none;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field input::placeholder,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions::placeholder {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field input::placeholder,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__instructions::placeholder {
     color: #a3a5a0;
     font-weight: 400;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__instructions {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__instructions {
     min-height: 0;
     font-size: 16px;
     font-weight: 500;
@@ -1734,12 +1734,12 @@ a.past-order__summary {
     field-sizing: content;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__place svg:first-child,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type svg {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__place svg:first-child,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__type svg {
     display: none;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__type {
     padding: 10px 16px;
     border: 0;
     background: #f2f2f0;
@@ -1747,22 +1747,22 @@ a.past-order__summary {
     font-size: 15px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type.is-selected {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__type.is-selected {
     background: #111;
     color: #fff;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__type:has(input:focus-visible) {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__type:has(input:focus-visible) {
     outline: 2px solid #111;
     outline-offset: 2px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .address-form__details,
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field-row {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .address-form__details,
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field-row {
     gap: 28px 20px;
   }
 
-  :is(.profile-edit, .auth-fullscreen, .auth-elegant) .auth-field__hint {
+  :is(.profile-edit, .auth-sheet, .auth-elegant) .auth-field__hint {
     margin-top: 4px;
     color: #6b6d68;
     font-size: 14px;

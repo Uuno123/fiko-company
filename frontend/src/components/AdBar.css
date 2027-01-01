@@ -621,12 +621,4 @@ html.bottom-bar-away .ad-bar {
   .page:has(.ad-bar--small) {
     padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
-
-  body:has(.ad-bar--small) .back-to-top {
-    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
-  }
-
-  html.bottom-bar-away body:has(.ad-bar--small) .back-to-top {
-    translate: -50% 64px;
-  }
 }

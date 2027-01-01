@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { listPageHref } from '../lib/listPage.js'
 import { allFillerRestaurants } from '../lib/categories.js'
-import {
+import { ArrowLeft,
   Building2,
   ChevronDown,
   ChevronLeft,
@@ -2237,7 +2237,7 @@ function Cart() {
                   disabled={step === 'processing'}
                   onClick={leaveCardPage}
                 >
-                  <X size={20} strokeWidth={2.2} aria-hidden="true" />
+                  <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
                 </button>
                 <h1 className="checkout-topbar3__title">Maksukortti</h1>
               </div>

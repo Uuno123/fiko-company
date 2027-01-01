@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MapPin, Navigation, Search } from 'lucide-react'
+import { ArrowLeft, MapPin, Navigation, Search } from 'lucide-react'
 import {
   SEARCH_DEBOUNCE_MS,
   currentPosition,
@@ -258,10 +258,9 @@ function AddressPickerModal({ initial, title = 'Toimitusosoite', confirmLabel = 
       }}
     >
       <div className={`address-modal${phone ? ' address-modal--phone' : ''}`} role="dialog" aria-modal="true" aria-labelledby="address-modal-title">
-        <button type="button" className="address-modal__close" aria-label="Sulje" onClick={onClose}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+        {/* Puhelimella takaisin-nuoli, työpöydällä suljetaan taustasta tai Escillä (ei ✕:ää, 1.1.2027). */}
+        <button type="button" className={phone ? 'address-modal__close' : 'hidden-close'} aria-label="Sulje" onClick={onClose}>
+          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
 
         <h2 className="address-modal__title" id="address-modal-title">

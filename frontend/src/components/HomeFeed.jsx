@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Heart, Tag } from 'lucide-react'
+import ScrollUpArrow from './ScrollUpArrow.jsx'
 import PosterCard from './PosterCard.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
@@ -163,9 +164,9 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
     .filter(Boolean)
     .join(', ')
   const closed = isOpen === false
-  // Leveissä korteissa ilmainen toimitus on lappu kuvan kulmassa ja rivillä
-  // "Toimitus 0,00 €" (käyttäjä 1.1.2027). Alennus menee lapussa edelle.
-  const offerText = percent ? `−${percent} % valituista` : wide && !pickup && freeDelivery ? "Ilmainen toimitus" : null
+  // Lappu vain oikeissa alennuksissa (käyttäjä 1.1.2027: lappuja noin 30 % korteista).
+  // Ilmainen toimitus näkyy tietorivillä "Toimitus 0,00 €".
+  const offerText = percent ? `−${percent} % valituista` : null
 
   const Wrapper = isPlaceholder ? 'div' : Link
   const wrapperProps = isPlaceholder ? { 'aria-disabled': true } : { to: `/ravintola/${id}` }
@@ -433,11 +434,12 @@ function StickyCategories() {
   )
 }
 
-function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite, title = "Kaikki ravintolat", filtered = false }) {
+function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite, title = "Kaikki ravintolat", filtered = false, onClear }) {
   const { pickup, origin, wide } = useContext(PickupContext)
   const sorts = allSortsFor(pickup, origin)
   const [sortId, setSortId] = useState(sorts[0].id)
   const [shown, setShown] = useState(ALL_PAGE)
+  const sectionRef = useRef(null)
   const sorted = useMemo(() => {
     const sort = sorts.find((s) => s.id === sortId) ?? sorts[0]
     return [...restaurants].sort(
@@ -448,15 +450,21 @@ function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite, title = "K
   if (restaurants.length === 0) return null
 
   return (
-    <section className="hf-all" aria-labelledby="hf-all-title">
+    <section className="hf-all" aria-labelledby="hf-all-title" ref={sectionRef}>
+      {wide && <ScrollUpArrow targetRef={sectionRef} />}
       <StickyCategories />
       <div className="hf-row__head">
         <h2 className="hf-row__title" id="hf-all-title">
           {title}
         </h2>
         <span className="hf-all__count">
-          {restaurants.length} {restaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
+          {restaurants.length} {restaurants.length === 1 ? 'tulos' : 'tulosta'}
         </span>
+        {filtered && onClear && (
+          <button type="button" className="hf-clear" onClick={onClear}>
+            Tyhjennä
+          </button>
+        )}
       </div>
       {/* Pääsivulla suodattimet ovat vain sivun yläosassa (käyttäjä 1.1.2027). */}
       {!filtered && !wide && (
@@ -542,6 +550,8 @@ function HomeFeed({
   // ei rivejä eikä bannereita. listEmptyText: teksti, kun lista on tyhjä.
   listTitle = null,
   listEmptyText = null,
+  // onClearList: "Tyhjennä" suodatetun listan otsikon vieressä (käyttäjä 1.1.2027).
+  onClearList,
   allRestaurants = [],
   // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
   orderMode = "delivery",
@@ -587,7 +597,16 @@ function HomeFeed({
 
       {status === 'ready' && groups.length > 0 && visibleGroups.length === 0 && <p className="hf-state">Ei ravintoloita näillä valinnoilla.</p>}
 
-      {status === 'ready' && listTitle && allRestaurants.length === 0 && <p className="hf-state">{listEmptyText}</p>}
+      {status === 'ready' && listTitle && allRestaurants.length === 0 && (
+        <p className="hf-state">
+          {listEmptyText}{' '}
+          {onClearList && (
+            <button type="button" className="hf-clear hf-clear--inline" onClick={onClearList}>
+              Näytä kaikki
+            </button>
+          )}
+        </p>
+      )}
 
       {status === 'ready' &&
         !listTitle &&
@@ -617,7 +636,7 @@ function HomeFeed({
         ))}
 
       {status === 'ready' && (
-        <AllRestaurants key={`${orderMode}-${listTitle ?? ""}`} title={listTitle ?? undefined} filtered={Boolean(listTitle)} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+        <AllRestaurants key={`${orderMode}-${listTitle ?? ""}`} title={listTitle ?? undefined} filtered={Boolean(listTitle)} onClear={onClearList} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
       )}
     </div>
     </PickupContext.Provider>

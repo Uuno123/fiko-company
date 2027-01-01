@@ -935,144 +935,6 @@ html body .location-modal .location-modal__pick {
   }
 }
 
-/* Puhelimella sama ilme kuin kassassa (käyttäjä 26.12.2026): iso otsikko
-   punaisella pisteellä, valinnat isona tekstinä ilman ikoneita, hakukentässä vain
-   alaviiva ja mustat pillerit. Työpöydän ikkuna on ennallaan. */
-@media (max-width: 560px) {
-  html body .location-modal {
-    padding: 24px 24px calc(20px + env(safe-area-inset-bottom, 0px));
-  }
-
-  html body .location-modal .location-modal__title {
-    font-size: 22px;
-    line-height: 1.12;
-    letter-spacing: -0.03em !important;
-  }
-
-  html body .location-modal .location-modal__title::after {
-    content: '';
-    display: inline-block;
-    width: 0.22em;
-    height: 0.22em;
-    margin-left: 0.08em;
-    border-radius: 50%;
-    background: var(--delivo-orange);
-  }
-
-  html body .location-modal .location-modal__icon-btn {
-    flex: none;
-    background: #f2f2f0;
-  }
-
-  html body .location-modal .location-modal__top + * {
-    margin-top: 20px;
-  }
-
-  html body .location-modal :is(.location-modal__pin, .location-modal__action-icon, .location-modal__field-icon),
-  html body .location-modal .location-modal__results button > svg {
-    display: none;
-  }
-
-  html body .location-modal .location-modal__saved-row {
-    gap: 8px;
-    padding: 10px 0;
-  }
-
-  html body .location-modal .location-modal__actions--v2 {
-    margin-bottom: 8px;
-  }
-
-  html body .location-modal .location-modal__action-v2 {
-    padding: 12px 0;
-  }
-
-  html body .location-modal :is(.location-modal__saved-text, .location-modal__action-text, .location-modal__results) strong {
-    font-size: 16px;
-    letter-spacing: -0.01em;
-  }
-
-  html body .location-modal .location-modal__saved-text > span,
-  html body .location-modal .location-modal__action-text > span,
-  html body .location-modal .location-modal__results button span span {
-    font-family: var(--font-body) !important;
-    font-size: 15px;
-    font-weight: 400 !important;
-    color: #6b6d68 !important;
-  }
-
-  html body .location-modal .location-modal__pick {
-    height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    font-size: 15px;
-  }
-
-  html body .location-modal .location-modal__edit {
-    width: 44px;
-    height: 44px;
-  }
-
-  html body .location-modal .location-modal__field {
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid #d9d9d5;
-    border-radius: 0;
-    background: none;
-  }
-
-  html body .location-modal .location-modal__field:focus-within {
-    border-bottom-color: #111;
-  }
-
-  html body .location-modal .location-modal__field input {
-    height: 52px;
-    font-size: 16px;
-    font-weight: 600 !important;
-  }
-
-  html body .location-modal .location-modal__field input::placeholder {
-    color: #a3a5a0;
-    font-weight: 400;
-    opacity: 1;
-  }
-
-  html body .location-modal .location-modal__results button {
-    padding: 12px 0;
-    border-bottom: 0;
-  }
-
-  html body .location-modal .location-modal__error {
-    margin: 8px 0;
-    font-size: 15px;
-  }
-
-  html body .location-modal .location-modal__submit {
-    height: 56px;
-    margin-top: 20px;
-    border-radius: 999px;
-    background: #111;
-    font-size: 16px;
-    font-weight: 600;
-  }
-
-  html body .location-modal .location-modal__skip {
-    align-self: stretch;
-    min-height: 56px;
-    margin-top: 12px;
-    border-radius: 999px;
-    background: #f2f2f0;
-    color: #111;
-    font-size: 16px;
-    font-weight: 600;
-  }
-}
-
-@media (max-width: 560px) {
-  html body .location-modal .location-modal__saved:empty + .location-modal__actions--v2 {
-    margin-top: 12px;
-  }
-}
-
 /* Osoitteen valinta kartalta (AddressPinMap.jsx, 26.12.2026). */
 html body .location-modal .location-modal__map-btn {
   width: 100%;
@@ -1140,4 +1002,237 @@ html body .location-modal .address-pin-map .location-modal__submit {
 html body .location-modal .address-pin-map .location-modal__submit:disabled {
   background: #f2f2f0;
   color: #6b6d68;
+}
+
+/* Puhelimella sama ilme kuin uudella etusivulla (käyttäjä 1.1.2027): otsikko kuten
+   ravintolarivien otsikot, pienet mustat kuvakkeet ilman ympyröitä, 36 px napit kuten
+   headerissa ja harmaa hakukenttä kuten etusivun haku. Työpöydän ikkuna on ennallaan. */
+@media (max-width: 560px) {
+  html body .location-modal {
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px 20px 0 0;
+    overscroll-behavior: contain;
+  }
+
+  .location-modal-backdrop {
+    transition: background 0.26s ease;
+  }
+
+  .location-modal-backdrop.is-leaving {
+    background: transparent;
+    pointer-events: none;
+  }
+
+  /* Kahva: vihje pyyhkäisystä, napautus sulkee. */
+  html body .location-modal .location-modal__handle {
+    display: grid;
+    flex: none;
+    width: 88px;
+    height: 24px;
+    margin: 0 auto;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .location-modal__handle::before {
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: #cfd2d8;
+    content: '';
+  }
+
+  html body .location-modal .location-modal__top {
+    gap: 2px;
+    margin-left: 0;
+  }
+
+  html body .location-modal .location-modal__top .location-modal__icon-btn {
+    margin-left: -10px;
+  }
+
+  html body .location-modal .location-modal__icon-btn {
+    flex: none;
+    border-radius: 50%;
+    background: none;
+  }
+
+  html body .location-modal .location-modal__title {
+    color: rgb(42 27 18);
+    font-size: 18px;
+    font-weight: 800 !important;
+    line-height: 24px;
+  }
+
+  html body .location-modal .location-modal__title::after {
+    content: '.';
+    color: #e3262f;
+  }
+
+  html body .location-modal .location-modal__top + * {
+    margin-top: 8px;
+  }
+
+  html body .location-modal :is(.location-modal__pin, .location-modal__action-icon) {
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    background: none;
+    color: #111;
+  }
+
+  html body .location-modal .location-modal__action-icon .location-modal__spinner {
+    border-color: #d9d9d9;
+    border-top-color: #111;
+  }
+
+  html body .location-modal .location-modal__results button > svg {
+    display: none;
+  }
+
+  html body .location-modal .location-modal__saved-row {
+    min-height: 60px;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  html body .location-modal .location-modal__action-v2 {
+    min-height: 60px;
+    gap: 12px;
+    padding: 0;
+  }
+
+  html body .location-modal .location-modal__saved-text {
+    margin-left: 4px;
+  }
+
+  html body .location-modal .location-modal__actions--v2 {
+    margin-bottom: 0;
+    border-top: 1px solid #ececea;
+  }
+
+  html body .location-modal .location-modal__saved:empty + .location-modal__actions--v2 {
+    border-top: 0;
+  }
+
+  html body .location-modal :is(.location-modal__saved-text, .location-modal__action-text, .location-modal__results button > span) {
+    gap: 0;
+  }
+
+  html body .location-modal :is(.location-modal__saved-text, .location-modal__action-text, .location-modal__results) strong {
+    font-size: 15px;
+    font-weight: 700 !important;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+
+  /* Pitkä katu jatkuu toiselle riville, jotta talon numero näkyy aina. */
+  html body .location-modal .location-modal__saved-text strong > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html body .location-modal .location-modal__saved-text strong > svg {
+    flex: none;
+  }
+
+  html body .location-modal .location-modal__saved-text > span,
+  html body .location-modal .location-modal__action-text > span,
+  html body .location-modal .location-modal__results button span span {
+    font-family: var(--font-body) !important;
+    font-size: 13px;
+    font-weight: 500 !important;
+    line-height: 18px;
+    color: #6b6b6b !important;
+  }
+
+  /* Samat napit kuin headerissa: 36 px, painettava alue 44 px. */
+  html body .location-modal :is(.location-modal__edit, .location-modal__pick) {
+    position: relative;
+    height: 36px;
+  }
+
+  html body .location-modal :is(.location-modal__edit, .location-modal__pick)::after {
+    position: absolute;
+    inset: -4px;
+    content: '';
+  }
+
+  html body .location-modal .location-modal__edit {
+    width: 36px;
+    background: #ececec;
+  }
+
+  html body .location-modal .location-modal__pick {
+    padding: 0 13px;
+    border-radius: 18px;
+    font-size: 14px;
+    font-weight: 700 !important;
+  }
+
+  html body .location-modal .location-modal__field {
+    gap: 10px;
+    margin-bottom: 0;
+    padding: 0 0 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #eef0ef;
+  }
+
+  html body .location-modal .location-modal__field-icon {
+    color: #111;
+  }
+
+  /* 16 px estää iPhonen automaattisen zoomauksen. */
+  html body .location-modal .location-modal__field input {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  html body .location-modal .location-modal__field input::placeholder {
+    color: #5c5f5e;
+    opacity: 1;
+  }
+
+  html body .location-modal .location-modal__results {
+    margin: 4px 0 0;
+  }
+
+  html body .location-modal .location-modal__results button {
+    min-height: 56px;
+    padding: 8px 0;
+    border-bottom: 0;
+  }
+
+  html body .location-modal .location-modal__error {
+    margin: 10px 0 0;
+    font-size: 14px;
+  }
+
+  html body .location-modal :is(.location-modal__submit, .location-modal__skip, .location-modal__map-btn) {
+    align-self: stretch;
+    height: 48px;
+    min-height: 48px;
+    margin-top: 12px;
+    border-radius: 24px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  html body .location-modal .location-modal__submit {
+    background: #111;
+  }
+
+  html body .location-modal :is(.location-modal__skip, .location-modal__map-btn) {
+    background: #ececec;
+    color: #111;
+  }
+
+  html body .location-modal .address-pin-map__address,
+  html body .location-modal .address-pin-map__address strong {
+    font-size: 15px;
+  }
 }

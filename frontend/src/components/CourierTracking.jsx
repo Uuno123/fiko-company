@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronRight, X } from 'lucide-react'
+import { ChevronRight, ArrowLeft } from 'lucide-react'
 import { CourierAvatar } from './CourierAvatar.jsx'
 import CourierProfileSheet from './CourierProfileSheet.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
@@ -90,7 +90,7 @@ export default function CourierTracking({ order, onClose, children }) {
         />
       </div>
       <button type="button" className="courier-tracking__close" aria-label="Sulje" onClick={onClose}>
-        <X size={20} strokeWidth={2} aria-hidden="true" />
+        <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
       </button>
 
       <section className="courier-tracking__body">

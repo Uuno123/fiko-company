@@ -41,3 +41,26 @@ export const OWN_CATEGORY_TILES = TILES.map(withHref)
 export const FLAT_CATEGORY_TILES = OWN_CATEGORY_TILES
 
 export const ICON_CATEGORY_TILES = ICON_TILES.map(withHref)
+
+// Puhelimen haun laatat (käyttäjän mallikuva 1.1.2027): enemmän ruokalajeja kuin
+// etusivulla, kaikki samaa piirrettyä -icon-kuvasarjaa.
+export const SEARCH_CATEGORY_TILES = [
+  { label: 'Pizzat', icon: 'pizza', category: 'Kebab & Pizza' },
+  { label: 'Burgerit', icon: 'burger', category: 'Burgerit' },
+  { label: 'Sushit', icon: 'sushi', to: '/haku?q=sushi&rivi=Sushit' },
+  { label: 'Kebab', icon: 'kebab', to: '/haku?q=kebab&rivi=Kebab' },
+  { label: 'Siivet', icon: 'wings', to: '/haku?q=siivet&rivi=Siivet' },
+  { label: 'Pastat', icon: 'pasta', category: 'Italialainen' },
+  { label: 'Tacot', icon: 'tacos', category: 'Tacot' },
+  { label: 'Kiinalainen', icon: 'chinese', category: 'Kiinalainen' },
+  { label: 'Salaatit', icon: 'salad', category: 'Salaatit' },
+  { label: 'Thai', icon: 'thai', category: 'Thai' },
+  { label: 'Intialainen', icon: 'indian', category: 'Intialainen' },
+  { label: 'Ramen', icon: 'ramen', category: 'Ramen' },
+  { label: 'Kotiruoka', icon: 'chicken', category: 'Kotiruoka' },
+  { label: 'Korealainen', icon: 'korean', category: 'Korealainen' },
+  { label: 'Bowlit', icon: 'bowls', category: 'Bowlit' },
+  { label: 'Vegaani', icon: 'vegan', category: 'Vegaani' },
+  { label: 'Kahvilat', icon: 'dessert', category: 'Kahvila' },
+  { label: 'Aamiainen', icon: 'breakfast', category: 'Aamiainen' },
+].map((tile) => withHref({ ...tile, icon: `/category-${tile.icon}-icon.webp` }))

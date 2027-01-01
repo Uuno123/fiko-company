@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowUp, ChevronRight, Star, X } from 'lucide-react'
+import { ArrowUp, ChevronRight, Star, ArrowLeft } from 'lucide-react'
 import BottomSheet from './BottomSheet.jsx'
 import CourierProfileSheet from './CourierProfileSheet.jsx'
 import { cleanPriceInput, formatDistance, formatPrice } from '../lib/format.js'
@@ -283,7 +283,7 @@ export function CourierOffersView({
     <div className="offers">
       <div className="offers__top">
         <button type="button" aria-label="Sulje" onClick={onClose}>
-          <X size={22} strokeWidth={2} aria-hidden="true" />
+          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 

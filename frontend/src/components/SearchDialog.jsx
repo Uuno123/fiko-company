@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Search, X } from 'lucide-react'
+import { Search } from 'lucide-react'
 import SearchSuggest from './SearchSuggest.jsx'
 import SearchStart from './SearchStart.jsx'
 import { getRestaurants } from '../lib/api.js'
@@ -64,9 +64,6 @@ export default function SearchDialog({ restaurants: givenRestaurants, categories
       <button type="button" className="search-dialog__backdrop" aria-label="Sulje haku" onClick={onClose} />
       <div className="search-dialog__panel">
         <div className="search-dialog__bar">
-          <button type="button" className="search-dialog__close" aria-label="Sulje haku" onClick={onClose}>
-            <X size={22} strokeWidth={2} aria-hidden="true" />
-          </button>
           <Search size={20} strokeWidth={2.2} aria-hidden="true" />
           <input
             type="search"

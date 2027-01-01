@@ -8,13 +8,15 @@ import {
   ETA_RANGE,
   RATING_RANGE,
   SORT_CHOICES,
+  hasBrowseFilters,
   matchesBrowse,
 } from '../lib/browseFilters.js'
 import './BrowseSheet.css'
 
 // Etusivun suodatinpainikkeen valintasivu (käyttäjän pyyntö 7.11.2026):
 // järjestys napeilla, arvio / toimitusaika / etäisyys liukusäätimillä,
-// ilmainen kuljetus napilla ("Auki nyt" poistettu 7.11.2026), kategoriat pillereinä. Alhaalla
+// kategoriat pillereinä ("Auki nyt" poistettu 7.11.2026, ilmainen kuljetus 1.1.2027).
+// 1.1.2027: etusivun uusi tyyli, puhelimella koko näyttö kuten valikossa. Alhaalla
 // "Näytä N ravintolaa" tekee haun (onApply). restaurants: etusivun ravintolat,
 // joista lasketaan osumien määrä valintojen mukaan.
 function Slider({ label, value, min, max, step, onChange, format }) {
@@ -52,16 +54,15 @@ export default function BrowseSheet({ restaurants, categories, hasAddress, initi
   const [f, setF] = useState(() => ({ ...EMPTY_BROWSE, ...initial }))
   const set = (patch) => setF((current) => ({ ...current, ...patch }))
   const count = useMemo(() => restaurants.filter((r) => matchesBrowse(r, f)).length, [restaurants, f])
+  const changed = hasBrowseFilters(f) || f.sort !== EMPTY_BROWSE.sort
 
   return (
     <BottomSheet
+      full
       onClose={onClose}
       labelledBy="browse-sheet-title"
       footer={(close) => (
         <div className="browse-footer">
-          <button type="button" className="browse-footer__reset" onClick={() => setF({ ...EMPTY_BROWSE })}>
-            Tyhjennä
-          </button>
           <button
             type="button"
             className="browse-footer__apply"
@@ -77,7 +78,14 @@ export default function BrowseSheet({ restaurants, categories, hasAddress, initi
       )}
     >
       <div className="browse-sheet">
-        <h2 id="browse-sheet-title">Suodata ravintoloita</h2>
+        <div className="browse-head">
+          <h2 id="browse-sheet-title">Suodata ravintoloita</h2>
+          {changed && (
+            <button type="button" className="browse-head__reset" onClick={() => setF({ ...EMPTY_BROWSE })}>
+              Tyhjennä
+            </button>
+          )}
+        </div>
 
         <section className="browse-section">
           <h3>Järjestys</h3>
@@ -121,15 +129,6 @@ export default function BrowseSheet({ restaurants, categories, hasAddress, initi
               format={(v) => (v >= DISTANCE_RANGE.max ? 'Kaikki' : `${v} km`)}
             />
           )}
-        </section>
-
-        <section className="browse-section">
-          <h3>Pikavalinnat</h3>
-          <div className="browse-chips">
-            <Toggle active={f.freeDelivery} onClick={() => set({ freeDelivery: !f.freeDelivery })}>
-              Ilmainen kuljetus
-            </Toggle>
-          </div>
         </section>
 
         <section className="browse-section">

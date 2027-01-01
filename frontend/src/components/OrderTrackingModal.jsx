@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, MessageCircle, ReceiptText } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronRight, MessageCircle, ReceiptText } from 'lucide-react'
 import CourierTracking, { hasActiveCourier } from './CourierTracking.jsx'
 import CourierOffers from './CourierOffers.jsx'
 import DeliveryRouteMap from './DeliveryRouteMap.jsx'
@@ -103,9 +103,7 @@ function OrderStatusView({ order, onClose, variant = 'modal', children }) {
           gestures="greedy"
         />
         <button type="button" className="tracking__close" aria-label="Sulje" onClick={onClose}>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          <ArrowLeft size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
 

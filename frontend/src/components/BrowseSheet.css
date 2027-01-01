@@ -6,6 +6,33 @@
   font-size: 1.3rem;
 }
 
+.browse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.browse-head__reset {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6b6b6b;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Painettava alue 44 px. */
+.browse-head__reset::after {
+  position: absolute;
+  inset: -12px -10px;
+  content: '';
+}
+
 .browse-section {
   padding: 16px 0;
   border-bottom: 1px solid #efefed;
@@ -131,18 +158,6 @@
   gap: 10px;
 }
 
-.browse-footer__reset {
-  height: 48px;
-  padding: 0 18px;
-  border: none;
-  border-radius: 12px;
-  background: #f1f2f4;
-  color: var(--delivo-black);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .browse-footer__apply {
   flex: 1;
   height: 48px;
@@ -173,4 +188,137 @@
 
 .browse-sheet .browse-section h3 {
   font-size: 0.72rem;
+}
+
+/* Puhelin: sama ilme kuin etusivulla, valikossa ja kirjautumisessa (1.1.2027). Pillerit
+   ovat etusivun suodatinnappien kokoiset (HomeFilterChips.css). */
+@media (max-width: 780px) {
+  .bottom-sheet .bottom-sheet__body:has(> .bottom-sheet__content > .browse-sheet) {
+    padding: 4px 16px 8px;
+  }
+
+  .bottom-sheet__footer:has(> .browse-footer) {
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+  }
+
+  .browse-sheet .browse-head {
+    min-height: 24px;
+    margin: 6px 0 8px;
+  }
+
+  .browse-sheet .browse-head h2 {
+    margin: 0;
+    color: rgb(42 27 18);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .browse-sheet .browse-head h2::after {
+    color: #e3262f;
+    content: '.';
+  }
+
+  .browse-sheet .browse-section {
+    padding: 18px 0;
+    border-bottom-color: #ececec;
+  }
+
+  .browse-sheet .browse-section h3 {
+    margin: 0 0 10px;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Järjestys yhdellä rivillä; kapealla näytöllä riviä voi vierittää sivulle. */
+  .browse-sheet .browse-segment {
+    display: flex;
+    gap: 6px;
+    margin: 0 -16px;
+    padding: 0 16px;
+    border-radius: 0;
+    background: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .browse-sheet .browse-segment::-webkit-scrollbar {
+    display: none;
+  }
+
+  .browse-sheet .browse-chips {
+    gap: 8px 6px;
+  }
+
+  .browse-sheet :is(.browse-segment__btn, .browse-chip) {
+    height: 34px;
+    flex: none;
+    padding: 0 13px;
+    border: 1px solid #dcdcda;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: none;
+    color: #111;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .browse-sheet :is(.browse-segment__btn, .browse-chip).is-active {
+    border-color: #111;
+    background: #111;
+    color: #fff;
+  }
+
+  /* Musta täyttö riittää valinnan merkiksi: pillerit eivät hypi valitessa. */
+  .browse-sheet .browse-chip svg {
+    display: none;
+  }
+
+  .browse-sheet .browse-slider + .browse-slider {
+    margin-top: 22px;
+  }
+
+  .browse-sheet .browse-slider__head {
+    margin-bottom: 10px;
+    color: #111;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .browse-sheet .browse-slider__head strong {
+    color: #6b6b6b;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .browse-sheet .browse-slider input[type='range'] {
+    display: block;
+    height: 4px;
+  }
+
+  .browse-footer .browse-footer__apply {
+    height: 48px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+
+  .browse-footer .browse-footer__apply:not(:disabled) {
+    background: #111;
+  }
+}
+
+/* Järjestys mahtuu yhdelle riville myös 360 px:n puhelimella. */
+@media (max-width: 375px) {
+  .browse-sheet .browse-segment .browse-segment__btn {
+    padding: 0 11px;
+  }
 }
