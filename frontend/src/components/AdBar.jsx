@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, X } from 'lucide-react'
 import { CONSENT_CHANGED_EVENT, getCookieConsent } from '../lib/cookieConsent.js'
-import { useHomeEarlier } from '../lib/homeTrial.js'
 import { useOrderBar } from '../lib/orderBar.js'
 import { useBottomBarSlide } from '../lib/useBottomBarSlide.js'
 import AdChat from './AdChat.jsx'
@@ -20,8 +19,6 @@ let removed = false
 
 function AdBar() {
   const orderBar = useOrderBar()
-  // Versiossa /kokeilu3 palkissa on vedin ja pyöreä nuoli.
-  const earlier = useHomeEarlier()
   const [visible, setVisible] = useState(() => !removed)
   const [open, setOpen] = useState(false)
   // Evästevalinta ensin: molemmat ovat näytön alareunassa.
@@ -102,7 +99,7 @@ function AdBar() {
     return (
       <button
         type="button"
-        className={`ad-bar${earlier ? '' : ' ad-bar--small'}`}
+        className="ad-bar ad-bar--small"
         aria-label="Avaa mainos: sovi itse toimituksen hinta"
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragging ? 'none' : undefined }}
         onPointerDown={onPointerDown}
@@ -119,7 +116,7 @@ function AdBar() {
           <span>Kuljettajat tarjoavat, sinä valitset</span>
         </span>
         <span className="ad-bar__arrow" aria-hidden="true">
-          <ChevronUp size={earlier ? 22 : 18} strokeWidth={2.2} />
+          <ChevronUp size={18} strokeWidth={2.2} />
         </span>
       </button>
     )

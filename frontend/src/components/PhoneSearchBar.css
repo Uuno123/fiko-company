@@ -1,7 +1,35 @@
+/* Kiinnittyvä kehys: vieritettäessä vain hakukenttä jää ylös (käyttäjä 1.1.2027). */
+.phone-search-stick {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  margin: -18px -16px -27px;
+  padding: 16px 16px 8px;
+  border-bottom: 1px solid transparent;
+  background: #fff;
+}
+
+.phone-search-stick.is-stuck {
+  border-bottom-color: #ececec;
+}
+
+/* Osoiterivi valkoisen kehyksen päällä, jotta sen alareuna näkyy ja toimii. */
+.page--main .phone-address {
+  position: relative;
+  z-index: 46;
+}
+
+/* Pääsivun logorivi vierii pois. */
+@media (max-width: 780px) {
+  .page.page--home.page--main .site-header {
+    position: relative !important;
+  }
+}
+
 /* Puhelimen pääsivun hakupalkki (käyttäjän mallikuva 31.12.2026). */
 .phone-search-bar {
   display: flex;
-  height: 48px;
+  height: 44px;
   align-items: stretch;
   border-radius: 10px;
   background: #eef0ef;
@@ -21,7 +49,7 @@
 .phone-search-bar__open {
   min-width: 0;
   flex: 1 1 auto;
-  gap: 12px;
+  gap: 10px;
 }
 
 .phone-search-bar .phone-search-bar__open {
@@ -35,14 +63,14 @@
 .phone-search-bar__open span {
   overflow: hidden;
   color: #5c5f5e;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .phone-search-bar__filter {
-  width: 50px;
+  width: 48px;
   flex: none;
   justify-content: center;
 }

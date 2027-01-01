@@ -1,3 +1,5 @@
+import { TRIAL_LOOK } from './trialLook.js'
+
 // Ravintolaketjujen logot (käyttäjän pyyntö 29.10.2026, vain designia varten):
 // ketjujen omilta sivuilta haetut logot public/logos-kansiossa (McDonald'sin
 // kaaret Wikimedia Commonsista, koska yhtiön sivut estävät haun). Ennen oikeaa
@@ -33,6 +35,41 @@ export function brandLogoFor(restaurantName) {
       return keys.some((key) => name.startsWith(key))
     }) ?? null
   )
+}
+
+// Kuopion ravintoloiden logot etusivun kortteihin (käyttäjä 1.1.2027), haettu
+// ravintoloiden omilta sivuilta (Luckiefun's: Redin sivu, Chitir: ketjun sivu).
+// Valmiiksi rajattuja neliöitä, tausta mukana. Logoihin EI ole lupaa: TRIAL_LOOK
+// poistaa ne kokeilukuvien mukana ennen oikeaa avausta.
+const KUOPIO_LOGOS = [
+  ['Arnolds', 'arnolds'],
+  ["Barot's", 'barots'],
+  ['Blocco', 'blocco'],
+  ['Café Trube', 'cafe-trube'],
+  ['Chitir Chicken', 'chitir-chicken'],
+  ['Dragon Sheng', 'dragon-sheng'],
+  ['Espresso House', 'espresso-house'],
+  ['Fjorno', 'fjorno'],
+  ['Lounaskahvila Hilima', 'hilima'],
+  ['Kahvila Houkutus', 'houkutus'],
+  ['Lentävä Kalakukko', 'lentava-kalakukko'],
+  ["Luckiefun's", 'luckiefuns'],
+  ['Mandala', 'mandala'],
+  ['Namaste', 'namaste'],
+  ['Ozaki', 'ozaki'],
+  ['Sanskriti', 'sanskriti'],
+  ['Seoul Good', 'seoul-good'],
+  ['Pizzeria Sorrento', 'sorrento'],
+  ['Sweetown', 'sweetown'],
+]
+
+// Kortin logo: { src, bg, full } tai null. full = kuva täyttää koko neliön.
+export function cardLogoFor(restaurantName) {
+  const brand = brandLogoFor(restaurantName)
+  if (brand) return { src: brand.logo, bg: brand.bg, full: false }
+  const name = normalize(restaurantName)
+  const own = TRIAL_LOOK && name ? KUOPIO_LOGOS.find(([key]) => name.startsWith(normalize(key))) : null
+  return own ? { src: `/logos/kuopio/${own[1]}.webp`, full: true } : null
 }
 
 // Pienet ravintolakuvat (haun ehdotukset, ostoskori, suosikit, tilaukset):

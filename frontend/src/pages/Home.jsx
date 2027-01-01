@@ -1,10 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { withEarlierPicture } from '../lib/earlierPictures.js'
-import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
-import { useHomeClassic, useHomeEarlier, useHomeIcons } from '../lib/homeTrial.js'
-import './HomeEarlier.css'
-import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, } from 'lucide-react'
+import { useHomeBoxes, useHomeEmojis } from '../lib/homeTrial.js'
+import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, User } from 'lucide-react'
 import MobileMenu from '../components/MobileMenu.jsx'
 import HomeDesktopGrid from '../components/HomeDesktopGrid.jsx'
 import PhoneSearch from '../components/PhoneSearch.jsx'
@@ -21,9 +18,10 @@ import HomeSidebar from '../components/HomeSidebar.jsx'
 import AdBar from '../components/AdBar.jsx'
 import PhoneAddress from '../components/PhoneAddress.jsx'
 import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
-import PhoneCategoryPills, { SHOW_CATEGORY_PILLS } from '../components/PhoneCategoryPills.jsx'
+import MainCategories from '../components/MainCategories.jsx'
+import HomeFilterChips from '../components/HomeFilterChips.jsx'
+import { HOME_QUICK_FILTERS } from '../lib/homeQuickFilters.js'
 import BackToTop from '../components/BackToTop.jsx'
-import CategoryPills from '../components/CategoryPills.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
 import RestaurantCard from '../components/RestaurantCard.jsx'
 import DealsRow from '../components/DealsRow.jsx'
@@ -361,6 +359,8 @@ function Home() {
   const [errorMessage, setErrorMessage] = useState('')
   const [activeCategory, setActiveCategory] = useState(() => searchParams.get('category') ?? ALL)
   const [browseOpen, setBrowseOpen] = useState(false)
+  // Pääsivun pikasuodatin (HomeFilterChips): null, "deals", "free" tai "favorites".
+  const [quickId, setQuickId] = useState(null)
   // Puhelimen hamburger-valikko (8.11.2026).
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') ?? '')
@@ -452,10 +452,6 @@ function Home() {
     window.addEventListener('resize', updateBrandsScroll)
     return () => window.removeEventListener('resize', updateBrandsScroll)
   }, [])
-  // Puhelimella kiinnittyvä hakukenttä saa varjon vasta, kun se on ylälaidassa.
-  // Puhelimella logorivi pysyy ylhäällä, osoiterivi ja kategoriakuvakkeet
-  // vierivät pois ja logorivin alle kiinnittyy pilleririvi (käyttäjä 25.12.2026).
-  const catsWrapRef = useRef(null)
   const navigate = useNavigate()
   const adTrackRef = useRef(null)
   // Ohjelmallinen scrollTo laukaisee itse scroll-tapahtumia koko animaation ajan
@@ -722,18 +718,19 @@ function Home() {
 
   // Hakuehdotukset ovat datassa oikeasti esiintyviä kategorioita, yleisimmät
   // ensin - ei käsin keksittyä listaa, joka vanhenisi kun valikoima muuttuu.
-  // Etusivun versio /kokeilu2 (lib/homeTrial.js): piirretyt kategoriat ja aiemmat ravintolakuvat.
-  const classic = useHomeClassic()
-  // Pääsivulla hakupalkki; kategoriat tulevat esiin vieritettäessä (CategoryPills). Kategoriarivi vain vertailuversioissa.
-  const homeIcons = useHomeIcons()
-  const showCategories = classic || homeIcons
-  // Versio /kokeilu3: lisäksi Manrope-fontti (HomeEarlier.css).
-  const earlier = useHomeEarlier()
-  useEffect(() => {
-    document.documentElement.classList.toggle('home-earlier', earlier)
-    return () => document.documentElement.classList.remove('home-earlier')
-  }, [earlier])
-
+  // Puhelimessa hakupalkki ja suodatinnapit; vieritettäessä vain hakupalkki jää ylös.
+  const phoneMain = !desktop
+  // Versiot /kokeilu ja /kokeilu3: ravintolat neliökortteina.
+  const homeBoxes = useHomeBoxes()
+  // Versiot /kokeilu2 ja /kokeilu3: kategoriat piirroksina, ei tekstipillereinä.
+  const homeEmojis = useHomeEmojis()
+  // Noudossa ei ole toimitusta eikä kirjautumattomalla suosikkeja: suodatin ei jää päälle.
+  const quick =
+    (phoneMain &&
+      HOME_QUICK_FILTERS.find(
+        (f) => f.id === quickId && !(f.deliveryOnly && orderMode === 'pickup') && !(f.signedInOnly && !isAuthenticated),
+      )) ||
+    null
   const popularSearches = useMemo(() => {
     const counts = new Map()
     for (const restaurant of restaurants) {
@@ -786,7 +783,7 @@ function Home() {
 
   // Ensikäynnin osoitenäkymä (WelcomeAddress) poistettu 13.12.2026: yleissivu (/) hoitaa osoitteen.
   return (
-    <div className={`page page--home${isAuthenticated ? '' : ' is-guest'}`}>
+    <div className={`page page--home${phoneMain ? ' page--main' : ''}${isAuthenticated ? '' : ' is-guest'}`}>
       {desktopSearchOpen && (
         <SearchDialog
           restaurants={allRowRestaurants}
@@ -812,14 +809,30 @@ function Home() {
           <>
             {/* Puhelimen headerin pyöreät napit Woltin tapaan (käyttäjän mallikuva
                 23.12.2026): haku, tili ja ostoskori. Vain puhelimella (Home.css). */}
-            <div className="hm-actions">
-              <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
-                <Search size={19} strokeWidth={2.3} aria-hidden="true" />
-              </button>
-              {isAuthenticated ? (
-                <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
-                  {customerInitials}
+            <div className={`hm-actions${phoneMain ? ' hm-actions--main' : ''}`}>
+              {/* Pääsivulla ei hakunappia: hakupalkki on osoitteen alla (käyttäjä 1.1.2027). */}
+              {!phoneMain && (
+                <button type="button" className="hm-btn" aria-label="Hae" onClick={() => setSearchOpen(true)}>
+                  <Search size={19} strokeWidth={2.3} aria-hidden="true" />
+                </button>
+              )}
+              {/* Pääsivulla harmaa käyttäjäkuvake nimikirjainympyrän tilalla (käyttäjä 1.1.2027). */}
+              {phoneMain && (
+                <Link
+                  to={isAuthenticated ? '/asetukset' : '/login'}
+                  state={isAuthenticated ? undefined : { from: '/ravintolat' }}
+                  className="hm-btn hm-btn--user"
+                  aria-label={isAuthenticated ? 'Oma tili' : 'Kirjaudu tai liity'}
+                >
+                  <User size={19} strokeWidth={2.2} aria-hidden="true" />
                 </Link>
+              )}
+              {isAuthenticated ? (
+                !phoneMain && (
+                  <Link to="/asetukset" className="hm-btn hm-btn--avatar" aria-label="Oma tili">
+                    {customerInitials}
+                  </Link>
+                )
               ) : (
                 <Link to="/login" state={{ from: '/ravintolat' }} className="hm-join">
                   Kirjaudu
@@ -917,7 +930,8 @@ function Home() {
 
           {/* Vieritettäessä ylälaitaan jäävät vain osoite ja hakupalkki (käyttäjän
               pyyntö 4.11.2026): logo ja napit vierivät pois, tämä lohko kiinnittyy. */}
-          <div className="home-sticky-top">
+          {phoneMain && <PhoneAddress streetOnly />}
+          {!phoneMain && <div className="home-sticky-top">
           {/* Mobiilin yläosa: osoite headerin osana yhtenä rivinä logon alla
               (käyttäjän valinta 3.11.2026). Napautus avaa saman osoiteikkunan
               kuin työpöydän headerissa. */}
@@ -984,7 +998,7 @@ function Home() {
               )}
             </div>
           </div>
-          </div>
+          </div>}
 
           {/* Hintalupaus osoiterivin alla (käyttäjä 23.12.2026): yksi tiivis rivi,
               ei korttia eikä ikonia. Linkki avaa lyhyen ohjeen alhaalta. */}
@@ -1020,35 +1034,20 @@ function Home() {
 
           {!desktop && (
           <>
-          <div className="home-cats-wrap" ref={catsWrapRef} hidden={!SHOW_HOME_CATEGORIES}>
-            {/* Kategoriat piirrettyinä kuvakkeina vaakarivissä (CATEGORY_TILE_META)
-                ja lyhyt nimi yhdellä rivillä (CATEGORY_SHORT_LABELS). Näkyy myös
-                työpöydällä 29.10.2026 alkaen headerin alla olleen kategoriapalkin
-                (CategoryBar) tilalla - sama ilme kuin puhelimessa. */}
-            {!showCategories ? (
-              <PhoneSearchBar onSearch={() => setSearchOpen(true)} onFilter={() => setBrowseOpen(true)} />
-            ) : SHOW_CATEGORY_PILLS && !classic ? <PhoneCategoryPills /> : (
-            <nav className="home-cats" aria-label="Kategoriat">
-              {FLAT_CATEGORY_TILES.map((tile) => (
-                <Link
-                  key={tile.label}
-                  to={tile.href}
-                  className="home-cat-tile"
-                  aria-label={tile.label}
-                >
-                  <span className="home-cat-tile__art home-cat-tile__art--icon" aria-hidden="true">
-                    <img src={tile.icon} alt="" style={{ '--tile-scale': tile.scale ?? 1 }} />
-                  </span>
-                  <span className="home-cat-tile__label" aria-hidden="true">
-                    {tile.label}
-                  </span>
-                </Link>
-              ))}
-            </nav>
-            )}
+          {/* Kehyksen ulkopuolella, jotta kiinnittyy koko sivun ajan. */}
+          {phoneMain && <PhoneSearchBar onSearch={() => setSearchOpen(true)} />}
+          <div className="home-cats-wrap" hidden={!SHOW_HOME_CATEGORIES}>
+            {homeEmojis && <MainCategories />}
+            <HomeFilterChips
+              foods={!homeEmojis}
+              active={quick?.id ?? null}
+              pickup={orderMode === 'pickup'}
+              signedIn={isAuthenticated}
+              onFilter={() => setBrowseOpen(true)}
+              onSelect={(id) => setQuickId((current) => (current === id ? null : id))}
+            />
           </div>
 
-          <CategoryPills watchRef={catsWrapRef} />
           </>
           )}
 
@@ -1102,16 +1101,21 @@ function Home() {
               // Rivit tässä järjestyksessä (käyttäjä 23.12.2026).
               groups={['Suosikit', 'free-delivery-row', 'Nopeat', 'Maailma']
                 .map((key) => feedGroups.find((group) => group.key === key))
-                .filter(Boolean)
-                .map((group) => (classic ? { ...group, items: group.items.map(withEarlierPicture) } : group))}
+                .filter(Boolean)}
               banners={AD_BANNERS}
               showBanners={activeCategory === ALL}
               showHero={false}
+              wideCards={phoneMain}
+              boxCards={phoneMain && homeBoxes}
+              listTitle={quick?.title}
+              listEmptyText={quick?.empty}
               bannersAfterFirstRow
               showOffers
           orderMode={orderMode}
           pickupOrigin={pickupOrigin}
-              allRestaurants={classic ? allRowRestaurants.map(withEarlierPicture) : allRowRestaurants}
+              allRestaurants={
+                quick ? allRowRestaurants.filter((r) => quick.test(r, favoriteIds)) : allRowRestaurants
+              }
               favoriteIds={favoriteIds}
               onToggleFavorite={toggleFavorite}
             />

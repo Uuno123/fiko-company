@@ -16,7 +16,7 @@ const TILES = [
   { label: 'Burritot', icon: '/category-burrito-flat-4.webp', category: 'Tacot', scale: 1 },
 ]
 
-// Icons8-kuvat: pääsivun vieritettäessä näkyvät kategoriat (CategoryPills) ja vertailuversio /kokeilu.
+// Icons8-kuvat: vieritettäessä näkyvät kategoriat korissa ja listasivulla (CategoryPills).
 const ICON_TILES = [
   // Kategoriat valittu kuvien mukaan (käyttäjä 31.12.2026): kaikki Icons8:n samaa sarjaa (Windows 11 Color).
   // Lupaehdot (linkki Icons8:aan) tarkistettava ennen avausta.
@@ -34,7 +34,7 @@ const ICON_TILES = [
 
 const withHref = (tile) => ({ ...tile, href: tile.to ?? listPageHref(tile.category, tile.label) })
 
-// Omat piirrokset: julkaistu versio ja tietokoneen sivupalkki.
+// Omat piirrokset: pääsivun kategoriaruudut (MainCategories, käyttäjä 1.1.2027) ja tietokoneen sivupalkki.
 export const OWN_CATEGORY_TILES = TILES.map(withHref)
 
 // Puhelimessakin omat piirrokset: emojimaiset kuvakkeet poistettu (käyttäjä 31.12.2026).

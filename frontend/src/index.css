@@ -57,7 +57,7 @@
      Pieni harmaa tieto             body        14 px               400
      Napit                          body        15-16 px            600 */
   --font-display: 'Figtree', system-ui, sans-serif;
-  /* Koko asiakassivuston fontti; etusivun versio /kokeilu3 vaihtaa sen (pages/HomeEarlier.css). */
+  /* Koko asiakassivuston fontti. */
   --site-font: 'Figtree', system-ui, sans-serif;
   --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
 

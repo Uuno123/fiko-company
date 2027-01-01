@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Heart, Tag } from 'lucide-react'
 import PosterCard from './PosterCard.jsx'
 import RestaurantAvatarPlaceholder from './RestaurantAvatarPlaceholder.jsx'
 import { formatEta } from '../lib/delivery.js'
@@ -8,6 +8,7 @@ import { formatPrice, restaurantTitle } from '../lib/format.js'
 import { formatStars } from '../lib/score.js'
 import { listPageHref } from '../lib/listPage.js'
 import { offerBadge } from '../lib/offers.js'
+import { cardLogoFor } from '../lib/brandLogos.js'
 import { reviewCountFor, roundedReviewCount } from '../lib/demoReviews.js'
 import { FLAT_CATEGORY_TILES } from '../lib/flatCategories.js'
 import { formatDistance, restaurantDistanceKm } from '../lib/distance.js'
@@ -116,6 +117,25 @@ function FeedRow({ title, subtitle, seeAllTo, variant, arrowScrolls = false, chi
 }
 
 // Käytössä myös hakusivulla (SearchResults), jotta kortit ovat samat kuin etusivulla.
+// Kortin logo (käyttäjä 1.1.2027): ravintolan lataama logo, sitten tunnettu logo
+// (lib/brandLogos.js), muuten nimikirjaimet. Paikat ja yleissanat eivät kuulu kirjaimiin.
+const LOGO_SKIP_WORDS = /^(kuopio|matkus|apaja|carlson|tori|kauppakatu|puijonkatu|vuorikatu|tehdaskatu|restaurant|ravintola)$/i
+
+function logoInitials(name) {
+  const words = (name ?? '').split(/[^\p{L}\p{N}']+/u).filter(Boolean)
+  const own = words.filter((word) => !LOGO_SKIP_WORDS.test(word))
+  return (own.length > 0 ? own : words).slice(0, 2).map((word) => word[0].toUpperCase()).join('')
+}
+
+function CardLogo({ restaurant }) {
+  const logo = restaurant.logo_url ? { src: restaurant.logo_url, full: true } : cardLogoFor(restaurant.name)
+  return (
+    <span className={`hf-card__logo${logo?.full ? ' is-full' : ''}`} style={logo?.bg ? { background: logo.bg } : undefined} aria-hidden="true">
+      {logo ? <img src={logo.src} alt="" /> : logoInitials(restaurant.name)}
+    </span>
+  )
+}
+
 export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
   const {
     id,
@@ -128,7 +148,7 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
     isPlaceholder,
   } = restaurant
   const [loaded, setLoaded] = useState(false)
-  const { pickup, origin } = useContext(PickupContext)
+  const { pickup, origin, wide } = useContext(PickupContext)
   const distance = pickup ? formatDistance(restaurantDistanceKm(restaurant, origin)) : null
 
   const eta = pickup ? (minutes ? `Valmis ${minutes} min` : null) : formatEta(minutes)
@@ -143,9 +163,36 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
     .filter(Boolean)
     .join(', ')
   const closed = isOpen === false
+  // Leveissä korteissa ilmainen toimitus on lappu kuvan kulmassa ja rivillä
+  // "Toimitus 0,00 €" (käyttäjä 1.1.2027). Alennus menee lapussa edelle.
+  const offerText = percent ? `−${percent} % valituista` : wide && !pickup && freeDelivery ? "Ilmainen toimitus" : null
 
   const Wrapper = isPlaceholder ? 'div' : Link
   const wrapperProps = isPlaceholder ? { 'aria-disabled': true } : { to: `/ravintola/${id}` }
+
+  // Leveissä korteissa sydän on kaikissa, myös esimerkkiravintoloissa (käyttäjä 1.1.2027).
+  const favoriteButton = onToggleFavorite && (wide || !isPlaceholder) && (
+    <button
+      type="button"
+      className={`hf-card__fav${isFavorite ? ' is-active' : ''}`}
+      aria-label={isFavorite ? `Poista ${name} suosikeista` : `Lisää ${name} suosikkeihin`}
+      aria-pressed={isFavorite}
+      onClick={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onToggleFavorite(id)
+      }}
+    >
+      <Heart size={wide ? 20 : 16} strokeWidth={wide ? 2 : 2.2} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+    </button>
+  )
+  const delivery = pickup ? (
+    <span aria-hidden="true">{distance ? `Nouto · ${distance}` : "Nouto"}</span>
+  ) : freeDelivery && !wide ? (
+    <span className="hf-card__free" aria-hidden="true">Ilmainen toimitus</span>
+  ) : (
+    <span aria-hidden="true">Toimitus {fee}</span>
+  )
 
   return (
     <Wrapper className={`hf-card${closed ? ' is-closed' : ''}`} {...wrapperProps}>
@@ -166,37 +213,35 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
         ) : (
           <RestaurantAvatarPlaceholder name={name} />
         )}
-        {percent && <span className="hf-card__offer">−{percent} % valituista</span>}
+        {offerText && (
+          <span className="hf-card__offer">
+            {wide && (
+              <span className="hf-card__offer-icon" aria-hidden="true">
+                <Tag size={13} strokeWidth={2.2} fill="currentColor" />
+              </span>
+            )}
+            {offerText}
+          </span>
+        )}
+        {wide && <CardLogo restaurant={restaurant} />}
         {closed && <span className="hf-card__closed">Suljettu</span>}
-        {onToggleFavorite && !isPlaceholder && (
-          <button
-            type="button"
-            className={`hf-card__fav${isFavorite ? ' is-active' : ''}`}
-            aria-label={isFavorite ? `Poista ${name} suosikeista` : `Lisää ${name} suosikkeihin`}
-            aria-pressed={isFavorite}
-            onClick={(event) => {
-              event.preventDefault()
-              event.stopPropagation()
-              onToggleFavorite(id)
-            }}
-          >
-            <Heart size={16} strokeWidth={2.2} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
-          </button>
-        )}
+        {!wide && favoriteButton}
       </div>
-      <h3 className="hf-card__name">{restaurantTitle(name)}</h3>
-      <p className="hf-card__meta" aria-label={metaLabel}>
-        {/* Ilmainen toimitus omana tekstinään (käyttäjä 23.12.2026). */}
-        {/* "Toimitus alk." (käyttäjä 31.12.2026; ennen "Kuljettajat alk."). */}
-        {pickup ? (
-          <span aria-hidden="true">{distance ? `Nouto · ${distance}` : "Nouto"}</span>
-        ) : freeDelivery ? (
-          <span className="hf-card__free" aria-hidden="true">Ilmainen toimitus</span>
-        ) : (
-          <span aria-hidden="true">Toimitus {fee}</span>
-        )}
-      </p>
-      {(rating != null || eta) && (
+      {wide ? (
+        <div className="hf-card__top">
+          <h3 className="hf-card__name">{restaurantTitle(name)}</h3>
+          {favoriteButton}
+        </div>
+      ) : (
+        <h3 className="hf-card__name">{restaurantTitle(name)}</h3>
+      )}
+      {/* "Toimitus alk." (käyttäjä 31.12.2026; ennen "Kuljettajat alk."). Leveässä kortissa kaikki yhdellä rivillä. */}
+      {!wide && (
+        <p className="hf-card__meta" aria-label={metaLabel}>
+          {delivery}
+        </p>
+      )}
+      {(wide || rating != null || eta) && (
         <p className="hf-card__rating">
           {rating != null && (
             <>
@@ -210,6 +255,8 @@ export function FeedCard({ restaurant, isFavorite, onToggleFavorite }) {
             </>
           )}
           {eta && <span className="hf-card__eta">{rating != null ? ' · ' : ''}{eta}</span>}
+          {wide && (rating != null || eta) && <span className="hf-card__dot"> · </span>}
+          {wide && <span className="hf-card__delivery">{delivery}</span>}
         </p>
       )}
     </Wrapper>
@@ -328,14 +375,23 @@ function allSortsFor(pickup, origin) {
 
 // Ravintolat, joissa on tarjous (käyttäjä 25.12.2026: kuljettajarivin tilalle).
 // Ylimmän rivin ravintolat jätetään pois, jotta sama kortti ei toistu heti.
-function OffersRow({ restaurants, exclude }) {
+function OffersRow({ restaurants, exclude, favoriteIds, onToggleFavorite }) {
   const shown = new Set(exclude.map((r) => r.name))
-  const items = restaurants.filter((r) => r.is_open !== false && !shown.has(r.name) && offerBadge(r)).slice(0, 12)
+  const { wide } = useContext(PickupContext)
+  const offers = restaurants.filter((r) => r.is_open !== false && !shown.has(r.name) && offerBadge(r))
+  // Leveissä korteissa logolliset ravintolat ensin (käyttäjä 1.1.2027), muuten sama järjestys.
+  const hasLogo = (r) => Boolean(r.logo_url || cardLogoFor(r.name))
+  const items = (wide ? [...offers.filter(hasLogo), ...offers.filter((r) => !hasLogo(r))] : offers).slice(0, 12)
   if (items.length === 0) return null
   return (
     <FeedRow title="Tarjoukset juuri nyt" seeAllTo={listPageHref('Tarjoukset', 'Tarjoukset juuri nyt')}>
       {items.map((restaurant) => (
-        <FeedCard key={restaurant.id ?? restaurant.name} restaurant={restaurant} />
+        <FeedCard
+          key={restaurant.id ?? restaurant.name}
+          restaurant={restaurant}
+          isFavorite={favoriteIds?.has(restaurant.id)}
+          onToggleFavorite={onToggleFavorite}
+        />
       ))}
     </FeedRow>
   )
@@ -377,8 +433,8 @@ function StickyCategories() {
   )
 }
 
-function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
-  const { pickup, origin } = useContext(PickupContext)
+function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite, title = "Kaikki ravintolat", filtered = false }) {
+  const { pickup, origin, wide } = useContext(PickupContext)
   const sorts = allSortsFor(pickup, origin)
   const [sortId, setSortId] = useState(sorts[0].id)
   const [shown, setShown] = useState(ALL_PAGE)
@@ -396,28 +452,31 @@ function AllRestaurants({ restaurants, favoriteIds, onToggleFavorite }) {
       <StickyCategories />
       <div className="hf-row__head">
         <h2 className="hf-row__title" id="hf-all-title">
-          Kaikki ravintolat
+          {title}
         </h2>
         <span className="hf-all__count">
           {restaurants.length} {restaurants.length === 1 ? 'ravintola' : 'ravintolaa'}
         </span>
       </div>
-      <div className="hf-all__sorts" role="group" aria-label="Lajittele ravintolat">
-        {sorts.map((sort) => (
-          <button
-            key={sort.id}
-            type="button"
-            className={`hf-chip${sort.id === sortId ? ' is-active' : ''}`}
-            aria-pressed={sort.id === sortId}
-            onClick={() => {
-              setSortId(sort.id)
-              setShown(ALL_PAGE)
-            }}
-          >
-            {sort.label}
-          </button>
-        ))}
-      </div>
+      {/* Pääsivulla suodattimet ovat vain sivun yläosassa (käyttäjä 1.1.2027). */}
+      {!filtered && !wide && (
+        <div className="hf-all__sorts" role="group" aria-label="Lajittele ravintolat">
+          {sorts.map((sort) => (
+            <button
+              key={sort.id}
+              type="button"
+              className={`hf-chip${sort.id === sortId ? ' is-active' : ''}`}
+              aria-pressed={sort.id === sortId}
+              onClick={() => {
+                setSortId(sort.id)
+                setShown(ALL_PAGE)
+              }}
+            >
+              {sort.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="hf-all__grid">
         {sorted.slice(0, shown).map((restaurant) => (
           <FeedCard
@@ -475,13 +534,21 @@ function HomeFeed({
   // bannersAfterFirstRow: bannerit ensimmäisen rivin alla kaikilla leveyksillä (23.12.2026).
   bannersAfterFirstRow = false,
   showOffers = false,
+  // wideCards: puhelimen pääsivun leveät kortit (käyttäjän mallikuva 1.1.2027).
+  wideCards = false,
+  // boxCards: samat kortit pieninä neliöinä (versio /kokeilu).
+  boxCards = false,
+  // listTitle: pikasuodatin päällä (HomeFilterChips) -> vain suodatettu lista tällä otsikolla,
+  // ei rivejä eikä bannereita. listEmptyText: teksti, kun lista on tyhjä.
+  listTitle = null,
+  listEmptyText = null,
   allRestaurants = [],
   // orderMode "pickup": noutonäkymä; pickupOrigin = osoite etäisyyksille.
   orderMode = "delivery",
   pickupOrigin = null,
 }) {
   const pickup = orderMode === "pickup"
-  const pickupValue = useMemo(() => ({ pickup, origin: pickupOrigin }), [pickup, pickupOrigin])
+  const pickupValue = useMemo(() => ({ pickup, origin: pickupOrigin, wide: wideCards }), [pickup, pickupOrigin, wideCards])
   // Noudossa toimitusosiot pois ja ensimmäiseksi lähimmät ravintolat.
   const modeGroups = useMemo(() => {
     if (!pickup) return groups
@@ -495,10 +562,13 @@ function HomeFeed({
   }, [pickup, groups, allRestaurants, pickupOrigin])
   const visibleGroups = modeGroups.filter((group) => group.items.length > 0)
   const bannerItems = showBanners ? banners : []
+  // Puhelimen pääsivulla kolme korttiriviä ennen banneria: suosikit, tarjoukset ja
+  // ilmaiset kuljetukset (käyttäjä 1.1.2027). Muualla banneri ensimmäisen ryhmän jälkeen.
+  const bannerGroupIndex = wideCards ? Math.min(1, visibleGroups.length - 1) : 0
 
   return (
     <PickupContext.Provider value={pickupValue}>
-    <div className="hf">
+    <div className={`hf${wideCards ? ' hf--wide' : ''}${boxCards ? ' hf--box' : ''}`}>
       {showHero && (
       <div className="hf-hero">
         <h1 className="hf-hero__title">
@@ -517,7 +587,10 @@ function HomeFeed({
 
       {status === 'ready' && groups.length > 0 && visibleGroups.length === 0 && <p className="hf-state">Ei ravintoloita näillä valinnoilla.</p>}
 
+      {status === 'ready' && listTitle && allRestaurants.length === 0 && <p className="hf-state">{listEmptyText}</p>}
+
       {status === 'ready' &&
+        !listTitle &&
         visibleGroups.map((group, groupIndex) => (
           <div className="hf-group" key={group.key}>
             <FeedRow title={group.title} seeAllTo={group.seeAllTo} variant={group.posters ? 'posters' : undefined}>
@@ -534,15 +607,17 @@ function HomeFeed({
                     />
                   ))}
             </FeedRow>
-            {groupIndex === 0 && showOffers && <OffersRow restaurants={allRestaurants} exclude={group.items} />}
-            {groupIndex === 0 && !bannersFirst && (
+            {groupIndex === 0 && showOffers && (
+              <OffersRow restaurants={allRestaurants} exclude={group.items} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+            )}
+            {groupIndex === bannerGroupIndex && !bannersFirst && (
               <FeedBanners items={bannerItems} restaurants={allRestaurants} placement={bannersAfterFirstRow ? "after" : "inline"} />
             )}
           </div>
         ))}
 
       {status === 'ready' && (
-        <AllRestaurants key={orderMode} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
+        <AllRestaurants key={`${orderMode}-${listTitle ?? ""}`} title={listTitle ?? undefined} filtered={Boolean(listTitle)} restaurants={allRestaurants} favoriteIds={favoriteIds} onToggleFavorite={onToggleFavorite} />
       )}
     </div>
     </PickupContext.Provider>

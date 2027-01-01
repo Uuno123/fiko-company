@@ -134,11 +134,14 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   // sähköpostin, koska omia sivuja ei vielä ole.
   const links = isAuthenticated
     ? [
-        ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku' }] : []),
+        // Profiilin linkit ylimpinä (käyttäjä 1.1.2027), samat kuin Oma tili -sivulla (AccountHub).
+        { to: '/asetukset/tiedot', label: 'Omat tiedot' },
         { to: '/omat-tilaukset', label: 'Tilaukset' },
         { to: '/asetukset/maksutavat', label: 'Maksutavat' },
         { to: '/asetukset/ilmoitukset', label: 'Ilmoitukset' },
+        { to: '/asetukset/salasana', label: 'Salasana' },
         { to: '/asetukset/asiakaspalvelu', label: 'Asiakaspalvelu' },
+        ...(onOpenSearch ? [{ action: onOpenSearch, label: 'Haku' }] : []),
       ]
     : [
         { href: 'mailto:tuki@bidrop.fi?subject=Bidrop%20yrityksille', label: 'Yrityksille' },
