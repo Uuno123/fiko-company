@@ -1199,8 +1199,8 @@ button.hf-row__all {
 
   .hf.hf--wide .hf-skeleton > .hf-row,
   .hf.hf--wide > .hf-group > .hf-row:not(.hf-row--posters) {
-    --hf-card-width: 248px;
-    --hf-card-ratio: 248 / 132;
+    --hf-card-width: 242px;
+    --hf-card-ratio: 242 / 132;
     --hf-card-media-height: 132px;
     --hf-card-name-gap: 0;
     --hf-radius: 16px;
@@ -1212,20 +1212,19 @@ button.hf-row__all {
     left: 0;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 0;
     height: 24px;
-    padding: 0 12px 0 0;
+    padding: 0 11px 0 0;
     border-radius: 0 0 12px;
-    background: #ffdfe0;
-    color: #8c1018;
+    /* Punainen, valkoinen pystyteksti (käyttäjä 1.1.2027). */
+    background: #d92d33;
+    color: #fff;
     font-size: 13px;
-    font-style: italic;
     font-weight: 800;
     line-height: 24px;
   }
 
-  /* Kuvake omassa pyöreässä kohdassaan lapun alussa (käyttäjän malli 1.1.2027).
-     Punaisen eri sävyt: käyttäjä hylkäsi mustan ja vihreän. */
+  /* Hintalappukuvake lapun alussa. */
   .hf-card__offer-icon {
     display: grid;
     width: 26px;
@@ -1342,7 +1341,6 @@ button.hf-row__all {
   }
 
   .hf--box .hf-group .hf-card__offer {
-    gap: 5px;
     padding-right: 9px;
     font-size: 12px;
   }

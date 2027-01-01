@@ -5,7 +5,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import './MobileMenu.css'
 
 const LEAVE_MS = 240
-// Pyyhkäisy vasemmalle sulkee valikon (käyttäjä 29.12.2026): näin pitkä veto
+// Pyyhkäisy reunaa kohti sulkee valikon (käyttäjä 29.12.2026): näin pitkä veto
 // tai nopea liike riittää, muuten valikko palaa auki.
 const CLOSE_DRAG_PX = 90
 const CLOSE_VELOCITY = 0.25 // px/ms
@@ -41,7 +41,9 @@ const STORES = [
 // Puhelimen hamburger-valikko. Uusi ilme 26.12.2026 (käyttäjä: "elegantti
 // Bidrop-tyyli"): tervehdys punaisella pisteellä, isot tekstilinkit ilman
 // ikoneita ja laatikoita, alareunassa sovellus ja uloskirjautuminen.
-export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
+// side: valikko aukeaa siltä reunalta, jolla sen nappi on (etusivulla oikealta, 1.1.2027).
+export default function MobileMenu({ onClose, onOpenApp, onOpenSearch, side = 'left' }) {
+  const direction = side === 'right' ? 1 : -1
   const { isAuthenticated, customer, signOut } = useAuth()
   const location = useLocation()
   const [leaving, setLeaving] = useState(false)
@@ -68,7 +70,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
   }, [])
 
   // Valikko seuraa sormea suoraan tyylin kautta. Liikkeen suunta ratkaistaan
-  // alussa: pystysuunta vierittää valikkoa, vasemmalle vetää sitä kiinni.
+  // alussa: pystysuunta vierittää valikkoa, reunaa kohti vetää sitä kiinni.
   useEffect(() => {
     const root = rootRef.current
     const panel = panelRef.current
@@ -92,19 +94,19 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
     }
     const onMove = (e) => {
       if (!start) return
-      const dx = e.touches[0].clientX - start.x
+      const dx = (e.touches[0].clientX - start.x) * direction // + = kohti reunaa
       const dy = e.touches[0].clientY - start.y
       if (!dragging) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) <= DRAG_SLOP_PX) return
-        if (dx > 0 || Math.abs(dy) > Math.abs(dx)) {
+        if (dx < 0 || Math.abs(dy) > Math.abs(dx)) {
           start = null
           return
         }
         dragging = true
       }
       if (e.cancelable) e.preventDefault()
-      offset = Math.max(0, -dx)
-      place(-offset, Math.max(0, 1 - offset / panel.offsetWidth), 'none')
+      offset = Math.max(0, dx)
+      place(offset * direction, Math.max(0, 1 - offset / panel.offsetWidth), 'none')
     }
     const onEnd = (e) => {
       if (!start) return
@@ -113,7 +115,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
       if (!dragging) return
       dragging = false
       const away = offset > CLOSE_DRAG_PX || velocity > CLOSE_VELOCITY
-      place(away ? -panel.offsetWidth : 0, away ? 0 : 1, `transform ${LEAVE_MS}ms ease, opacity ${LEAVE_MS}ms ease`)
+      place(away ? panel.offsetWidth * direction : 0, away ? 0 : 1, `transform ${LEAVE_MS}ms ease, opacity ${LEAVE_MS}ms ease`)
       if (away) setLeaving(true)
     }
 
@@ -127,7 +129,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
       root.removeEventListener('touchend', onEnd)
       root.removeEventListener('touchcancel', onEnd)
     }
-  }, [])
+  }, [direction])
 
   const firstName = customer?.name?.split(' ')[0]
   // Haku avaa sivun oman hakunäkymän. Yrityksille ja Kumppaneille avaavat
@@ -150,7 +152,7 @@ export default function MobileMenu({ onClose, onOpenApp, onOpenSearch }) {
       ]
 
   return (
-    <div ref={rootRef} className={`mobile-menu${leaving ? ' is-leaving' : ''}`}>
+    <div ref={rootRef} className={`mobile-menu${side === 'right' ? ' mobile-menu--right' : ''}${leaving ? ' is-leaving' : ''}`}>
       <div ref={backdropRef} className="mobile-menu__backdrop" onClick={close} />
       <nav ref={panelRef} className="mobile-menu__panel" aria-label="Valikko">
         {isAuthenticated ? (
