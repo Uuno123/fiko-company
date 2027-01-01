@@ -19,6 +19,7 @@ import AdBar from '../components/AdBar.jsx'
 import PhoneAddress from '../components/PhoneAddress.jsx'
 import PhoneSearchBar from '../components/PhoneSearchBar.jsx'
 import HomeFilterChips from '../components/HomeFilterChips.jsx'
+import OfferBanner from '../components/OfferBanner.jsx'
 import { HOME_QUICK_FILTERS } from '../lib/homeQuickFilters.js'
 import BackToTop from '../components/BackToTop.jsx'
 import HomeFeed from '../components/HomeFeed.jsx'
@@ -270,7 +271,8 @@ const NEW_HOME_FEED = true
 
 // Hintapalkki alareunassa pienenä ja mustana (käyttäjä 31.12.2026). Käynnissä
 // olevan tilauksen palkki (ActiveOrderBubble) on erillinen.
-const SHOW_PRICE_BAR = true
+// Piilotettu (käyttäjä 1.1.2027): sama asia on bannerissa pillerien alla (OfferBanner).
+const SHOW_PRICE_BAR = false
 
 // Etusivulla vain header ja kategoriat (käyttäjä 23.12.2026: rakennetaan
 // sisältö alusta). Sisältö ja footer takaisin: true.
@@ -813,14 +815,9 @@ function Home() {
                   <Search size={19} strokeWidth={2.3} aria-hidden="true" />
                 </button>
               )}
-              {/* Pääsivulla harmaa käyttäjäkuvake nimikirjainympyrän tilalla (käyttäjä 1.1.2027; "Avaa sovellus" -nappi hylättiin). */}
-              {phoneMain && (
-                <Link
-                  to={isAuthenticated ? '/asetukset' : '/login'}
-                  state={isAuthenticated ? undefined : { from: '/ravintolat' }}
-                  className="hm-btn hm-btn--user"
-                  aria-label={isAuthenticated ? 'Oma tili' : 'Kirjaudu tai liity'}
-                >
+              {/* Pääsivulla käyttäjäkuvake vain kirjautuneelle: muilla Kirjaudu vie samaan paikkaan (käyttäjä 1.1.2027). */}
+              {phoneMain && isAuthenticated && (
+                <Link to="/asetukset" className="hm-btn hm-btn--user" aria-label="Oma tili">
                   <User size={19} strokeWidth={2.2} aria-hidden="true" />
                 </Link>
               )}
@@ -874,6 +871,7 @@ function Home() {
       <main className="home-content">
         <div className="home-main">
           {menuOpen && <MobileMenu
+              side={phoneMain ? 'right' : 'left'}
               onClose={() => setMenuOpen(false)}
               onOpenApp={() => setAppSheetOpen(true)}
               onOpenSearch={() => (window.matchMedia('(min-width: 781px)').matches ? setDesktopSearchOpen(true) : setSearchOpen(true))}
@@ -1042,7 +1040,10 @@ function Home() {
               onSelect={(id) => setQuickId((current) => (current === id ? null : id))}
             />
           </div>
-
+          {/* Ei suodatetun listan päällä eikä noudossa (ei toimitushintaa). */}
+          {!quick && orderMode !== 'pickup' && (
+            <OfferBanner onOpen={() => setHowSheetOpen(true)} />
+          )}
           </>
           )}
 
@@ -1097,8 +1098,8 @@ function Home() {
               groups={['Suosikit', 'free-delivery-row', 'Nopeat', 'Maailma']
                 .map((key) => feedGroups.find((group) => group.key === key))
                 .filter(Boolean)}
-              banners={AD_BANNERS}
-              showBanners={activeCategory === ALL}
+              // Ei mainosbannereita puhelimessa (käyttäjä 1.1.2027): vain OfferBanner pillerien alla.
+              showBanners={false}
               showHero={false}
               wideCards={phoneMain}
               boxCards={phoneMain && homeBoxes}

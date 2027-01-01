@@ -52,7 +52,7 @@
   white-space: nowrap;
 }
 
-/* Pääsivu (käyttäjä 1.1.2027): hampurilainen ja logo vasemmalla, Kirjaudu oikealla,
+/* Pääsivu (käyttäjä 1.1.2027): logo vasemmalla, Kirjaudu ja valikko oikealla,
    osoite omalla rivillään ja hakupalkki sen alla. */
 @media (max-width: 780px) {
   .hm-actions--main .hm-join {
@@ -67,7 +67,8 @@
   }
 
   /* Painettavat alueet 44 px korkeat. */
-  .hm-actions--main :is(.hm-join, .hm-btn--user)::after {
+  .hm-actions--main :is(.hm-join, .hm-btn--user)::after,
+  .page--main .site-header .site-header__menu-btn::after {
     position: absolute;
     inset: -4px;
     content: '';
@@ -77,6 +78,34 @@
     width: fit-content;
     max-width: 100%;
     margin: -14px 0 -12px;
+  }
+
+  .phone-address__arrow {
+    flex: none;
+    width: 21px;
+    height: 21px;
+    margin-right: 2px;
+  }
+
+  /* Valikko harmaana ympyränä muiden nappien oikealla puolella. */
+  .page--main .site-header .site-header__menu-btn {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border-radius: 50%;
+    background: #ececec;
+  }
+
+  .page--main .site-header .site-header__menu-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .page--main .site-header .hm-actions {
+    margin-right: 44px;
   }
 
   .phone-address--street .phone-address__text {

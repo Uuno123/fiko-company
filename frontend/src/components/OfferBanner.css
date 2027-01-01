@@ -1,0 +1,63 @@
+/* Puhelimen pääsivun tarjousbanneri pillerien alla (käyttäjä 1.1.2027). */
+.offer-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 104px;
+  margin: -12px 0 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #1a1513;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.offer-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 35%;
+}
+
+/* Tumma häivytys tekstin alle. */
+.offer-banner::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(17 17 17 / 88%) 0%, rgb(17 17 17 / 74%) 42%, rgb(17 17 17 / 0%) 78%);
+  content: '';
+}
+
+.offer-banner__text {
+  position: absolute;
+  inset: 0 38% 0 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.offer-banner__text strong {
+  margin-bottom: 2px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 24px;
+}
+
+.offer-banner__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  font-weight: 700;
+}

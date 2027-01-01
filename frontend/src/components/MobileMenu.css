@@ -31,6 +31,15 @@
   animation: mobile-menu-in 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+.mobile-menu--right {
+  --menu-away: 100%;
+}
+
+.mobile-menu--right .mobile-menu__panel {
+  right: 0;
+  left: auto;
+}
+
 .mobile-menu.is-leaving .mobile-menu__backdrop {
   animation: mobile-menu-fade 0.24s ease reverse both;
 }
@@ -219,13 +228,13 @@
 
 @keyframes mobile-menu-in {
   from {
-    transform: translateX(-100%);
+    transform: translateX(var(--menu-away, -100%));
   }
 }
 
 @keyframes mobile-menu-out {
   to {
-    transform: translateX(-100%);
+    transform: translateX(var(--menu-away, -100%));
   }
 }
 
