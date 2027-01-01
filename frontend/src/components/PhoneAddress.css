@@ -1,5 +1,5 @@
 /* Puhelimen osoite kahdella rivillä (käyttäjä 31.12.2026): katu lihavoituna,
-   postinumero ja kaupunki pienellä harmaalla, edessä täytetty neula. */
+   postinumero ja kaupunki pienellä harmaalla. */
 .phone-address {
   display: flex;
   min-width: 0;
@@ -14,14 +14,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-
-.phone-address__pin {
-  width: 26px;
-  height: 26px;
-  margin-left: -4px;
-  flex: none;
-  color: #111;
 }
 
 .phone-address__text {
@@ -58,4 +50,55 @@
   line-height: 17px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Pääsivu (käyttäjä 1.1.2027): hampurilainen ja logo vasemmalla, Kirjaudu oikealla,
+   osoite omalla rivillään ja hakupalkki sen alla. */
+@media (max-width: 780px) {
+  .hm-actions--main .hm-join {
+    position: relative;
+    height: 36px;
+    border-radius: 18px;
+  }
+
+  .hm-actions--main .hm-btn--user {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Painettavat alueet 44 px korkeat. */
+  .hm-actions--main :is(.hm-join, .hm-btn--user)::after {
+    position: absolute;
+    inset: -4px;
+    content: '';
+  }
+
+  .phone-address--street {
+    width: fit-content;
+    max-width: 100%;
+    margin: -14px 0 -12px;
+  }
+
+  .phone-address--street .phone-address__text {
+    gap: 0;
+  }
+
+  .phone-address__label {
+    color: #111;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+
+  .phone-address--street .phone-address__street {
+    gap: 5px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .phone-address--street .phone-address__street > svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
+  }
 }

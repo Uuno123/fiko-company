@@ -46,6 +46,9 @@ export function useFavorites() {
     }
     const wasFavorite = favoriteIds.has(restaurantId)
     setFavorite(restaurantId, !wasFavorite)
+    // Esimerkkiravintolaa (täytekortti) ei ole tietokannassa: sydän vaihtuu vain
+    // näytöllä sivun päivitykseen asti.
+    if (String(restaurantId).startsWith('filler-')) return
     const ok = wasFavorite
       ? await removeFavorite(customerId, restaurantId)
       : await addFavorite(customerId, restaurantId)

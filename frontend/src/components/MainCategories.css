@@ -1,0 +1,41 @@
+/* Puhelimen pääsivun kategoriat hakupalkin alla (käyttäjä 1.1.2027):
+   pienet piirrokset ilman taustaa, nimi alla. */
+.main-cats {
+  display: flex;
+  gap: 6px;
+  margin: 12px -16px 0;
+  padding: 0 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.main-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.main-cats__tile {
+  display: grid;
+  width: 62px;
+  flex: none;
+  justify-items: center;
+  gap: 3px;
+  color: #111;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-decoration: none;
+  transition: transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.main-cats__tile:active {
+  transform: scale(0.94);
+}
+
+.main-cats__tile img {
+  display: block;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
