@@ -1326,7 +1326,8 @@ button.hf-row__all {
 }
 
 /* Versio /kokeilu: ravintolat pieninä neliökortteina (käyttäjä 1.1.2027).
-   Samat laput, logot ja sydämet kuin leveissä korteissa; toimitus omalla rivillään. */
+   Samat laput, logot ja sydämet kuin leveissä korteissa; toimitus omalla rivillään.
+   Kaikki ravintolat -lista leveinä kortteina kuten pääsivulla. */
 @media (max-width: 780px) {
   .hf.hf--wide.hf--box .hf-skeleton > .hf-row,
   .hf.hf--wide.hf--box > .hf-group > .hf-row:not(.hf-row--posters) {
@@ -1336,36 +1337,26 @@ button.hf-row__all {
     --hf-gap: 10px;
   }
 
-  .hf--box .hf-all {
-    --hf-card-ratio: 1 / 1;
-    --hf-gap: 10px;
-  }
-
-  .hf--box .hf-all__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 10px;
-  }
-
-  .hf--box .hf-card__top {
+  .hf--box .hf-group .hf-card__top {
     gap: 4px;
   }
 
-  .hf--box .hf-card__offer {
+  .hf--box .hf-group .hf-card__offer {
     gap: 5px;
     padding-right: 9px;
     font-size: 12px;
   }
 
-  .hf--box .hf-card__logo {
+  .hf--box .hf-group .hf-card__logo {
     width: 40px;
     height: 40px;
   }
 
-  .hf--box .hf-card__dot {
+  .hf--box .hf-group .hf-card__dot {
     display: none;
   }
 
-  .hf--box .hf-card__delivery {
+  .hf--box .hf-group .hf-card__delivery {
     display: block;
   }
 }
@@ -1387,7 +1378,6 @@ button.hf-row__all {
     white-space: normal;
   }
 
-  .hf.hf--wide.hf--box .hf-all .hf-card .hf-card__name,
   .hf.hf--wide.hf--box > .hf-group > .hf-row:not(.hf-row--posters) .hf-card .hf-card__name {
     padding-top: 1px;
     font-size: 14px;
